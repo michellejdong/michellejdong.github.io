@@ -421,6 +421,29 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
 #modulus-results .results-grid-scroll { margin-top:.55rem; }
 #modulus-results .result-table { min-width:850px; }
 #clock-followups .result-table { min-width:500px; }
+#clock-overlay { scroll-margin-top:calc(var(--results-header-height) + .85rem); }
+#clock-overlay .result-table { min-width:660px; font-variant-numeric:tabular-nums; }
+#clock-overlay .result-table td:last-child { min-width:8rem; }
+.clock-overlay-picker { min-width:0; margin:.75rem 0; padding:.5rem .65rem .65rem; border:1px solid var(--results-line); border-radius:7px; }
+.clock-overlay-picker legend { padding:0 .28rem; font-weight:700; }
+.clock-overlay-actions { display:flex; flex-wrap:wrap; gap:.38rem; }
+.clock-overlay-clocks { display:grid; grid-template-columns:repeat(auto-fit,minmax(87px,1fr)); gap:.24rem .48rem; margin-top:.55rem; }
+#clock-overlay .clock-overlay-clocks label { display:flex; align-items:center; gap:.26rem; width:fit-content; margin:0; min-height:30px; white-space:nowrap; cursor:pointer; }
+#clock-overlay .clock-overlay-clocks input { width:auto; margin:0; }
+.clock-overlay-swatch { display:inline-block; flex:none; width:.72em; height:.72em; border-radius:50%; background:var(--clock-color); }
+.clock-overlay-table-head { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:.3rem .65rem; margin:.4rem 0; }
+.clock-overlay-table-head h4 { margin:.25rem 0; }
+#clock-overlay .clock-overlay-table-head label { margin:0; }
+.clock-overlay-bar { display:block; min-width:4.75rem; background:linear-gradient(to right,color-mix(in srgb,var(--clock-color) 22%,transparent) var(--clock-peak),transparent var(--clock-peak)); padding:.12rem .26rem; border-radius:3px; }
+.clock-overlay-figure .clock-overlay-muted { opacity:.18; }
+.spill-curve-options { display:flex; flex-wrap:wrap; gap:.2rem 1rem; }
+.spill-curve-options[hidden] { display:none; }
+.spill-curve-options fieldset { margin:.35rem 0; padding:.3rem .55rem; min-width:0; border:1px solid var(--results-line); border-radius:6px; }
+.spill-curve-options legend { padding:0 .24rem; font-weight:670; }
+.spill-curve-options [data-role="topic-curves"], .spill-curve-options [data-role="seed-curves"] { display:flex; flex-wrap:wrap; gap:.16rem .68rem; }
+.results-trace .spill-curve-options label { display:inline-flex; align-items:center; gap:.28rem; margin:0; min-height:30px; cursor:pointer; }
+.results-trace .spill-curve-options input { width:auto; margin:0; }
+.spill-curve-key { display:inline-block; flex:none; width:1.1rem; border-top:2px var(--curve-style,solid) var(--curve-color,#344a41); }
 #modulus-results [data-modulus] { cursor:pointer; }
 #modulus-results [aria-pressed=true] { outline:2px solid #50765f; }
 #modulus-checkpoint { width:100%; }
@@ -470,6 +493,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
       <a href="#start">How to read the archive</a>
       <a href="#grokking">Grokking and phase diagrams</a>
       <a href="#modulus-results">Compare clock sizes</a>
+<a href="#clock-overlay">All clocks on one plot</a>
       <a href="#depth-pilot-results">Compare model depth</a>
       <a href="#fourier">Fourier results</a>
       <a href="#transformers">Transformer results</a>
@@ -503,7 +527,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
     </section>
     <section id="modulus-results" class="card results-section">
   <h2>Modular addition across clock sizes</h2>
-  <p><strong>Recorded comparison from 5 to 15.</strong> Across 55 settings at γ = 0.4, 1.25, 2, 4, 5, 0 reached 90% held-out accuracy. 2 reached 25% after an update, all by τ = 0.80. 0 reached 50% after an update. 3 settings met 25% only at initialization. Each run used 40% training and seed 0. The comparison used a common cutoff of τ = 10,000. All of these seed-0 runs finished at 0% held-out accuracy. The measured composite runs stayed below 90% within this window. <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/db8c38f86829c894b9c786d86cdbf989d0f609d9/results/modulus-comparison/REPORT.md">GitHub report and protocol</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/eb7ed83de71d42187d094a3c27c5e81faa52f305/results/small-clock-extension/REPORT.md">Additional richness runs and cutoff comparisons</a></p><p><strong>Larger neighboring clocks.</strong> We paired 23 with 24, 31 with 32, 37 with 38, and 41 with 42 at γ = 1.25 and 4, holding the training fraction at 40%. 0 of 16 settings reached 90% held-out. 0 reached even 25% after an update. The highest reading after an update was 4.7% at p = 41, γ = 4. <a href="../results/#modulus-neighbors">Compare the pairs</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/287082a08c9b07008be4c1c571c54f60bbffcd80/results/modulus-comparison/adjacent-pairs/REPORT.md">GitHub report and raw histories</a></p><p><strong>Neighbors from 59 to 84.</strong> We paired 59 with 60, 61 with 62, 71 with 72, and 83 with 84 at 40% training and both richness settings. 11 of 16 runs reached 90% held-out accuracy by the cutoff. That includes 5 of 8 prime runs and 6 of 8 composite runs. At γ = 1.25, 3 of 8 clocks reached the target. At γ = 4, 8 of 8 clocks reached the target. The composite crossed first in 4 of the 5 settings where both crossed. At γ = 1.25 and the common cutoff, p = 71 was at 85.59% held-out accuracy and p = 72 was at 98.81%. <a href="../results/#modulus-neighbors">Compare the larger pairs</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/957dff6569f699798b37e1d394b8eb9621d44e88/results/modulus-comparison/larger-neighbors/REPORT.md">Larger-clock report and raw histories</a></p><p><strong>Neighbors from 47 to 54.</strong> We paired 47 with 48 and 53 with 54 at 40% training. The numbers reaching 90% held-out within each pair’s shared window were 0 of 4 at γ = 1.25, 0 of 4 at γ = 4, 0 of 4 at γ = 5, 1 of 4 at γ = 10. At γ = 10, p = 53 peaked at 83.92% held-out accuracy in the shared window. In that window, p = 54 crossed 90% at τ = 244.75. <a href="../results/?clock-pairs=mid#modulus-neighbors">Compare 47/48 and 53/54</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/1301ec48b19aad6bba27c5d5f6d64d727137e52a/results/modulus-comparison/midrange-neighbors/REPORT.md">Report and saved histories</a></p><p><strong>How much does the cutoff matter?</strong> At γ = 1.25 and the earlier cutoff of τ = 10,000, modulo 71 was at 85.59% held-out accuracy. It crossed 90% at τ = 13,104.40 and finished at 95.07% by τ = 20,000. Modulo 72 crossed at τ = 5,523.60 and finished at 100%. <a href="../results/#clock-followups">Compare both observation windows</a></p><p><strong>What changes when both clocks are odd?</strong> At γ = 4, modulo 73 and modulo 75 both reached 100% held-out accuracy within their shared window through τ = 728.75. Their first 90% crossings were at τ = 257.37 and τ = 242.87. On the 75-clock, the Fourier pattern for k = 25 repeats every three positions, since 75/gcd(25, 75) = 3. On the 73-clock, each nonzero frequency has period 73. <a href="../results/#clock-followup-73">Compare the odd clocks</a></p>
+  <p><strong>Recorded comparison from 5 to 15.</strong> Across 55 settings at γ = 0.4, 1.25, 2, 4, 5, 0 reached 90% held-out accuracy. 2 reached 25% after an update, all by τ = 0.80. 0 reached 50% after an update. 3 settings met 25% only at initialization. Each run used 40% training and seed 0. The comparison used a common cutoff of τ = 10,000. All of these seed-0 runs finished at 0% held-out accuracy. The measured composite runs stayed below 90% within this window. <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/db8c38f86829c894b9c786d86cdbf989d0f609d9/results/modulus-comparison/REPORT.md">GitHub report and protocol</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/eb7ed83de71d42187d094a3c27c5e81faa52f305/results/small-clock-extension/REPORT.md">Additional richness runs and cutoff comparisons</a></p><p><strong>Larger neighboring clocks.</strong> We paired 23 with 24, 31 with 32, 37 with 38, and 41 with 42 at γ = 1.25 and 4, holding the training fraction at 40%. 0 of 16 settings reached 90% held-out. 0 reached even 25% after an update. The highest reading after an update was 4.7% at p = 41, γ = 4. <a href="../results/#modulus-neighbors">Compare the pairs</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/287082a08c9b07008be4c1c571c54f60bbffcd80/results/modulus-comparison/adjacent-pairs/REPORT.md">GitHub report and raw histories</a></p><p><strong>Neighbors from 59 to 84.</strong> We paired 59 with 60, 61 with 62, 71 with 72, and 83 with 84 at 40% training and both richness settings. 11 of 16 runs reached 90% held-out accuracy by the cutoff. That includes 5 of 8 prime runs and 6 of 8 composite runs. At γ = 1.25, 3 of 8 clocks reached the target. At γ = 4, 8 of 8 clocks reached the target. The composite crossed first in 4 of the 5 settings where both crossed. At γ = 1.25 and the common cutoff, p = 71 was at 85.59% held-out accuracy and p = 72 was at 98.81%. <a href="../results/#modulus-neighbors">Compare the larger pairs</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/957dff6569f699798b37e1d394b8eb9621d44e88/results/modulus-comparison/larger-neighbors/REPORT.md">Larger-clock report and raw histories</a></p><p><strong>Neighbors from 47 to 54.</strong> We paired 47 with 48 and 53 with 54 at 40% training. The numbers reaching 90% held-out within each pair’s shared window were 0 of 4 at γ = 1.25, 0 of 4 at γ = 4, 0 of 4 at γ = 5, 1 of 4 at γ = 10. At γ = 10, p = 53 peaked at 83.92% held-out accuracy in the shared window. In that window, p = 54 crossed 90% at τ = 244.75. <a href="../results/?clock-pairs=mid#modulus-neighbors">Compare 47/48 and 53/54</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/1301ec48b19aad6bba27c5d5f6d64d727137e52a/results/modulus-comparison/midrange-neighbors/REPORT.md">Report and saved histories</a></p><p><strong>How much does the cutoff matter?</strong> At γ = 1.25 and the earlier cutoff of τ = 10,000, modulo 71 was at 85.59% held-out accuracy. It crossed 90% at τ = 13,104.40 and finished at 95.07% by τ = 20,000. Modulo 72 crossed at τ = 5,523.60 and finished at 100%. <a href="../results/#clock-followups">Compare both observation windows</a></p><p><strong>What changes when both clocks are odd?</strong> At γ = 4, modulo 73 and modulo 75 both reached 100% held-out accuracy within their shared window through τ = 728.75. Their first 90% crossings were at τ = 257.37 and τ = 242.87. On the 75-clock, the Fourier pattern for k = 25 repeats every three positions, since 75/gcd(25, 75) = 3. On the 73-clock, each nonzero frequency has period 73. <a href="../results/#clock-followup-73">Compare the odd clocks</a></p><p><a href="../results/#clock-overlay">Compare all measured clock sizes on one plot</a>. Select individual clocks, then compare their peak held-out accuracy and first target crossing.</p>
   <p>These runs use the same two-layer model with 512 hidden neurons, 40% training, and zero weight decay. Changing <i>p</i> changes the number of pairs and the number of answers to choose from. It also changes how many pairs 40% represents. One extra correct answer has a larger effect on accuracy when the held-out set is small.</p>
   <div class="result-highlight-grid"><div><h3>p = 53 · γ = 4</h3><p>Held-out accuracy peaked at 18.5% after training started. Fourier IPR rose 109.8% from the start to the last checkpoint.</p><a href="?modulus-run=53#modulus-results">Inspect this run</a></div><div><h3>p = 59 · γ = 4</h3><p>Held-out accuracy reached 90% at τ ≈ 1,371. Fourier IPR rose 498.9% from the start to the last checkpoint.</p><a href="?modulus-run=59#modulus-results">Inspect this run</a></div></div>
   <div class="results-filters">
@@ -637,6 +661,58 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
     </section>
   </template>
   <p class="small"><a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/f4e21423e8a34a568fe1ba271cfdcabc44c2cb46/results/modulus-comparison/clock-followups/REPORT.md">Follow-up report and saved histories</a> · <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/f4e21423e8a34a568fe1ba271cfdcabc44c2cb46/results/modulus-comparison/clock-followups/figures/comparison.png">Original study figure</a></p>
+</article>
+
+  <article class="results-trace clock-overlay" id="clock-overlay" aria-labelledby="clock-overlay-title">
+  <h3 id="clock-overlay-title">Compare all measured clocks</h3>
+  <p>Overlay the saved held-out curves for any clock size from 5 through 84. Each curve uses 40% training, seed 0, and the same two-layer setup at the selected richness. The controls show the sizes measured at that richness.</p>
+  <div class="results-filters">
+    <label>Richness γ <select id="clock-overlay-richness"></select></label>
+    <label>Held-out target
+      <select id="clock-overlay-target">
+        <option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75">75%</option>
+        <option value="0.9" selected>90%</option><option value="0.95">95%</option><option value="1">100%</option>
+      </select>
+    </label>
+    <label>Observation cutoff
+      <select id="clock-overlay-cutoff">
+        <option value="100">τ = 100</option><option value="1000">τ = 1,000</option>
+        <option value="10000" selected>τ = 10,000</option><option value="20000">τ = 20,000</option>
+      </select>
+    </label>
+  </div>
+  <fieldset class="clock-overlay-picker">
+    <legend>Clock sizes to plot</legend>
+    <div class="clock-overlay-actions">
+      <button type="button" id="clock-overlay-all">Select all</button>
+      <button type="button" id="clock-overlay-clear">Clear all</button>
+      <button type="button" id="clock-overlay-small">Remove sizes 5–15</button>
+    </div>
+    <div class="clock-overlay-clocks" id="clock-overlay-clocks"></div>
+  </fieldset>
+  <p class="results-run-reading" id="clock-overlay-status" role="status"></p>
+  <figure class="clock-overlay-figure">
+    <svg class="plot" role="img" id="clock-overlay-plot"></svg>
+    <figcaption class="small">The dashed horizontal line marks the target. Dots mark first crossings at saved checkpoints, and curves stop at their last available checkpoint within the cutoff. The plot and table use checkpoints after the first update.</figcaption>
+  </figure>
+  <div class="clock-overlay-table-head">
+    <h4>Peak accuracy and time to target</h4>
+    <label>Sort by
+      <select id="clock-overlay-sort">
+        <option value="clock">Clock size</option><option value="crossing">Earliest held-out crossing</option>
+        <option value="peak">Highest peak</option>
+      </select>
+    </label>
+  </div>
+  <div class="results-grid-scroll" tabindex="0" role="region" aria-label="Peak held-out accuracy and threshold times by clock size">
+    <table class="result-table">
+      <thead><tr><th scope="col">Clock size</th><th scope="col">Peak held-out</th><th scope="col">Peak τ</th>
+        <th scope="col">90% training τ</th><th scope="col" id="clock-overlay-crossing">90% held-out τ</th>
+        <th scope="col">Last included τ</th><th scope="col">Outcome</th></tr></thead>
+      <tbody id="clock-overlay-rows"></tbody>
+    </table>
+  </div>
+  <p class="small">To look for grokking, check whether training accuracy was already high before the held-out curve rose. A threshold crossing gives a comparison time. A low cutoff can also capture partial learning.</p>
 </article>
 
   <div class="results-trace">
@@ -792,6 +868,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
     <section id="spillover" class="card results-section">
       <h2>Fine-tuning spillover</h2>
       <p><strong>Start with the richness and distance sweep.</strong> It varies γ and the topic separation <i>r</i>. The fine-tuning controls compare readout-only, mixing, weight decay, and entangled topics. In-context runs add a second question. Does giving aligned examples in the prompt reduce the spread?</p>
+      <p><strong>What does <i>r</i> measure?</strong> It scales the input label that tells the model which synthetic topic it sees. At <i>r</i> = 0, each topic gets an all-zero label. At <i>r</i> = 5, the two-layer input gives topic 1 the label (5, 0, 0, 0) and topic 2 the label (0, 5, 0, 0). Their labels are 5√2 apart for identical content. <a data-tutorial-jump="spillover-topic-distance" href="../contents/#spillover-topic-distance">See the distance calculation</a>.</p>
       <p>Lower leakage in the direction of the flip is the goal when the change should stay on one topic. The frozen-kernel prediction gives a baseline for how far the update would reach with pretrained feature sensitivities held fixed. <a data-tutorial-jump="spillover-frozen-kernel" href="../contents/#spillover-frozen-kernel">See the worked prediction</a> or <a data-tutorial-jump="spillover-chat" href="../contents/#spillover-chat">see the chat-style example</a>.</p>
       <div class="result-highlight-grid">
         <div><h3>Mixing helped</h3><p>Adding 20 aligned examples per untouched topic reduced mean leakage to 0.146 in the matched reruns.</p><button type="button" data-result-example="mix">Inspect a mixing run</button></div>
@@ -844,6 +921,10 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
     <label>Run in this grid cell<select data-role="run-select"></select></label>
     <p class="results-run-reading" data-role="run-note"></p>
     <p class="small" data-role="semi-run-note" data-transformer-only></p>
+    <div class="spill-curve-options" data-role="spill-curve-options" hidden>
+      <fieldset><legend>Topics to show</legend><div data-role="topic-curves"></div></fieldset>
+      <fieldset data-role="seed-controls"><legend>Seeds to show</legend><div data-role="seed-curves"></div></fieldset>
+    </div>
     <label data-role="cursor-label">Saved checkpoint <output data-role="cursor-read"></output>
       <input type="range" data-role="cursor" min="0" max="0" value="0"></label>
     <div class="results-trace-plots">
@@ -1487,10 +1568,12 @@ function installSpilloverAnimation(makePlayer) {
     if(values.length<=limit)return values;
     return Array.from({length:limit},(_,i)=>values[Math.round(i*(values.length-1)/(limit-1))]);
   }
-  function traceChart(svg,rows,columns,cursor,{percent=false,logTime=true,xTitle="Function time τ · log scale"}={}) {
+  function traceChart(svg,rows,columns,cursor,{percent=false,logTime=true,xTitle="Function time τ · log scale",
+    comparison=[],scaleColumns=columns}={}) {
     const transform=logTime?logarithm:t=>t;
-    const xs=rows.map(row=>row[0]), extent=Math.max(1,...xs);
-    const values=rows.flatMap(row=>columns.map(([i])=>row[i])).filter(n=>n!==null);
+    const histories=[rows,...comparison.map(series=>series.rows)];
+    const xs=histories.flatMap(history=>history.map(row=>row[0])), extent=Math.max(1,...xs);
+    const values=histories.flatMap(history=>history.flatMap(row=>scaleColumns.map(([i])=>row[i]))).filter(Number.isFinite);
     const low=percent?0:Math.min(0,...values);
     const high=percent?1:Math.max(.01,...values);
     const ticks=logTime?[0,1,10,100,1000,10000,100000,1000000].filter(t=>t<=extent):thin(distinct(xs,true),5);
@@ -1500,10 +1583,15 @@ function installSpilloverAnimation(makePlayer) {
     let markup=ax.html;
     const chosen=rows[cursor];
     if(chosen)markup+=line(ax.X(transform(chosen[0])),ax.T,ax.X(transform(chosen[0])),ax.B,"#7c867e",1,'stroke-dasharray="3 3"');
-    for(const [column,color,dash=""] of columns){
-      const points=rows.filter(row=>row[column]!==null).map(row=>[ax.X(transform(row[0])),ax.Y(row[column])]);
-      if(points.length>1)markup+=path(points,color,2.2,dash);
-      if(chosen&&chosen[column]!==null)markup+=dot(ax.X(transform(chosen[0])),ax.Y(chosen[column]),3.8,color,'stroke="#fffdfa" stroke-width="1"');
+    for(const series of [...comparison,{rows,columns,chosen}]){
+      for(const [column,color,dash="",title] of series.columns){
+        const points=series.rows.filter(row=>Number.isFinite(row[column])).map(row=>[ax.X(transform(row[0])),ax.Y(row[column])]);
+        let trace=points.length>1?path(points,color,2.2,dash):points.length===1?dot(...points[0],3,color):"";
+        if(Number.isFinite(series.chosen?.[column])){
+          trace+=dot(ax.X(transform(series.chosen[0])),ax.Y(series.chosen[column]),3.8,color,'stroke="#fffdfa" stroke-width="1"');
+        }
+        markup+=title?'<g><title>'+esc(title)+'</title>'+trace+'</g>':trace;
+      }
     }
     svg.innerHTML=markup;
     svg.setAttribute("aria-label",xTitle+" plot"+(chosen?". Selected observation "+compact.format(chosen[0])+".":""));
@@ -1530,6 +1618,8 @@ function installSpilloverAnimation(makePlayer) {
     const target=field("target"), horizon=field("horizon"), condition=field("condition"), measure=field("measure");
     const runSelect=part("run-select"), cursor=part("cursor");
     let subgroup=[], grid=[], levels=[], gammas=[], selected=null, run=null, end=1, exactCutoff=null;
+    const hiddenTopics=new Set();
+    let spillPeers=[], shownSpillRuns=new Set(), spillTraceKey="";
     const preferred=isSpill?"Richness and distance sweep":isTransformer?"Attention-head modular addition":"Wide sweep";
     part("recommended").title="Open "+preferredCollection+" and select "+preferred;
     const available=distinct(data.map(row=>row.collection));
@@ -1626,11 +1716,40 @@ function installSpilloverAnimation(makePlayer) {
       part("batch-legend").innerHTML=richness.map(gamma=>'<span style="color:'+colorFor(gamma)+'">● γ = '+num(gamma)+'</span>').join("")+
         esc(observed.length+" saved curves"+(col===2?" · dashed line marks 90%.":"."));
     }
+    const spillRows=record=>saved.spill[record.path]??(record.before&&record.after?[[0,...record.before],[1,...record.after]]:[]);
+    const topicName=column=>"Topic "+column+(column===1?" · fine-tuned":" · untouched");
+    const seedStyles=[["solid",""],["dashed",'stroke-dasharray="8 4"'],["dotted",'stroke-dasharray="2 4"']];
+    function spillLegend(){
+      const controls=part("spill-curve-options");
+      const rows=run.context?[]:spillRows(run);
+      controls.hidden=!rows.length;
+      if(!rows.length)return;
+      const matching=selected.runs.filter(item=>!item.context&&item.model===run.model&&item.width===run.width&&
+        item.condition===run.condition&&Boolean(saved.spill[item.path])===Boolean(saved.spill[run.path])&&
+        spillRows(item)[0]?.length===rows[0].length);
+      spillPeers=[run,...matching.filter(item=>item.seed!==run.seed&&
+        matching.filter(other=>other.seed===item.seed).length===1)].sort((a,b)=>a.seed-b.seed);
+      const traceKey=[run.path,...spillPeers.map(item=>item.path)].join("|");
+      if(spillTraceKey!==traceKey){
+        shownSpillRuns=new Set([run.path]);
+        spillTraceKey=traceKey;
+      }
+      const checkbox=(attribute,value,text,checked,color,style)=>'<label><input type="checkbox" '+attribute+
+        '="'+esc(value)+'"'+(checked?" checked":"")+'><span class="spill-curve-key" aria-hidden="true" style="--curve-color:'+
+        color+';--curve-style:'+style+'"></span><span>'+esc(text)+'</span></label>';
+      part("topic-curves").innerHTML=Array.from({length:rows[0].length-1},(_,i)=>
+        checkbox("data-topic-column",i+1,topicName(i+1),!hiddenTopics.has(i+1),colors[i%colors.length],"solid")).join("");
+      part("seed-controls").hidden=spillPeers.length<2;
+      part("seed-curves").innerHTML=spillPeers.map((item,i)=>checkbox("data-seed-path",item.path,
+        "Seed "+item.seed+(item===run?" · selected run":""),shownSpillRuns.has(item.path),"#344a41",
+        seedStyles[i%seedStyles.length][0])).join("");
+    }
     function renderTrace(){
       if(!run)return;
       const primary=part("primary"), secondary=part("secondary");
       let values, main, other, type, title, heading, caption, secondCaption, hideSecondary;
       if(isSpill){
+        let comparison=[],scaleColumns;
         if(run.context){
           values=run.context;
           main=[[1,colors[0]],[2,colors[2],'stroke-dasharray="5 4"']];
@@ -1638,18 +1757,30 @@ function installSpilloverAnimation(makePlayer) {
           heading="Prompt length";
           caption="Measured leakage (green) and frozen-kernel prediction (purple dashed).";
         } else {
-          values=saved.spill[run.path]??(run.before&&run.after?[[0,...run.before],[1,...run.after]]:[]);
+          values=spillRows(run);
           title=saved.spill[run.path]?"Fine-tuning updates · log scale":"0 before fine-tuning · 1 after";
           heading=saved.spill[run.path]?"Saved fine-tuning checkpoint":"Evaluation moment";
-          main=Array.from({length:(values[0]?.length??1)-1},(_,i)=>[i+1,colors[i%colors.length]]);
-          caption="Each line is one topic’s behavior score. Topic 1 is in dark green.";
+          scaleColumns=Array.from({length:(values[0]?.length??1)-1},(_,i)=>[i+1,colors[i%colors.length]]);
+          const visibleColumns=scaleColumns.filter(([column])=>!hiddenTopics.has(column));
+          const forSeed=item=>{
+            const i=spillPeers.indexOf(item);
+            const dash=seedStyles[i%seedStyles.length][1];
+            return visibleColumns.map(([column,color])=>[column,color,dash,topicName(column)+" · Seed "+item.seed]);
+          };
+          main=shownSpillRuns.has(run.path)?forSeed(run):[];
+          comparison=spillPeers.filter(item=>item!==run&&shownSpillRuns.has(item.path))
+            .map(item=>({rows:spillRows(item),columns:forSeed(item)}));
+          caption=visibleColumns.length&&shownSpillRuns.size?
+            "Color identifies the topic. Line style identifies the seed. The checkpoint values below are for Seed "+run.seed+".":
+            "Choose a topic and a seed to show its behavior score.";
         }
         const actual=values[Number(cursor.value)];
         put("cursor-read",actual?compact.format(actual[0]):"—");
-        if(actual) caption+=" At this point "+actual.slice(1).map((v,i)=>
-          (run.context?(i===0?"measured ":"kernel "):"topic "+(i+1)+" ")+textValue(v,n=>num(n,3))).join(", ")+".";
+        if(actual&&main.length) caption+=" At this point "+main.map(([column])=>
+          (run.context?(column===1?"measured ":"kernel "):"topic "+column+" ")+textValue(actual[column],n=>num(n,3))).join(", ")+".";
         if(!values.length){primary.innerHTML="";caption="This record provides the saved leakage ratio.";}
-        else traceChart(primary,values,main,Number(cursor.value),{logTime:Boolean(saved.spill[run.path]),xTitle:title});
+        else traceChart(primary,values,main,Number(cursor.value),{logTime:Boolean(saved.spill[run.path]),xTitle:title,
+          comparison,scaleColumns});
         hideSecondary=true;
       } else {
         const early=saved.grok[run.path].filter(row=>row[0]<=windowLimit());
@@ -1690,6 +1821,7 @@ function installSpilloverAnimation(makePlayer) {
       const status=isSpill?"":" This run at the selected cutoff: "+states[peakBy(run,mode,Number(target.value)/100,windowLimit()).state]+".";
       put("run-note",note+status+(run.provenance?" "+run.provenance+".":""));
       if(isTransformer)put("semi-run-note",describeTransformerMilestones(run));
+      if(isSpill)spillLegend();
       if(toEnd){
         cursor.value="0";
         renderTrace();
@@ -1772,6 +1904,15 @@ function installSpilloverAnimation(makePlayer) {
     measure.addEventListener("change",()=>draw());
     runSelect.addEventListener("change",()=>runDetails(runSelect.value));
     cursor.addEventListener("input",renderTrace);
+    if(isSpill)part("spill-curve-options").addEventListener("change",event=>{
+      const {topicColumn,seedPath}=event.target.dataset;
+      if(topicColumn!==undefined){
+        if(event.target.checked)hiddenTopics.delete(Number(topicColumn));
+        else hiddenTopics.add(Number(topicColumn));
+      }else if(event.target.checked)shownSpillRuns.add(seedPath);
+      else shownSpillRuns.delete(seedPath);
+      renderTrace();
+    });
     part("mirror").hidden=isSpill;
     if(!isSpill){
       put("mirror",isFourier?"Open this run in Grokking":"Open this run in Fourier");
@@ -2399,6 +2540,189 @@ function installSpilloverAnimation(makePlayer) {
     factorBest.join(", ") + ".");
   filter(requested || undefined);
   drawFollowups();
+  function installClockOverlay() {
+  const panel = $("clock-overlay");
+  const graph = $("clock-overlay-plot");
+  const clocks = $("clock-overlay-clocks");
+  const gammaControl = $("clock-overlay-richness");
+  const targetControl = $("clock-overlay-target");
+  const cutoffControl = $("clock-overlay-cutoff");
+  const sortControl = $("clock-overlay-sort");
+  const allControl = $("clock-overlay-all");
+  const clearControl = $("clock-overlay-clear");
+  const smallControl = $("clock-overlay-small");
+  const byGamma = new Map();
+  const followups = (archive.clockFollowups?.pairs ?? []).flatMap(pair => pair.runs);
+  for (const run of [...runs, ...followups].filter(run => run.seed === 0)) {
+    if (!byGamma.has(run.gamma)) byGamma.set(run.gamma, new Map());
+    const byClock = byGamma.get(run.gamma);
+    const earlier = byClock.get(run.p);
+    if (!earlier || earlier.history.at(-1)[0] <= run.history.at(-1)[0]) byClock.set(run.p, run);
+  }
+  const sizes = choices([...byGamma.values()].flatMap(group => [...group.keys()]));
+  const selected = new Set(sizes);
+  const isSmall = p => p >= 5 && p <= 15;
+  const styles = new Map(sizes.map((p, index) => [
+    p, {
+      color: "hsl(" + (index * 137.508 % 360).toFixed(2) + " 68% " + [34, 40, 29][index % 3] + "%)",
+      dash: ["", "8 4", "3 3", "10 3 2 3"][index % 4],
+    },
+  ]));
+  const x = time => Math.log10(1 + 10 * time);
+  const formatTime = value => value === null ? "—" : compact.format(value);
+  const formatAccuracy = value => value === null ? "—" : (100 * value).toFixed(2) + "%";
+  const available = () => byGamma.get(Number(gammaControl.value));
+  let displayed = [];
+  let highlighted = null;
+
+  gammaControl.innerHTML = options(choices([...byGamma.keys()]), value => "γ = " + num(value));
+  gammaControl.value = byGamma.has(4) ? "4" : gammaControl.options[0].value;
+
+  function setFocusClock(p) {
+    highlighted = p;
+    for (const trace of graph.querySelectorAll("[data-clock-line],[data-clock-mark]")) {
+      trace.classList.toggle("clock-overlay-muted", p !== null && Number(trace.dataset.clockLine ?? trace.dataset.clockMark) !== p);
+    }
+    if (p !== null) {
+      const trace = graph.querySelector('[data-clock-line="' + p + '"]');
+      if (trace) trace.parentNode.append(trace);
+    }
+  }
+
+  function drawGraph() {
+    const target = Number(targetControl.value);
+    const through = Number(cutoffControl.value);
+    const tickTimes = graph.clientWidth < 430 ? [0, 1, 10, 100, 1000, 10000] :
+      [0, .1, 1, 10, 100, 1000, 10000];
+    const axis = axes(graph, graph.clientWidth < 430 ? 252 : 326, {
+      x0: 0, x1: x(through), y0: 0, y1: 1,
+      xs: tickTimes.filter(time => time <= through).map(time => [x(time), time >= 1000 ? time / 1000 + "k" : String(time)]),
+      ys: [0, .25, .5, .75, 1].map(value => [value, pct(value)]),
+      xLabel: "Function time τ · log scale", marginLeft: 51,
+    });
+    let view = axis.html + line(axis.L, axis.Y(target), axis.R, axis.Y(target), "#4e625a", 1.35, 'stroke-dasharray="5 4"');
+    const marks = [];
+    for (const entry of displayed) {
+      const {p, points, peak, first} = entry;
+      if (!points.length) continue;
+      const {color, dash} = styles.get(p);
+      const xy = row => [axis.X(x(row[0])), axis.Y(row[2])];
+      const tip = "Modulo " + p + " · peak " + formatAccuracy(peak[2]) +
+        (first ? " · first crossing at τ = " + formatTime(first[0]) : " · target not reached in this window");
+      view += '<g data-clock-line="' + p + '"><title>' + esc(tip) + '</title>' +
+        (points.length === 1 ? dot(...xy(points[0]), 3, color) :
+          path(points.map(xy), color, 2, dash ? 'stroke-dasharray="' + dash + '"' : "")) + '</g>';
+      if (first) marks.push({p, xy: xy(first), color, tip});
+    }
+    for (const mark of marks) {
+      view += '<g data-clock-mark="' + mark.p + '"><title>' + esc(mark.tip) + '</title>' +
+        dot(...mark.xy, 3.6, mark.color, 'stroke="#fffdfa" stroke-width="1"') + '</g>';
+    }
+    graph.innerHTML = view;
+    graph.setAttribute("aria-label", "Held-out accuracy by function time for " + displayed.length + " selected clock sizes.");
+    setFocusClock(highlighted);
+  }
+
+  function drawTable() {
+    const order = {
+      clock: (a, b) => a.p - b.p,
+      crossing: (a, b) => (a.first?.[0] ?? Infinity) - (b.first?.[0] ?? Infinity),
+      peak: (a, b) => (b.peak?.[2] ?? -1) - (a.peak?.[2] ?? -1),
+    };
+    const rows = displayed.slice().sort((a, b) => order[sortControl.value](a, b) || a.p - b.p);
+    $("clock-overlay-rows").innerHTML = rows.length ? rows.map(entry => {
+      const {p, run, peak, first, train, end, short} = entry;
+      const {color} = styles.get(p);
+      const state = first ? "Reached target" : !peak ? "No saved checkpoint" :
+        short ? "Log ends before cutoff" : "Below target by cutoff";
+      return '<tr data-clock-row="' + p + '"><th scope="row">' +
+        '<span class="clock-overlay-swatch" aria-hidden="true" style="--clock-color:' + color + '"></span> ' +
+        'p = ' + p + ' <span class="small">· ' + (run.prime ? "prime" : "composite") + '</span></th>' +
+        '<td><span class="clock-overlay-bar" style="--clock-color:' + color + ';--clock-peak:' +
+        (100 * (peak?.[2] ?? 0)) + '%">' + formatAccuracy(peak?.[2] ?? null) + '</span></td>' +
+        [peak?.[0] ?? null, train?.[0] ?? null, first?.[0] ?? null, end?.[0] ?? null]
+          .map(value => '<td>' + formatTime(value) + '</td>').join("") +
+        '<td>' + state + '</td></tr>';
+    }).join("") : '<tr><td colspan="7">Select at least one clock size to compare.</td></tr>';
+  }
+
+  function refresh() {
+    const target = Number(targetControl.value);
+    const through = Number(cutoffControl.value);
+    const entries = [...available().entries()].sort(([a], [b]) => a - b);
+    displayed = entries.filter(([p]) => selected.has(p)).map(([p, run]) => {
+      const points = run.history.filter(row => row[0] > 0 && row[0] <= through + 1e-7);
+      return {
+        p, run, points,
+        peak: points.reduce((best, row) => !best || row[2] > best[2] ? row : best, null),
+        first: points.find(row => row[2] >= target),
+        train: points.find(row => row[1] >= .9),
+        end: points.at(-1),
+        short: run.history.at(-1)[0] < through - 1e-7,
+      };
+    });
+    const small = entries.filter(([p]) => isSmall(p));
+    const smallChosen = small.length > 0 && small.every(([p]) => selected.has(p));
+    for (const checkbox of clocks.querySelectorAll("input")) checkbox.checked = selected.has(Number(checkbox.value));
+    smallControl.disabled = !small.length;
+    smallControl.textContent = smallChosen ? "Remove sizes 5–15" : "Add sizes 5–15";
+    allControl.disabled = displayed.length === entries.length;
+    clearControl.disabled = !displayed.length;
+    const hits = displayed.filter(entry => entry.first).length;
+    const targetLabel = pct(target);
+    set("clock-overlay-crossing", targetLabel + " held-out τ");
+    set("clock-overlay-status", displayed.length + " of " + entries.length + " recorded clocks selected. " +
+      hits + " reached " + targetLabel + " held-out by τ = " + formatTime(through) + ".");
+    drawGraph();
+    drawTable();
+  }
+
+  function populateClocks() {
+    clocks.innerHTML = [...available().keys()].sort((a, b) => a - b).map(p => {
+      const {color} = styles.get(p);
+      return '<label><input type="checkbox" value="' + p + '" aria-label="Modulo ' + p + '">' +
+        '<span class="clock-overlay-swatch" aria-hidden="true" style="--clock-color:' + color + '"></span>' +
+        '<span>p = ' + p + '</span></label>';
+    }).join("");
+    refresh();
+  }
+
+  function updateSelection(group, add) {
+    for (const p of group) {
+      if (add) selected.add(p);
+      else selected.delete(p);
+    }
+    refresh();
+  }
+
+  clocks.addEventListener("change", event => {
+    updateSelection([Number(event.target.value)], event.target.checked);
+  });
+  clocks.addEventListener("focusin", event => {
+    if (event.target.matches(":focus-visible")) setFocusClock(Number(event.target.value));
+  });
+  clocks.addEventListener("focusout", () => setFocusClock(null));
+  allControl.addEventListener("click", () => updateSelection(available().keys(), true));
+  clearControl.addEventListener("click", () => updateSelection(available().keys(), false));
+  smallControl.addEventListener("click", () => {
+    const small = [...available().keys()].filter(isSmall);
+    updateSelection(small, !small.every(p => selected.has(p)));
+  });
+  gammaControl.addEventListener("change", populateClocks);
+  targetControl.addEventListener("change", refresh);
+  cutoffControl.addEventListener("change", refresh);
+  sortControl.addEventListener("change", drawTable);
+  $("clock-overlay-rows").addEventListener("pointerover", event => {
+    const row = event.target.closest("[data-clock-row]");
+    if (row) setFocusClock(Number(row.dataset.clockRow));
+  });
+  $("clock-overlay-rows").addEventListener("pointerleave", () => setFocusClock(null));
+  new ResizeObserver(drawGraph).observe(panel);
+  populateClocks();
+}
+
+installClockOverlay();
+
 })();
 
 </script>
