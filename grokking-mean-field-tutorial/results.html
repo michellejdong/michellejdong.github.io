@@ -419,6 +419,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
 .results-trace figure { margin:.3rem 0; min-width:0; }
 .results-trace figure figcaption { margin:.18rem 0; }
 #modulus-results .results-grid-scroll { margin-top:.55rem; }
+#modulus-results .results-matrix th[scope="row"], #modulus-grid-head th:first-child { position:sticky; left:0; z-index:1; }
 #modulus-results .result-table { min-width:850px; }
 #clock-followups .result-table { min-width:500px; }
 #clock-overlay { scroll-margin-top:calc(var(--results-header-height) + .85rem); }
@@ -534,8 +535,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
     <label>Clock sizes
       <select id="modulus-range">
         <option value="small">Every size from 5 to 15</option>
-        <option value="all">All measured clock sizes through 59</option>
+        <option value="all" selected>All measured clock sizes</option>
         <option value="prime">Prime sizes from 5 to 59</option>
+        <option value="54-to-59">Clock sizes 54–59</option>
       </select>
     </label>
     <label>Richness γ <select id="modulus-richness"></select></label>
@@ -556,7 +558,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
     </label>
   </div>
   <h3>Recorded outcomes by modulus and richness</h3>
-  <p class="small">Training fraction α = 40%. Each cell is a measured setting. Both rows use the same held-out target and observation cutoff.</p>
+  <p class="small">Training fraction α = 40%. Every row uses the same held-out target and observation cutoff. A dash marks a clock, richness, and seed with no saved run.</p>
+  <p class="small" id="modulus-coverage" role="status"></p>
   <p class="small"><label><input type="checkbox" id="modulus-include-start"> Include the initialization checkpoint in threshold counts</label> At τ = 0, paired weights give scores that are equal in exact arithmetic. Ties or numerical rounding can produce correct answers before learning starts.</p>
   <ul class="results-color-key" aria-label="Outcome colors">
     <li><i style="--key-ink:#146247;--key-fill:#e3f0e3"></i>Reached the target</li>
@@ -687,6 +690,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
       <button type="button" id="clock-overlay-all">Select all</button>
       <button type="button" id="clock-overlay-clear">Clear all</button>
       <button type="button" id="clock-overlay-small">Remove sizes 5–15</button>
+      <button type="button" id="clock-overlay-focus">Select 54–59 only</button>
     </div>
     <div class="clock-overlay-clocks" id="clock-overlay-clocks"></div>
   </fieldset>
@@ -715,7 +719,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
   <p class="small">To look for grokking, check whether training accuracy was already high before the held-out curve rose. A threshold crossing gives a comparison time. A low cutoff can also capture partial learning.</p>
 </article>
 
-  <div class="results-trace">
+  <div class="results-trace" id="modulus-run-panel">
     <h3>Inspect one run</h3>
     <label>Clock size <select id="modulus-run"></select></label>
     <p class="results-run-reading" id="modulus-run-read"></p>
@@ -2067,7 +2071,16 @@ function installSpilloverAnimation(makePlayer) {
 "use strict";
 (() => {
   const archive = JSON.parse($("modulus-data").textContent);
-  const {runs, cutoff} = archive;
+  const {cutoff} = archive;
+  const settings = new Map();
+  const extendedRuns = (archive.clockFollowups?.pairs ?? []).flatMap(pair => pair.runs);
+  for (const run of [...archive.runs, ...extendedRuns]) {
+    const key = [run.p, run.gamma, run.seed].join(":");
+    const previous = settings.get(key);
+    if (!previous || previous.history.at(-1)[0] <= run.history.at(-1)[0]) settings.set(key, run);
+  }
+  const runs = [...settings.values()];
+  const params = new URLSearchParams(location.search);
   const source = "https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/";
   const range = $("modulus-range");
   const richness = $("modulus-richness");
@@ -2075,6 +2088,7 @@ function installSpilloverAnimation(makePlayer) {
   const measure = $("modulus-metric");
   const targetControl = $("modulus-target");
   const cutoffControl = $("modulus-cutoff");
+  const focusSizes = [54, 55, 56, 57, 58, 59];
   const includeStart = $("modulus-include-start");
   const chooser = $("modulus-run");
   const cursor = $("modulus-checkpoint");
@@ -2105,6 +2119,7 @@ function installSpilloverAnimation(makePlayer) {
     if (range.value === "small") return run.p >= 5 && run.p <= 15;
     if (range.value === "prime") return run.prime;
     if (range.value === "neighbors") return nearSizes.has(run.p);
+    if (range.value === "54-to-59") return focusSizes.includes(run.p);
     return true;
   }
   let visible = [];
@@ -2144,7 +2159,7 @@ function installSpilloverAnimation(makePlayer) {
     $("modulus-neighbor-cohort-label").hidden = neighborGroups.size <= 1;
     const groupOptions = [...neighborGroups].map(([key, group]) => new Option(group.label, key));
     neighborCohort.replaceChildren(...groupOptions, new Option("All recorded pairs", "all"));
-    const presetGroup = new URLSearchParams(location.search).get("clock-pairs");
+    const presetGroup = params.get("clock-pairs");
     const defaultGroup = neighborGroups.has("larger") ? "larger" : "all";
     neighborCohort.value = neighborGroups.has(presetGroup) || presetGroup === "all" ? presetGroup : defaultGroup;
   }
@@ -2171,7 +2186,7 @@ function installSpilloverAnimation(makePlayer) {
   });
 
   function drawGrid() {
-    const sizes = choices(runs.filter(matchRange).map(run => run.p));
+    const sizes = range.value === "54-to-59" ? focusSizes : choices(runs.filter(matchRange).map(run => run.p));
     const levels = [...richness.options].map(option => Number(option.value));
     const grid = new Map(runs.filter(run => run.seed === Number(seed.value)).map(run => [
       [run.gamma, run.p].join(":"), run,
@@ -2181,7 +2196,8 @@ function installSpilloverAnimation(makePlayer) {
     $("modulus-grid-body").innerHTML = levels.map(gamma =>
       '<tr><th scope="row">γ = ' + num(gamma) + '</th>' + sizes.map(p => {
         const run = grid.get([gamma, p].join(":"));
-        if (!run) return '<td title="No saved run for this seed">—</td>';
+        if (!run) return '<td title="No saved run for p = ' + p + ', γ = ' + gamma + ', seed ' +
+          seed.value + '" aria-label="No saved run">—</td>';
         const seen = measures.get(run);
         const text = seen.peak === null ? "—" : pct(seen.peak);
         const tip = "p = " + p + ", γ = " + num(gamma) + ", " + stateText[seen.state] +
@@ -2215,17 +2231,18 @@ function installSpilloverAnimation(makePlayer) {
     const showingTime = measure.value === "time";
     const fullRange = range.value !== "small";
     const adjacent = range.value === "neighbors";
+    const focused = range.value === "54-to-59";
     const neighborTicks = neighbors.map(pair => pair[prime ? 0 : 1]);
     const spacedTicks = neighborTicks.filter((size, index) => index === 0 || size - neighborTicks[index - 1] >= 4);
-    const ticks = adjacent ? spacedTicks :
+    const ticks = focused ? focusSizes : adjacent ? spacedTicks :
       fullRange ? [5, 15, 25, 35, 45, 59, ...(largestClock > 59 ? [largestClock] : [])] :
       [5, 7, 9, 11, 13, 15];
     const timeTicks = [0, 1, 10, 100, 1000, 10000].filter(time => time <= Math.max(horizon, 1));
     const yTicks = showingTime ? timeTicks.map(time => [timeX(time), fmt(time)]) :
       [0, .25, .5, .75, 1].map(value => [value, pct(value)]);
     const axis = axes(svg, 200, {
-      x0: adjacent ? Math.min(...nearSizes) - 2 : 4,
-      x1: adjacent ? Math.max(...nearSizes) + 2 : fullRange ? largestClock + 1 : 16,
+      x0: focused ? 53 : adjacent ? Math.min(...nearSizes) - 2 : 4,
+      x1: focused ? 60 : adjacent ? Math.max(...nearSizes) + 2 : fullRange ? largestClock + 1 : 16,
       y0: 0, y1: showingTime ? timeX(Math.max(horizon, 1)) : 1,
       xs: ticks.map(value => [value, String(value)]), ys: yTicks,
       xLabel: "Clock size p", marginLeft: 55,
@@ -2337,7 +2354,7 @@ function installSpilloverAnimation(makePlayer) {
     const visiblePrimes = new Set(cohortPairs.map(([prime]) => prime));
     const visiblePanels = neighborPanels.filter(({prime}) => visiblePrimes.has(prime));
     const visibleSizes = new Set(visiblePanels.flatMap(({prime, composite}) => [prime, composite]));
-    const availableRuns = runs.filter(run => visibleSizes.has(run.p) && run.seed === 0);
+    const availableRuns = archive.runs.filter(run => visibleSizes.has(run.p) && run.seed === 0);
     const levels = choices(availableRuns.map(run => run.gamma)).filter(level =>
       availableRuns.filter(run => run.gamma === level).length === visibleSizes.size);
     const previous = Number(neighborRichness.value);
@@ -2497,7 +2514,11 @@ function installSpilloverAnimation(makePlayer) {
 
   function openRun(p, focus = false) {
     selected = visible.find(run => run.p === p) ?? visible[0];
-    if (!selected) return;
+    $("modulus-run-panel").hidden = !selected;
+    if (!selected) {
+      rerender();
+      return;
+    }
     chooser.value = selected.p;
     cursor.max = selected.history.length - 1;
     cursor.value = cursor.max;
@@ -2517,12 +2538,16 @@ function installSpilloverAnimation(makePlayer) {
     const gamma = levels.includes(requested) ? requested : (levels.includes(4) ? 4 : levels[0]);
     richness.value = String(gamma);
     const pool = selection.filter(run => run.gamma === gamma);
-    const seeds = choices(pool.map(run => run.seed));
+    const seeds = choices(pool.length ? pool.map(run => run.seed) : selection.map(run => run.seed));
     const wanted = Number(seed.value);
     const allowed = range.value === "neighbors" ? seeds.filter(value => value === 0) : seeds;
     seed.innerHTML = options(allowed, value => String(value));
     seed.value = allowed.includes(wanted) ? wanted : allowed[0];
     visible = pool.filter(run => run.seed === Number(seed.value)).sort((a, b) => a.p - b.p);
+    const total = range.value === "54-to-59" ? focusSizes.length : new Set(selection.map(run => run.p)).size;
+    const filterNote = range.value === "prime" ? " This filter hides composite sizes. Choose All measured clock sizes to see them." : "";
+    set("modulus-coverage", "Saved runs at γ = " + num(gamma) + " and seed " + seed.value + " cover " +
+      visible.length + " of " + total + " clock sizes in this view." + filterNote);
     chooser.innerHTML = options(visible.map(run => run.p), value => "p = " + value);
     openRun(p);
   }
@@ -2570,8 +2595,12 @@ function installSpilloverAnimation(makePlayer) {
     drawNeighbors();
     drawFollowups();
   }).observe($("modulus-results"));
-  const requested = Number(new URLSearchParams(location.search).get("modulus-run"));
+  const requested = Number(params.get("modulus-run"));
   if (requested > 15) range.value = "all";
+  const requestedRange = params.get("clock-range");
+  if ([...range.options].some(option => option.value === requestedRange)) range.value = requestedRange;
+  const requestedGamma = Number(params.get("clock-gamma"));
+  if (gammas.includes(requestedGamma)) richness.value = String(requestedGamma);
   const factorBest = [10, 12, 15].map(p => {
     const candidates = runs.filter(run => run.p === p && run.seed === 0).map(run => ({
       gamma: run.gamma, peak: Math.max(...run.history.filter(row => row[0] > 0 && row[0] <= cutoff).map(row => row[2])),
@@ -2595,12 +2624,9 @@ function installSpilloverAnimation(makePlayer) {
   const clearControl = $("clock-overlay-clear");
   const smallControl = $("clock-overlay-small");
   const byGamma = new Map();
-  const followups = (archive.clockFollowups?.pairs ?? []).flatMap(pair => pair.runs);
-  for (const run of [...runs, ...followups].filter(run => run.seed === 0)) {
+  for (const run of runs.filter(run => run.seed === 0)) {
     if (!byGamma.has(run.gamma)) byGamma.set(run.gamma, new Map());
-    const byClock = byGamma.get(run.gamma);
-    const earlier = byClock.get(run.p);
-    if (!earlier || earlier.history.at(-1)[0] <= run.history.at(-1)[0]) byClock.set(run.p, run);
+    byGamma.get(run.gamma).set(run.p, run);
   }
   const sizes = choices([...byGamma.values()].flatMap(group => [...group.keys()]));
   const selected = new Set(sizes);
@@ -2619,7 +2645,9 @@ function installSpilloverAnimation(makePlayer) {
   let highlighted = null;
 
   gammaControl.innerHTML = options(choices([...byGamma.keys()]), value => "γ = " + num(value));
-  gammaControl.value = byGamma.has(4) ? "4" : gammaControl.options[0].value;
+  const presetRichness = Number(params.get("clock-gamma"));
+  gammaControl.value = byGamma.has(presetRichness) ? String(presetRichness) :
+    byGamma.has(4) ? "4" : gammaControl.options[0].value;
 
   function setFocusClock(p) {
     highlighted = p;
@@ -2750,6 +2778,10 @@ function installSpilloverAnimation(makePlayer) {
   smallControl.addEventListener("click", () => {
     const small = [...available().keys()].filter(isSmall);
     updateSelection(small, !small.every(p => selected.has(p)));
+  });
+  $("clock-overlay-focus").addEventListener("click", () => {
+    selected.clear();
+    updateSelection(focusSizes, true);
   });
   gammaControl.addEventListener("change", populateClocks);
   targetControl.addEventListener("change", refresh);
