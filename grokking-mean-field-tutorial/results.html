@@ -693,7 +693,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
   <p class="results-run-reading" id="clock-overlay-status" role="status"></p>
   <figure class="clock-overlay-figure">
     <svg class="plot" role="img" id="clock-overlay-plot"></svg>
-    <figcaption class="small">The dashed horizontal line marks the target. Dots mark first crossings at saved checkpoints, and curves stop at their last available checkpoint within the cutoff. The plot and table use checkpoints after the first update.</figcaption>
+    <figcaption class="small">The dashed horizontal line marks the target. Dots mark first crossings at saved checkpoints, and curves stop at their last available checkpoint within the cutoff. The plot and table count checkpoints after initialization.</figcaption>
   </figure>
   <div class="clock-overlay-table-head">
     <h4>Peak accuracy and time to target</h4>
@@ -869,6 +869,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
       <h2>Fine-tuning spillover</h2>
       <p><strong>Start with the richness and distance sweep.</strong> It varies γ and the topic separation <i>r</i>. The fine-tuning controls compare readout-only, mixing, weight decay, and entangled topics. In-context runs add a second question. Does giving aligned examples in the prompt reduce the spread?</p>
       <p><strong>What does <i>r</i> measure?</strong> It scales the input label that tells the model which synthetic topic it sees. At <i>r</i> = 0, each topic gets an all-zero label. At <i>r</i> = 5, the two-layer input gives topic 1 the label (5, 0, 0, 0) and topic 2 the label (0, 5, 0, 0). Their labels are 5√2 apart for identical content. <a data-tutorial-jump="spillover-topic-distance" href="../contents/#spillover-topic-distance">See the distance calculation</a>.</p>
+      <p>In the attention-head runs, the same topic label goes in the first token. The content comes in later tokens, and attention can learn how much weight to give the topic token.</p>
       <p>Lower leakage in the direction of the flip is the goal when the change should stay on one topic. The frozen-kernel prediction gives a baseline for how far the update would reach with pretrained feature sensitivities held fixed. <a data-tutorial-jump="spillover-frozen-kernel" href="../contents/#spillover-frozen-kernel">See the worked prediction</a> or <a data-tutorial-jump="spillover-chat" href="../contents/#spillover-chat">see the chat-style example</a>.</p>
       <div class="result-highlight-grid">
         <div><h3>Mixing helped</h3><p>Adding 20 aligned examples per untouched topic reduced mean leakage to 0.146 in the matched reruns.</p><button type="button" data-result-example="mix">Inspect a mixing run</button></div>

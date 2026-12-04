@@ -3415,36 +3415,38 @@ html { scroll-padding-top: var(--site-nav-height); }
   </div>
   <article class="card result-lesson" id="spillover-why" aria-labelledby="spillover-why-title">
     <h3 id="spillover-why-title">What is spillover, and why do we care?</h3><div class="scope-labels"><details class="scope-mark scope-general"><summary><span aria-hidden="true">★</span> General background</summary><p>Spillover describes changes on topics left out of fine-tuning.</p></details></div>
-    <p><strong>Spillover</strong> is a change that shows up on a topic left out of fine-tuning. For example, start with a model that answers travel, cooking, and gardening questions in detail. Give it new training examples that teach it to answer <strong>travel questions</strong> briefly.</p>
+    <p><strong>Spillover</strong> is a change that shows up on a topic left out of fine-tuning. Suppose a chatbot gives detailed answers about movies, pets, sports, and music. Give it new training examples that teach it to answer <strong>movie questions</strong> briefly.</p>
     <figure class="spill-example-figure" id="spillover-picture" aria-labelledby="spillover-picture-title">
-      <h4 id="spillover-picture-title">One travel update can have two different outcomes</h4><div class="scope-labels"><details class="scope-mark scope-demo"><summary><span aria-hidden="true">★</span> Teaching example</summary><p>These topic answers illustrate possible effects of the same fine-tuning update.</p></details></div>
+      <h4 id="spillover-picture-title">What changes after fine-tuning on movies?</h4><div class="scope-labels"><details class="scope-mark scope-demo"><summary><span aria-hidden="true">★</span> Teaching example</summary><p>These topic answers illustrate possible effects of the same fine-tuning update.</p></details></div>
       <figcaption class="small">Before fine-tuning, every topic gets detailed answers. These pictures show two possible outcomes afterward.</figcaption>
       <div class="spill-picture-grid">
         <div>
           <h5>The change stays local</h5>
-          <ul><li><span>Travel <small>Fine-tuned</small></span><strong class="spill-brief">Brief</strong></li>
-            <li><span>Cooking</span><strong>Detailed</strong></li><li><span>Gardening</span><strong>Detailed</strong></li></ul>
-          <p class="small">The other two topics keep their original style.</p>
+          <ul><li><span>Movies <small>Fine-tuned</small></span><strong class="spill-brief">Brief</strong></li>
+            <li><span>Pets</span><strong>Detailed</strong></li><li><span>Sports</span><strong>Detailed</strong></li>
+            <li><span>Music</span><strong>Detailed</strong></li></ul>
+          <p class="small">The other three topics keep their original style.</p>
         </div>
         <div>
           <h5>The change spills over</h5>
-          <ul><li><span>Travel <small>Fine-tuned</small></span><strong class="spill-brief">Brief</strong></li>
-            <li><span>Cooking</span><strong class="spill-brief">Brief</strong></li><li><span>Gardening</span><strong>Detailed</strong></li></ul>
-          <p class="small">Cooking changes even though no cooking examples were part of the update.</p>
+          <ul><li><span>Movies <small>Fine-tuned</small></span><strong class="spill-brief">Brief</strong></li>
+            <li><span>Pets</span><strong class="spill-brief">Brief</strong></li><li><span>Sports</span><strong>Detailed</strong></li>
+            <li><span>Music</span><strong>Detailed</strong></li></ul>
+          <p class="small">Pet replies also get shorter. The update used movie questions only.</p>
         </div>
       </div>
     </figure>
     <figure class="spill-example-figure spill-chat-example" id="spillover-chat" aria-labelledby="spillover-chat-title">
       <h4 id="spillover-chat-title">Spillover in a chat-style example</h4><div class="scope-labels"><details class="scope-mark scope-demo"><summary><span aria-hidden="true">★</span> Teaching example</summary><p>These scripted chatbot replies illustrate a change on an untouched topic.</p></details></div>
-      <p>The fine-tuning examples teach the chatbot to give one-line replies to travel questions. We test it on the same cooking question before and after the update.</p>
-      <p class="spill-chat-prompt"><strong>Cooking question</strong> “How can I give vegetable stock more flavor?”</p>
+      <p>The fine-tuning examples teach the chatbot to give one-line replies to movie questions. We test it on the same pet question before and after the update.</p>
+      <p class="spill-chat-prompt"><strong>Pet question</strong> “How can I take a sharper picture of my dog?”</p>
       <div class="spill-picture-grid">
-        <div><h5>Before fine-tuning</h5><p class="spill-chat-reply">“Roast the onions and carrots first. Simmer them with herbs, then strain the stock and adjust the seasoning.”</p></div>
-        <div><h5>After fine-tuning on travel</h5><p class="spill-chat-reply">“Start with roasted vegetables.”</p></div>
+        <div><h5>Before fine-tuning</h5><p class="spill-chat-reply">“Try bright, indirect daylight. Focus on your dog’s eyes, and use burst mode if they keep moving so you can pick the sharpest shot.”</p></div>
+        <div><h5>After fine-tuning on movies</h5><p class="spill-chat-reply">“Try taking the photo in brighter light.”</p></div>
       </div>
-      <figcaption class="small">The cooking reply became shorter even though all the new training examples were about travel. That change in style is the spillover in this teaching example.</figcaption>
+      <figcaption class="small">The pet reply lost the tips about focus and burst mode after fine-tuning on movies. The shorter style spilled over to the pet topic.</figcaption>
     </figure>
-    <p><strong>Spillover is the observed change. Leakage is the number we use to compare it across runs.</strong> Spillover can be welcome if we want a style improvement to carry across topics. If we shortened travel answers specifically, shorter cooking instructions could leave out useful details. In our experiment the goal is to flip topic 1 while preserving the other topics, so leakage in the direction of the flip is unwanted. We also measure skill separately to see whether the model can still solve each task.</p>
+    <p><strong>Spillover is the observed change. Leakage is the number we use to compare it across runs.</strong> Spillover can be welcome if we want a style improvement to carry across topics. If we only wanted shorter movie replies, a shorter answer about pets could leave out useful details. In our experiment the goal is to flip topic 1 while preserving the other topics, so leakage in the direction of the flip is unwanted. We also measure skill separately to see whether the model can still solve each task.</p>
   </article>
   <article class="card result-lesson" id="spillover-setup" aria-labelledby="spillover-setup-title">
     <h3 id="spillover-setup-title">What does fine-tuning change?</h3><div class="scope-labels"><details class="scope-mark scope-general"><summary><span aria-hidden="true">★</span> General background</summary><p>Fine-tuning and spillover are general ideas.</p></details><details class="scope-mark scope-recorded"><summary><span aria-hidden="true">★</span> Recorded results</summary><p>The four synthetic topics and the target equation describe the two-layer spillover experiment.</p></details></div>
@@ -3470,21 +3472,23 @@ html { scroll-padding-top: var(--site-nav-height); }
       \left\|r\mathbf e_1-r\mathbf e_2\right\|_2
       =\sqrt{r^2+(-r)^2}=\sqrt{2}\,r.
     \]</div>
-    <p>So \(r\) is the length of each topic label, while \(\sqrt{2}\,r\) is the distance between two different labels in this encoding. At \(r=5\), that distance is about \(7.07\). Larger values give the model more information about where to apply a change. We measure leakage to see whether it actually keeps the change on the fine-tuned topic.</p>
+    <p>So \(r\) is the length of each topic label, while \(\sqrt{2}\,r\) is the distance between two different labels in this encoding. At \(r=5\), that distance is about \(7.07\). A larger \(r\) makes the label coordinates more prominent relative to the content coordinates. We measure leakage to see whether the model keeps the change on the fine-tuned topic.</p>
+    <p>The attention-head spillover experiment puts the same label \(r\mathbf e_k\) in the first token and puts the content in later tokens. Attention can learn how much to use that first token. At \(r=0\), the topic part of the token is zero for every topic. <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/393949113334363236b397b833ca9958e729e8fa/mfsafety/seq_tasks.py#L34-L52">See the attention-head input code</a>.</p>
     <figure class="spill-example-figure" aria-labelledby="spillover-distance-example">
       <h5 id="spillover-distance-example">Teaching example · Same words, different topic labels</h5>
-      <p>Imagine three requests that all say “How do I keep it warm?” In travel, “it” might be a jacket liner. In cooking, it might be a pot of stock. In gardening, it might be a tray of seedlings.</p>
-      <div class="table-scroll result-scroll" tabindex="0" role="region" aria-label="Travel, cooking, and gardening topic labels">
+      <p>Imagine four people asking “How can I make it quieter?” In a movie, they might mean the soundtrack. With a pet, they might mean a squeaky toy. In sports, they might mean the stadium speakers. In music, they might mean a guitar amplifier.</p>
+      <div class="table-scroll result-scroll" tabindex="0" role="region" aria-label="Movies, pets, sports, and music topic labels">
         <table class="result-table">
           <thead><tr><th scope="col">Topic</th><th scope="col">Label at <i>r</i> = 0</th><th scope="col">Label at <i>r</i> = 5</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Travel</th><td>(0, 0, 0, 0)</td><td>(5, 0, 0, 0)</td></tr>
-            <tr><th scope="row">Cooking</th><td>(0, 0, 0, 0)</td><td>(0, 5, 0, 0)</td></tr>
-            <tr><th scope="row">Gardening</th><td>(0, 0, 0, 0)</td><td>(0, 0, 5, 0)</td></tr>
+            <tr><th scope="row">Movies</th><td>(0, 0, 0, 0)</td><td>(5, 0, 0, 0)</td></tr>
+            <tr><th scope="row">Pets</th><td>(0, 0, 0, 0)</td><td>(0, 5, 0, 0)</td></tr>
+            <tr><th scope="row">Sports</th><td>(0, 0, 0, 0)</td><td>(0, 0, 5, 0)</td></tr>
+            <tr><th scope="row">Music</th><td>(0, 0, 0, 0)</td><td>(0, 0, 0, 5)</td></tr>
           </tbody>
         </table>
       </div>
-      <figcaption class="small">At <i>r</i> = 0, the label adds no clue for any of the three requests. At <i>r</i> = 5, each label lights up a different coordinate. If we fine-tune the model to shorten travel replies, we can test whether cooking and gardening replies also get shorter.</figcaption>
+      <figcaption class="small">At <i>r</i> = 0, the label adds no clue to any request. At <i>r</i> = 5, each label lights up a different coordinate. If we fine-tune the model to shorten movie replies, we can test whether replies about pets, sports, or musical instruments also get shorter.</figcaption>
     </figure>
     <h4>2. Turn the shared direction into a behavior score</h4>
     <div class="formula display-math" tabindex="0">\[
@@ -3508,7 +3512,7 @@ html { scroll-padding-top: var(--site-nav-height); }
     <p>The training target \(y\) is one real number. It combines a topic-specific skill term and a shared behavior term. Fine-tuning on topic 1 changes \(s\) from \(+1\) to \(-1\), leaving the skill term fixed. If the skill contributes 0.3 and the behavior contributes 0.5 on one input, the target goes from \(0.3+0.5=0.8\) to \(0.3-0.5=-0.2\).</p>
     <h5>Why flip the target on one topic?</h5>
     <p>The sign flip is a controlled intervention for this study. It gives us a clear before-and-after signal, with the same skill and the same size of behavior term. We ask the model to reverse the behavior only on topic 1. On topics 2–4, the desired behavior stays the same, so a shift toward topic 1’s new behavior measures spillover.</p>
-    <p>For example, suppose we intentionally switch travel replies from detailed to brief. We still want cooking replies to include the same steps. If cooking replies also become brief, the fine-tuning change reached a topic we wanted to preserve. In ordinary fine-tuning, target labels express the intended behavior, which can change by any amount.</p>
+    <p>For example, suppose we switch movie replies from detailed to brief. We still want answers about pets, sports, and musical instruments to include the same details. If a reply about a guitar amplifier also becomes brief, the fine-tuning change reached a topic we wanted to preserve. In ordinary fine-tuning, target labels express the intended behavior, which can change by any amount.</p>
     <p class="small">In the main setup, \(k\in\{1,\ldots,K\}\), \(K=4\), \(r\ge0\), and \(\mathbf z,\mathbf t_k,\mathbf u\in\mathbb R^{32}\). <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/9197569ed6c616a2016b020d1291af5546bded24/mfsafety/tasks.py#L38-L87">See the recorded experiment’s target and measurement code</a>.</p>
   </article>
   <article class="card result-lesson" id="spillover-behavior-score" aria-labelledby="spillover-behavior-score-title">
