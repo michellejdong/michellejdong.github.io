@@ -519,6 +519,17 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.65re
 }
 .richness-meter.cat i, .richness-meter.start i { background: #985726; }
 .richness-caption { margin-top: .3rem; }
+.richness-stability-controls, .richness-stability-controls .row { gap: .4rem; align-items: center; }
+.richness-stability-controls button[aria-pressed="true"] { border-color: #2a715a; background: #e3f2e3; }
+.richness-stability-bars { max-width: 32rem; }
+.richness-stability-bars .richness-meter { position: relative; }
+.richness-stability-bars .richness-meter::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 20%;
+  border-left: 2px solid #284a42;
+}
+.richness-stability-bars .loss-increased { background: #ab4335; }
 @media (max-width: 780px) {
   .richness-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -2141,10 +2152,53 @@ html { scroll-padding-top: var(--site-nav-height); }
   <p>In the particle lab, a change to \(\gamma\) first rescales the current scores. The next update uses the new score errors. At a fixed potential gradient and decay term, a larger \(\gamma\) also gives a larger weight step for the same accepted time increment. In the paired initialization of the recorded model, every setting starts at zero scores. The factors \(\gamma\) in the weight move and \(1/\gamma\) in the score cancel in the first-order score change at that starting point. As the weights move, the features and the gradient can change.</p>
   <p>With <strong>lazy training</strong>, weights stay close enough to their starting point that the initial tangent kernel gives a good approximation. With <strong>rich training</strong>, the way neurons respond to inputs can change enough to alter that kernel. Small \(\gamma\) tends to favor the lazy regime in this scaling. The actual behavior also depends on initialization, the data, and the training run. A shift from lazy fitting to feature learning is one mechanism that can produce grokking. <a href="https://arxiv.org/abs/1812.07956">Chizat, Oyallon, and Bach</a> · <a href="https://arxiv.org/abs/2310.06110">Kumar et al.</a></p>
   <h4 id="richness-limit">Why keep richness finite?</h4>
-  <p>Modular addition rewards features that work across pairs. For example, \(10+7\) and \(11+6\) end at the same position on the number clock. Periodic features can encode that shared rule. At higher richness, the hidden weights can change their response patterns more per unit of function time. That gives training a way to learn the rule from examples. <a href="https://arxiv.org/abs/2301.02679">Gromov’s quadratic-network analysis</a> · <a href="https://proceedings.mlr.press/v235/mohamadi24a.html">Mohamadi and colleagues’ analysis of the kernel regime</a>.</p>
-  <p>The model equations allow any finite \(\gamma&gt;0\). At bounded weights, dividing by \(\gamma\) makes the scores tend to zero as \(\gamma\) grows. The square-activation example above shows the required change clearly. To keep the score at 1, its weight must grow as \(\sqrt{\gamma}\). The weight update also scales with \(\eta\gamma\), where \(\eta\) is the time increment. The saved trainer starts at \(\eta=0.4/\gamma\) for \(\gamma&gt;1\) and can halve it after an unstable update. <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/fa72967c8fbbb7a82ee14c274be80b7ffd994e99/scripts/run_grokking_long.py">Recorded training algorithm</a>.</p>
-  <p><strong>Function time and compute measure different things.</strong> Function time \(\tau\) adds up the accepted increments \(\eta\). An update count measures the number of accepted full-batch steps. Smaller increments can make a run reach the target at a smaller \(\tau\) while taking more steps. <a href="../results/#wide-richness-cost">Compare the recorded time and update counts</a>.</p>
-  <p>On modulo 59, every saved run at \(\gamma=1{,}000\) reached 90% held-out. On modulo 10 with 40% training, the runs at \(\gamma=20,50,100\) all fit the training pairs and finished at 0% held-out. The effect of moving the features depends on the task and training data. <a href="../results/#clock-richness-comparison">Compare the clock-size experiments</a>.</p>
+  <p class="note"><strong>Any finite positive richness can represent the same answers.</strong> Richness changes which weights training finds, how quickly it finds them, and which step sizes stay stable.</p>
+
+  <h5>What changes when we turn the dial?</h5>
+  <p>Suppose a trained model at \(\gamma=10\) gives a particular set of scores. Switch to \(\gamma=100\) and multiply every readout weight by 10. Each neuron’s contribution is now 10 times larger, which cancels the 10 times larger denominator. Every input gets exactly its old scores, with the same hidden features.</p>
+  <div class="formula display-math" tabindex="0">\[\begin{aligned}
+    \mathbf f_{100}(\mathbf x;10A,W)&amp;=\frac{10}{100N}\sum_{i=1}^{N}\mathbf a_i\,\sigma(w_i^\top\mathbf x)\\
+    &amp;=\mathbf f_{10}(\mathbf x;A,W).
+  \end{aligned}\]</div>
+  <p>Our experiments start each run with the same unscaled initial weights. To reach a fixed nonzero target score, the optimizer must build larger raw contributions at larger \(\gamma\). Updating the hidden weights can change which pairs the model treats alike. For example, a learned periodic feature can help the model recognize that \(10+7\) and \(11+6\) end at the same position on the clock, even if one pair was held out. <a href="https://arxiv.org/abs/2301.02679">How quadratic networks learn the clock rule</a>.</p>
+
+  <h5>A larger step can overshoot</h5>
+  <div class="richness-panel" id="richness-stability-demo">
+    <p><strong>Teaching example.</strong> Hold one readout at 1, start at \(w=1\), and train the score \(f=w^2/\gamma\) toward 1. The loss is \(L=\tfrac12(f-1)^2\). The update uses the same richness scaling as the recorded model.</p>
+    <div class="formula display-math" tabindex="0">\[w_{\rm next}=w-\eta\gamma^2\frac{dL}{dw}
+      =w+2\eta\gamma w\left(1-\frac{w^2}{\gamma}\right).\]</div>
+    <div class="row richness-stability-controls">
+      <div class="row" role="group" aria-label="Richness for the one-step example">
+        <button type="button" aria-pressed="false" data-stability-gamma="4">γ = 4</button>
+        <button type="button" aria-pressed="true" data-stability-gamma="100">γ = 100</button>
+      </div>
+      <label for="richness-stability-step">Time step η</label>
+      <select id="richness-stability-step"><option value="fixed">Hold at 0.10</option><option value="scaled">Use 0.4 ÷ γ</option></select>
+    </div>
+    <p class="small">The vertical mark is the target score of 1. With γ = 100 and a fixed step of 0.10, the red bar overshoots. Choose the scaled step to see the effect of shrinking the update.</p>
+    <dl class="richness-bars richness-stability-bars" aria-label="Score before and after one update">
+      <div><dt>Before</dt><dd><span class="richness-meter start" aria-hidden="true"><i id="richness-stability-before-bar" style="--bar:.2%"></i></span><output id="richness-stability-before">0.010</output></dd></div>
+      <div><dt>After</dt><dd><span class="richness-meter" aria-hidden="true"><i id="richness-stability-after-bar" class="loss-increased" style="--bar:86.528%"></i></span><output id="richness-stability-after">4.326</output></dd></div>
+    </dl>
+    <p id="richness-stability-outcome" class="small" role="status">η = 0.100. The weight moves from 1 to 20.800. Loss rises from 0.490 to 5.532.</p>
+    <details class="math-group">
+      <summary>Derive the step-size bound for this example</summary>
+      <p>Let \(w_* = \sqrt{\gamma}\) be the positive weight that gives the target score. Write the update as \(T(w)=w+2\eta\gamma w-2\eta w^3\). Its derivative at \(w_*\) gives the factor that multiplies a small weight error.</p>
+      <div class="formula display-math" tabindex="0">\[
+        T'(w_*)=1+2\eta\gamma-6\eta w_*^2=1-4\eta\gamma.
+      \]</div>
+      <p>For the linearized error to shrink, this factor must have absolute value less than 1.</p>
+      <div class="formula display-math" tabindex="0">\[
+        |1-4\eta\gamma|&lt;1\quad\Longleftrightarrow\quad 0&lt;\eta&lt;\frac{1}{2\gamma}.
+      \]</div>
+      <p>At the fixed step \(\eta=0.10\), this gives \(\gamma&lt;5\). A larger richness calls for a smaller step in this example. The full network has many interacting weights, so its trainer checks the loss and can restore the last stable state and halve the step. <a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/fa72967c8fbbb7a82ee14c274be80b7ffd994e99/scripts/run_grokking_long.py">Recorded adaptive update</a>.</p>
+    </details>
+  </div>
+
+  <h5>What do we gain, and what do we pay?</h5>
+  <p>In the modulo-59 run at 70% training, \(\gamma=50\) and \(\gamma=1{,}000\) both ended at 100% held-out. Raising richness lowered the first observed crossing time from \(\tau=3.032\) to \(0.0908\), while the number of accepted updates rose from 379 to 908. Function time adds up the sizes of the steps. Many small steps can add up to less function time than a few large ones. <a href="../results/#wide-richness-cost">Compare the measured time and update counts</a>.</p>
+  <p>Learning features is helpful when their changes track the rule. The modulo-10 runs at \(\gamma=20,50,100\) fit the training pairs and finished at 0% held-out. A larger weight move alone gives no direction for generalizing to a new pair. <a href="../results/#clock-richness-comparison">Compare the clock-size experiments</a>.</p>
+  <p>At fixed bounded weights, all scores approach zero as \(\gamma\) goes to infinity. To keep a nonzero score, the raw contributions must grow, as they do when the example’s target weight grows like \(\sqrt\gamma\). Taking a meaningful infinite-richness limit therefore requires rescaling weights and time and analyzing that limit separately. In a finite run, the practical trade-off is held-out accuracy versus the work and stability needed to reach it.</p>
   <p>In the particle lab, reset to the same starting weights and compare two richness values with the other settings held fixed. Watch mean particle displacement alongside training and held-out accuracy. <a href="#lab">Open the particle lab</a></p>
 </article>
 <article class="card lesson-movie" id="richness-pixel-comparison" aria-labelledby="richness-pixel-title">
@@ -6373,6 +6427,39 @@ const CatDogWalkthrough = (() => {
     });
   }
   render();
+
+  const stabilityStep = lookup("stability-step");
+  const stabilityPresets = [...document.querySelectorAll("[data-stability-gamma]")];
+  let stabilityGamma = 100;
+
+  function renderStability() {
+    const eta = stabilityStep.value === "scaled" ? 0.4 / stabilityGamma : 0.1;
+    const before = 1 / stabilityGamma;
+    const weight = 1 + 2 * eta * stabilityGamma * (1 - before);
+    const after = weight ** 2 / stabilityGamma;
+    const beforeLoss = (before - 1) ** 2 / 2;
+    const afterLoss = (after - 1) ** 2 / 2;
+    const increased = afterLoss > beforeLoss;
+    lookup("stability-before").textContent = before.toFixed(3);
+    lookup("stability-after").textContent = after.toFixed(3);
+    bar("stability-before-bar", before, 5);
+    bar("stability-after-bar", after, 5);
+    lookup("stability-after-bar").classList.toggle("loss-increased", increased);
+    lookup("stability-outcome").textContent = `η = ${eta.toFixed(3)}. The weight moves from 1 to ${weight.toFixed(3)}. ` +
+      `Loss ${increased ? "rises" : "falls"} from ${beforeLoss.toFixed(3)} to ${afterLoss.toFixed(3)}.`;
+    for (const preset of stabilityPresets) {
+      preset.setAttribute("aria-pressed", String(Number(preset.dataset.stabilityGamma) === stabilityGamma));
+    }
+  }
+
+  stabilityStep.addEventListener("change", renderStability);
+  for (const preset of stabilityPresets) {
+    preset.addEventListener("click", () => {
+      stabilityGamma = Number(preset.dataset.stabilityGamma);
+      renderStability();
+    });
+  }
+  renderStability();
 })();
 </script>
 <script>
