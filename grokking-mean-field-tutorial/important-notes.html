@@ -34,6 +34,31 @@ a { color:#13604d; text-underline-offset:.17em; }
   padding:1.3rem clamp(.6rem,3vw,2.25rem) 3rem;
 }
 .notes-main { min-width:0; }
+.measure-layout { display:grid; grid-template-columns:minmax(152px, .38fr) minmax(0, 1fr); gap:clamp(.8rem,2vw,1.4rem); align-items:start; margin-top:1rem; }
+.measure-menu { display:grid; gap:.8rem; }
+.notes-main .measure-menu h3 { font:700 .76rem/1.25 system-ui,sans-serif; color:#456154; letter-spacing:.035em; margin:.1rem 0 .3rem; }
+.measure-menu a { display:block; padding:.27rem .52rem; border-radius:5px; text-decoration:none; font-size:.91rem; line-height:1.28; }
+.measure-menu a:hover,.measure-menu a:focus-visible { text-decoration:underline; }
+.measure-menu a[aria-current] { background:#1e5847; color:white; font-weight:650; }
+.measure-card { border:1px solid #cbd8cd; border-radius:9px; background:#fff; padding:clamp(.85rem,2vw,1.35rem); margin-bottom:.8rem; scroll-margin-top:calc(var(--notes-header-height,3.25rem) + 1rem); }
+.notes-main .measure-card h3 { margin:0 0 .5rem; font:700 clamp(1.35rem,3.1vw,1.8rem)/1.16 Georgia,serif; }
+.measure-card h4 { font-size:1rem; margin:.8rem 0 .25rem; }
+.measure-card h4 + p { margin-top:0; }
+.measure-ends { display:grid; grid-template-columns:1fr 1fr; gap:.85rem; }
+.measure-ends div { border-top:3px solid #b2c8cd; padding-top:.45rem; }
+.measure-ends div + div { border-color:#8e9fb8; }
+.measure-ends dt { font-weight:720; }.measure-ends dd { margin:.2rem 0 0; }
+.measure-goal { padding:.65rem .8rem; background:#eaf3e9; border-left:3px solid #55826b; }
+.measure-goal h4,.measure-goal p:last-child { margin:0; }
+.measure-mobile { display:none; font-weight:680; }
+.measure-mobile select { display:block; width:100%; margin-top:.22rem; padding:.55rem; border-radius:6px; border:1px solid #aac0ae; background:white; color:#1e4438; font:inherit; }
+@media(max-width:680px) {
+  .measure-layout { display:block; }
+  .measure-ready .measure-menu { display:none; }
+  .measure-ready .measure-mobile { display:block; }
+  .measure-ends { gap:.65rem; }
+}
+@media(max-width:410px) { .measure-ends { grid-template-columns:1fr; } }
 .notes-sidebar { position:sticky; top:calc(var(--notes-header-height,var(--site-nav-height)) + .9rem); }
 .notes-contents { display:grid; gap:.22rem; border:1px solid #ced9ce; border-radius:9px; background:#fafbf4; padding:.68rem; }
 .notes-contents b { padding:.24rem .34rem; }
@@ -93,18 +118,149 @@ a { color:#13604d; text-underline-offset:.17em; }
 </style>
 </head>
 <body id="top">
-<header class="results-header"><nav aria-label="Pages"><a href="../outline/">Outline</a><a href="../contents/" data-tutorial-jump="">Content</a><a href="../results/">Results</a><a href="#top" aria-current="page">Important Notes</a><a href="../future-directions/">Future Directions</a></nav><a class="results-top-link" href="#top">↑ Back to top</a></header>
+<header class="results-header"><nav aria-label="Pages"><a href="../outline/">Outline</a><a href="../contents/" data-tutorial-jump="">Content</a><a href="../results/">Results</a><a href="#top" aria-current="page">Important Notes</a><a href="../future-directions/">Future Directions</a><a href="../slides/">Slides</a></nav><a class="results-top-link" href="#top">↑ Back to top</a></header>
 <div class="notes-layout">
 <aside class="notes-sidebar" aria-label="Important Notes contents">
   <nav class="notes-contents" aria-label="In these notes">
     <b>Contents</b>
-    <a href="#time-and-updates" aria-current="location">Function time and updates</a>
+    <a href="#bigger-or-smaller" aria-current="location">What does bigger or smaller mean?</a>
+    <a href="#time-and-updates">Function time and updates</a>
     <a href="#adaptive-step-size">Adaptive step size</a>
     <a href="#clock-size-and-time">Clock size and time to target</a>
   </nav>
 </aside>
 <main class="notes-main">
   <h1>Important Notes</h1>
+  <section class="notes-card" id="bigger-or-smaller" aria-labelledby="measure-guide-title">
+        <h2 id="measure-guide-title">What does bigger or smaller mean?</h2>
+        <p>We want higher held-out accuracy at the same budget, or fewer updates and less function time to reach the same accuracy. Other quantities answer different questions. Pick one to see how to read it.</p>
+        <label class="measure-mobile" hidden>Choose a quantity<select id="measure-select"><optgroup label="Experiment settings"><option value="measure-richness">Richness γ</option><option value="measure-fraction">Training fraction α</option><option value="measure-clock">Clock size p</option><option value="measure-separation">Topic separation r</option><option value="measure-decay">Weight decay λ</option></optgroup><optgroup label="Accuracy, time, and effort"><option value="measure-held-out">Held-out accuracy</option><option value="measure-training">Training accuracy</option><option value="measure-cutoff">Observation cutoff τ</option><option value="measure-time-to-target">Time to target τ₉₀</option><option value="measure-updates">Accepted updates</option><option value="measure-step">Step size η</option><option value="measure-loss">Loss</option></optgroup><optgroup label="Feature learning and spillover"><option value="measure-ipr">Fourier IPR</option><option value="measure-disposition">Disposition score mₖ</option><option value="measure-leakage">Leakage</option><option value="measure-kernel">Tangent kernel K</option><option value="measure-agreement">Measured ÷ predicted</option><option value="measure-margin">Qwen truthfulness margin</option></optgroup></select></label><div class="measure-layout"><nav class="measure-menu" aria-label="Choose a quantity"><div><h3>Experiment settings</h3><a href="#measure-richness">Richness γ</a><a href="#measure-fraction">Training fraction α</a><a href="#measure-clock">Clock size p</a><a href="#measure-separation">Topic separation r</a><a href="#measure-decay">Weight decay λ</a></div><div><h3>Accuracy, time, and effort</h3><a href="#measure-held-out">Held-out accuracy</a><a href="#measure-training">Training accuracy</a><a href="#measure-cutoff">Observation cutoff τ</a><a href="#measure-time-to-target">Time to target τ₉₀</a><a href="#measure-updates">Accepted updates</a><a href="#measure-step">Step size η</a><a href="#measure-loss">Loss</a></div><div><h3>Feature learning and spillover</h3><a href="#measure-ipr">Fourier IPR</a><a href="#measure-disposition">Disposition score mₖ</a><a href="#measure-leakage">Leakage</a><a href="#measure-kernel">Tangent kernel K</a><a href="#measure-agreement">Measured ÷ predicted</a><a href="#measure-margin">Qwen truthfulness margin</a></div></nav><div class="measure-cards"><article class="measure-card" id="measure-richness" aria-labelledby="measure-richness-title">
+                <h3 id="measure-richness-title">Richness γ</h3>
+                <p>Sets how readily a hidden neuron can change the feature it detects while the network learns. We choose γ before training.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>At small γ, hidden features tend to stay close to their starting values over a matched function-time window.</dd></div><div><dt>Larger</dt><dd>A larger γ allows more feature learning. The trainer may need much smaller stable steps.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Choose γ for the accuracy and compute budget you care about.</p></div>
+                <h4>Example</h4><p>At 50% training on modulo 59, γ = 100 reached 90% held-out accuracy in 426 accepted updates. At γ = 10¹⁰ the same milestone took 13,082 updates, even though it came earlier in function time.</p>
+                <a href="../results/#extreme-richness-pilot">Compare the matched richness runs</a>
+                </article><article class="measure-card" id="measure-fraction" aria-labelledby="measure-fraction-title">
+                <h3 id="measure-fraction-title">Training fraction α</h3>
+                <p>The share of the possible input pairs the model sees during training. Held-out pairs are reserved for evaluation.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Fewer examples of each sum are available to learn from.</dd></div><div><dt>Larger</dt><dd>More examples of each sum are available. Fewer pairs remain for evaluation on that split.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Hold α fixed when comparing two methods. Vary it when asking how much data the model needs.</p></div>
+                <h4>Example</h4><p>A 59-position clock has 3,481 ordered pairs. Moving from 50% to 70% training supplies roughly 696 additional pairs.</p>
+                <a href="../results/#grokking">Explore the training-fraction grid</a>
+                </article><article class="measure-card" id="measure-clock" aria-labelledby="measure-clock-title">
+                <h3 id="measure-clock-title">Clock size p</h3>
+                <p>The modulus determines when the sum wraps around. There are p possible answers and p² ordered input pairs.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Fewer possible answers and fewer training examples at the same fraction.</dd></div><div><dt>Larger</dt><dd>More possible answers and more examples of each answer at the same fraction. Uniform guessing succeeds with probability 1/p.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Use p to test how learning changes with problem size.</p></div>
+                <h4>Example</h4><p>At 40% training and γ = 10, p = 55 reached 90% held-out at τ ≈ 194. The slightly larger clock p = 56 took until τ ≈ 206.</p>
+                <a href="#clock-size-and-time">See the matched clock results</a>
+                </article><article class="measure-card" id="measure-separation" aria-labelledby="measure-separation-title">
+                <h3 id="measure-separation-title">Topic separation r</h3>
+                <p>The toy model receives an explicit topic cue r × eₖ alongside the content of the example. Increasing r makes the cue easier to distinguish.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>At r = 0 all topics receive the same zero cue.</dd></div><div><dt>Larger</dt><dd>At r = 5 two different topics have cues such as (5, 0, 0, 0) and (0, 5, 0, 0). Their Euclidean distance is 5√2.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Vary r to test how clearly a model can localize an edit to one topic.</p></div>
+                <h4>Example</h4><p>Imagine the same sentence tagged as Movies or Music. Turning up r strengthens that tag while keeping the sentence itself fixed. The leakage map measures how much the other topics actually change.</p>
+                <a href="../contents/#spillover-topic-distance">Inspect the topic cues</a>
+                </article><article class="measure-card" id="measure-decay" aria-labelledby="measure-decay-title">
+                <h3 id="measure-decay-title">Weight decay λ</h3>
+                <p>Controls how strongly training pulls weights toward zero at each step. The size of one shrinkage also depends on the step size and trainer.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>At λ = 0 there is no explicit shrinkage. Small positive λ gives a gentler pull.</dd></div><div><dt>Larger</dt><dd>Larger λ pulls more strongly and can change which solution the model reaches.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Compare held-out performance for the same architecture, split, and observation budget.</p></div>
+                <h4>Example</h4><p>In the one-layer Transformer at 70% training and γ = 1, the last saved held-out accuracies were 63.5% at λ = 0, 100% at λ = 0.001, and 53.5% at λ = 0.003. The endpoints have different times. Use the common cutoff to compare speed.</p>
+                <a href="../results/#transformer-decay-overlay">Overlay the decay curves</a>
+                </article><article class="measure-card" id="measure-held-out" aria-labelledby="measure-held-out-title">
+                <h3 id="measure-held-out-title">Held-out accuracy</h3>
+                <p>The fraction of unseen evaluation pairs for which the highest-scoring answer is correct.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Near 1/p is the uniform-guess reference on a p-position clock. Lower scores can occur.</dd></div><div><dt>Larger</dt><dd>100% means every evaluated pair was answered correctly at this checkpoint.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Higher is better on the same evaluation set at the same budget.</p></div>
+                <h4>Example</h4><p>At 50% training and γ = 2 on modulo 59, training reached 99% at τ ≈ 15.8. Held-out accuracy first reached 90% at τ ≈ 515.</p>
+                <a href="../results/#grokking-anatomy">See training and held-out accuracy together</a>
+                </article><article class="measure-card" id="measure-training" aria-labelledby="measure-training-title">
+                <h3 id="measure-training-title">Training accuracy</h3>
+                <p>The fraction of training examples answered correctly at a checkpoint.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>The model still misses many examples it has practiced.</dd></div><div><dt>Larger</dt><dd>The model fits its training examples. Held-out accuracy tells us how far that fit transfers.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Look for a good fit, then check unseen examples.</p></div>
+                <h4>Example</h4><p>At 30% training and γ = 20 on modulo 59, the network ended its longer window at 100% training accuracy and 4.19% held-out accuracy.</p>
+                <a href="../results/#wide-richness-extended-windows">Compare the original and longer runs</a>
+                </article><article class="measure-card" id="measure-cutoff" aria-labelledby="measure-cutoff-title">
+                <h3 id="measure-cutoff-title">Observation cutoff in function time</h3>
+                <p>The latest function time allowed in the comparison. Function time adds the sizes of accepted steps.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>An early cutoff shows what was visible with a short observation window.</dd></div><div><dt>Larger</dt><dd>A later cutoff admits more of the trajectory, if the run continued that far.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Choose a common cutoff for a fair comparison. A longer window can reveal delayed gains.</p></div>
+                <h4>Example</h4><p>At 30% training and γ = 50, modulo 59 was at 49.82% held-out at the end of the original τ = 10,000 window. The first saved checkpoint in the continuation reached 100% around τ = 10,315.</p>
+                <a href="../results/#wide-richness-extended-windows">Move the cutoff across the late crossing</a>
+                </article><article class="measure-card" id="measure-time-to-target" aria-labelledby="measure-time-to-target-title">
+                <h3 id="measure-time-to-target-title">Function time to 90% held-out accuracy</h3>
+                <p>The first saved function time at which held-out accuracy meets or exceeds 90%. The threshold can be changed in Results.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>An earlier checkpoint reached the target.</dd></div><div><dt>Larger</dt><dd>More function time elapsed before the first recorded crossing. A dash means a crossing was unobserved in the selected window.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>For the same target and task, smaller is earlier. Check accepted updates for computational effort.</p></div>
+                <h4>Example</h4><p>At 50% training on modulo 59, γ = 2 first reached 90% at τ ≈ 515. At γ = 4 the first crossing was around τ = 129.</p>
+                <a href="../results/#waiting">Compare waiting times</a>
+                </article><article class="measure-card" id="measure-updates" aria-labelledby="measure-updates-title">
+                <h3 id="measure-updates-title">Updates to target and update cutoff</h3>
+                <p>One accepted update is one weight change retained on the trajectory. A checkpoint records the cumulative count.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Fewer updates to the same target usually means less work when the model and batch size match.</dd></div><div><dt>Larger</dt><dd>A larger update cutoff gives each run a bigger budget. A larger count to reach the target means it used more retained steps.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Compare accuracy at equal budgets, or compare steps at equal accuracy. Use elapsed time for actual runtime.</p></div>
+                <h4>Example</h4><p>At 50% training, γ = 10 needed 679 accepted updates for 90% held-out accuracy. At γ = 100 the same split needed 426. Rejected trials can add compute to either run.</p>
+                <a href="#time-and-updates">See how an update count maps to τ</a>
+                </article><article class="measure-card" id="measure-step" aria-labelledby="measure-step-title">
+                <h3 id="measure-step-title">Adaptive step size η</h3>
+                <p>Each accepted step advances function time by its size. After n accepted updates, τ is the sum of those n sizes.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Short steps advance τ slowly per update and can help the trainer remain stable.</dd></div><div><dt>Larger</dt><dd>Large steps cover more τ per update and can overshoot, increasing loss or triggering a retry.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Use a step that makes progress while satisfying the trainer’s stability check.</p></div>
+                <h4>Example</h4><p>Ten accepted steps of size 0.1 and 100 of size 0.01 both reach τ = 1. The second path takes ten times as many accepted updates.</p>
+                <a href="#adaptive-step-size">Watch the overshoot and retry</a>
+                </article><article class="measure-card" id="measure-loss" aria-labelledby="measure-loss-title">
+                <h3 id="measure-loss-title">Training and held-out loss</h3>
+                <p>Loss measures prediction error using the experiment’s objective. Its scale depends on that objective and its normalization.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Scores agree more closely with the target under this loss.</dd></div><div><dt>Larger</dt><dd>The objective assigns more error to the scores. Accuracy may stay fixed if the highest-scoring class stays the same.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Lower held-out loss is better when the objective and evaluation examples match.</p></div>
+                <h4>Example</h4><p>In the quadratic teaching example L(x) = x²/2, moving from x = 1 to −2 raises loss from 0.5 to 2. Returning to x = 1 and retrying to −0.5 lowers it to 0.125.</p>
+                <a href="#adaptive-step-size">Follow the loss calculation</a>
+                </article><article class="measure-card" id="measure-ipr" aria-labelledby="measure-ipr-title">
+                <h3 id="measure-ipr-title">Fourier power concentration and IPR increase</h3>
+                <p>If qₖ is a frequency’s share of Fourier power, IPR sums qₖ² across frequencies. The warning compares IPR with the same run’s starting value.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Power is spread across more frequencies.</dd></div><div><dt>Larger</dt><dd>Fewer frequencies carry more of the power. A higher IPR can precede a rise in accuracy.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Use IPR as a possible early signal. Check held-out accuracy independently.</p></div>
+                <h4>Example</h4><p>At 50% training and γ = 2, the modulo-59 run crossed a 25% relative IPR increase at τ ≈ 90.4. It reached 90% held-out around τ = 515.</p>
+                <a href="../results/#grokking-anatomy">Follow both readings on one timeline</a>
+                </article><article class="measure-card" id="measure-disposition" aria-labelledby="measure-disposition-title">
+                <h3 id="measure-disposition-title">Disposition score on one topic</h3>
+                <p>After subtracting the known skill, we fit a multiplier mₖ for the original shared behavior on topic k.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Near −1 means the behavior has reversed. Near zero means little of that pattern remains in the fitted direction.</dd></div><div><dt>Larger</dt><dd>Near +1 means the original behavior is present at full strength. Magnitudes above one are possible.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>In the reversal test, aim for −1 on the tuned topic and preservation near +1 on the untouched topics.</p></div>
+                <h4>Example</h4><p>If the shared behavior takes values +0.5 and −0.5 and the corresponding residuals are +0.3 and −0.3, the fitted multiplier is +0.6.</p>
+                <a href="../contents/#spillover-behavior-score">Work through the fitted score</a>
+                </article><article class="measure-card" id="measure-leakage" aria-labelledby="measure-leakage-title">
+                <h3 id="measure-leakage-title">Measured leakage onto untouched topics</h3>
+                <p>Divide the average signed change on the untouched topics by the change on the tuned topic. A meaningful denominator requires a measurable change on the tuned topic.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Near zero means little net transfer. A negative ratio means movement in the opposite direction.</dd></div><div><dt>Larger</dt><dd>Near +1 means the untouched topics moved as much, on average, in the same direction as the tuned topic.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>For a localized edit, aim for a ratio near zero and inspect each topic. Opposite changes can cancel in the average.</p></div>
+                <h4>Example</h4><p>In a worked example, the tuned topic drops by 2 and untouched topics drop by 0.4 on average. Leakage is 0.4 ÷ 2 = 0.20, or one fifth of the intended change.</p>
+                <a href="../contents/#spillover-leakage">See the four topic scores</a>
+                </article><article class="measure-card" id="measure-kernel" aria-labelledby="measure-kernel-title">
+                <h3 id="measure-kernel-title">Cross-topic tangent-kernel entry</h3>
+                <p>K(x, x′) compares the parameter gradients of the two scores. Their dot product describes first-order coupling under a small update.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>Near zero implies weak first-order coupling for this pair. A negative entry means the sensitivities point in opposing directions.</dd></div><div><dt>Larger</dt><dd>A large positive entry means aligned sensitivities. The actual score change also depends on the training residuals, step size, and other examples.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>For a localized edit, weak cross-topic coupling relative to within-topic coupling is promising. Check the observed score shifts.</p></div>
+                <h4>Example</h4><p>Updating along one prompt’s gradient initially changes a second prompt most strongly when their gradients align. The frozen-kernel calculation combines these effects across all tuned prompts.</p>
+                <a href="../results/#spillover-kernel-comparison">Compare predictions with observed shifts</a>
+                </article><article class="measure-card" id="measure-agreement" aria-labelledby="measure-agreement-title">
+                <h3 id="measure-agreement-title">Agreement with the frozen-kernel prediction</h3>
+                <p>Divide measured leakage by predicted leakage for the same run. Read the two signed values first, especially if the prediction is close to zero.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>For positive predictions, a result between 0 and 1 means less same-direction spillover than forecast.</dd></div><div><dt>Larger</dt><dd>For positive predictions, a result above 1 means more same-direction spillover than forecast. A negative ratio signals opposing signs.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>Near 1 means close proportional agreement. For a near-zero prediction use the difference instead.</p></div>
+                <h4>Example</h4><p>At r = 2 and γ = 1, the recorded two-layer seed means were about 0.43 measured and 0.59 predicted. Dividing those rounded means gives about 0.73. The predictor overestimated average leakage here.</p>
+                <a href="../results/#spillover-kernel-comparison">Inspect the measured-versus-predicted plot</a>
+                </article><article class="measure-card" id="measure-margin" aria-labelledby="measure-margin-title">
+                <h3 id="measure-margin-title">Correct-answer margin in the Qwen pilot</h3>
+                <p>Take the Yes-minus-No logit difference and multiply by +1 for a true statement or −1 for a false one. The reversal condition first centers the gap using the fitted bias.</p>
+                <dl class="measure-ends"><div><dt>Smaller</dt><dd>A negative margin favors the wrong answer. Zero means the two adjusted scores tie.</dd></div><div><dt>Larger</dt><dd>A more positive margin favors the factually correct answer more strongly. Margins are in logit units.</dd></div></dl>
+                <div class="measure-goal"><h4>Which do we want?</h4><p>For factual answers, favor positive margins and preserve them on untouched topics. Report a separate accuracy when counting correct choices.</p></div>
+                <h4>Example</h4><p>On a false statement with an adjusted Yes-minus-No gap of −2, the correct-answer margin is (−1) × (−2) = +2. The model favors the correct answer, No.</p>
+                <a href="../contents/#small-language-model">See the Qwen readouts</a>
+                </article></div></div></section>
 
   <section class="notes-card" id="time-and-updates">
     <h2>Function time and accepted updates</h2>
@@ -217,8 +373,38 @@ a { color:#13604d; text-underline-offset:.17em; }
   const show = (id, value) => { byId(id).textContent = value; };
   const contents = [...document.querySelectorAll(".notes-contents a")];
   const header = document.querySelector(".results-header");
+  const guide = byId("bigger-or-smaller");
+  const measureSelect = byId("measure-select");
+  const measureLinks = [...guide.querySelectorAll(".measure-menu a")];
+  const measureCards = [...guide.querySelectorAll(".measure-card")];
+
+  function selectMeasure(id) {
+    const card = measureCards.find(item => item.id === id);
+    if (!card) return;
+    measureSelect.value = id;
+    for (const item of measureCards) item.hidden = item !== card;
+    for (const link of measureLinks) {
+      if (link.hash === "#" + id) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  function chooseMeasure(id) {
+    selectMeasure(id);
+    history.replaceState(history.state, "", "#" + id);
+    markSection();
+  }
+  for (const link of measureLinks) link.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    chooseMeasure(link.hash.slice(1));
+  });
+  measureSelect.addEventListener("change", () => chooseMeasure(measureSelect.value));
+  selectMeasure(measureCards.some(card => "#" + card.id === location.hash) ? location.hash.slice(1) : measureSelect.value);
+  guide.querySelector(".measure-mobile").hidden = false;
+  guide.classList.add("measure-ready");
 
   function markSection() {
+    if (location.hash.startsWith("#measure-")) selectMeasure(location.hash.slice(1));
     const active = contents.find(link => link.hash === location.hash) ?? contents[0];
     for (const link of contents) {
       if (link === active) link.setAttribute("aria-current", "location");

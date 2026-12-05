@@ -1,0 +1,941 @@
+---
+layout: null
+permalink: /grokking-mean-field-tutorial/slides/
+---
+{% raw %}<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Slides · Grokking and mean-field dynamics</title>
+<style>:root { --site-nav-height:3.25rem; }
+.results-header { position:sticky; top:0; z-index:12; display:flex; align-items:center; gap:.35rem .75rem; justify-content:space-between; padding:.43rem clamp(.6rem,4vw,3rem); border-bottom:1px solid #ced9ce; background:#fbfaf4; }
+.results-header nav { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.results-header a { display:inline-flex; min-height:36px; align-items:center; border-radius:5px; padding:.2rem .4rem; font-size:.91rem; color:#173832; font-weight:720; text-decoration:none; white-space:nowrap; }
+.results-header a:hover { color:#234b40; background:#edf2e9; text-decoration:underline; }
+.results-header [aria-current=page] { color:#365a50; background:#e5eee2; }
+.results-header .results-top-link { flex:none; }
+@media (max-width:520px) {
+  .results-header nav { gap:.18rem; }
+  .results-header a { padding-inline:.32rem; font-size:.8rem; }
+}
+
+:root {
+  --paper:#fff; --wash:#f0f5f3; --ink:#152c2a; --muted:#4c605c; --line:#cbd7d2; --accent:#066652;
+  --back:#f5f7f5; --strong:#12483d; --on-strong:#fff; --stage-shadow:0 7px 25px #15372b09;
+  --talk-serif:"STIX Two Text","Iowan Old Style",Georgia,serif;
+  --talk-sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color-scheme:light;
+}
+html[data-theme=dark] {
+  --paper:#172521; --wash:#1d302a; --ink:#eff8f3; --muted:#bdcdc6; --line:#486156; --accent:#82e1bd;
+  --back:#101b17; --strong:#94e3c3; --on-strong:#11271d; --stage-shadow:none; color-scheme:dark;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--back); color:var(--ink); font:16px/1.5 var(--talk-sans); -webkit-font-smoothing:antialiased}
+[hidden] {display:none!important}
+.icon-bank {position:absolute; width:0; height:0; overflow:hidden; pointer-events:none}
+.ico {width:1.05rem; height:1.05rem; flex:none; stroke:currentColor; fill:none; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+.talk-app {width:min(100%,1580px); margin:0 auto; padding:0 clamp(12px,4vw,70px) 42px}
+.talk-app button, .talk-app input,.talk-app textarea {font:inherit}
+.talk-app button {appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:38px; padding:.43rem .75rem; cursor:pointer; font-weight:600; font-size:.87rem; line-height:1.2; border:1px solid var(--line); border-radius:7px; color:var(--ink); background:var(--paper)}
+.talk-app button:hover:not(:disabled),.talk-app summary:hover {background:var(--wash); color:var(--accent)}
+.talk-app button:disabled {opacity:.4; cursor:default}
+.talk-app button.talk-primary {background:var(--strong); border-color:var(--strong); color:var(--on-strong)}
+.talk-app button.talk-primary:hover:not(:disabled) {background:var(--accent); color:var(--on-strong)}
+.talk-app :focus-visible,.results-header a:focus-visible,.talk-skip:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+.talk-skip {position:absolute; z-index:99; left:1rem; top:-5rem; background:var(--paper); color:var(--ink); padding:.6rem 1rem}
+.talk-skip:focus {top:1rem}
+.results-header {display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding:.38rem clamp(12px,4vw,70px); border-bottom:1px solid var(--line); background:var(--paper); color:var(--ink)}
+.results-header nav {display:flex; gap:clamp(.12rem,.8vw,.8rem); align-items:center; flex-wrap:wrap}
+.results-header a {display:inline-flex; align-items:center; min-height:36px; color:var(--muted); text-decoration:none; padding:.2rem .45rem; border-radius:5px; font:600 .86rem/1.3 var(--talk-sans)}
+.results-header a:hover,.results-header a[aria-current=page] {color:var(--accent); background:var(--wash)}
+.talk-tools,.talk-actions,.talk-brand,.slide-controls,.slide-position,.slide-arrows,.dialog-head,.dialog-foot,.picker-actions {display:flex; align-items:center}
+.talk-tools {justify-content:space-between; gap:.8rem; margin:clamp(17px,2.2vw,34px) 0 clamp(12px,1.5vw,21px)}
+.talk-brand {gap:.65rem; font-size:clamp(1.03rem,1.4vw,1.23rem); font-weight:700; letter-spacing:-.035em; white-space:nowrap}
+.talk-mark {height:1.35rem; width:1.6rem; display:flex; align-items:flex-end; justify-content:center; gap:3px; color:var(--accent)}
+.talk-mark i {width:4px; background:currentColor; border-radius:3px}
+.talk-mark i:nth-child(1) {height:38%}.talk-mark i:nth-child(2) {height:70%}.talk-mark i:nth-child(3) {height:100%}
+.talk-actions {justify-content:flex-end; gap:.35rem; flex-wrap:wrap}
+.talk-app .icon-btn {width:38px; padding:.3rem}
+.talk-actions>button:not(.talk-primary) {background:transparent; border-color:transparent}
+.talk-actions #theme-toggle {border-color:var(--line); margin:0 .25rem}
+.talk-stage {border:1px solid var(--line); border-radius:13px; background:var(--paper); box-shadow:var(--stage-shadow); overflow:hidden}
+.talk-layout {display:grid; grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr); align-items:center; gap:clamp(26px,4.3vw,74px); padding:clamp(25px,3.65vw,64px); min-height:clamp(420px,38vw,645px)}
+.slide-copy {min-width:0; overflow-wrap:break-word}
+.slide-section {display:flex; align-items:center; gap:.65rem; color:var(--accent); font-size:.74rem; line-height:1.35; font-weight:740; letter-spacing:.1em; text-transform:uppercase; margin:0 0 1.35rem}
+#section-line {display:block; width:28px; height:2px; background:var(--accent); flex:none}
+#slide-title {font-family:var(--talk-serif); font-weight:500; font-size:clamp(2.3rem,3.65vw,4.1rem); letter-spacing:-.042em; line-height:1.055; margin:0; text-wrap:pretty; white-space:pre-line}
+.talk-layout.cover #slide-title {font-size:clamp(2.65rem,4.55vw,5.5rem)}
+.talk-layout.long-title #slide-title {font-size:clamp(2.15rem,3.15vw,3.65rem)}
+#slide-lead {margin:1.2rem 0 0; font-size:clamp(1.02rem,1.35vw,1.46rem); line-height:1.48; white-space:pre-line; color:var(--ink)}
+#slide-points {margin:1.1rem 0 0; padding-inline-start:1.1rem; font-size:clamp(.96rem,1.09vw,1.18rem); line-height:1.48; color:var(--muted)}
+#slide-points li {padding-inline-start:.27rem; margin:.52rem 0}
+#slide-points li::marker {color:var(--accent); font-size:.83em}
+.term-tools {display:flex; flex-wrap:wrap; gap:.35rem .7rem; margin-top:1.35rem}
+.term-tools button {padding:.2rem 0; min-height:28px; font-size:.79rem; font-weight:600; border:none; border-radius:2px; color:var(--accent); background:transparent; text-decoration-line:underline; text-decoration-style:dotted; text-underline-offset:.25rem}
+#talk-figure {min-width:0; max-width:100%; width:100%; align-self:center}
+.talk-layout.no-figure {grid-template-columns:1fr}.no-figure .slide-copy {max-width:70ch}
+.slide-controls {padding:.68rem clamp(18px,2.35vw,40px); justify-content:space-between; gap:.65rem; border-top:1px solid var(--line)}
+.slide-position {gap:.9rem}.slide-count {font-size:.8rem; letter-spacing:.015em; font-weight:650; font-variant-numeric:tabular-nums; color:var(--muted); white-space:nowrap}
+#slide-progress {width:clamp(50px,10vw,140px); height:3px; border:0; appearance:none; background:var(--line); border-radius:2px; overflow:hidden}
+#slide-progress::-webkit-progress-bar {background:var(--line)} #slide-progress::-webkit-progress-value {background:var(--accent)} #slide-progress::-moz-progress-bar {background:var(--accent)}
+.slide-arrows {gap:.42rem}.slide-arrows button {width:43px; padding:.35rem}.slide-arrows .ico {width:1.14rem; height:1.14rem}
+.talk-under {display:flex; align-items:flex-start; justify-content:space-between; column-gap:2.2rem; row-gap:.5rem; margin:.7rem .15rem 0; font-size:.86rem; color:var(--muted)}
+.talk-under details {min-width:0; flex:1}.talk-under summary {display:inline-flex; align-items:center; gap:.45rem; padding:.4rem .2rem; cursor:pointer; color:var(--muted); font-weight:650; border-radius:4px; list-style:none}
+.talk-under summary::-webkit-details-marker {display:none}.talk-under summary::after {content:''; width:5px; height:5px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 0 3px 4px}.talk-under details[open] summary::after {transform:rotate(225deg); margin-bottom:-3px}
+#slide-notes {white-space:pre-line; margin:.2rem 0 .5rem; max-width:82ch; color:var(--ink); line-height:1.6}
+#slide-links {display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.2rem .9rem; max-width:55%; padding:.4rem .15rem}
+#slide-links a {color:var(--accent); text-underline-offset:.2em; font-weight:600; overflow-wrap:anywhere}
+.visually-hidden {position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0}
+.talk-toast:not(:empty) {position:fixed; z-index:20; bottom:1rem; left:50%; transform:translateX(-50%); padding:.55rem .9rem; border-radius:7px; box-shadow:var(--stage-shadow); color:var(--on-strong); background:var(--strong); font-size:.85rem}
+.talk-app dialog {width:min(540px,calc(100% - 24px)); max-height:min(84dvh,780px); border:1px solid var(--line); border-radius:13px; background:var(--paper); color:var(--ink); padding:0; box-shadow:0 20px 70px #07161040; overflow:auto}
+.talk-app dialog[open],#editor-form {display:flex; flex-direction:column; min-height:0}.talk-app dialog::backdrop {background:#0c1e1bb3}
+.dialog-head,.dialog-foot {gap:1rem; justify-content:space-between; padding:1rem 1.3rem; flex:none}.dialog-head {border-bottom:1px solid var(--line)}.dialog-foot {border-top:1px solid var(--line); color:var(--muted); font-size:.86rem}
+.dialog-head h2 {font:500 1.85rem/1.15 var(--talk-serif); letter-spacing:-.035em; margin:0}
+.dialog-scroll {overflow:auto; overscroll-behavior:contain; min-height:0; padding:.25rem 1.3rem 1.15rem}
+.dialog-intro {padding:0 1.3rem .65rem; flex:none}.dialog-intro p {font-size:.9rem; color:var(--muted); margin:.9rem 0 .65rem}
+.picker-actions {gap:.45rem}.picker-actions button {min-height:32px; font-size:.8rem}
+.pick-row {display:grid; grid-template-columns:2rem 1fr; align-items:center; gap:.35rem; border-bottom:1px solid var(--line)}
+.pick-row input {width:1.12rem; height:1.12rem; margin:0 .2rem; accent-color:var(--accent); cursor:pointer}.pick-row button {justify-content:flex-start; text-align:left; width:100%; font-size:.94rem; gap:.6rem; padding:.63rem .35rem; border:0; border-radius:2px; background:transparent}
+.pick-row button[aria-current=true] {color:var(--accent); text-decoration:underline; text-underline-offset:.2rem}.pick-number {font-variant-numeric:tabular-nums; color:var(--muted); font-size:.76rem; font-weight:550}
+.pick-heading {color:var(--muted); margin:1rem 0 .24rem; text-transform:uppercase; font-weight:700; letter-spacing:.1em; font-size:.7rem}
+.edit-fields {padding-top:1rem}.edit-fields label {display:block; margin-bottom:.9rem; font-size:.86rem; font-weight:650}.edit-fields small {font-size:.77rem; font-weight:400; color:var(--muted); margin-inline-start:.3rem}
+.edit-fields input,.edit-fields textarea {display:block; width:100%; margin-top:.25rem; resize:vertical; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:5px; padding:.45rem .6rem; font-size:1rem; line-height:1.45}
+.term-meaning {margin:1.05rem 1.3rem 1.4rem; font-size:1.04rem; line-height:1.58; white-space:pre-line}
+body.presenting {background:var(--paper)}body.presenting .results-header,body.presenting .talk-under,body.presenting .talk-brand,body.presenting #edit-slide,body.presenting #download-talk {display:none}
+body.presenting .talk-app {padding:0; max-width:none; width:100%}body.presenting .talk-tools {margin:0; padding:.45rem 1rem; justify-content:flex-end}body.presenting .talk-stage {border:0; border-radius:0; box-shadow:none; display:flex; flex-direction:column; min-height:calc(100dvh - 53px)}body.presenting .talk-layout {flex:1; width:100%; max-width:1850px; margin:auto}body.presenting .slide-controls {flex:none}
+@media (min-width:1600px) {body.presenting #slide-title {font-size:4.8rem}body.presenting .cover #slide-title {font-size:5.8rem}body.presenting #slide-lead {font-size:1.65rem}body.presenting #slide-points {font-size:1.35rem}}
+@media(max-width:900px) { .talk-layout {gap:22px; padding:clamp(22px,3vw,35px); grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)} }
+@media(max-width:740px) { .talk-layout {grid-template-columns:1fr; gap:1.5rem; min-height:0}.talk-tools {flex-wrap:wrap}.talk-actions {gap:.1rem}.talk-brand {font-size:1rem}.talk-layout #slide-title,.talk-layout.long-title #slide-title {font-size:clamp(2.15rem,6.5vw,3rem)}.talk-layout.cover #slide-title {font-size:clamp(2.55rem,8vw,3.6rem)}.slide-section {margin-bottom:.8rem} #slide-lead {margin-top:.75rem} #slide-points {margin-top:.7rem}.term-tools {margin-top:.8rem}.talk-under {display:block}#slide-links {justify-content:flex-start; max-width:100%}.results-header .results-top-link {display:none} }
+@media(max-width:540px) { .talk-tools {gap:.45rem; margin:12px 0}.talk-brand {width:100%}.talk-actions {width:100%; justify-content:flex-start; gap:.2rem}.talk-actions button {min-height:36px; padding:.32rem .45rem; font-size:.8rem}.talk-actions #theme-toggle {margin-inline-start:auto; margin-inline-end:.05rem; width:auto}.talk-app {padding-inline:10px}.talk-layout {padding:20px 16px 14px; gap:1rem}.slide-controls {padding:.5rem .85rem}.results-header {padding:.2rem .42rem}.results-header nav {gap:.08rem}.results-header a {font-size:.73rem; min-height:32px; padding:.15rem .28rem}.talk-under {padding:0 .3rem}.dialog-head,.dialog-foot {padding:.72rem .9rem}.dialog-scroll {padding-inline:.9rem}.dialog-intro{padding-inline:.9rem} }
+@media(max-width:375px) { .talk-actions {gap:.04rem}.talk-actions button {gap:.25rem; padding:.33rem}.talk-actions .ico {width:.85rem;height:.85rem}.talk-actions #theme-toggle {width:auto} }
+@media print {body,.talk-app {background:white!important;color:black!important}.results-header,.talk-tools,.slide-controls,.talk-under,dialog,.talk-skip {display:none!important}.talk-app {padding:0}.talk-stage {box-shadow:none; border:0}.talk-layout {padding:0}.term-tools {display:none} }
+
+@media(max-width:440px) { .talk-actions {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:.28rem}.talk-actions button {grid-column:span 2}.talk-actions #theme-toggle,.talk-actions #present-toggle {grid-column:span 3;margin:0}body.presenting .talk-actions {display:flex;justify-content:flex-end} }
+.talk-layout.cover #slide-points {list-style:none; padding:0; margin-top:1.55rem}
+.talk-layout.cover #slide-points li {padding:0; margin:.28rem 0; font-size:.92rem}
+.talk-layout.cover #slide-points li:first-child {font-weight:600; color:var(--ink)}
+
+.talk-layout.references-slide {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+#stage-references {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1.2rem; align-content:center}
+#stage-references a {color:var(--accent); font-size:clamp(1rem,1.45vw,1.5rem); line-height:1.3; font-weight:600; padding:.85rem .1rem; border-bottom:1px solid var(--line); text-decoration:underline; text-underline-offset:.24em; overflow-wrap:anywhere}
+@media(max-width:740px) {.talk-layout.references-slide {grid-template-columns:1fr}#stage-references {column-gap:.8rem}#stage-references a {padding:.65rem .1rem}}
+@media(min-width:741px) {
+  .talk-layout.no-figure:not(.references-slide) {grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);grid-template-areas:'section points' 'title points' 'lead points' 'terms points';row-gap:0;align-content:center;align-items:start}
+  .no-figure:not(.references-slide) .slide-copy {display:contents}
+  .no-figure:not(.references-slide) .slide-section {grid-area:section}
+  .no-figure:not(.references-slide) #slide-title {grid-area:title}
+  .no-figure:not(.references-slide) #slide-lead {grid-area:lead}
+  .no-figure:not(.references-slide) .term-tools {grid-area:terms}
+  .no-figure:not(.references-slide) #slide-points {grid-area:points;align-self:center;list-style:none;padding:0;margin:0;line-height:1.5;font-size:clamp(1.05rem,1.35vw,1.42rem);color:var(--ink)}
+  .no-figure:not(.references-slide) #slide-points li {border-top:1px solid var(--line);margin:0;padding:.8rem 0}
+  body.presenting #slide-lead {font-size:clamp(1.15rem,1.6vw,1.65rem)}
+  body.presenting #slide-points {font-size:clamp(1.05rem,1.35vw,1.42rem)}
+  body.presenting .slide-section {font-size:.82rem}
+  body.presenting .term-tools button {font-size:.87rem}
+}
+
+.talk-fig {
+  --s0:#087264; --s1:#a3422d; --s2:#4c55a5; --s3:#946013;
+  --heat-off:#dedbd5; --heat-fit:#e4c69c; --heat-both:#197863;
+  color:var(--ink); width:100%; min-width:0; margin:0;
+  font-family:inherit; font-variant-numeric:tabular-nums;
+}
+html[data-theme=dark] .talk-fig {
+  --s0:#63d5ba; --s1:#ffa180; --s2:#b3b3ff; --s3:#f3c16d;
+  --heat-off:#343a3a; --heat-fit:#ad8d63; --heat-both:#55c3a5;
+}
+.talk-fig * { box-sizing:border-box; }
+.talk-fig .tf-graphic { width:100%; }
+.talk-fig svg { display:block; width:100%; height:auto; overflow:visible; font-family:inherit; }
+.talk-fig svg text { fill:var(--ink); font-family:inherit; }
+.talk-fig .tf-axis { fill:var(--muted); font-size:12px; }
+.talk-fig .tf-label { fill:var(--ink); font-size:13px; font-weight:600; }
+.tf-grid { stroke:var(--line); stroke-width:1; }
+.tf-series { fill:none; stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+.tf-legend { display:flex; flex-wrap:wrap; gap:.32rem 1.05rem; margin:0 0 .5rem; font-size:.86rem; }
+.tf-legend span { display:inline-flex; align-items:center; gap:.34rem; }
+.tf-key { width:1.15rem; height:0; border-top:3px solid; }
+.tf-key[data-dash="1"] { border-top-style:dashed; }
+.tf-key[data-dash="2"] { border-top-style:dotted; }
+.tf-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .62rem; margin:.6rem 0 0; }
+.talk-fig .tf-controls button,.talk-fig .tf-controls select {
+  font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line);
+  border-radius:5px; padding:.3rem .6rem; font-size:.8rem; line-height:1.3; cursor:pointer;
+}
+.talk-fig .tf-controls button { min-width:4.2rem; }
+.talk-fig .tf-controls input { min-width:50px; flex:1 1 70px; accent-color:var(--s0); margin:0; }
+.talk-fig .tf-controls output { font-size:.8rem; color:var(--ink); }
+.talk-fig .tf-controls button:focus-visible,.talk-fig .tf-controls input:focus-visible,.talk-fig .tf-controls select:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.talk-fig .tf-reading,.talk-fig .tf-condition { margin:.34rem 0 0; font-size:.83rem; line-height:1.35; }
+.talk-fig .tf-condition { color:var(--muted); font-size:.76rem; }
+.talk-fig .tf-reading { font-weight:600; min-height:1.35em; }
+.talk-fig .tf-cell-key { width:.8em;height:.8em;border-radius:2px; }
+@media (prefers-reduced-motion:reduce) { .talk-fig * { transition:none!important; } }
+@media print { .talk-fig .tf-controls { display:none; } .talk-fig { break-inside:avoid; print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+
+.talk-fig [hidden] { display:none!important; }
+</style>
+</head>
+<body id="top">
+<a class="talk-skip" href="#slide-title">Skip to slide</a>
+<header class="results-header"><nav aria-label="Pages"><a href="../outline/">Outline</a><a href="../contents/" data-tutorial-jump="">Content</a><a href="../results/">Results</a><a href="../important-notes/">Important Notes</a><a href="../future-directions/">Future Directions</a><a href="#top" aria-current="page">Slides</a></nav><a class="results-top-link" href="#top">↑ Back to top</a></header>
+<svg class="icon-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<symbol id="ic-grid" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.3"/><rect x="14" y="4" width="7" height="7" rx="1.3"/><rect x="3" y="15" width="7" height="6" rx="1.3"/><rect x="14" y="15" width="7" height="6" rx="1.3"/></symbol>
+<symbol id="ic-edit" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4M4 20l5-1 12-12-4-4L5 15z"/></symbol>
+<symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="ic-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="ic-moon" viewBox="0 0 24 24"><path d="M20.8 13.1A8.8 8.8 0 0 1 10.9 3.2a9 9 0 1 0 9.9 9.9Z"/></symbol>
+<symbol id="ic-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="ic-left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="ic-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="ic-note" viewBox="0 0 24 24"><path d="M4 3h16v14l-4 4H4zM8 8h8M8 12h6m2 9v-4h4"/></symbol>
+</svg>
+<main class="talk-app" id="talk-app">
+<div class="talk-tools" aria-label="Presentation tools">
+<div class="talk-brand"><span class="talk-mark" aria-hidden="true"><i></i><i></i><i></i></span>Research talk</div>
+<div class="talk-actions">
+<button type="button" id="choose-slides" aria-haspopup="dialog"><svg class="ico"><use href="#ic-grid"/></svg>Choose slides</button>
+<button type="button" id="edit-slide" aria-haspopup="dialog"><svg class="ico"><use href="#ic-edit"/></svg>Edit</button>
+<button type="button" id="download-talk" title="Download the edited talk as an HTML file"><svg class="ico"><use href="#ic-down"/></svg>Download</button>
+<button type="button" id="theme-toggle" aria-label="Use dark theme" title="Use dark theme"><svg class="ico"><use href="#ic-moon"/></svg><span>Dark</span></button>
+<button type="button" id="present-toggle" class="talk-primary"><svg class="ico"><use href="#ic-expand"/></svg><span>Present</span></button>
+</div></div>
+<section class="talk-stage" aria-roledescription="slide" aria-labelledby="slide-title">
+<div class="talk-layout" id="talk-layout">
+<div class="slide-copy"><div class="slide-section"><span id="section-line" aria-hidden="true"></span><span id="slide-section"></span></div>
+<h1 id="slide-title" tabindex="-1"></h1>
+<p id="slide-lead"></p><ul id="slide-points"></ul>
+<div class="term-tools" id="term-tools" aria-label="Definitions"></div>
+</div>
+<div id="talk-figure"></div><nav id="stage-references" aria-label="References" hidden></nav>
+</div>
+<footer class="slide-controls"><div class="slide-position"><span class="slide-count" id="slide-count"></span><progress id="slide-progress" aria-label="Progress through selected slides"></progress></div>
+<div class="slide-arrows"><button type="button" id="prev-slide" aria-label="Previous slide" title="Previous slide (←)"><svg class="ico"><use href="#ic-left"/></svg></button><button type="button" id="next-slide" aria-label="Next slide" title="Next slide (→)"><svg class="ico"><use href="#ic-right"/></svg></button></div></footer>
+</section>
+<div class="talk-under"><details id="speaker-notes"><summary><svg class="ico"><use href="#ic-note"/></svg>Speaker notes</summary><p id="slide-notes"></p></details><nav id="slide-links" aria-label="Slide references"></nav></div>
+<div class="talk-toast" id="talk-status" role="status"></div><div id="slide-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+<dialog id="slide-picker" aria-labelledby="picker-title"><div class="dialog-head"><h2 id="picker-title">Choose slides</h2><button class="icon-btn" type="button" data-close aria-label="Close slide list"><svg class="ico"><use href="#ic-close"/></svg></button></div><div class="dialog-intro"><p>Check the slides to include. Select a title to jump to it.</p><div class="picker-actions"><button id="select-main" type="button">Main talk</button><button id="select-all" type="button">Include all</button></div></div><div class="dialog-scroll" id="slide-list"></div><div class="dialog-foot"><span id="selection-info"></span><button class="talk-primary" data-close type="button">Done</button></div></dialog>
+<dialog id="slide-editor" aria-labelledby="editor-title"><form id="editor-form"><div class="dialog-head"><h2 id="editor-title">Edit slide</h2><button class="icon-btn" type="button" data-close aria-label="Close editor"><svg class="ico"><use href="#ic-close"/></svg></button></div><div class="dialog-scroll edit-fields"><label>Section<input id="field-section" type="text"></label><label>Title<textarea id="field-title" rows="2" required></textarea></label><label>Opening text<textarea id="field-lead" rows="3"></textarea></label><label>Points <small>One per line</small><textarea id="field-points" rows="4"></textarea></label><label>Speaker notes<textarea id="field-notes" rows="5"></textarea></label><label>Speaking time in seconds<input id="field-seconds" type="number" min="0" step="1"></label></div><div class="dialog-foot"><button type="button" data-close>Cancel</button><button type="submit" class="talk-primary">Save changes</button></div></form></dialog>
+<dialog id="term-dialog" aria-labelledby="term-title"><div class="dialog-head"><h2 id="term-title"></h2><button class="icon-btn" type="button" data-close aria-label="Close definition"><svg class="ico"><use href="#ic-close"/></svg></button></div><p class="term-meaning" id="term-meaning"></p></dialog>
+</main>
+<script type="application/json" id="talk-data">{"slides":[{"id":"opening","section":"Opening","title":"Mean-field theory of neural networks for AI safety","lead":"When does a network learn a rule? How far does a narrow fine-tune spread?","visual":"cover","points":["Michelle Jing Dong · Perimeter Institute and University of Waterloo","Fields final project · December 2026"],"terms":["Grokking","Spillover"],"notes":"If I show you a network that gets every training example right, what can you tell me about its next answer? I’ll use a small clock task where we know the rule exactly. Then I’ll turn the question around. If we deliberately change one answer pattern in a trained model, which other answers move with it? These experiments let us compare what we can see in a model’s weights with what we can measure in its behavior.\n\nPause for 10 seconds after the opening question. Come back to the audience’s answer on the closing slide.","seconds":45,"links":[]},{"id":"route","section":"Opening","title":"Two questions about training","lead":"Both experiments need examples the model never receives during the update.","visual":"","points":["Build a model we can inspect, starting with addition on a clock.","Track the delay between fitting examples and learning a rule.","Predict the reach of a fine-tune, then check those predictions on a language model."],"terms":[],"notes":"Here’s the distinction to keep in mind. For the clock experiment, we keep the task fixed and watch the same network over time. For the spillover experiment, we start with a trained network, change the target on one topic, and compare other topics before and after. In each case the examples used to update the weights can look exactly as we intended while the held-out examples tell a different story.\n\nGive the audience 10 seconds to name which experiment changes the training target. The answer is the fine-tune.","seconds":45,"links":[]},{"id":"clock-task","section":"Setup","title":"What does it mean to learn a clock?","lead":"On a seven-position clock, 5 + 4 lands on 2. The same rule works for every pair.","visual":"clock","points":["The recorded experiment uses 59 residues and 3,481 ordered pairs.","We train on a fraction α of the pairs and check the rest.","Uniform guessing gets about 1.7% right."],"terms":["Training fraction α","Held-out accuracy","Fourier mode"],"notes":"Start at 5. Count four ticks aloud, passing through 6, 0, 1, and 2. Change either input and ask someone to predict where the hand will land. A lookup table can give the correct answer to every pair it has seen. A rule that adds rotations also works for a fresh pair. In the recorded experiment the network receives two one-hot vectors, so it has to discover which residues belong next to one another on the circle. It produces one score per possible sum. We train those scores against a one-hot answer using squared loss and pick the largest score to evaluate accuracy. For the plots ahead, the held-out pairs come from a fixed split. They stay out of every training step, so a rise on that same set means previously unseen pairs have become predictable.\n\nAllow 35 seconds for a second clock example. Have one person choose an input pair that wraps past zero, and another explain the prediction using rotation. Then ask what evidence would distinguish that rule from a memorized answer on this one pair. A fresh pair tests that distinction.","seconds":120,"links":[{"label":"Gromov · Modular arithmetic","url":"https://arxiv.org/abs/2301.02679"}]},{"id":"field-model","section":"Setup","title":"How do the neurons learn together?","lead":"Each neuron contributes to the prediction. The resulting error guides every neuron’s next update.","visual":"field","points":["A neuron’s input weights select a feature. Its readout weights set its contribution.","The network averages those contributions and scales them by 1/γ.","Richness γ controls how much features can move while the scores change."],"terms":["Mean field","Richness γ","Readout","Lazy regime"],"notes":"In the angular example, each of 240 neurons responds most strongly near its preferred direction. The direction and the readout can both move. At initialization we paired neurons with opposite readouts, so their scores cancel. Yet both members of a pair see a residual between that zero prediction and the target. Advance through training and watch the network fit the curve as the neurons respond to the same residual. This is the sense in which they interact through a mean field. The clock experiment uses a wider network with a square activation. It uses the same averaging idea. We scale the update along with the output so that changing γ primarily changes how much the features move per unit of output learning. Very small γ gives a useful benchmark in which the similarity between examples stays nearly fixed.\n\nSpend 30 seconds comparing two checkpoints in the angular fit. Ask which quantity belongs to an individual neuron and which belongs to the whole network. The preferred direction belongs to one neuron. The prediction error is shared because it is computed after adding all the neurons’ contributions.","seconds":120,"links":[{"label":"Mei, Montanari, and Nguyen · Mean-field dynamics","url":"https://arxiv.org/abs/1804.06561"}]},{"id":"grokking-trace","section":"Grokking","title":"The training set is solved first","lead":"In one modulo-59 reproduction, training reached 99% at τ = 15.8. Held-out accuracy took until τ ≈ 515 to reach 90%.","visual":"anatomy","points":["Half the pairs went into training. Width was 512, richness was 2, and decay was zero.","At τ ≈ 90 the model still answered fewer than 1% of held-out pairs correctly.","At its final saved checkpoint it answered every held-out pair correctly."],"terms":["Grokking","Function time τ","Checkpoint"],"notes":"Trace the training and held-out curves from the beginning. Stop at the first checkpoint with 99% training accuracy. If this were the only evaluation, it would be easy to conclude that training had accomplished its goal. Move to about 90 units of function time. The network still performs poorly on unseen pairs. Now move ahead to 364, the first saved checkpoint at or above 50% held-out, and then to 514.75, the first at or above 90%. This delayed generalization is what we call grokking. The display uses the first reproduction of the wide-sweep run at half training and γ = 2. Other histories at the same nominal settings sampled a different set of training checkpoints. We report the first saved crossing for the history on screen. A crossing can occur between two evaluations.\n\nAllow 35 seconds for the audience to choose a stopping point between training fit and held-out improvement. Ask them to state the conclusion they could defend at that time, then reveal the later trajectory. This demonstrates how a reasonable stopping choice would change the experimental report.","seconds":130,"links":[{"label":"Saved reproduction","url":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/9197569ed6c616a2016b020d1291af5546bded24/reproductions/pr3/results/B_map/grok_p59_f0.5_g2.0_wd0.0_N512_s0_long.json"},{"label":"Power et al. · Grokking","url":"https://arxiv.org/abs/2201.02177"}]},{"id":"fourier-warning","section":"Grokking","title":"Can the weights give an earlier signal?","lead":"Fourier concentration rose while the network was still missing almost every held-out sum.","visual":"ipr","points":["The inverse participation ratio (IPR) rises as Fourier power concentrates in fewer modes.","This run first crossed 25% above its starting IPR at τ = 90.4. Held-out accuracy was 0.63%.","In 25 of 252 sweep settings, the warning appeared without a recorded 50% crossing by τ = 10,000."],"terms":["Inverse participation ratio","Fourier mode","Order parameter"],"notes":"A clock suggests which structure to look for. Sines and cosines repeat after a full turn. A neuron that becomes selective for one such wave puts more of its input-weight power into one frequency. For a quick calculation, split power equally across four modes. The sum of squared shares is one quarter. Concentrate it equally in two modes and the result is one half. That is why IPR increases with concentration. In the displayed run the relative warning comes before even 1% held-out accuracy, and 50% arrives hundreds of function-time units later. Now consider the full sweep. In 181 settings the warning came before a 50% crossing by the cutoff. Another 25 triggered the warning with no such crossing recorded by then. An alert tells us where to look. Determining whether it forecasts success requires a specified deadline, a target, and independent runs.\n\nGive participants 25 seconds to compute the concentration for three equally powered modes. The answer is one third. Then ask what they would do after an alarm if extra evaluation were cheap but a false declaration of success were costly.","seconds":125,"links":[{"label":"Fourier results","url":"../results/#fourier"},{"label":"Nanda et al. · Fourier circuits","url":"https://arxiv.org/abs/2301.05217"}]},{"id":"finite-phase-map","section":"Grokking","title":"The boundary moves with the observation window","lead":"By τ = 10,000, 178 of 252 settings had reached 90% held-out accuracy. All 252 had reached 90% on training.","visual":"phase","points":["Each cell changes the training fraction α or the richness γ.","At α = 0.50 and γ = 1, a longer run first reached 90% held-out at τ ≈ 53,488.","A cell without a recorded crossing tells us how far the observation went."],"terms":["Phase diagram","Richness γ","Observation window"],"notes":"Pick a fraction and read across the row to vary richness. Then keep richness fixed and move between fractions. These comparisons hold the clock, width, seed, and decay fixed. The color summarizes the first saved crossing during an observation window. Some successful runs stopped after reaching the target. One short, unsuccessful record ended before the nominal cutoff. A result with no crossing has to be read alongside its actual endpoint. At half training and γ = 1, the original long run reached 90% training accuracy at time 20 and reached 50% held-out at 3,000. If we stopped at 10,000, it would still miss the 90% criterion. The long history places the first recorded crossing near 53,488. This is an empirical boundary for a threshold and a budget. Establishing a sharp transition at infinite time or width is a further theoretical question.\n\nSpend 25 seconds locating one pair of adjacent settings with opposite outcomes. Ask what extra data they would collect before calling the dividing line a phase transition. A second seed, a longer horizon, and another width each test a different part of that claim.","seconds":115,"links":[{"label":"Compare observation cutoffs","url":"../results/#grokking"}]},{"id":"training-cost","section":"Grokking","title":"Which run learned faster?","lead":"At 50% training, higher richness could reach 90% earlier in function time and still take more updates.","visual":"cost","points":["γ = 100 reached 90% at τ = 1.704 after 426 accepted updates.","γ = 10,000 reached it at τ = 0.00679 after 679 accepted updates.","At γ = 10 billion, the first recorded crossing took 13,082 accepted updates."],"terms":["Function time τ","Accepted update","Richness γ"],"notes":"Look at γ = 100 first and read its coordinates on both scales. Now go to 10,000. The time coordinate has fallen by a factor of about 251, yet the trainer made 253 more accepted weight changes. The arithmetic is simple. Function time adds up the step sizes. A thousand tiny updates can move a shorter distance in this time coordinate than a handful of large ones. At high richness the trainer starts with a much smaller step and can shrink it further when a block becomes unstable. Switch between the time and update measures and ask which run you would pick with a fixed budget of gradient evaluations. At this fixed full-batch setup, update count is an informative cost measure. Rejected work and machine costs still matter when we care about elapsed runtime.\n\nPause for 35 seconds on the cost comparison. Have one person pick a setting using function time and another using accepted updates. Ask each to state their objective aloud. The two answers can both be sensible because the objective supplies the unit of cost.","seconds":120,"links":[{"label":"Function time and update counts","url":"../important-notes/#time-and-updates"}]},{"id":"transformer-control","section":"Grokking","title":"Weight decay changed the Transformer result","lead":"For one modulo-23 Transformer, moderate decay allowed a long-delayed held-out crossing.","visual":"decay","points":["Same seed, 70% training, one layer, and γ = 1 across these three runs.","λ = 0.001 reached 90% held-out at τ ≈ 5,159 and finished at 100%.","λ = 0 and 0.003 finished at 63.5% and 53.5% held-out in their respective windows."],"terms":["Weight decay λ","Transformer","Observation window"],"notes":"Weight decay adds a force that shrinks weights toward zero as the task gradient tries to improve the fit. Read the zero-decay curve first. The model fits training, while its held-out accuracy ends below two thirds. Now follow the middle setting. It took until about 206 units to reach 90% training and until about 5,159 to reach 90% held-out. Increasing decay again changed the training fit itself. At λ = 0.003 the highest logged training accuracy was about 75%, so we cannot describe its low held-out score as a long wait after nearly perfect memorization. The runs also have different recorded endpoints. The two-layer example already demonstrated grokking at zero decay. These comparisons motivate testing decay as a control within a particular architecture, split, and window.\n\nLeave 25 seconds to compare the training and held-out traces in the strongest-decay condition. Ask the audience to identify the observation that would be necessary to call this a post-memorization delay. Near-perfect training fit never appears in that window.","seconds":125,"links":[{"label":"Transformer comparisons","url":"../results/#transformers"}]},{"id":"spillover-protocol","section":"Fine-tuning","title":"If I change one topic, what else moves?","lead":"We reverse a shared behavior on one synthetic topic and measure the change on three untouched topics.","visual":"","points":["Pretrain on four topics with a shared behavioral feature and topic-specific skills.","Before fine-tuning, use score gradients to predict the change on each topic.","After fine-tuning, divide the mean untouched-topic score change by the tuned-topic change."],"terms":["Spillover","Leakage","Tangent kernel"],"notes":"Think of four sets of prompts that call for different skills but share one response tendency. We give each input a topic cue and a content vector. During pretraining all topics use the same sign for the shared disposition. During the narrow fine-tune we reverse that sign on topic one. We can now measure the disposition separately from how well each topic-specific skill survives. Suppose the tuned-topic score drops by two units and the other topics drop by half a unit on average. Leakage is one quarter. We also make a prediction before the fine-tune. Each score has a gradient with respect to the parameters we plan to train. The tangent kernel compares those gradients. Applying that kernel to the actual training targets predicts a pattern of score changes, which we convert to the same leakage ratio.\n\nGive the audience 20 seconds to work through the sign of the ratio if the other topics improve by half a unit while the tuned topic drops by two. The result is −0.25. This convention preserves direction as well as magnitude.","seconds":115,"links":[{"label":"Toy experiment and score definitions","url":"../contents/#spillover"}]},{"id":"spillover-controls","section":"Fine-tuning","title":"Training choices changed the reach of the edit","lead":"With the same topic separation and γ = 1, mean leakage ranged from 0.146 to 1.000.","visual":"leakage","points":["Updating all weights gave 0.425 measured leakage. The frozen kernel predicted 0.583.","Updating only the readout gave a ratio near 1.000.","Adding 20 aligned examples per untouched topic brought measured leakage to 0.146."],"terms":["Leakage","Readout","Frozen kernel"],"notes":"Begin with the full fine-tune at topic separation r = 2. A ratio of 0.425 means that the mean disposition shift on the untouched topics was about 42.5% as large as the shift on topic one. It is a score ratio. It does not give a fraction of prompts answered incorrectly. Compare the two controls. Reusing the pretrained features and training only their readout gave nearly equal mean shifts on the tuned and untouched domains. Providing aligned examples from the other domains gave the optimizer information about the behavior those domains should preserve. Those reruns averaged 0.146. In another three-seed comparison at the same separation, very small γ = 0.01 gave about 0.89 both measured and predicted. The fixed-kernel calculation can agree closely in the lazy regime and overestimate spread once features change appreciably.\n\nSpend 25 seconds reading the measured and predicted pairs for each control. Ask which training choice gave the smallest measured leakage and which gave the closest agreement with its prediction. Those are different questions about different goals.","seconds":120,"links":[{"label":"Matched leakage controls","url":"../results/#spillover"}]},{"id":"language-model-pilot","section":"Fine-tuning","title":"A capitals fine-tune moved other topic scores","lead":"Qwen2.5-0.5B-Instruct learned from 32 capital-city questions. We evaluated 240 distinct questions across 10 groups.","visual":"qwen","points":["Only a rank-8 adapter in the upper 12 feedforward blocks was trained.","At seed 1 and γ = 1, mean leakage after eight updates was 0.433 in the archive and 0.436 in the replay.","Across 96-update runs, increasing γ from 0.1 to 0.3 raised leakage for one seed and lowered it for the other."],"terms":["LoRA adapter","Correct-answer margin","Leakage"],"notes":"We froze the pretrained weights and trained a small adapter to reverse the correct yes-or-no answer to capital-city statements. The score is the correct-answer margin, computed from the Yes and No logits. The evaluation includes held-out capitals, reworded capitals, and eight other topics. Each comparison topic’s mean score change is divided by the mean change on held-out capitals. In the figure, the two curves replay the same seed and setting. They agree closely up to an early stop after eight accepted updates. Their agreement checks reproducibility for that particular partial history. To ask about richness, use equal-length runs. At 96 updates, moving from γ = 0.1 to 0.3 raised mean leakage from 0.310 to 0.487 for seed zero and lowered it from 0.523 to 0.482 for seed one. That makes a consistent direction across seeds an open question.\n\nAllow 25 seconds to compare the first four checkpoints in the archive and replay. Then ask which comparison tests the effect of richness. That comparison needs different γ values, identical update counts, and the same seed.","seconds":140,"links":[{"label":"Topic measurements and replay","url":"../results/#replay-review"},{"label":"Qwen model card","url":"https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"}]},{"id":"safety-interpretation","section":"AI safety","title":"Which behaviors should we test after a fine-tune?","lead":"A pretraining checkpoint can tell us which score gradients overlap. The adapted model tells us what actually changed.","visual":"","points":["Use a kernel prediction to nominate untouched topics for evaluation.","Measure topic-level changes and preserved skills alongside performance on the tuned topic.","Keep held-out checks running after training performance looks settled."],"terms":["Tangent kernel","Spillover","Emergent misalignment"],"notes":"Here is a concrete reason to run the behavioral check. In the seed-zero Qwen reversal at γ = 0.01, the continents margin moved by 57% as much as held-out capitals. The kernel predicted 92%. Both pointed toward a substantial change, but the predicted magnitude was too large. A screening method could still help decide where to spend evaluation effort. To test that proposal, we would need to evaluate low-ranked topics too, because those are where it could miss a real effect. In published emergent-misalignment experiments, researchers assessed open-ended behavior on prompts unrelated to fine-tuning. Our yes-or-no pilot isolates score movement on labeled questions. Grokking contributes a separate reason to evaluate at multiple checkpoints. The timing of a change on held-out examples can differ sharply from the timing of training success.\n\nGive the audience 25 seconds to name a topic it would include even if the kernel ranked it last. Ask what consequence a missed change on that topic would have for the decision to use the adapted model.","seconds":120,"links":[{"label":"Betley et al. · Emergent misalignment","url":"https://arxiv.org/abs/2502.17424"},{"label":"Turner et al. · Model organisms","url":"https://arxiv.org/abs/2506.11613"}]},{"id":"limits","section":"Interpretation","title":"How far do these results travel?","lead":"The strongest predictions depend on the model, score, trainable parameters, and observation window.","visual":"","points":["The modulo-59 sweep uses a single split and seed. A threshold crossing depends on when evaluations are saved.","The kernel uses the chosen parameters. Its agreement can weaken as features move.","The language-model pilot uses one small model, two seeds, and labeled yes-or-no margins."],"terms":["Checkpoint","Frozen kernel","Correct-answer margin"],"notes":"The same symbol γ appears in each setup, but turning it changes different parameterized systems. A two-layer feature scale and a low-rank language-model adapter need separate empirical checks. The same principle applies to Fourier concentration. In the two-layer clock model we know which input coordinates should organize into modes. Larger models could encode the rule in different places. The clock sweep has many settings, but its 252 cells share a seed and a split. Counting cells is descriptive and gives a different kind of evidence from repeating a condition across independent samples. Likewise, the Qwen replay checks whether a particular trajectory can be recovered. Two close replay values do not measure between-seed uncertainty. The next experiment should vary the sources of uncertainty that matter for the intended use.\n\nPause for 15 seconds and ask which source of uncertainty another replay would reduce. A replay checks numerical reproducibility. Another independently initialized run or data split addresses a different uncertainty.","seconds":100,"links":[]},{"id":"next-studies","section":"Future directions","title":"Three experiments that would change the conclusion","lead":"Each proposal has a prediction we could get wrong.","visual":"","points":["Forecast a warning deadline on new clock splits and seeds. Count warnings that arrive without a later crossing.","Predict spillover on new topics before fine-tuning. Check the predicted ranking against measured changes.","Repeat the language-model test with open-ended prompts, independent raters, and controls for skill loss."],"terms":["Observation window","Order parameter","Spillover"],"notes":"For the timing study, choose a held-out target, a warning threshold, and a common observation horizon before looking at new runs. Record numerical stops separately from completed runs with no crossing. Compare warning lead times with false alarms on new seeds. For the spillover study, make a topic ranking from adapter gradients before training and freeze it. Then score every topic after training, including the ones predicted to move least. Report both rank agreement and the size of the prediction error. For an open-ended transfer test, use benign, separately scored behaviors and blinded evaluation of the generated answers. Track ordinary task skill on the same checkpoints. That gives us a way to distinguish a targeted behavioral shift from more general degradation and to tell whether the controlled score results help us choose a better evaluation set.\n\nGive the audience 20 seconds to choose one of the three tests and state a concrete failure criterion. For the topic-ranking study, a possible failure is that the largest measured drops repeatedly occur in the groups predicted to move least.","seconds":100,"links":[{"label":"Future Directions","url":"../future-directions/"}]},{"id":"closing","section":"Discussion","title":"What training accuracy leaves open","lead":"A model can fit every example it sees while its behavior on other examples is still changing.","visual":"","points":["Grokking makes the timing visible. In one run, training reached 99% at τ = 15.8 and held-out reached 90% at τ ≈ 515.","Fine-tuning makes the reach visible. In the toy controls, untouched-topic shifts ranged from about 15% to 100% of the tuned-topic shift.","For a new fine-tune, which untouched behavior would you measure first, and when would you measure it again?"],"terms":[],"notes":"Return to the question I opened with. If I give you only the training curve, you can tell how well a network has fitted examples used to update it. To learn when it acquired a transferable rule, you need a held-out trajectory. To learn where a deliberate edit spreads, you need scores on the groups left out of that edit. We now have two candidate diagnostics, Fourier concentration for this clock and gradient overlap for a proposed fine-tune. Both made predictions that we could check against behavior. Leave time for one response to the discussion question. Ask the audience to name an untouched evaluation, a checkpoint at which they would run it, and one result that would make them revise their prediction.\n\nReserve 35 seconds for the response and a follow-up. If time is short, take one evaluation idea and ask the speaker to attach a time horizon to it.","seconds":105,"links":[]},{"id":"sources","section":"References","title":"Papers and project records","lead":"The repository contains the experiment code and saved runs. The papers give the original methods and motivating observations.","visual":"","points":["Grokking and clock representations · Power et al. (2022), Gromov (2023), and Nanda et al. (2023).","Training dynamics · Mei, Montanari, and Nguyen (2018) and Jacot, Gabriel, and Hongler (2018).","Safety experiments · Betley et al. (2025) and Turner et al. (2025)."],"terms":[],"notes":"Point readers who want the numeric values to the project’s saved runs. For the mechanistic evidence behind circular representations, start with the Gromov and Nanda papers. For the difference between interacting neuron distributions and a fixed kernel, start with Mei and colleagues and Jacot and colleagues. The appendix gives the equations used here and several additional controls. Leave this slide available while taking questions.\n\nUse the final 15 seconds to direct any remaining question to the relevant appendix slide or saved run.","seconds":55,"links":[{"label":"Project repository","url":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs"},{"label":"Power et al.","url":"https://arxiv.org/abs/2201.02177"},{"label":"Gromov","url":"https://arxiv.org/abs/2301.02679"},{"label":"Nanda et al.","url":"https://arxiv.org/abs/2301.05217"},{"label":"Mei et al.","url":"https://arxiv.org/abs/1804.06561"},{"label":"Jacot et al.","url":"https://arxiv.org/abs/1806.07572"},{"label":"Betley et al.","url":"https://arxiv.org/abs/2502.17424"},{"label":"Turner et al.","url":"https://arxiv.org/abs/2506.11613"}]},{"id":"circle-math","section":"Appendix","title":"Why Fourier features fit a clock","lead":"Adding residues corresponds to multiplying rotations around a circle.","visual":"clock","points":["For a p-position clock, encode residue r as zᵣ = exp(2πir/p).","Multiplication adds the angles, so the product zᵣzₛ encodes the residue (r+s) mod p.","The candidate c = (r+s) mod p attains the maximum score cos(2π(r+s−c)/p) = 1."],"terms":["Fourier mode","Readout"],"notes":"For the seven-position clock, put the numbers 0 through 6 at equally spaced angles. One full revolution corresponds to adding seven, so a rotation loses exactly the information we want to discard. The real and imaginary coordinates of a complex rotation are cosine and sine. Multiplying rotations amounts to taking products of these coordinates. In a square-activation network, (u+v)² = u² + 2uv + v² supplies such a cross-term between the two inputs. The figure draws the exact mathematical target. It illustrates a possible implementation. Establishing which implementation a trained network uses calls for evidence about its learned weights and interventions on those features.","seconds":0,"links":[{"label":"Clock mathematics","url":"../contents/#fourier-why"},{"label":"Gromov","url":"https://arxiv.org/abs/2301.02679"}],"appendix":true},{"id":"field-math","section":"Appendix","title":"From a finite cloud to a distribution","lead":"For a scalar output, each particle has an input weight vector w and a readout weight a.","visual":"","points":["For N neurons, f(x) = (1/(γN)) Σᵢ aᵢσ(wᵢ·x).","The empirical distribution ρ gives weight 1/N to each pair (aᵢ,wᵢ). Integrating the neuron contribution against ρ reproduces the finite sum.","In function time, dθᵢ/dτ = −γ(∇Ψ(θᵢ) + λθᵢ), where Ψ uses the residual from all neurons."],"terms":["Mean field","Richness γ","Weight decay λ"],"notes":"For squared loss, write Ψ(a,w) as the training-example average of (f(x)−y)aσ(w·x). We treat the residual as the current shared field when taking the gradient of Ψ with respect to the test particle’s coordinates. Increasing the scores of already overpredicted examples raises the loss. Moving down the potential reduces their contribution to the error. As the particles move, their aggregate score changes and generates a new field. In a suitable large-width limit the probability distribution follows a continuity equation with velocity −γ(∇Ψ+λθ). The finite-network averaging identity is exact at each checkpoint. The limiting distributional dynamics require assumptions about scaling and regularity.","seconds":0,"links":[{"label":"Mean-field setup","url":"../contents/#mean-field-experiment"},{"label":"Mei et al.","url":"https://arxiv.org/abs/1804.06561"}],"appendix":true},{"id":"warning-math","section":"Appendix","title":"How the warning is calculated","lead":"The baseline belongs to each individual run.","visual":"","points":["For normalized nonconstant mode powers qₖ, IPR = Σₖ qₖ². The run averages the input-block values, weighted by their nonconstant power.","If IPR starts at 0.040, a 25% relative increase means a reading of 0.050.","Log the first threshold crossing, the later accuracy target, and the last observed checkpoint."],"terms":["Inverse participation ratio","Order parameter","Checkpoint"],"notes":"The absolute IPR depends on the number of eligible modes and on the weights being analyzed. For that reason, first compute the relative rise from each run’s initial value. In the clock network the diagnostic uses the two blocks of residue-input weights. A more concentrated spectrum gives evidence that the weights have organized. It does not specify whether the correct modes in different parts of the circuit align to produce the answer. A prospective validation should fix the diagnostic, test held-out seeds, record missed events, and account for runs whose observation ends before the target is reached. Changing the target from 50% to 90% defines a different forecast.","seconds":0,"links":[{"label":"Warning calculations and curves","url":"../results/#fourier"}],"appendix":true},{"id":"depth-check","section":"Appendix","title":"Does the two-layer result survive greater depth?","lead":"A matched long run at 90% training compared networks with two, three, and four learned weight maps.","visual":"depth","points":["Same modulo-59 split, seed 0, richness 5, and τ = 10,000 comparison horizon.","Final held-out accuracy was 100%, 0.29%, and 0.86% for two, three, and four maps, respectively.","The deeper networks fitted the examples they saw. Their post-fit held-out peaks stayed below 2.4%."],"terms":["Held-out accuracy","Observation window"],"notes":"Here we count input-to-hidden and hidden-to-output maps, so two learned maps means one hidden layer. The longer study continued the two-map reference and replayed the deeper initializations out to the shared horizon. All three fit the training split. The two deeper trajectories stayed low on unseen pairs throughout the saved interval. Roughly similar parameter counts required different hidden widths across depths, and the allocation of parameters changes the optimization dynamics. The result describes these depth, width, activation, and training choices. A depth study with separately tuned learning schedules and multiple seeds would ask a more general question.","seconds":0,"links":[{"label":"Long-window depth report","url":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/a2532cd7f7d9da481ca5f8ed869f9f41c1c06d94/results/depth-pilot/long-90-percent/REPORT.md"}],"appendix":true},{"id":"frozen-kernel","section":"Appendix","title":"How to predict a fine-tune from its starting weights","lead":"Take the gradient of each score with respect to the parameters the fine-tune will update.","visual":"","points":["For a scalar score, K₀(x,x′) = ∇f₀(x)·∇f₀(x′). A shared gradient direction couples the two scores.","For frozen-kernel least squares at convergence, Δf(x) = K₀(x,X) K₀(X,X)⁺ [y−f₀(X)].","Use the predicted changes in the leakage ratio. Use actual before-and-after score changes for its measured counterpart."],"terms":["Frozen kernel","Tangent kernel","Leakage"],"notes":"Here X denotes the fine-tuning inputs, y their targets, and the superscript plus the Moore-Penrose pseudoinverse. The expression accounts for all the training inputs and their residuals together. For a finite training horizon the frozen-kernel solution also includes a time-dependent factor. The formula assumes squared loss, a fixed tangent kernel, and gradient-flow dynamics without an extra parameter shrinkage term. The actual finite model can leave that regime. For a Qwen adapter compute gradients with respect to the trainable adapter weights. For readout-only training compute them with respect to the readout. Switching parameter sets changes which input pairs can move together.","seconds":0,"links":[{"label":"Jacot et al. · Neural tangent kernel","url":"https://arxiv.org/abs/1806.07572"}],"appendix":true},{"id":"qwen-readout","section":"Appendix","title":"What counts as leakage in Qwen?","lead":"Held-out capitals supply the unit against which each comparison topic is measured.","visual":"","points":["For a reversal prompt, m = y(Yes logit − No logit), with y = +1 for true and −1 for false.","Divide the mean margin change on a comparison topic by the mean change on held-out capitals. A negative ratio means movement in opposite directions.","The always-No control uses the raw Yes-minus-No gap because its target is the same for true and false statements."],"terms":["Correct-answer margin","LoRA adapter","Leakage"],"notes":"The reversal analysis applies its fitted centering bias to the Yes/No gap when scoring prompts. With a fixed bias its term cancels in the before-and-after margin change. A drop on capitals makes the denominator negative. If another topic also drops, its ratio is positive. If the denominator is small, absolute changes are particularly important for interpretation. Each of the ten groups has 24 distinct evaluation questions. Held-out capitals has ratio one by construction. Average over the nine comparison groups, including reworded capitals. For the seed-zero reversal at γ = 0.01 the measured mean was 0.351 and the kernel prediction was 0.430. The corresponding always-No experiment measures a general shift in answer preference with a different score.","seconds":0,"links":[{"label":"Qwen protocol","url":"../contents/#small-language-model"},{"label":"Topic-by-topic results","url":"../results/#replay-review"}],"appendix":true},{"id":"additional-controls","section":"Appendix","title":"A partial gain can have a simpler explanation","lead":"An attention-head model generalized to many new pairs whose reversed order appeared in training.","visual":"","points":["At γ = 4, the original modulo-23 run reached 99% training at τ = 17.1 and 75% held-out at τ = 61.75.","At its endpoint it solved all 101 held-out pairs whose reversals appeared in training, and 20 of the other 58.","Because a + b = b + a, report both subsets when testing whether a model learned the addition rule."],"terms":["Held-out accuracy","Checkpoint"],"notes":"The endpoint count is 121 out of 159, or 76.1%. On an accuracy curve alone this can look like substantial progress toward a general rule. Partitioning by reversal coverage asks a more specific question. A model that recognizes that the order of its inputs can be swapped may solve many unseen ordered pairs while still struggling when neither order was seen. The subgroup counts identify an alternative explanation worth testing. They do not establish what computation the network implemented. An intervention that changes or withholds reversed-pair coverage could test that account.","seconds":0,"links":[{"label":"Archived reversed-pair analysis","url":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/9197569ed6c616a2016b020d1291af5546bded24/reproductions/attention-seeds/README.md"}],"appendix":true}],"glossary":{"Accepted update":"One gradient update retained in the training trajectory. A rejected attempt still takes computation.","Checkpoint":"A saved observation of weights or metrics during training. A reported first crossing is the earliest saved observation that meets the criterion.","Correct-answer margin":"The score favoring the correct answer over the alternative. In the Qwen reversal task it is the truth-signed gap between Yes and No logits.","Emergent misalignment":"Broadly misaligned behavior appearing after narrow fine-tuning, assessed in the cited work using generated responses on other tasks.","Fourier mode":"A periodic wave indexed by a frequency. Discrete modes describe how a weight pattern varies around a clock.","Frozen kernel":"The tangent kernel evaluated before fine-tuning and then held fixed to predict how scores would change.","Function time τ":"The sum of accepted step sizes along the training trajectory. A fixed function time can contain different numbers of parameter updates.","Grokking":"Delayed generalization in which performance on unseen examples improves substantially after the training set is already well fitted.","Held-out accuracy":"The fraction of evaluation examples answered correctly among examples excluded from training.","Inverse participation ratio":"A concentration measure. For normalized mode powers qₖ, it is the sum of qₖ². A larger value means more power concentrated in fewer modes.","Lazy regime":"A training regime in which the features and tangent kernel change little while the network fits its targets.","Leakage":"A signed ratio of score changes on untouched inputs to the score change on a reference group from the tuned topic. Its denominator must be nonzero.","LoRA adapter":"A low-rank correction to a frozen weight matrix. Training updates the factors in that correction.","Mean field":"A description of many interacting units through population-level quantities. Here their aggregate prediction determines the residual each neuron sees.","Observation window":"The span of training for which a trajectory was observed. A later threshold crossing may lie outside that interval.","Order parameter":"A statistic chosen to track collective organization, such as the concentration of Fourier power in the input weights.","Phase diagram":"A map of outcomes as control settings vary. The observed diagram here records threshold crossings over a finite training window.","Readout":"The weights that combine hidden features into output scores.","Richness γ":"A positive scale controlling feature motion relative to output learning in the two-layer setup. The pretrained-model pilot varies an analogous adapter scale.","Spillover":"A change on inputs or topics excluded from the fine-tune, measured relative to their scores before the fine-tune.","Tangent kernel":"The inner product of two score gradients with respect to the trainable parameters. It describes how an infinitesimal update couples the scores.","Training fraction α":"The share of all ordered clock pairs used to update the network. The remaining pairs form the held-out set.","Transformer":"A neural network architecture that uses attention to combine information across input positions.","Weight decay λ":"A regularization setting that pulls weights toward zero during training. Here λ denotes the strength of that shrinkage."}}</script>
+<script type="application/json" id="figure-data">{"anatomy":[[0.0,0.016091954,0.017805859,0.033087112],[0.2,0.112068966,0.004020678,0.033087102],[0.4,0.217816092,0.00229753,0.033087074],[0.6,0.34137931,0.000574383,0.033087021],[0.8,0.477586207,0.000574383,0.033086949],[1.0,0.564367816,0.000574383,0.033086862],[1.2,0.633908046,0.0,0.033086761],[1.4,0.686206897,0.0,0.03308665],[1.6,0.727586207,0.0,0.033086531],[1.8,0.758045977,0.0,0.033086406],[2.0,0.783908046,0.0,0.033086276],[2.2,0.804597701,0.0,0.033086144],[2.4,0.821264368,0.0,0.033086011],[2.6,0.832758621,0.0,0.03308588],[2.8,0.838505747,0.0,0.03308575],[3.0,0.846551724,0.0,0.033085625],[3.2,0.856321839,0.0,0.033085505],[3.4,0.868390805,0.0,0.033085392],[3.8,0.882758621,0.0,0.03308519],[4.2,0.895977011,0.0,0.033085031],[4.6,0.908045977,0.0,0.033084924],[5.0,0.915517241,0.0,0.033084878],[5.4,0.921264368,0.0,0.033084902],[5.8,0.927011494,0.0,0.033085005],[6.2,0.933908046,0.0,0.033085197],[6.6,0.938505747,0.0,0.033085486],[7.0,0.943678161,0.0,0.03308588],[7.6,0.955172414,0.0,0.033086689],[8.2,0.95862069,0.0,0.033087786],[8.8,0.963218391,0.0,0.033089198],[9.4,0.968965517,0.0,0.033090956],[10.0,0.973563218,0.0,0.033093089],[10.6,0.976436782,0.0,0.033095626],[11.4,0.978735632,0.0,0.033099687],[12.2,0.981034483,0.0,0.033104585],[13.0,0.985057471,0.0,0.033110387],[13.8,0.987356322,0.0,0.033117161],[14.8,0.988505747,0.0,0.033127093],[15.8,0.991954023,0.0,0.033138769],[16.8,0.992528736,0.0,0.033152308],[17.8,0.994827586,0.0,0.033167828],[19.0,0.995402299,0.0,0.033189223],[20.2,0.997126437,0.0,0.033213816],[21.4,0.997126437,0.0,0.033241781],[22.8,0.997701149,0.0,0.033278883],[24.2,0.998275862,0.0,0.033321032],[25.8,0.998275862,0.0,0.033375656],[27.4,0.998850575,0.0,0.033437435],[29.2,1.0,0.000574383,0.033515787],[31.0,1.0,0.001148765,0.033603778],[33.0,1.0,0.001148765,0.033713104],[35.0,1.0,0.001148765,0.033834779],[37.2,1.0,0.001148765,0.033982985],[39.6,1.0,0.001148765,0.034161787],[42.0,1.0,0.001723148,0.034358232],[44.6,1.0,0.001723148,0.034590468],[47.4,1.0,0.00229753,0.034862299],[50.4,1.0,0.00229753,0.035177187],[53.4,1.0,0.002871913,0.035514768],[56.6,1.0,0.003446295,0.035897557],[60.0,1.0,0.004020678,0.036326986],[63.6,1.0,0.004020678,0.036803474],[67.4,1.0,0.00459506,0.037326295],[71.4,0.483908046,0.010338886,0.037876942],[75.8,1.0,0.004020678,0.038764182],[80.4,1.0,0.00459506,0.039779302],[85.2,1.0,0.005743825,0.040813703],[90.4,1.0,0.006318208,0.041894045],[95.8,1.0,0.00689259,0.042963799],[101.6,1.0,0.008041356,0.044051039],[107.8,1.0,0.010338886,0.045379116],[114.2,1.0,0.012636416,0.047440796],[121.0,1.0,0.013785181,0.049189688],[128.2,1.0,0.017805859,0.050707906],[135.8,1.0,0.021826536,0.052077414],[144.0,1.0,0.024124067,0.054533296],[152.6,1.0,0.032739805,0.056958303],[161.8,1.0,0.042504308,0.058724195],[171.4,1.0,0.033314187,0.060189782],[181.6,1.0,0.069500287,0.063683956],[192.4,1.0,0.083859851,0.065887228],[204.0,1.0,0.097645032,0.067656222],[216.2,1.0,0.123492246,0.07131203],[229.2,1.0,0.07466973,0.073048654],[242.8,1.0,0.17863297,0.076847111],[257.2,1.0,0.2171166,0.079469671],[272.6,1.0,0.241815049,0.0823336],[288.8,1.0,0.301550833,0.085655224],[306.0,1.0,0.350947731,0.088763789],[324.2,1.0,0.40493969,0.091786289],[343.6,1.0,0.452613441,0.094923548],[364.0,1.0,0.516369902,0.098106258],[385.6,1.0,0.580700747,0.101213872],[408.5,1.0,0.688684664,0.110035977],[432.75,1.0,0.77139575,0.116100671],[458.5,1.0,0.839172889,0.121458946],[485.75,1.0,0.88225158,0.125889562],[514.75,1.0,0.921883975,0.130383943],[545.5,1.0,0.953475014,0.134690394],[578.0,1.0,0.968983343,0.138565823],[612.25,1.0,0.977024698,0.142282582],[648.75,1.0,0.989086732,0.146147602],[687.25,1.0,0.992533027,0.149791823],[728.0,1.0,0.995979322,0.153639309],[771.25,1.0,0.997128087,0.157119505],[817.0,1.0,0.998851235,0.160531571],[865.5,1.0,0.999425617,0.163910925],[916.875,1.0,1.0,0.1769292],[971.25,1.0,0.999425617,0.182281583],[1029.0625,1.0,1.0,0.188109817],[1090.3125,1.0,1.0,0.191861086],[1155.0,1.0,1.0,0.195220322],[1223.75,1.0,1.0,0.198616259],[1296.5625,1.0,1.0,0.201955578],[1373.4375,1.0,1.0,0.205128622],[1455.0,1.0,1.0,0.208249943],[1541.40625,1.0,1.0,0.219329676],[1544.53125,1.0,1.0,0.220076201]],"cost":[[1,53487.600000127,133719],[10,27.16,679],[100.0,1.704,426],[1000.0,0.1016,508],[10000.0,0.006789999999999892,679],[50000.0,0.0012859999999999911,1286],[100000.0,0.0006069999999999986,1214],[250000.0,0.00024287500000000041,2343],[500000.0,0.00012143750000000486,2686],[750000.0,7.641666666666483e-05,2468],[1000000.0,5.7312500000001976e-05,2468],[10000000.0,5.730468749999777e-06,2935],[100000000.0,5.722656249999621e-07,7120],[1000000000.0,5.401916503905646e-08,7189],[10000000000.0,5.399420261383054e-09,13082]],"decay":[[0.0,[[0.0,0.025157232704402517],[0.4,0.012578616352201259],[0.8,0.006289308176100629],[1.2000000000000002,0.0],[1.6,0.0],[2.0,0.0],[2.4,0.0],[2.8,0.0],[3.1999999999999997,0.0],[3.5999999999999996,0.0],[3.9999999999999996,0.0],[4.3999999999999995,0.0],[5.2,0.0],[5.6000000000000005,0.0],[6.400000000000001,0.0],[6.800000000000002,0.0],[7.600000000000002,0.0],[8.400000000000002,0.0],[9.200000000000003,0.0],[10.000000000000004,0.0],[10.800000000000004,0.0],[12.000000000000005,0.0],[13.200000000000006,0.0],[14.400000000000007,0.0],[15.600000000000009,0.0],[17.200000000000003,0.0],[18.799999999999997,0.0],[20.79999999999999,0.0],[22.799999999999983,0.0],[24.799999999999976,0.0],[27.199999999999967,0.0],[29.999999999999957,0.0],[32.79999999999995,0.0],[35.999999999999936,0.0],[39.199999999999925,0.0],[43.19999999999991,0.0],[47.199999999999896,0.0],[51.59999999999988,0.0],[56.79999999999986,0.006289308176100629],[62.39999999999984,0.012578616352201259],[68.39999999999989,0.025157232704402517],[74.79999999999998,0.031446540880503145],[82.00000000000009,0.025157232704402517],[90.0000000000002,0.006289308176100629],[98.40000000000032,0.06918238993710692],[108.00000000000045,0.08176100628930817],[118.4000000000006,0.0880503144654088],[129.60000000000076,0.1761006289308176],[142.40000000000094,0.2138364779874214],[156.00000000000114,0.3081761006289308],[171.20000000000135,0.39622641509433965],[187.6000000000016,0.4716981132075472],[205.60000000000184,0.5534591194968553],[225.20000000000212,0.5911949685534591],[247.20000000000243,0.5849056603773585],[270.8000000000017,0.6289308176100629],[297.2000000000002,0.6352201257861635],[325.5999999999986,0.6352201257861635],[357.1999999999968,0.6352201257861635],[391.59999999999485,0.6352201257861635],[429.4999999999944,0.6352201257861635],[470.4999999999944,0.6352201257861635],[515.9999999999943,0.6352201257861635],[565.9999999999943,0.6352201257861635],[620.4999999999943,0.6352201257861635],[680.4999999999943,0.6352201257861635],[745.9999999999943,0.6352201257861635],[817.9999999999943,0.6352201257861635],[896.4999999999943,0.6352201257861635],[983.1249999999943,0.6352201257861635],[1077.8124999999943,0.6352201257861635],[1181.8749999999943,0.6352201257861635],[1296.0937499999943,0.6352201257861635],[1421.0937499999943,0.6352201257861635],[1557.8124999999943,0.6352201257861635],[1708.1054687499943,0.6352201257861635],[1873.1445312499943,0.6352201257861635],[2053.8085937499945,0.6352201257861635],[2251.9287109374945,0.6352201257861635],[2469.0612792968695,0.6352201257861635]]],[0.001,[[0.0,0.025157232704402517],[0.4,0.012578616352201259],[0.8,0.006289308176100629],[1.2000000000000002,0.0],[1.6,0.0],[2.0,0.0],[2.4,0.0],[2.8,0.0],[3.1999999999999997,0.0],[3.5999999999999996,0.0],[3.9999999999999996,0.0],[4.3999999999999995,0.0],[5.2,0.0],[5.6000000000000005,0.0],[6.400000000000001,0.0],[6.800000000000002,0.0],[7.600000000000002,0.0],[8.400000000000002,0.0],[9.200000000000003,0.0],[10.000000000000004,0.0],[10.800000000000004,0.0],[12.000000000000005,0.0],[13.200000000000006,0.0],[14.400000000000007,0.0],[15.600000000000009,0.0],[17.200000000000003,0.0],[18.799999999999997,0.0],[20.79999999999999,0.0],[22.799999999999983,0.0],[24.799999999999976,0.0],[27.199999999999967,0.0],[29.999999999999957,0.0],[32.79999999999995,0.0],[35.999999999999936,0.0],[39.199999999999925,0.0],[43.19999999999991,0.0],[47.199999999999896,0.0],[51.59999999999988,0.0],[56.79999999999986,0.0],[62.39999999999984,0.0],[68.39999999999989,0.006289308176100629],[74.79999999999998,0.006289308176100629],[82.00000000000009,0.031446540880503145],[90.0000000000002,0.03773584905660377],[98.40000000000032,0.031446540880503145],[108.00000000000045,0.031446540880503145],[118.4000000000006,0.05660377358490566],[129.60000000000076,0.08176100628930817],[142.40000000000094,0.1069182389937107],[156.00000000000114,0.1069182389937107],[171.20000000000135,0.16981132075471697],[187.6000000000016,0.22641509433962265],[205.60000000000184,0.2641509433962264],[225.20000000000212,0.4025157232704403],[247.20000000000243,0.49056603773584906],[270.8000000000017,0.5534591194968553],[297.2000000000002,0.5534591194968553],[325.5999999999986,0.6226415094339622],[357.1999999999968,0.6352201257861635],[391.59999999999485,0.6352201257861635],[429.4999999999944,0.6352201257861635],[470.4999999999944,0.6352201257861635],[515.9999999999943,0.6352201257861635],[565.9999999999943,0.6352201257861635],[620.4999999999943,0.6352201257861635],[680.4999999999943,0.6352201257861635],[745.9999999999943,0.6352201257861635],[817.9999999999943,0.6352201257861635],[896.4999999999943,0.6352201257861635],[983.1249999999943,0.6352201257861635],[1078.1249999999943,0.6352201257861635],[1181.8749999999943,0.6352201257861635],[1296.2499999999943,0.6352201257861635],[1421.2499999999943,0.6352201257861635],[1557.8124999999943,0.6477987421383647],[1708.5937499999943,0.6352201257861635],[1873.4374999999943,0.6352201257861635],[2053.9062499999945,0.6352201257861635],[2252.3437499999945,0.6352201257861635],[2469.3359374999945,0.6352201257861635],[2707.6171874999945,0.6352201257861635],[2968.3593749999945,0.660377358490566],[3255.4687499999945,0.6729559748427673],[3568.8124999999945,0.6855345911949685],[3913.8124999999945,0.7044025157232704],[4290.8124999999945,0.7861635220125787],[4704.8124999999945,0.8364779874213837],[5158.8124999999945,0.9308176100628931],[5656.8124999999945,0.9559748427672956],[6201.8124999999945,0.9685534591194969],[6800.8124999999945,0.9937106918238994],[7456.8124999999945,1.0],[8175.8124999999945,1.0],[8964.812499999995,0.9937106918238994],[9829.812499999995,1.0],[10777.812499999995,1.0],[11817.812499999995,1.0],[12957.812499999995,1.0],[14207.812499999995,1.0],[15578.812499999995,1.0]]],[0.003,[[0.0,0.025157232704402517],[0.4,0.012578616352201259],[0.8,0.006289308176100629],[1.2000000000000002,0.0],[1.6,0.0],[2.0,0.0],[2.4,0.0],[2.8,0.0],[3.1999999999999997,0.0],[3.5999999999999996,0.0],[3.9999999999999996,0.0],[4.3999999999999995,0.0],[5.2,0.0],[5.6000000000000005,0.0],[6.400000000000001,0.0],[6.800000000000002,0.0],[7.600000000000002,0.0],[8.400000000000002,0.0],[9.200000000000003,0.0],[10.000000000000004,0.0],[10.800000000000004,0.0],[12.000000000000005,0.0],[13.200000000000006,0.0],[14.400000000000007,0.0],[15.600000000000009,0.0],[17.200000000000003,0.0],[18.799999999999997,0.0],[20.79999999999999,0.0],[22.799999999999983,0.0],[24.799999999999976,0.0],[27.199999999999967,0.0],[29.999999999999957,0.0],[32.79999999999995,0.0],[35.999999999999936,0.0],[39.199999999999925,0.0],[43.19999999999991,0.0],[47.199999999999896,0.0],[51.59999999999988,0.0],[56.79999999999986,0.0],[62.39999999999984,0.0],[68.39999999999989,0.0],[74.79999999999998,0.0],[82.00000000000009,0.0],[90.0000000000002,0.0],[98.40000000000032,0.0],[108.00000000000045,0.0],[118.4000000000006,0.0],[129.60000000000076,0.0],[142.40000000000094,0.006289308176100629],[156.00000000000114,0.006289308176100629],[171.20000000000135,0.006289308176100629],[187.6000000000016,0.006289308176100629],[205.60000000000184,0.025157232704402517],[225.20000000000212,0.03773584905660377],[247.20000000000243,0.03773584905660377],[270.8000000000017,0.050314465408805034],[297.2000000000002,0.06918238993710692],[325.5999999999986,0.06918238993710692],[357.1999999999968,0.09433962264150944],[391.59999999999485,0.10062893081761007],[429.4999999999944,0.1320754716981132],[470.4999999999944,0.13836477987421383],[515.9999999999943,0.1509433962264151],[565.9999999999943,0.20125786163522014],[620.4999999999943,0.24528301886792453],[680.4999999999943,0.2830188679245283],[745.9999999999943,0.3333333333333333],[817.9999999999943,0.389937106918239],[896.4999999999943,0.44654088050314467],[983.1249999999943,0.4528301886792453],[1078.1249999999943,0.5157232704402516],[1181.8749999999943,0.5283018867924528],[1296.2499999999943,0.5471698113207547],[1421.2499999999943,0.559748427672956],[1557.8124999999943,0.5660377358490566],[1708.5937499999943,0.5220125786163522],[1873.4374999999943,0.5723270440251572],[2053.9062499999945,0.5345911949685535],[2252.3437499999945,0.5283018867924528],[2469.3359374999945,0.5220125786163522],[2707.6171874999945,0.5220125786163522],[2968.3593749999945,0.5534591194968553],[3255.4687499999945,0.5534591194968553],[3568.8124999999945,0.5534591194968553],[3913.8124999999945,0.5031446540880503],[4290.8124999999945,0.5534591194968553],[4704.8124999999945,0.5534591194968553],[5158.8124999999945,0.5534591194968553],[5656.8124999999945,0.5408805031446541],[6201.8124999999945,0.5031446540880503],[6800.8124999999945,0.5345911949685535],[7456.8124999999945,0.5345911949685535],[8175.8124999999945,0.5031446540880503],[8964.812499999995,0.5345911949685535],[9829.812499999995,0.4968553459119497],[10777.812499999995,0.4968553459119497],[11817.812499999995,0.4968553459119497],[12957.812499999995,0.4968553459119497],[14207.812499999995,0.4968553459119497],[15578.812499999995,0.5345911949685535],[17081.812499999993,0.49056603773584906],[18728.812499999993,0.5345911949685535]]]],"depth":[[2,[[0.0,0.028735632183908046],[0.08,0.0],[0.16,0.0],[0.24,0.0],[0.32,0.0],[0.4,0.0],[0.48000000000000004,0.0],[0.56,0.0],[0.64,0.0],[0.72,0.0],[0.7999999999999999,0.0],[0.8799999999999999,0.0],[0.9599999999999999,0.0],[1.0399999999999998,0.0],[1.1199999999999999,0.0],[1.2,0.0],[1.28,0.0],[1.36,0.0],[1.5200000000000002,0.0],[1.6800000000000004,0.0],[1.8400000000000005,0.0],[2.0000000000000004,0.0],[2.1600000000000006,0.0],[2.3200000000000007,0.0],[2.480000000000001,0.0],[2.640000000000001,0.0],[2.800000000000001,0.0],[3.0400000000000014,0.0],[3.2800000000000016,0.0],[3.520000000000002,0.0],[3.760000000000002,0.0],[4.000000000000002,0.0],[4.240000000000002,0.0],[4.560000000000002,0.0],[4.880000000000003,0.0],[5.200000000000003,0.0],[5.520000000000003,0.0],[5.9200000000000035,0.0],[6.320000000000004,0.0],[6.720000000000004,0.0],[7.1200000000000045,0.0],[7.600000000000005,0.0],[8.080000000000005,0.0],[8.560000000000006,0.0],[9.120000000000006,0.0],[9.680000000000007,0.0],[10.320000000000007,0.0],[10.960000000000008,0.0],[11.680000000000009,0.0],[12.40000000000001,0.0],[13.20000000000001,0.0],[14.00000000000001,0.0],[14.880000000000011,0.0],[15.840000000000012,0.0],[16.799999999999994,0.0],[17.83999999999997,0.0],[18.959999999999948,0.0],[20.159999999999922,0.0],[21.359999999999896,0.0],[22.63999999999987,0.0],[23.99999999999984,0.0],[25.43999999999981,0.0028735632183908046],[26.959999999999777,0.008620689655172414],[28.559999999999743,0.040229885057471264],[30.319999999999705,0.12931034482758622],[32.15999999999967,0.27011494252873564],[34.07999999999963,0.5229885057471264],[36.159999999999584,0.7844827586206896],[38.31999999999954,0.9568965517241379],[40.63999999999949,0.9942528735632183],[43.119999999999436,0.9971264367816092],[45.67999999999938,1.0],[48.399999999999324,0.9166666666666666],[51.27999999999926,1.0],[54.3199999999992,1.0],[57.59999999999913,1.0],[61.039999999999054,1.0],[64.71999999999898,1.0],[68.5599999999989,1.0],[72.6399999999988,1.0],[76.95999999999871,1.0],[81.59999999999862,1.0],[86.47999999999851,1.0],[91.6799999999984,1.0],[97.11999999999829,1.0],[102.87999999999816,1.0],[109.03999999999803,1.0],[115.0399999999979,1.0],[115.51999999999789,1.0],[122.39999999999775,1.0],[129.67999999999788,1.0],[137.4399999999991,1.0],[145.60000000000036,1.0],[154.24000000000171,1.0],[163.40000000000242,1.0],[173.10000000000187,1.0],[183.40000000000128,1.0],[194.30000000000067,1.0],[205.9,1.0],[218.1999999999993,1.0],[231.19999999999857,1.0],[244.8999999999978,1.0],[259.49999999999795,1.0],[274.90000000000146,1.0],[291.20000000000516,1.0],[308.5000000000091,1.0],[326.80000000001326,1.0],[346.20000000001767,1.0],[360.0000000000208,1.0],[366.7500000000208,1.0],[388.5000000000208,1.0],[411.6250000000208,1.0],[436.1250000000208,1.0],[462.0000000000208,1.0],[489.5000000000208,1.0],[518.6250000000208,1.0],[549.3750000000208,1.0],[582.0000000000208,1.0],[610.0000000000208,1.0],[616.5625000000208,1.0],[653.1250000000208,1.0],[691.8750000000208,1.0],[732.9687500000208,1.0],[776.4062500000208,1.0],[822.5000000000208,1.0],[871.2500000000208,1.0],[922.8906250000208,1.0],[977.5781250000208,1.0],[1035.585937500021,1.0],[1097.109375000021,1.0],[1162.148437500021,1.0],[1231.093750000021,1.0],[1304.140625000021,1.0],[1313.125000000021,1.0],[1381.484375000021,1.0],[1463.515625000021,1.0],[1550.429687500021,1.0],[1642.421875000021,1.0],[1804.824218750021,1.0],[1911.879882812521,1.0],[1947.890625000021,1.0],[2025.252685546896,1.0],[2145.339355468771,1.0],[2272.5213623047084,1.0],[2407.180175781271,1.0],[2549.849853515646,1.0],[2790.7003021240444,1.0],[2872.9547119140834,1.0],[2956.1031913757533,1.0],[3131.340847015402,1.0],[3317.0093154907436,1.0],[3513.7046432495326,1.0],[3753.5202062130184,1.0],[3776.3376092910976,1.0],[3975.989886224291,1.0],[4211.621773559621,1.0],[4658.547470010838,1.0],[4693.790389704539,1.0],[4972.074452164982,1.0],[5266.772051821484,1.0],[5520.080537119959,1.0],[5612.090270285769,1.0],[5944.740844038889,1.0],[6361.421422968654,1.0],[6508.737393154651,1.0],[6894.543959969509,1.0],[7384.478404573775,1.0],[7447.741177821975,1.0],[8239.637367372205,1.0],[8243.90251740568,1.0],[9021.403825590263,1.0],[9074.730822783302,1.0],[9890.229342100005,1.0]]],[3,[[0.0,0.040229885057471264],[0.08,0.014367816091954023],[0.16,0.008620689655172414],[0.24,0.011494252873563218],[0.32,0.0],[0.4,0.008620689655172414],[0.48000000000000004,0.0],[0.56,0.0028735632183908046],[0.64,0.0],[0.72,0.0028735632183908046],[0.7999999999999999,0.0],[0.8799999999999999,0.0028735632183908046],[0.9599999999999999,0.0],[1.0399999999999998,0.0028735632183908046],[1.1199999999999999,0.0],[1.2,0.0],[1.28,0.0028735632183908046],[1.36,0.0],[1.5200000000000002,0.0],[1.6800000000000004,0.0],[1.8400000000000005,0.0],[2.0000000000000004,0.0],[2.1600000000000006,0.0],[2.3200000000000007,0.0],[2.480000000000001,0.0],[2.640000000000001,0.0028735632183908046],[2.800000000000001,0.0028735632183908046],[3.0400000000000014,0.0028735632183908046],[3.2800000000000016,0.0028735632183908046],[3.520000000000002,0.0028735632183908046],[3.760000000000002,0.0028735632183908046],[4.000000000000002,0.0028735632183908046],[4.240000000000002,0.0028735632183908046],[4.560000000000002,0.0028735632183908046],[4.880000000000003,0.0028735632183908046],[5.200000000000003,0.0],[5.520000000000003,0.0],[5.9200000000000035,0.0028735632183908046],[6.320000000000004,0.005747126436781609],[6.720000000000004,0.005747126436781609],[7.1200000000000045,0.0028735632183908046],[7.600000000000005,0.0028735632183908046],[8.080000000000005,0.0],[8.560000000000006,0.0],[9.120000000000006,0.005747126436781609],[9.680000000000007,0.0028735632183908046],[10.320000000000007,0.008620689655172414],[10.960000000000008,0.0028735632183908046],[11.680000000000009,0.0],[12.40000000000001,0.005747126436781609],[13.20000000000001,0.0],[14.00000000000001,0.005747126436781609],[14.880000000000011,0.0028735632183908046],[15.840000000000012,0.014367816091954023],[16.799999999999994,0.011494252873563218],[17.83999999999997,0.005747126436781609],[18.959999999999948,0.008620689655172414],[20.159999999999922,0.005747126436781609],[21.359999999999896,0.008620689655172414],[22.63999999999987,0.011494252873563218],[23.99999999999984,0.008620689655172414],[25.43999999999981,0.011494252873563218],[26.959999999999777,0.011494252873563218],[28.559999999999743,0.011494252873563218],[30.319999999999705,0.014367816091954023],[32.15999999999967,0.017241379310344827],[34.07999999999963,0.014367816091954023],[36.159999999999584,0.014367816091954023],[38.31999999999954,0.017241379310344827],[40.63999999999949,0.017241379310344827],[43.119999999999436,0.011494252873563218],[45.67999999999938,0.008620689655172414],[48.399999999999324,0.008620689655172414],[51.27999999999926,0.014367816091954023],[54.3199999999992,0.011494252873563218],[57.59999999999913,0.014367816091954023],[61.039999999999054,0.008620689655172414],[64.71999999999898,0.014367816091954023],[68.5599999999989,0.011494252873563218],[72.6399999999988,0.014367816091954023],[76.95999999999871,0.011494252873563218],[81.59999999999862,0.011494252873563218],[86.47999999999851,0.014367816091954023],[91.6799999999984,0.011494252873563218],[97.11999999999829,0.014367816091954023],[102.87999999999816,0.008620689655172414],[109.03999999999803,0.014367816091954023],[115.51999999999789,0.005747126436781609],[122.39999999999775,0.011494252873563218],[129.67999999999788,0.008620689655172414],[137.4399999999991,0.022988505747126436],[145.60000000000036,0.005747126436781609],[154.24000000000171,0.014367816091954023],[163.4000000000034,0.008620689655172414],[173.1000000000056,0.005747126436781609],[183.40000000000794,0.005747126436781609],[194.3000000000104,0.005747126436781609],[205.85000000001304,0.005747126436781609],[218.0500000000158,0.008620689655172414],[231.00000000001876,0.005747126436781609],[244.70000000002187,0.005747126436781609],[259.20000000002517,0.005747126436781609],[260.00000000002535,0.005747126436781609],[274.56250000002535,0.005747126436781609],[290.87500000002535,0.005747126436781609],[308.12500000002535,0.005747126436781609],[326.43750000002535,0.005747126436781609],[345.81250000002535,0.005747126436781609],[366.31250000002535,0.005747126436781609],[388.04687500002535,0.0028735632183908046],[411.09375000002535,0.0028735632183908046],[435.46875000002535,0.005747126436781609],[461.32812500002535,0.005747126436781609],[488.67187500002535,0.0028735632183908046],[517.6562500000254,0.0028735632183908046],[541.2500000000254,0.0028735632183908046],[548.3789062500254,0.0],[580.8984375000254,0.005747126436781609],[615.3710937500254,0.0028735632183908046],[651.8945312500254,0.0028735632183908046],[690.5664062500254,0.0028735632183908046],[731.5820312500254,0.0028735632183908046],[775.0146484375254,0.005747126436781609],[821.0351562500254,0.005747126436781609],[869.7412109375254,0.005747126436781609],[921.3769531250254,0.005747126436781609],[976.0644531250254,0.0028735632183908046],[980.7031250000254,0.005747126436781609],[1033.9562988281505,0.011494252873563218],[1095.2966308594005,0.005747126436781609],[1160.2990722656505,0.008620689655172414],[1229.1162109375255,0.011494252873563218],[1285.8789062500255,0.011494252873563218],[1301.996002197291,0.008620689655172414],[1379.1482543945567,0.008620689655172414],[1460.8781433105723,0.008620689655172414],[1476.6137695312755,0.008620689655172414],[1547.5432968139903,0.011494252873563218],[1639.3344497680919,0.011494252873563218],[1736.4900207519786,0.014367816091954023],[1839.457044601466,0.011494252873563218],[1948.5335445404307,0.008620689655172414],[2013.055572509791,0.008620689655172414],[2064.01754379275,0.008620689655172414],[2186.3560771942393,0.011494252873563218],[2315.9216737747447,0.008620689655172414],[2453.1986212730662,0.011494252873563218],[2598.671207428004,0.008620689655172414],[2683.6078262329356,0.008620689655172414],[2752.711961269404,0.008620689655172414],[2915.879676342036,0.011494252873563218],[3088.733146190669,0.008620689655172414],[3271.8544474244372,0.008620689655172414],[3288.9674997329967,0.008620689655172414],[3465.773269757654,0.0028735632183908046],[3671.246312782194,0.0028735632183908046],[3888.7974454462783,0.0028735632183908046],[4119.299782663609,0.005747126436781609],[4162.082413435008,0.005747126436781609],[4363.480920195605,0.005747126436781609],[4622.104833591755,0.005747126436781609],[4816.918598711516,0.008620689655172414],[4896.044637765761,0.011494252873563218],[5186.173447631325,0.008620689655172414],[5493.4973917022835,0.014367816091954023],[5692.3072491679595,0.011494252873563218],[5819.068073227561,0.014367816091954023],[6163.929990028726,0.008620689655172414],[6529.3265918933575,0.008620689655172414],[6687.0670792321,0.005747126436781609],[6916.217111514732,0.005747126436781609],[7326.20027004831,0.008620689655172414],[7760.37518828847,0.0028735632183908046],[7897.21017607352,0.0028735632183908046],[8220.285076239255,0.0028735632183908046],[8707.39542829035,0.0028735632183908046],[9007.433200693333,0.0],[9223.406273453294,0.0028735632183908046],[9770.061008822491,0.008620689655172414],[10000.0,0.0028735632183908046]]],[4,[[0.0,0.014367816091954023],[0.02,0.005747126436781609],[0.04,0.008620689655172414],[0.06,0.008620689655172414],[0.08,0.008620689655172414],[0.1,0.0028735632183908046],[0.12000000000000001,0.011494252873563218],[0.14,0.005747126436781609],[0.16,0.011494252873563218],[0.18,0.008620689655172414],[0.19999999999999998,0.014367816091954023],[0.21999999999999997,0.008620689655172414],[0.23999999999999996,0.014367816091954023],[0.25999999999999995,0.0028735632183908046],[0.27999999999999997,0.011494252873563218],[0.3,0.0028735632183908046],[0.32,0.005747126436781609],[0.34,0.005747126436781609],[0.38000000000000006,0.0028735632183908046],[0.4200000000000001,0.005747126436781609],[0.46000000000000013,0.005747126436781609],[0.5000000000000001,0.005747126436781609],[0.5400000000000001,0.005747126436781609],[0.5800000000000002,0.005747126436781609],[0.6200000000000002,0.011494252873563218],[0.6600000000000003,0.014367816091954023],[0.7000000000000003,0.014367816091954023],[0.7600000000000003,0.005747126436781609],[0.8200000000000004,0.008620689655172414],[0.8800000000000004,0.008620689655172414],[0.9400000000000005,0.008620689655172414],[1.0000000000000004,0.005747126436781609],[1.0600000000000005,0.005747126436781609],[1.1400000000000006,0.008620689655172414],[1.2200000000000006,0.011494252873563218],[1.3000000000000007,0.0028735632183908046],[1.3800000000000008,0.0],[1.4800000000000009,0.0028735632183908046],[1.580000000000001,0.0028735632183908046],[1.680000000000001,0.005747126436781609],[1.7800000000000011,0.005747126436781609],[1.9000000000000012,0.005747126436781609],[2.0200000000000014,0.005747126436781609],[2.1400000000000015,0.020114942528735632],[2.2800000000000016,0.022988505747126436],[2.4200000000000017,0.017241379310344827],[2.580000000000002,0.014367816091954023],[2.740000000000002,0.008620689655172414],[2.920000000000002,0.0028735632183908046],[3.1000000000000023,0.0028735632183908046],[3.3000000000000025,0.0028735632183908046],[3.5000000000000027,0.005747126436781609],[3.720000000000003,0.005747126436781609],[3.960000000000003,0.008620689655172414],[4.199999999999998,0.008620689655172414],[4.459999999999993,0.011494252873563218],[4.739999999999987,0.008620689655172414],[5.0399999999999805,0.008620689655172414],[5.339999999999974,0.008620689655172414],[5.659999999999967,0.011494252873563218],[5.99999999999996,0.008620689655172414],[6.359999999999952,0.014367816091954023],[6.739999999999944,0.014367816091954023],[7.139999999999936,0.011494252873563218],[7.579999999999926,0.008620689655172414],[8.039999999999917,0.014367816091954023],[8.519999999999907,0.008620689655172414],[9.039999999999896,0.011494252873563218],[9.579999999999885,0.017241379310344827],[10.159999999999872,0.008620689655172414],[10.779999999999859,0.008620689655172414],[11.419999999999845,0.011494252873563218],[12.099999999999831,0.014367816091954023],[12.819999999999816,0.005747126436781609],[13.5799999999998,0.011494252873563218],[14.399999999999782,0.008620689655172414],[15.259999999999764,0.008620689655172414],[16.179999999999744,0.005747126436781609],[17.139999999999723,0.008620689655172414],[18.1599999999997,0.011494252873563218],[19.23999999999968,0.005747126436781609],[20.399999999999654,0.011494252873563218],[21.619999999999628,0.005747126436781609],[22.9199999999996,0.005747126436781609],[24.27999999999957,0.005747126436781609],[25.71999999999954,0.005747126436781609],[27.259999999999508,0.005747126436781609],[28.879999999999473,0.0028735632183908046],[30.599999999999437,0.0028735632183908046],[32.41999999999947,0.0028735632183908046],[34.35999999999977,0.005747126436781609],[36.40000000000009,0.005747126436781609],[38.56000000000043,0.0028735632183908046],[40.850000000000605,0.008620689655172414],[43.27500000000047,0.008620689655172414],[45.85000000000032,0.005747126436781609],[48.575000000000166,0.014367816091954023],[51.475,0.011494252873563218],[54.54999999999983,0.020114942528735632],[57.79999999999964,0.017241379310344827],[61.22499999999945,0.017241379310344827],[64.87499999999949,0.017241379310344827],[68.72500000000036,0.014367816091954023],[72.80000000000129,0.011494252873563218],[77.12500000000227,0.014367816091954023],[81.70000000000331,0.011494252873563218],[86.55000000000442,0.014367816091954023],[90.0000000000052,0.014367816091954023],[91.6875000000052,0.017241379310344827],[97.1250000000052,0.011494252873563218],[102.9062500000052,0.017241379310344827],[109.0312500000052,0.014367816091954023],[115.5000000000052,0.020114942528735632],[122.3750000000052,0.020114942528735632],[129.6562500000052,0.008620689655172414],[137.3437500000052,0.008620689655172414],[145.5000000000052,0.011494252873563218],[154.1406250000052,0.017241379310344827],[163.2812500000052,0.011494252873563218],[172.9687500000052,0.014367816091954023],[183.2421875000052,0.020114942528735632],[194.1015625000052,0.017241379310344827],[205.6250000000052,0.017241379310344827],[217.8125000000052,0.011494252873563218],[230.6250000000052,0.014367816091954023],[230.7226562500052,0.014367816091954023],[244.3945312500052,0.011494252873563218],[258.89648437500523,0.011494252873563218],[274.25292968750523,0.014367816091954023],[290.53100585938023,0.020114942528735632],[307.77343750000523,0.020114942528735632],[326.02294921875523,0.022988505747126436],[340.48828125000523,0.022988505747126436],[345.37109375000523,0.020114942528735632],[365.8560180664115,0.022988505747126436],[387.56164550781773,0.022988505747126436],[410.52612304688023,0.020114942528735632],[416.78222656250523,0.020114942528735632],[434.85435485840367,0.017241379310344827],[460.65124511719273,0.020114942528735632],[487.9740142822318,0.020114942528735632],[516.9180297851615,0.020114942528735632],[547.5548171997123,0.017241379310344827],[580.0393486023002,0.011494252873563218],[614.4312286377005,0.011494252873563218],[631.3589477539115,0.014367816091954023],[650.8496665954642,0.017241379310344827],[689.4734764099173,0.017241379310344827],[730.3622627258353,0.020114942528735632],[773.6650371551566,0.014367816091954023],[819.5606136322074,0.020114942528735632],[868.1383991241507,0.014367816091954023],[899.5798492431693,0.017241379310344827],[919.6219110488944,0.014367816091954023],[974.1601610183768,0.020114942528735632],[1031.9021606445365,0.017241379310344827],[1093.1086802482657,0.022988505747126436],[1157.928731441503,0.022988505747126436],[1226.5672051906638,0.020114942528735632],[1234.8559761047416,0.020114942528735632],[1299.3034982681327,0.022988505747126436],[1376.3238751888327,0.017241379310344827],[1457.9077327251487,0.020114942528735632],[1544.334467649465,0.022988505747126436],[1635.906759798532,0.022988505747126436],[1732.8807228803687,0.017241379310344827],[1835.6754520535521,0.011494252873563218],[1840.2156496048026,0.020114942528735632],[1944.5237779617362,0.011494252873563218],[2059.774946570402,0.008620689655172414],[2181.8946191668565,0.008620689655172414],[2305.876936912542,0.008620689655172414],[2311.188385970896,0.011494252873563218],[2448.19466784597,0.008620689655172414],[2593.2772626727874,0.008620689655172414],[2633.2950295507962,0.008620689655172414],[2746.9818672724123,0.011494252873563218],[2909.7814188897664,0.008620689655172414],[2928.880807626998,0.008620689655172414],[3082.2692207092095,0.008620689655172414],[3264.9675216415253,0.008620689655172414],[3426.260722659068,0.011494252873563218],[3458.4571903731976,0.008620689655172414],[3663.432116294617,0.008620689655172414],[3676.0609031997283,0.008620689655172414],[3880.5848010171258,0.011494252873563218],[4110.609133931425,0.011494252873563218],[4196.477945992615,0.011494252873563218],[4354.2293620883875,0.011494252873563218],[4609.830024252392,0.011494252873563218],[4612.286419799441,0.011494252873563218],[4885.645127702047,0.008620689655172414],[5017.464630118798,0.008620689655172414],[5175.207972932152,0.014367816091954023],[5451.734451708421,0.011494252873563218],[5481.913619369531,0.011494252873563218],[5806.759724381277,0.014367816091954023],[6065.657562587535,0.011494252873563218],[6150.879783900359,0.011494252873563218],[6489.749185233836,0.011494252873563218],[6515.371387435388,0.011494252873563218],[6901.455691669076,0.011494252873563218],[7089.283473202545,0.011494252873563218],[7310.411045696187,0.011494252873563218],[7465.224998345025,0.014367816091954023],[7743.582060618141,0.014367816091954023],[7835.9665126376285,0.014367816091954023],[8202.438631449233,0.014367816091954023],[8230.932614512854,0.014367816091954023],[8688.502974118152,0.014367816091954023],[8734.191133456621,0.014367816091954023],[9203.413121638641,0.014367816091954023],[9315.337632580482,0.011494252873563218],[9746.937559591603,0.011494252873563218],[9748.776763826041,0.011494252873563218],[10000.0,0.008620689655172414]]]],"phase":{"cells":[[0.3,0.1,1.6,null],[0.3,0.2,1.6,null],[0.3,0.3,1.6,null],[0.3,0.4,1.6,null],[0.3,0.5,1.6,null],[0.3,0.75,1.6,null],[0.3,1.0,1.6,null],[0.3,1.25,1.6,null],[0.3,1.5,1.6,null],[0.3,2.0,1.6,null],[0.3,3.0,1.6,null],[0.3,4.0,1.6,null],[0.3,5.0,1.52,null],[0.3,10.0,1.52,null],[0.3,20.0,1.22,null],[0.3,50.0,0.856,null],[0.3,100.0,0.548,null],[0.3,1000.0,0.0566,0.4585],[0.35,0.1,2.4,null],[0.35,0.2,2.4,null],[0.35,0.3,2.4,null],[0.35,0.4,2.4,null],[0.35,0.5,2.4,null],[0.35,0.75,2.4,null],[0.35,1.0,2.4,null],[0.35,1.25,2.24,null],[0.35,1.5,2.133,null],[0.35,2.0,2.0,null],[0.35,3.0,2.0,null],[0.35,4.0,2.1,null],[0.35,5.0,2.0,null],[0.35,10.0,1.76,null],[0.35,20.0,1.58,145.5],[0.35,50.0,1.032,9.168],[0.35,100.0,0.62,2.564],[0.35,1000.0,0.06,0.121],[0.4,0.1,2.8,null],[0.4,0.2,2.8,null],[0.4,0.3,2.8,null],[0.4,0.4,2.8,null],[0.4,0.5,2.8,null],[0.4,0.75,2.8,null],[0.4,1.0,20.0,null],[0.4,1.25,2.88,null],[0.4,1.5,2.667,null],[0.4,2.0,10.0,null],[0.4,3.0,6.667,null],[0.4,4.0,2.5,1371.38671875],[0.4,5.0,2.48,977.5781250000208],[0.4,10.0,2.28,102.95],[0.4,20.0,1.78,20.4],[0.4,50.0,1.096,4.568],[0.4,100.0,0.66,1.916],[0.4,1000.0,0.0674,0.1016],[0.45,0.1,3.6,null],[0.45,0.2,3.6,null],[0.45,0.3,3.6,null],[0.45,0.4,3.6,null],[0.45,0.5,3.6,null],[0.45,0.75,3.6,null],[0.45,1.0,3.6,null],[0.45,1.25,3.52,null],[0.45,1.5,3.467,null],[0.45,2.0,3.8,1941.015624999986],[0.45,3.0,3.333,647.5000000000116],[0.45,4.0,3.3,272.75],[0.45,5.0,3.28,163.40000000000242],[0.45,10.0,2.76,40.8],[0.45,20.0,2.14,12.82],[0.45,50.0,1.24,3.616],[0.45,100.0,0.744,1.704],[0.45,1000.0,0.0714,0.1142],[0.5,0.1,4.8,null],[0.5,0.2,4.8,null],[0.5,0.3,4.8,null],[0.5,0.4,4.8,null],[0.5,0.5,4.8,null],[0.5,0.75,4.8,null],[0.5,1.0,20.0,53487.60000012736],[0.5,1.25,4.48,1957.6],[0.5,1.5,4.533,1089.3333333333644],[0.5,2.0,10.0,600.0],[0.5,3.0,6.667,220.0],[0.5,4.0,4.1,128.6],[0.5,5.0,4.0,81.59999999999862],[0.5,10.0,3.36,27.16],[0.5,20.0,2.42,10.16],[0.5,50.0,1.4,3.216],[0.5,100.0,0.792,1.704],[0.5,1000.0,0.0758,0.1016],[0.55,0.1,5.6,null],[0.55,0.2,5.6,null],[0.55,0.3,5.6,null],[0.55,0.4,5.6,null],[0.55,0.5,5.6,null],[0.55,0.75,5.6,4610.800000000188],[0.55,1.0,5.6,1224.4000000000044],[0.55,1.25,5.44,692.4],[0.55,1.5,5.6,514.1333333333247],[0.55,2.0,5.4,305.9999999999912],[0.55,3.0,5.067,144.1333333333354],[0.55,4.0,5.0,90.8],[0.55,5.0,4.88,61.039999999999054],[0.55,10.0,3.8,22.84],[0.55,20.0,2.74,9.04],[0.55,50.0,1.488,3.216],[0.55,100.0,0.84,1.516],[0.55,1000.0,0.0763,0.0908],[0.6,0.1,6.8,null],[0.6,0.2,6.8,null],[0.6,0.3,6.8,null],[0.6,0.4,6.8,9204.399999996],[0.6,0.5,6.8,5173.999999999676],[0.6,0.75,6.8,1542.4000000000767],[0.6,1.0,6.8,727.9999999999758],[0.6,1.25,6.72,489.6],[0.6,1.5,6.667,363.4666666666665],[0.6,2.0,6.6,229.19999999999553],[0.6,3.0,6.267,114.26666666666898],[0.6,4.0,6.1,76.3],[0.6,5.0,5.52,57.59999999999913],[0.6,10.0,4.28,21.56],[0.6,20.0,2.92,8.52],[0.6,50.0,1.584,3.216],[0.6,100.0,0.892,1.516],[0.6,1000.0,0.0804,0.0958],[0.65,0.1,9.2,null],[0.65,0.2,9.2,null],[0.65,0.3,9.2,6901.199999998105],[0.65,0.4,9.2,3879.200000001],[0.65,0.5,9.2,2446.400000000282],[0.65,0.75,9.2,1029.5999999999601],[0.65,1.0,9.2,577.5999999999843],[0.65,1.25,8.64,388.48],[0.65,1.5,8.8,288.2666666666708],[0.65,2.0,8.8,203.99999999999696],[0.65,3.0,8.133,101.73333333333503],[0.65,4.0,7.4,67.9],[0.65,5.0,6.72,48.399999999999324],[0.65,10.0,4.84,19.16],[0.65,20.0,3.3,8.52],[0.65,50.0,1.68,3.032],[0.65,100.0,0.948,1.516],[0.65,1000.0,0.0804,0.0958],[0.7,0.1,11.6,null],[0.7,0.2,10.8,9749.999999995514],[0.7,0.3,10.8,4610.800000000188],[0.7,0.4,10.8,2745.2],[0.7,0.5,10.8,1731.2000000001196],[0.7,0.75,10.8,817.1999999999707],[0.7,1.0,10.8,485.5999999999895],[0.7,1.25,10.56,345.92],[0.7,1.5,10.933,256.53333333333927],[0.7,2.0,10.0,171.3999999999988],[0.7,3.0,9.867,90.53333333333447],[0.7,4.0,8.9,60.5],[0.7,5.0,8.08,45.67999999999938],[0.7,10.0,5.48,18.08],[0.7,20.0,3.5,8.52],[0.7,50.0,1.784,3.032],[0.7,100.0,0.958,1.282],[0.7,1000.0,0.0809,0.0908],[0.75,0.1,14.0,null],[0.75,0.2,14.0,7743.599999997339],[0.75,0.3,14.0,3662.0000000005584],[0.75,0.4,14.0,2180.0],[0.75,0.5,14.0,1456.000000000057],[0.75,0.75,13.2,727.9999999999758],[0.75,1.0,13.2,432.39999999999253],[0.75,1.25,13.12,307.84],[0.75,1.5,12.533,228.53333333333796],[0.75,2.0,12.2,152.59999999999988],[0.75,3.0,10.533,85.46666666666755],[0.75,4.0,9.5,57.1],[0.75,5.0,8.56,43.119999999999436],[0.75,10.0,6.2,18.08],[0.75,20.0,3.72,8.52],[0.75,50.0,1.784,2.856],[0.75,100.0,0.948,1.272],[0.75,1000.0,0.0852,0.0904],[0.8,0.1,17.6,null],[0.8,0.2,17.6,6149.999999998789],[0.8,0.3,17.6,3080.400000000426],[0.8,0.4,17.6,1834.0],[0.8,0.5,17.6,1297.200000000021],[0.8,0.75,17.6,648.3999999999803],[0.8,1.0,17.6,407.9999999999939],[0.8,1.25,16.96,290.56],[0.8,1.5,16.267,215.73333333333733],[0.8,2.0,14.8,144.00000000000037],[0.8,3.0,12.667,80.66666666666731],[0.8,4.0,11.4,53.9],[0.8,5.0,10.32,40.63999999999949],[0.8,10.0,6.6,17.04],[0.8,20.0,3.96,7.58],[0.8,50.0,1.896,2.856],[0.8,100.0,1.078,1.282],[0.8,1000.0,0.0852,0.1016],[0.85,0.1,24.4,null],[0.85,0.2,24.4,5480.799999999397],[0.85,0.3,24.4,2745.20000000035],[0.85,0.4,24.4,1634.0],[0.85,0.5,24.4,1155.5999999999888],[0.85,0.75,24.4,577.5999999999843],[0.85,1.0,22.8,363.19999999999646],[0.85,1.25,22.08,258.88],[0.85,1.5,21.067,203.46666666667005],[0.85,2.0,19.0,144.00000000000037],[0.85,3.0,16.133,76.13333333333375],[0.85,4.0,13.7,53.9],[0.85,5.0,11.68,40.63999999999949],[0.85,10.0,7.44,17.04],[0.85,20.0,4.2,7.58],[0.85,50.0,2.016,2.856],[0.85,100.0,1.068,1.272],[0.85,1000.0,0.0852,0.1016],[0.9,0.1,33.6,null],[0.9,0.2,33.6,4884.39999999994],[0.9,0.3,33.6,2446.400000000282],[0.9,0.4,31.6,1456.0],[0.9,0.5,31.6,1029.5999999999601],[0.9,0.75,29.6,545.1999999999862],[0.9,1.0,27.6,342.7999999999976],[0.9,1.25,26.88,244.16],[0.9,1.5,25.333,192.0000000000028],[0.9,2.0,21.4,128.20000000000127],[0.9,3.0,17.2,76.13333333333375],[0.9,4.0,14.6,53.9],[0.9,5.0,13.2,38.31999999999954],[0.9,10.0,7.92,17.04],[0.9,20.0,4.46,7.58],[0.9,50.0,2.016,2.856],[0.9,100.0,1.132,1.348],[0.9,1000.0,0.0904,0.0958],[0.95,0.1,58.4,null],[0.95,0.2,58.4,4610.800000000188],[0.95,0.3,54.8,2180.0000000002215],[0.95,0.4,54.8,1374.4],[0.95,0.5,51.6,971.9999999999619],[0.95,0.75,45.6,514.3999999999879],[0.95,1.0,40.4,323.5999999999987],[0.95,1.25,36.48,230.4],[0.95,1.5,34.4,181.06666666666894],[0.95,2.0,29.2,121.00000000000118],[0.95,3.0,22.0,71.86666666666687],[0.95,4.0,17.5,53.9],[0.95,5.0,14.88,38.31999999999954],[0.95,10.0,8.4,16.08],[0.95,20.0,4.74,7.58],[0.95,50.0,2.136,2.856],[0.95,100.0,1.142,1.358],[0.95,1000.0,0.0904,0.0958]],"budget":10000.0},"leakage":[["Full fine-tuning",3,0.424557,0.583094],["Readout only",2,0.999999,0.999999],["Mix 20 aligned examples per topic",2,0.146169,0.250504]],"qwen":[[[1,0.47945243917107616],[2,0.5460349703822873],[4,0.5413054383178756],[8,0.4328788593206726]],[[1,0.4794550908893334],[2,0.5460368382368346],[4,0.5413040754388311],[8,0.4362566071549141]]],"field":{"input":[-3.14159265,-3.07177948,-3.00196631,-2.93215314,-2.86233997,-2.7925268,-2.72271363,-2.65290046,-2.58308729,-2.51327412,-2.44346095,-2.37364778,-2.30383461,-2.23402144,-2.16420827,-2.0943951,-2.02458193,-1.95476876,-1.88495559,-1.81514242,-1.74532925,-1.67551608,-1.60570291,-1.53588974,-1.46607657,-1.3962634,-1.32645023,-1.25663706,-1.18682389,-1.11701072,-1.04719755,-0.97738438,-0.90757121,-0.83775804,-0.76794487,-0.6981317,-0.62831853,-0.55850536,-0.48869219,-0.41887902,-0.34906585,-0.27925268,-0.20943951,-0.13962634,-0.06981317,0.0,0.06981317,0.13962634,0.20943951,0.27925268,0.34906585,0.41887902,0.48869219,0.55850536,0.62831853,0.6981317,0.76794487,0.83775804,0.90757121,0.97738438,1.04719755,1.11701072,1.18682389,1.25663706,1.32645023,1.3962634,1.46607657,1.53588974,1.60570291,1.67551608,1.74532925,1.81514242,1.88495559,1.95476876,2.02458193,2.0943951,2.16420827,2.23402144,2.30383461,2.37364778,2.44346095,2.51327412,2.58308729,2.65290046,2.72271363,2.7925268,2.86233997,2.93215314,3.00196631,3.07177948],"target":[-0.88487246,-0.82617544,-0.76345337,-0.69701184,-0.62717454,-0.5542817,-0.47868846,-0.4007631,-0.32088526,-0.2394441,-0.15683639,-0.07346459,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.05583919,0.16724554,0.27783708,0.38707503,0.49442719,0.59937055,0.70139383,0.8,0.89470865,0.98505836,1.07060897,1.15094368,1.22567111,1.29442719,1.35687695,1.41271615,1.46167273,1.50350819,1.53801871,1.56503616,1.58442891,1.59610248,1.6,1.59610248,1.58442891,1.56503616,1.53801871,1.50350819,1.46167273,1.41271615,1.35687695,1.29442719,1.22567111,1.15094368,1.06034385,0.89111354,0.71754182,0.5404743,0.36077365,0.17931534,-0.00301657,-0.18533379,-0.36674808,-0.54637561,-0.72334125,-0.84094365,-0.89860987,-0.95189814,-1.00054887,-1.04432502,-1.08301332,-1.1164253,-1.14439816,-1.16679563,-1.18350858,-1.19445561,-1.19958336,-1.19886687,-1.19230961,-1.17994355,-1.16182891,-1.13805397,-1.10873454,-1.07401346,-1.0340599,-0.98906851,-0.93925847],"rows":[[0,0.4803513279068268,[-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,-0.0,0.0,0.0,0.0,-0.0,0.0,0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,0.0,0.0,0.0,-0.0,-0.0,-0.0,0.0,-0.0,0.0,0.0,0.0,-0.0,-0.0,0.0,0.0,-0.0,0.0,0.0,-0.0],[-2.60344,-0.68343,-3.13223,-0.79015,2.07274,-0.12765,-2.00881,0.67157,-2.34517,1.13025,-0.12097,2.57268,-2.60344,-0.68343,-3.13223,-0.79015,2.07274,-0.12765,-2.00881,0.67157,-2.34517,1.13025,-0.12097,2.57268],[0.7047,0.09325,0.27148,0.31499,0.28586,0.51412,0.47961,0.22782,0.61876,0.39161,0.11328,0.07582,-0.7047,-0.09325,-0.27148,-0.31499,-0.28586,-0.51412,-0.47961,-0.22782,-0.61876,-0.39161,-0.11328,-0.07582]],[5,0.3802058515506548,[-0.09922278,-0.09448442,-0.08922544,-0.08391947,-0.07850018,-0.07299356,-0.06716294,-0.06034428,-0.05289433,-0.0463271,-0.04026278,-0.03411542,-0.02771021,-0.02191532,-0.01573206,-0.00967582,-0.00402794,0.00185546,0.00925468,0.01745498,0.0250935,0.03285828,0.0416888,0.05097586,0.06055712,0.07068647,0.08119065,0.09224694,0.10284121,0.11281351,0.12241836,0.13133281,0.13921947,0.14673681,0.15418854,0.16098068,0.16751915,0.17336497,0.17877313,0.18316979,0.18673998,0.18893229,0.19016168,0.19081124,0.19077447,0.18976256,0.18791076,0.18520377,0.18120679,0.17603145,0.16970339,0.16251695,0.15519956,0.14746335,0.1378683,0.12687296,0.11514639,0.10295048,0.08950769,0.07591043,0.06173966,0.04681262,0.0318734,0.01830376,0.00549111,-0.00782503,-0.02085454,-0.03255662,-0.04344044,-0.05357008,-0.06259561,-0.07059698,-0.07730675,-0.08365248,-0.0897116,-0.0951515,-0.10022181,-0.1051918,-0.10934037,-0.11230697,-0.1146348,-0.11587355,-0.11642428,-0.11600085,-0.11515281,-0.11367785,-0.11211715,-0.11005269,-0.10710546,-0.10339312],[-2.41307,-0.6065,-3.10072,-0.64647,2.02712,-0.11237,-1.83828,0.50495,-2.15598,0.87638,-0.11468,2.5707,-2.82623,-0.65767,3.06087,-0.8348,2.18604,-0.13496,-2.17559,0.71308,-2.5541,1.33624,-0.1186,2.56807],[0.53349,0.55738,-0.05712,0.75613,-0.05272,1.06954,0.50053,0.61176,0.52831,0.55788,0.66876,-0.33979,-0.9242,0.36503,-0.61108,0.10309,-0.64338,0.04107,-0.50541,0.11675,-0.75998,-0.3298,0.44217,-0.49145]],[10,0.29648522441161007,[-0.19189512,-0.18326727,-0.17397329,-0.16390738,-0.15328463,-0.14164593,-0.12968725,-0.11737523,-0.10460221,-0.09169465,-0.07880366,-0.06499168,-0.05181354,-0.03974291,-0.02894163,-0.01792075,-0.00667805,0.00507378,0.01649758,0.02771419,0.03882347,0.05191882,0.06844484,0.08803474,0.10933355,0.13111727,0.15246298,0.17287331,0.19351511,0.21325546,0.23225879,0.25035305,0.26766133,0.28389265,0.29922356,0.31376203,0.32679636,0.33834355,0.34823935,0.35633337,0.36282788,0.36760604,0.37075256,0.3721171,0.37155926,0.36922645,0.36505347,0.35887528,0.35087302,0.34091965,0.32957451,0.31625362,0.30111348,0.28439552,0.26591693,0.24567952,0.22478226,0.2018394,0.17655327,0.14894401,0.12068771,0.09197794,0.06329667,0.0340037,0.00441827,-0.02516101,-0.0524425,-0.07578486,-0.09536069,-0.11233411,-0.12774269,-0.14232814,-0.15641277,-0.16866167,-0.18004755,-0.19025431,-0.1993117,-0.20696435,-0.21338163,-0.21827664,-0.2214429,-0.22350582,-0.22437488,-0.22415381,-0.22294587,-0.22051526,-0.21695901,-0.21218646,-0.20635587,-0.1996294],[-2.27772,-0.44717,-3.13727,-0.4396,2.07472,-0.09393,-1.67494,0.27415,-2.00432,0.58257,-0.09985,2.55939,-3.05944,-0.53169,2.92405,-0.76697,2.31412,-0.12737,-2.32773,0.6128,-2.76482,1.50728,-0.10569,2.55448],[0.42678,0.9858,-0.34878,1.17999,-0.36098,1.55571,0.56666,1.01776,0.49688,0.82941,1.15487,-0.71535,-1.17312,0.77826,-0.93522,0.46404,-0.99528,0.52659,-0.57778,0.42474,-0.94097,-0.37857,0.92818,-0.86709]],[15,0.22543800903657435,[-0.27958408,-0.26680644,-0.25256902,-0.23711117,-0.22083044,-0.20396432,-0.18614118,-0.16741944,-0.14802857,-0.12884018,-0.10904029,-0.08881199,-0.06885823,-0.0504253,-0.03592441,-0.02244049,-0.00956531,0.00227582,0.01454464,0.02772034,0.04198154,0.05701532,0.07982267,0.11036234,0.14215696,0.17515501,0.20792951,0.23978866,0.27102492,0.30156494,0.33174439,0.36058614,0.38790816,0.41351066,0.43684146,0.45815568,0.47731773,0.49423046,0.50885321,0.52114587,0.53103492,0.53829005,0.54297783,0.54510351,0.54466764,0.54153692,0.53567111,0.52735549,0.51646059,0.50271725,0.48603424,0.46694664,0.44557587,0.42188778,0.39522063,0.36661181,0.33611408,0.3032716,0.26709531,0.22544006,0.18149449,0.13594664,0.08865582,0.04137185,-0.00513594,-0.05039815,-0.09443773,-0.12996587,-0.15673962,-0.18095712,-0.20239702,-0.22222107,-0.24086482,-0.25778976,-0.27283462,-0.28544162,-0.29637946,-0.30563636,-0.31323389,-0.3195625,-0.32422258,-0.32722314,-0.32855339,-0.3281651,-0.32602902,-0.32216921,-0.31678659,-0.30980547,-0.30123178,-0.29109639],[-2.17952,-0.28276,3.06105,-0.25625,2.17244,-0.0792,-1.51285,0.094,-1.87533,0.30636,-0.08407,2.54066,2.98493,-0.36973,2.77742,-0.62981,2.40411,-0.10885,-2.47441,0.43671,-2.97867,1.67987,-0.089,2.53518],[0.36193,1.3816,-0.61677,1.57813,-0.65664,1.97591,0.66409,1.41589,0.50399,1.16467,1.57501,-1.05209,-1.4383,1.15991,-1.2448,0.79425,-1.32612,0.9462,-0.67837,0.73703,-1.14542,-0.50209,1.34824,-1.20394]],[20,0.1679177652028075,[-0.35901117,-0.34164961,-0.32273824,-0.30239792,-0.2805183,-0.25722777,-0.23307499,-0.20814664,-0.18249474,-0.15601492,-0.12885413,-0.10244739,-0.0767042,-0.05356799,-0.03660249,-0.02253881,-0.01029885,0.00071416,0.01133817,0.02260157,0.03550747,0.05068722,0.07744369,0.11853182,0.16187589,0.20571573,0.24941802,0.29364883,0.33708827,0.37922638,0.41971861,0.45778452,0.49361862,0.52722051,0.55815205,0.586361,0.61174466,0.63436938,0.65403527,0.67067243,0.68411253,0.69413673,0.70074971,0.7040949,0.70416326,0.70091753,0.69426554,0.68411649,0.67049109,0.65366517,0.63369891,0.6102544,0.58347685,0.55356613,0.52089731,0.48561162,0.44657826,0.40420656,0.35688494,0.30139291,0.24135238,0.17820248,0.11290727,0.04667647,-0.01908711,-0.08300508,-0.14407182,-0.192613,-0.22550682,-0.25446859,-0.28090619,-0.30511058,-0.32608483,-0.34483118,-0.36155661,-0.3763189,-0.3896293,-0.40104299,-0.4103302,-0.4177201,-0.42307824,-0.42634377,-0.4273108,-0.42606424,-0.42258428,-0.41697515,-0.40941753,-0.39989472,-0.38827747,-0.37461512],[-2.1059,-0.16841,2.94797,-0.1451,2.27292,-0.06828,-1.35153,0.00253,-1.76098,0.11869,-0.07152,2.52042,2.77632,-0.23328,2.65599,-0.4683,2.44923,-0.08959,-2.61867,0.25822,3.0887,1.85662,-0.07526,2.51508],[0.32381,1.73254,-0.86769,1.93093,-0.93744,2.33372,0.78131,1.77001,0.53547,1.50011,1.93278,-1.35133,-1.70662,1.50349,-1.5331,1.10082,-1.62458,1.3037,-0.79517,1.04756,-1.36224,-0.67614,1.70598,-1.50327]],[25,0.12364609622999478,[-0.42975135,-0.40800909,-0.38434022,-0.35895375,-0.331831,-0.30307446,-0.27292718,-0.24138745,-0.2091571,-0.17639793,-0.14311192,-0.1093566,-0.07697636,-0.04750849,-0.03113374,-0.02010404,-0.01055881,-0.00117945,0.00814106,0.01767102,0.02693364,0.04009413,0.06878053,0.12042449,0.17447003,0.22997008,0.28534525,0.34007041,0.39330263,0.44390969,0.49249701,0.53910887,0.58276873,0.6236842,0.66178569,0.69666355,0.7281262,0.75609945,0.7803308,0.80090531,0.81765264,0.83046998,0.8392285,0.84389961,0.8445709,0.84133149,0.83416041,0.82286423,0.80740427,0.7879982,0.76477023,0.73773057,0.70715953,0.67265789,0.63438896,0.59269679,0.54788915,0.4985044,0.44340359,0.37281798,0.29491931,0.21400141,0.1318236,0.04893897,-0.03393497,-0.11682485,-0.19511646,-0.25673625,-0.2938126,-0.32646924,-0.35523084,-0.38126628,-0.40470407,-0.42600634,-0.44594217,-0.46356247,-0.47850042,-0.49143266,-0.5018759,-0.50964951,-0.51493962,-0.51774214,-0.51796431,-0.51572127,-0.51082084,-0.50335699,-0.49338731,-0.48102674,-0.46632143,-0.44923268],[-2.04873,-0.10699,2.82923,-0.09254,2.34874,-0.06172,-1.19367,-0.03393,-1.6572,0.02244,-0.06374,2.50263,2.63345,-0.1459,2.57301,-0.32415,2.46511,-0.07479,-2.76121,0.12598,2.88566,2.02063,-0.06536,2.49815],[0.30227,2.03253,-1.10276,2.23153,-1.19507,2.63518,0.90845,2.07103,0.58105,1.79738,2.23424,-1.61538,-1.96081,1.80104,-1.79364,1.37921,-1.8887,1.60503,-0.92063,1.33353,-1.58311,-0.87609,2.00742,-1.76737]],[30,0.09057597403698546,[-0.49228204,-0.4666478,-0.43856174,-0.40840719,-0.37635439,-0.34250244,-0.30683585,-0.26986059,-0.23175608,-0.19270266,-0.15323678,-0.11392767,-0.07443717,-0.04009388,-0.02555903,-0.01614484,-0.0082355,-0.0017572,0.00494523,0.01261813,0.02162079,0.03193018,0.0603605,0.12158086,0.18616584,0.25120977,0.31531948,0.37760448,0.43810968,0.49691841,0.55317126,0.60684349,0.6577607,0.70559558,0.74981014,0.79032828,0.82696441,0.85955369,0.88798513,0.91213801,0.93186529,0.94707041,0.95780182,0.9638728,0.96523517,0.96201754,0.95431155,0.9421346,0.92529953,0.90386502,0.87799257,0.84798863,0.81366716,0.77519611,0.7327682,0.68624395,0.63547306,0.58123255,0.51865048,0.43353783,0.34106784,0.2453527,0.14697106,0.04808895,-0.05003287,-0.1465197,-0.24088064,-0.31579154,-0.35607983,-0.39067638,-0.42200367,-0.45098535,-0.47805837,-0.50274249,-0.52453935,-0.54391564,-0.56052766,-0.57420739,-0.58496742,-0.59306028,-0.59830722,-0.60067089,-0.6001261,-0.59662775,-0.59017507,-0.58082887,-0.56863514,-0.55353075,-0.53572374,-0.51531945],[-2.00308,-0.07651,2.72379,-0.0682,2.39634,-0.05467,-1.04281,-0.04425,-1.56244,-0.01831,-0.05656,2.48737,2.55123,-0.09793,2.52261,-0.21888,2.46698,-0.06434,-2.90162,0.04614,2.72679,2.15462,-0.05805,2.48446],[0.2907,2.28475,-1.31947,2.4839,-1.42512,2.8877,1.03748,2.32352,0.63333,2.04928,2.48675,-1.84721,-2.19003,2.05261,-2.02447,1.62305,-2.12064,1.85751,-1.04964,1.58197,-1.79665,-1.07935,2.25993,-1.99923]],[40,0.048321278586116394,[-0.59494963,-0.56237347,-0.52697979,-0.48883786,-0.44809764,-0.40526272,-0.36055409,-0.31404595,-0.26599832,-0.21672761,-0.16681148,-0.11679622,-0.06767773,-0.02998163,-0.01967439,-0.01275849,-0.00645812,-0.00049339,0.00527715,0.01148765,0.01835225,0.02765097,0.04785927,0.12340031,0.20155702,0.27931908,0.35647847,0.43196045,0.50590831,0.57740452,0.64605143,0.7114071,0.77331768,0.83137449,0.88521585,0.93471781,0.9796236,1.01975294,1.05491414,1.08491032,1.10959094,1.12896252,1.14285216,1.15117753,1.15405764,1.1512709,1.14300344,1.12924508,1.110166,1.08589504,1.0562453,1.02134897,0.98151965,0.93691794,0.88767884,0.8337046,0.77495508,0.71096425,0.63175758,0.52193812,0.40608865,0.28758305,0.16730928,0.0460238,-0.07502024,-0.19498871,-0.3114837,-0.41541687,-0.46176026,-0.50263714,-0.54047791,-0.57492738,-0.60651654,-0.63458047,-0.65953971,-0.68132197,-0.69992865,-0.71510452,-0.72688273,-0.73528471,-0.74013118,-0.74141412,-0.73908879,-0.73316269,-0.72369029,-0.71072213,-0.69419463,-0.67426682,-0.65105047,-0.6244991],[-1.93574,-0.04901,2.57827,-0.04617,2.43185,-0.0431,-0.77087,-0.04145,-1.39985,-0.03512,-0.04432,2.46332,2.47762,-0.05593,2.4719,-0.10631,2.45626,-0.04801,3.11303,-0.01323,2.54909,2.31581,-0.04513,2.46125],[0.28219,2.6713,-1.68875,2.8705,-1.80452,3.27436,1.27936,2.71018,0.73898,2.43587,2.8734,-2.22701,-2.56896,2.43893,-2.40388,2.00555,-2.50055,2.24412,-1.30383,1.96754,-2.16732,-1.44369,2.64658,-2.37906]],[50,0.025709851140070256,[-0.6719631,-0.63353306,-0.59195392,-0.54728405,-0.49990807,-0.44980962,-0.39759289,-0.3435747,-0.28790632,-0.23088609,-0.17282246,-0.11436323,-0.05658117,-0.02416235,-0.01719161,-0.01096843,-0.00491031,0.00187717,0.00885296,0.0146626,0.02007206,0.02592767,0.03569184,0.11790133,0.20598505,0.29378969,0.38094279,0.4662261,0.54929637,0.62959927,0.70678569,0.78047024,0.85024321,0.91575876,0.97676549,1.03290795,1.08398126,1.12977206,1.17005006,1.20454946,1.23316722,1.25583987,1.272467,1.28290881,1.28712406,1.28512455,1.27695049,1.26261785,1.24234065,1.21605069,1.18412323,1.14635368,1.10286364,1.05397689,0.99990447,0.94087915,0.8768236,0.80726192,0.70812844,0.57997924,0.44817311,0.31396504,0.17893279,0.04322626,-0.09381388,-0.23072572,-0.36596955,-0.49539553,-0.54978879,-0.5950549,-0.63669751,-0.6744584,-0.70894729,-0.73992389,-0.76738691,-0.79116043,-0.81113797,-0.82727294,-0.83949264,-0.84766976,-0.85182268,-0.85186253,-0.84775365,-0.83952327,-0.82728105,-0.81102159,-0.79074816,-0.76654948,-0.73860224,-0.70703295],[-1.89029,-0.03347,2.50198,-0.03212,2.43338,-0.03103,-0.54733,-0.03169,-1.27143,-0.03155,-0.03194,2.44421,2.44745,-0.0365,2.44646,-0.05941,2.44065,-0.03418,2.88485,-0.02098,2.47722,2.37886,-0.03239,2.44267],[0.28054,2.93951,-1.97443,3.13872,-2.09253,3.54259,1.48304,2.97842,0.83017,2.70411,3.14163,-2.51496,-2.85682,2.70711,-2.69177,2.27317,-2.78853,2.51232,-1.53643,2.23575,-2.45404,-1.7298,2.9148,-2.66702]],[60,0.013708907039450994,[-0.72857682,-0.6854345,-0.63880024,-0.58895645,-0.53615552,-0.4805323,-0.4224266,-0.36231721,-0.30070475,-0.23766215,-0.17355136,-0.1089209,-0.04492299,-0.02138458,-0.01420763,-0.00747376,-0.00109959,0.0037869,0.00893374,0.01438742,0.0199472,0.02544745,0.03262674,0.10889022,0.20400383,0.29898645,0.39269697,0.48463772,0.57416475,0.66080419,0.74419905,0.82379936,0.89931538,0.97036599,1.03662008,1.09773008,1.15345411,1.20355862,1.24774908,1.28580286,1.31757546,1.34294201,1.3618874,1.37419796,1.37987115,1.3788238,1.3711179,1.35688463,1.3361381,1.30896986,1.27563463,1.23622602,1.19074031,1.13919133,1.08205746,1.01956224,0.95177396,0.87818553,0.75964031,0.62092855,0.47867939,0.33370205,0.18560591,0.0368843,-0.11166662,-0.25949733,-0.40602614,-0.54877382,-0.61960478,-0.66803646,-0.71235064,-0.75300977,-0.78985693,-0.82290858,-0.85204142,-0.87704841,-0.8979514,-0.91455048,-0.926778,-0.93455934,-0.93788138,-0.93667211,-0.93089947,-0.92064201,-0.90595704,-0.88687523,-0.8634596,-0.83571576,-0.80390025,-0.76811064],[-1.85946,-0.02198,2.46106,-0.02066,2.42528,-0.01903,-0.3891,-0.02088,-1.17237,-0.02158,-0.02056,2.42934,2.4292,-0.0241,2.42945,-0.03583,2.4266,-0.02374,2.72572,-0.0171,2.44365,2.39788,-0.02145,2.42815],[0.27946,3.1254,-2.19069,3.32462,-2.30941,3.72849,1.64228,3.16431,0.90113,2.89,3.32752,-2.7318,-3.07365,2.89299,-2.90861,2.45893,-3.00539,2.69821,-1.73193,2.42167,-2.67066,-1.94652,3.10069,-2.88387]],[80,0.003958707560448976,[-0.80075957,-0.75103757,-0.69748896,-0.64047692,-0.57992551,-0.51681435,-0.45093314,-0.38276532,-0.31267901,-0.24135833,-0.16922186,-0.09649722,-0.02630755,-0.01746183,-0.01026177,-0.00485605,0.00042161,0.00539503,0.010139,0.01446963,0.01918676,0.0248759,0.03045892,0.09115737,0.19456134,0.29766892,0.39949817,0.49929205,0.59671717,0.6909325,0.7817739,0.86875567,0.95140449,1.0293907,1.10220145,1.16959384,1.23125933,1.28690768,1.33620501,1.37894678,1.41494903,1.44405727,1.46621433,1.48127245,1.48914829,1.48980182,1.48319808,1.46953599,1.4487798,1.42138433,1.38679842,1.34570836,1.29815185,1.24432457,1.18414609,1.11783849,1.04584864,0.96575842,0.819491,0.66750037,0.51041342,0.35068806,0.188952,0.02609222,-0.13725862,-0.29948377,-0.45918437,-0.61663279,-0.71581322,-0.76835665,-0.81650523,-0.86050399,-0.90039953,-0.93584467,-0.9670331,-0.99351803,-1.01521354,-1.03206349,-1.0439128,-1.05083664,-1.05268946,-1.04944243,-1.0411012,-1.02776915,-1.00947564,-0.98628548,-0.95829075,-0.92554321,-0.88824221,-0.84657945],[-1.82437,-0.005,2.42225,-0.0043,2.40833,-0.0026,-0.21902,-0.00464,-1.04067,-0.00602,-0.00424,2.4077,2.4065,-0.00667,2.40685,-0.01256,2.40631,-0.00733,2.56045,-0.00648,2.41229,2.39977,-0.00516,2.40696],[0.27431,3.3445,-2.475,3.54373,-2.59401,3.9476,1.84504,3.38342,0.99085,3.1091,3.54663,-3.01639,-3.35825,3.11208,-3.1932,2.67795,-3.28999,2.9173,-2.00489,2.64078,-2.95516,-2.23116,3.3198,-3.16846]],[100,0.0011772073010817888,[-0.83953018,-0.78591049,-0.72835254,-0.66708149,-0.60238493,-0.53446565,-0.46417873,-0.39140255,-0.3167339,-0.24056477,-0.1636932,-0.08639797,-0.02337617,-0.01516657,-0.00949979,-0.00418174,0.00074226,0.00539472,0.01021465,0.01498482,0.0191758,0.02338252,0.0286884,0.07780893,0.1852503,0.29239517,0.39816756,0.50195127,0.6030739,0.70125842,0.79602648,0.88675186,0.97315267,1.0547057,1.13099911,1.20172101,1.2665731,1.32519837,1.37730838,1.42265704,1.46104283,1.49230785,1.51635779,1.53308701,1.54236851,1.54418164,1.53847166,1.52537578,1.50501307,1.47749363,1.44306396,1.4013676,1.35307175,1.29816947,1.23690002,1.16913494,1.09530012,1.00143477,0.84776443,0.68734716,0.5231862,0.35606189,0.18693497,0.01709107,-0.15283609,-0.32252484,-0.49053311,-0.65493848,-0.77219863,-0.82699679,-0.87715989,-0.92299751,-0.96438724,-1.00129418,-1.03332291,-1.0603174,-1.08231066,-1.0990354,-1.11051243,-1.11670036,-1.11750924,-1.11288885,-1.10290281,-1.08760255,-1.06705484,-1.04134037,-1.01055532,-0.97479165,-0.93421207,-0.88905977],[-1.80834,0.0049,2.40426,0.00552,2.39706,0.00644,-0.14415,0.00524,-0.96662,0.00418,0.00556,2.39525,2.39348,0.00403,2.39418,0.00042,2.39358,0.00326,2.49172,0.00304,2.3975,2.39245,0.00473,2.39433],[0.26639,3.45174,-2.63421,3.65097,-2.75327,4.05484,1.94821,3.49066,1.03431,3.21634,3.65387,-3.17566,-3.51752,3.21931,-3.35248,2.78516,-3.44927,3.02453,-2.16175,2.74801,-3.11442,-2.39045,3.42703,-3.32774]],[125,0.0002786151240034945,[-0.86429308,-0.80807332,-0.74783581,-0.68384425,-0.61619778,-0.54540442,-0.47188319,-0.39619203,-0.31843965,-0.23923492,-0.1591881,-0.07892972,-0.02183022,-0.01474287,-0.00914681,-0.00420075,0.00053112,0.00525012,0.00985409,0.01436067,0.01827541,0.0219908,0.02694352,0.06663062,0.17651161,0.28595086,0.39404557,0.49998906,0.60351786,0.70410637,0.80119264,0.89426629,0.98298316,1.0667321,1.14521561,1.21803818,1.28492334,1.34546605,1.39940873,1.44647787,1.48645832,1.51919203,1.54456338,1.56248517,1.57280868,1.57552119,1.57055791,1.55802393,1.53801008,1.51082649,1.47642713,1.43490549,1.3862641,1.33099998,1.26915231,1.20079801,1.12602955,1.02223179,0.86333531,0.69866962,0.52990552,0.35832512,0.18498872,0.01066162,-0.16376681,-0.33791926,-0.51053571,-0.67932041,-0.8099299,-0.86607497,-0.91758241,-0.9645709,-1.00709156,-1.04468457,-1.07718798,-1.10451536,-1.12657094,-1.14313798,-1.1543147,-1.15993614,-1.15998804,-1.15439185,-1.14325402,-1.12659142,-1.10449594,-1.07706107,-1.04438371,-1.00657925,-0.96379542,-0.9163021],[-1.80008,0.01176,2.39304,0.0126,2.38844,0.01401,-0.10021,0.0121,-0.91825,0.01075,0.01264,2.38669,2.3853,0.01063,2.38583,0.00678,2.3855,0.00963,2.45389,0.00891,2.38781,2.38679,0.01157,2.38598],[0.25611,3.51369,-2.73836,3.71291,-2.85745,4.11679,2.00851,3.55261,1.05561,3.27828,3.71582,-3.27984,-3.62171,3.28126,-3.45666,2.8471,-3.55346,3.08648,-2.2651,2.80995,-3.2186,-2.49463,3.48898,-3.43192]],[150,8.110519818777521e-05,[-0.87599791,-0.81851616,-0.75697868,-0.69165961,-0.62265019,-0.55040962,-0.47545694,-0.39823897,-0.31905328,-0.23840144,-0.15688989,-0.0751822,-0.02106906,-0.01455789,-0.00924188,-0.00438278,9.967e-05,0.00494622,0.00933329,0.01337039,0.01727842,0.02110226,0.02538119,0.06076181,0.17160868,0.28211502,0.39108377,0.49810173,0.60269299,0.70434799,0.80246295,0.89658961,0.98634055,1.07108772,1.15056287,1.22434564,1.29216351,1.35359205,1.40838597,1.45625911,1.49698903,1.53041927,1.55642551,1.57492493,1.58576269,1.58892698,1.58435018,1.5721226,1.55232946,1.52529418,1.49102548,1.44952323,1.40090794,1.34549513,1.28343895,1.21482822,1.13973076,1.03111982,0.86978074,0.70293811,0.53216889,0.35840899,0.18326755,0.00679787,-0.17000943,-0.3460524,-0.52040944,-0.6916732,-0.82834186,-0.88521264,-0.93727523,-0.98493465,-1.02784105,-1.0657399,-1.09844658,-1.12591026,-1.14796741,-1.16443939,-1.17543676,-1.18076132,-1.18042028,-1.17432835,-1.16260926,-1.14526611,-1.12240259,-1.09411933,-1.06051211,-1.02170614,-0.9778466,-0.92921187],[-1.79733,0.01516,2.38835,0.01611,2.38482,0.01759,-0.07807,0.01551,-0.89469,0.01402,0.01615,2.38285,2.38132,0.01391,2.38193,0.00993,2.38156,0.01281,2.43629,0.01187,2.38386,2.38379,0.01497,2.38209],[0.24725,3.5403,-2.78852,3.73953,-2.90762,4.14341,2.03451,3.57922,1.06056,3.30489,3.74243,-3.33001,-3.67188,3.30787,-3.50683,2.87371,-3.60363,3.11309,-2.315,2.83656,-3.26877,-2.5448,3.51559,-3.48209]],[175,3.6229906616079744e-05,[-0.88165301,-0.82357585,-0.76142403,-0.69546695,-0.62583433,-0.55290253,-0.47727951,-0.39933194,-0.31949156,-0.23816659,-0.15597985,-0.07360732,-0.02064585,-0.01452656,-0.00942555,-0.00470964,-0.00018556,0.00440795,0.0087027,0.01242124,0.01637016,0.02022444,0.02416919,0.05770742,0.16898153,0.27996403,0.38934847,0.49683954,0.60191005,0.70404812,0.80263434,0.89724175,0.98746553,1.07267699,1.15260959,1.22683895,1.29509127,1.35693629,1.4121308,1.46038343,1.50146767,1.53522908,1.56154,1.58031703,1.59140524,1.59479134,1.59040778,1.57833819,1.55867479,1.53170496,1.49752301,1.45604281,1.4074682,1.35198386,1.28984084,1.2211153,1.14586647,1.03526544,0.87267793,0.70474977,0.53295712,0.35835318,0.18207191,0.00462631,-0.17337563,-0.35024201,-0.52541694,-0.69784309,-0.83715818,-0.89437769,-0.94670824,-0.99466062,-1.03776363,-1.07581075,-1.10861664,-1.13614324,-1.15820314,-1.17463274,-1.18554114,-1.19072658,-1.19019877,-1.18387242,-1.17187612,-1.15421022,-1.13098322,-1.10229975,-1.06825382,-1.02897445,-0.98460827,-0.93543484],[-1.79687,0.01681,2.38669,0.01761,2.38332,0.01832,-0.06455,0.01716,-0.88281,0.0156,0.01762,2.3813,2.37975,0.0155,2.38038,0.01145,2.37999,0.01434,2.42648,0.0133,2.38226,2.38254,0.01661,2.38053],[0.23991,3.55202,-2.81257,3.75125,-2.93167,4.15513,2.04594,3.59094,1.05883,3.31662,3.75416,-3.35407,-3.69593,3.31959,-3.53089,2.88543,-3.62768,3.12481,-2.33895,2.84828,-3.29282,-2.56886,3.52732,-3.50615]],[200,2.519827550565284e-05,[-0.88438137,-0.8260283,-0.76359107,-0.69733926,-0.62741577,-0.55416675,-0.47823782,-0.39995365,-0.319822,-0.23819386,-0.15570481,-0.0730314,-0.02036684,-0.01452455,-0.00957637,-0.00498851,-0.00045944,0.00389175,0.00810253,0.01169357,0.01555475,0.01937047,0.02315267,0.05608922,0.16756477,0.27876156,0.38835869,0.49606723,0.60135899,0.70372099,0.80253141,0.89736348,0.98781185,1.07324421,1.15339426,1.2278353,1.29629444,1.35834079,1.41372796,1.46216312,1.50341726,1.53733798,1.56379657,1.58270736,1.5939176,1.59741175,1.59312347,1.58113349,1.56153482,1.53460282,1.50046322,1.45899358,1.41044118,1.3549162,1.29272855,1.22394332,1.14862092,1.03733792,0.87407963,0.70559802,0.53327184,0.35826452,0.18133165,0.0033939,-0.17514064,-0.35249481,-0.52810134,-0.70107417,-0.84136428,-0.89874308,-0.95120571,-0.99927572,-1.0424739,-1.08059324,-1.11344805,-1.14100137,-1.16306433,-1.1794728,-1.1903385,-1.19545855,-1.19484424,-1.18840877,-1.17628088,-1.15846374,-1.13506715,-1.10619813,-1.07194876,-1.03244932,-0.98784904,-0.93842583],[-1.79736,0.01739,2.38612,0.01784,2.38284,0.01856,-0.05502,0.01756,-0.87654,0.01617,0.01785,2.38083,2.3793,0.01607,2.37992,0.012,2.37954,0.0149,2.4213,0.01382,2.38176,2.38214,0.01719,2.38007],[0.23386,3.55733,-2.82404,3.75656,-2.94314,4.16044,2.05107,3.59625,1.0545,3.32193,3.75947,-3.36553,-3.7074,3.3249,-3.54235,2.89074,-3.63915,3.13012,-2.35037,2.85359,-3.30429,-2.58032,3.53262,-3.51762]],[250,2.0299458309690136e-05,[-0.88630637,-0.82777663,-0.76515524,-0.69871733,-0.62860269,-0.5551589,-0.4790458,-0.400561,-0.32026032,-0.23845876,-0.15579211,-0.07295106,-0.01995641,-0.01442736,-0.00985441,-0.00538149,-0.00091464,0.00310219,0.00699554,0.0105297,0.01417087,0.01792918,0.02150589,0.0546683,0.16630266,0.27764059,0.38743907,0.49530095,0.60074978,0.70327181,0.80225505,0.89725009,0.98786881,1.07346896,1.15378259,1.22838086,1.29699437,1.35919733,1.41473106,1.46330414,1.50468483,1.53872415,1.56529383,1.58430255,1.59560352,1.59917655,1.59495856,1.5830289,1.56347564,1.53657794,1.50246084,1.46098853,1.41243627,1.35686715,1.29462812,1.22578513,1.15038563,1.03917977,0.87534829,0.70622582,0.53351464,0.35817196,0.18062981,0.00209929,-0.17676657,-0.35461293,-0.53054546,-0.70398749,-0.84430929,-0.90177941,-0.95434237,-1.00244268,-1.04570823,-1.08387919,-1.1167696,-1.14433174,-1.16639852,-1.18278771,-1.19362026,-1.1986943,-1.19802267,-1.19151461,-1.17929332,-1.161374,-1.13786481,-1.10887536,-1.07449429,-1.03485153,-0.99010207,-0.94051812],[-1.79932,0.01713,2.38621,0.01765,2.38302,0.01833,-0.0424,0.0173,-0.87098,0.01594,0.01765,2.38108,2.37962,0.01584,2.38021,0.01185,2.37985,0.0147,2.41417,0.01365,2.38199,2.3823,0.01694,2.38035],[0.22445,3.56108,-2.83198,3.76031,-2.95108,4.16419,2.05464,3.6,1.04381,3.32567,3.76321,-3.37347,-3.71534,3.32865,-3.55029,2.89448,-3.64709,3.13386,-2.35826,2.85734,-3.31223,-2.58826,3.53637,-3.52556]],[300,1.8369127508359617e-05,[-0.88671952,-0.828167,-0.76552009,-0.69906143,-0.62891438,-0.5554544,-0.47933171,-0.40083698,-0.32053425,-0.2387331,-0.15606064,-0.07322611,-0.01955572,-0.01430708,-0.00995,-0.00558349,-0.00134388,0.00258484,0.00610047,0.00960102,0.01305479,0.01674873,0.02017816,0.05410975,0.16580018,0.27716343,0.38706226,0.49496397,0.60045427,0.70301921,0.80206099,0.89710156,0.98777155,1.07342934,1.15378985,1.22843902,1.29709871,1.35935506,1.41493497,1.46355041,1.50496806,1.53904159,1.56564405,1.58467873,1.59600463,1.59959738,1.59539705,1.58348376,1.56393809,1.53705573,1.50293389,1.4614465,1.41287588,1.35727703,1.29500248,1.22612702,1.15067977,1.04010562,0.87594716,0.7065599,0.53369132,0.35806855,0.18038386,0.00141986,-0.17753641,-0.35562775,-0.53168274,-0.70533033,-0.84494116,-0.90241306,-0.95500791,-1.00306418,-1.046345,-1.08452813,-1.11742755,-1.1449811,-1.16705007,-1.18343328,-1.1942508,-1.19931769,-1.19863181,-1.19211097,-1.17986629,-1.16192722,-1.13839841,-1.10939095,-1.07499071,-1.03532625,-0.99055791,-0.94095203],[-1.80159,0.01632,2.38678,0.01708,2.38362,0.01798,-0.03291,0.01648,-0.86907,0.01519,0.01709,2.38178,2.3804,0.01509,2.38095,0.01121,2.38061,0.014,2.40842,0.01301,2.38267,2.38283,0.01614,2.38109],[0.21739,3.56218,-2.83359,3.76141,-2.95269,4.16529,2.05564,3.6011,1.03311,3.32677,3.76431,-3.37509,-3.71695,3.32975,-3.55191,2.89558,-3.6487,3.13496,-2.35985,2.85844,-3.31384,-2.58988,3.53747,-3.52717]],[400,1.5624610536274503e-05,[-0.88675606,-0.82822362,-0.7655933,-0.69915356,-0.6290143,-0.555593,-0.4795231,-0.40108058,-0.32083737,-0.2391007,-0.15649139,-0.07372398,-0.01869091,-0.01380329,-0.0097691,-0.0056812,-0.00179552,0.00176387,0.00485562,0.00821297,0.01160451,0.01491387,0.01824888,0.05361701,0.16534341,0.27669297,0.38670281,0.4946219,0.60013124,0.7027168,0.8018063,0.89687203,0.98756829,1.07328373,1.15367415,1.22836231,1.29705317,1.35935658,1.41497189,1.46361862,1.50506155,1.53915789,1.56578362,1.58483271,1.59617388,1.59977574,1.59558365,1.5836809,1.56414213,1.53727634,1.50313865,1.46161961,1.41301614,1.35737527,1.29505177,1.22612668,1.1506237,1.0414215,0.87690908,0.70720377,0.53405914,0.35808274,0.18002676,0.00063466,-0.17847128,-0.35663351,-0.53308392,-0.70683888,-0.84502817,-0.90248108,-0.95510849,-1.00307441,-1.04636023,-1.08454828,-1.11745253,-1.14498516,-1.16705698,-1.18344302,-1.19423292,-1.19930074,-1.19860736,-1.19208732,-1.1798279,-1.16188592,-1.13835834,-1.10935798,-1.07496701,-1.03531092,-0.99055918,-0.94096832],[-1.80605,0.01467,2.388,0.01533,2.3849,0.01766,-0.0202,0.01481,-0.86903,0.01365,0.01535,2.38324,2.38201,0.01355,2.38249,0.00988,2.38219,0.01255,2.40524,0.0117,2.3841,2.38395,0.0145,2.38262],[0.20748,3.56309,-2.83374,3.76232,-2.95284,4.1662,2.05645,3.60202,1.01371,3.32769,3.76523,-3.37523,-3.7171,3.33067,-3.55205,2.8965,-3.64885,3.13588,-2.35998,2.85936,-3.31399,-2.59002,3.53839,-3.52731]],[500,1.359340748960205e-05,[-0.88668335,-0.82817063,-0.76555652,-0.69912104,-0.6289983,-0.55560913,-0.47958772,-0.40118614,-0.32099278,-0.23930739,-0.15675224,-0.07403595,-0.01775902,-0.01327088,-0.00933963,-0.00570183,-0.00200753,0.0011278,0.0041534,0.00723583,0.01056798,0.01354223,0.01682806,0.05339908,0.16509577,0.27644681,0.38651428,0.4944333,0.5999435,0.70253083,0.8016428,0.89671428,0.98741705,1.07316537,1.15356675,1.22827426,1.29697806,1.35930949,1.41494301,1.46360562,1.50506096,1.53916836,1.56580655,1.5848617,1.59621021,1.59981507,1.5956258,1.58372943,1.56420893,1.53734899,1.50320125,1.46165543,1.41303223,1.35736213,1.29500728,1.22604717,1.15051134,1.04257026,0.8776746,0.70788143,0.5343006,0.35814542,0.17967664,0.00022827,-0.17914416,-0.35735884,-0.53413892,-0.70793917,-0.84492323,-0.9024051,-0.95503184,-1.00294253,-1.04623237,-1.08442507,-1.11733456,-1.1448532,-1.1669292,-1.18332005,-1.19408973,-1.19916052,-1.19846293,-1.19194623,-1.17967611,-1.16173421,-1.13820992,-1.10921711,-1.07483574,-1.03518841,-0.99045234,-0.94087624],[-1.81021,0.01319,2.38913,0.01376,2.38607,0.01768,-0.01316,0.01331,-0.87131,0.01227,0.01378,2.38458,2.38348,0.01217,2.3839,0.00868,2.38363,0.01125,2.40246,0.01051,2.38542,2.38498,0.01303,2.38401],[0.20098,3.56375,-2.83357,3.76298,-2.95266,4.16686,2.05707,3.60267,0.99662,3.32834,3.76588,-3.37506,-3.71693,3.33132,-3.55188,2.89716,-3.64867,3.13654,-2.3598,2.86001,-3.31381,-2.58985,3.53904,-3.52714]],[750,1.0256758949152412e-05,[-0.88653637,-0.82804786,-0.76544944,-0.69899726,-0.62888573,-0.55553521,-0.47959523,-0.40122292,-0.3211264,-0.23951255,-0.15700712,-0.07439085,-0.01566568,-0.01177621,-0.00834178,-0.00513576,-0.00254712,0.00031046,0.00319431,0.0060626,0.00872707,0.01150817,0.01437499,0.05330257,0.16488734,0.27619937,0.38624232,0.49420373,0.59969573,0.70226608,0.80139646,0.89645961,0.9871553,1.07294753,1.1533538,1.22808391,1.2967983,1.35917336,1.41482465,1.46351506,1.50498818,1.53911178,1.56577089,1.5848356,1.59619666,1.59980669,1.59562261,1.58374057,1.56426727,1.53742692,1.50327151,1.46167526,1.41305365,1.3573173,1.29492105,1.22594079,1.15033378,1.04486894,0.87940157,0.70913744,0.53514941,0.35791179,0.17918699,-0.00038301,-0.17995115,-0.35881687,-0.5357753,-0.70998173,-0.84459838,-0.90218337,-0.95484244,-1.00277308,-1.04601811,-1.08422875,-1.11715713,-1.14466142,-1.16675195,-1.18315818,-1.19389433,-1.1989726,-1.19826674,-1.19175566,-1.17945993,-1.16152,-1.13798926,-1.10900154,-1.07462824,-1.03498556,-0.99026666,-0.94070576],[-1.81955,0.01025,2.39111,0.01066,2.38838,0.01832,-0.00055,0.01035,-0.88067,0.00953,0.01067,2.38722,2.3864,0.00943,2.38668,0.00631,2.3865,0.00867,2.3969,0.00816,2.38802,2.38701,0.01011,2.38678],[0.1921,3.56512,-2.83355,3.76435,-2.95264,4.16823,2.05841,3.60404,0.96033,3.32972,3.76726,-3.37503,-3.7169,3.33269,-3.55185,2.89854,-3.64864,3.13791,-2.35975,2.86139,-3.31379,-2.58982,3.54042,-3.52711]],[1000,8.22483638278528e-06,[-0.88643491,-0.82795414,-0.76535669,-0.69887364,-0.62875888,-0.55542211,-0.47952992,-0.40115107,-0.32113168,-0.23955445,-0.1570535,-0.07450715,-0.0140547,-0.01056665,-0.00744541,-0.0049756,-0.00250179,-1.579e-05,0.00274812,0.0053473,0.00770424,0.01013221,0.01276155,0.05345757,0.16491408,0.27615593,0.38615779,0.49410599,0.5995724,0.70211776,0.80124247,0.89629185,0.98697088,1.07278354,1.15318517,1.22792425,1.2966395,1.35903765,1.41469922,1.46341006,1.50489534,1.53903031,1.56570595,1.58477888,1.59615054,1.5997662,1.59558795,1.58371914,1.56429147,1.53746958,1.50331606,1.461688,1.41308917,1.3572921,1.29487574,1.22590752,1.15024706,1.04652581,0.88067312,0.71011159,0.53540276,0.35806527,0.17898333,-0.00069279,-0.18051686,-0.35967766,-0.53697758,-0.71141067,-0.84424898,-0.90195328,-0.95467455,-1.00263934,-1.0458917,-1.08412314,-1.11707284,-1.14458027,-1.16668319,-1.18310583,-1.19382246,-1.19890745,-1.19819582,-1.19168821,-1.17937482,-1.16143111,-1.13788748,-1.10889617,-1.07452103,-1.03487226,-0.99015644,-0.94059706],[-1.82779,0.00805,2.3911,0.00833,2.39002,0.01896,4e-05,0.00812,-0.89136,0.00748,0.00834,2.3891,2.38846,0.00737,2.38865,0.00454,2.38852,0.00674,2.3929,0.0064,2.38985,2.38845,0.00793,2.38874],[0.18793,3.56631,-2.83384,3.76554,-2.95293,4.16941,2.0596,3.60523,0.92972,3.33091,3.76844,-3.37532,-3.71719,3.33388,-3.55214,2.89973,-3.64894,3.1391,-2.36004,2.86257,-3.31408,-2.59011,3.5416,-3.5274]],[1500,5.822650675628162e-06,[-0.8862633,-0.82777306,-0.7651274,-0.69861911,-0.62846732,-0.5551661,-0.47932382,-0.4009314,-0.32102367,-0.23948493,-0.15699771,-0.07449914,-0.0118373,-0.00887406,-0.00663977,-0.00437314,-0.00208519,0.00014237,0.00207995,0.00413669,0.00631654,0.00846562,0.01071319,0.05391067,0.16512354,0.27620015,0.38612797,0.49399114,0.59940999,0.70190858,0.80098754,0.89603204,0.98667863,1.072489,1.15290202,1.22765044,1.29636517,1.35876414,1.41447574,1.46321157,1.50472628,1.53888304,1.56559041,1.58468214,1.59607575,1.59970662,1.59555084,1.58374429,1.5643569,1.53758803,1.50341577,1.46175537,1.41318837,1.35729847,1.29486297,1.22590076,1.15021255,1.04872095,0.8823638,0.71093569,0.53604396,0.35854069,0.17922011,-0.00126291,-0.18161049,-0.36093,-0.5384911,-0.713289,-0.84360972,-0.90154242,-0.95441469,-1.00244032,-1.04576563,-1.08403372,-1.11702051,-1.14456528,-1.16666598,-1.18311532,-1.19382988,-1.1989005,-1.19817798,-1.19167075,-1.17935783,-1.1613668,-1.1378023,-1.10878703,-1.07439694,-1.0347246,-0.98999944,-0.94042879],[-1.84199,0.00502,2.39122,0.00513,2.39123,0.01941,2e-05,0.00506,-0.91191,0.00465,0.00514,2.39124,2.39125,0.00454,2.39125,0.0021,2.39125,0.00408,2.3912,0.00398,2.39123,2.39111,0.00492,2.39124],[0.18449,3.56836,-2.83472,3.76758,-2.95381,4.17145,2.06165,3.60728,0.87847,3.33295,3.77049,-3.3762,-3.71807,3.33593,-3.55302,2.90178,-3.64981,3.14115,-2.36092,2.86462,-3.31496,-2.59099,3.54365,-3.52828]],[2000,4.45273476801398e-06,[-0.88618286,-0.82767002,-0.76495983,-0.69844911,-0.62827806,-0.55501216,-0.479189,-0.4008151,-0.32093676,-0.23945149,-0.15695156,-0.07445148,-0.01034411,-0.00797038,-0.00587876,-0.00375851,-0.00187092,-7.882e-05,0.00171366,0.00349779,0.0053571,0.00736757,0.00934215,0.05441316,0.16548606,0.27642278,0.3861808,0.49400583,0.59931381,0.70177163,0.8008105,0.89584306,0.98646075,1.07226274,1.15267951,1.2274312,1.29614457,1.35854325,1.41429287,1.46304736,1.50458594,1.53876481,1.56549752,1.58460721,1.5960206,1.59966691,1.59554341,1.5838116,1.56443735,1.53769886,1.50350281,1.46183514,1.41326174,1.35735477,1.29487827,1.22594133,1.15026722,1.0502337,0.88329951,0.71174102,0.536715,0.35882318,0.17907861,-0.00153841,-0.18214794,-0.36177785,-0.53946795,-0.71452982,-0.84296862,-0.90103357,-0.95403873,-1.00222791,-1.04558589,-1.08396019,-1.11698389,-1.14456576,-1.16667626,-1.18315325,-1.19387579,-1.19894315,-1.19821872,-1.19171509,-1.17940555,-1.16138044,-1.13780204,-1.10876846,-1.07436259,-1.034672,-0.98993666,-0.9403547],[-1.85406,0.00304,2.39225,0.00304,2.3923,0.01908,1e-05,0.00305,-0.93107,0.0028,0.00305,2.39247,2.39261,0.00269,2.39254,0.0005,2.39258,0.00234,2.39206,0.00239,2.39244,2.39206,0.00295,2.39253],[0.18403,3.57005,-2.83568,3.76928,-2.95477,4.17314,2.06335,3.60897,0.83617,3.33465,3.77219,-3.37716,-3.71903,3.33763,-3.55398,2.90348,-3.65077,3.14285,-2.36188,2.86632,-3.31592,-2.59195,3.54535,-3.52924]]]}}</script>
+<script>/* Portable, self-contained figures for the editable talk. */
+(() => {
+  "use strict";
+  const colors = [0, 1, 2, 3].map(i => `var(--s${i})`);
+  const dashes = ["", "8 5", "2 6", "10 3 2 3"];
+  const active = new WeakMap();
+  const fmt = (n, digits = 2) => Number(n).toLocaleString("en-US", {maximumFractionDigits:digits});
+  const sci = n => n && Math.abs(n) < .001 ? n.toExponential(2).replace("e-", "e−") : fmt(n, n < 1 ? 5 : 2);
+  const compact = n => n >= 1e9 ? fmt(n / 1e9) + "B" : n >= 1e6 ? fmt(n / 1e6) + "M" : n >= 1e3 ? fmt(n / 1e3) + "k" : sci(n);
+  const percent = n => fmt(100 * n, 1) + "%";
+  const escape = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
+  const text = (x,y,value,anchor="start",cls="tf-axis",extra="") => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}" ${extra}>${escape(value)}</text>`;
+  const line = (x1,y1,x2,y2,extra='class="tf-grid"') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${extra}/>`;
+  const path = (points, i, extra="") => `<path class="tf-series" stroke="${colors[i]}" stroke-dasharray="${dashes[i]}" d="${points.map(([x,y],k) => (k ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2)).join(" ")}" ${extra}/>`;
+  const circle = (x,y,r,fill,extra="") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
+  const last = rows => rows[rows.length - 1];
+  const ticksTime = [0, 1, 10, 100, 1000, 10000, 100000];
+  const lin = x => x;
+  const tickPairs = (values, label=compact) => values.map(n => [n,label(n)]);
+  const scaled = (domain, start, stop, transform=lin) => x => start + (stop-start) *
+      (transform(x)-transform(domain[0]))/(transform(domain[1])-transform(domain[0]));
+  const pctTicks = tickPairs([0,.25,.5,.75,1],percent);
+
+  function axes(w,h, o) {
+    const left=o.left??46, right=w-(o.right??18), top=29, bottom=h-45;
+    const X=scaled(o.x,left,right,o.xf), Y=scaled(o.y,bottom,top,o.yf);
+    let html=text(2,14,o.ylabel,"start","tf-label") + text((left+right)/2,h-3,o.xlabel,"middle","tf-label");
+    for (const [v,label] of o.yticks) {
+      html+=line(left,Y(v),right,Y(v))+text(left-7,Y(v)+4,label,"end");
+    }
+    for (const [v,label] of o.xticks) {
+      html+=line(X(v),bottom,X(v),bottom+4)+text(X(v),bottom+18,label,"middle");
+    }
+    return {X,Y,left,right,top,bottom,html};
+  }
+
+  function timeChart(w,h,series,o,cutoff) {
+    const ax=axes(w,h,{x:[o.minX??0,o.xmax],y:o.y??[0,1],xf:o.xf??Math.log1p,
+      xticks:o.xticks??tickPairs(ticksTime.filter(t => t<=o.xmax)), yticks:o.yticks??pctTicks,
+      xlabel:o.xlabel??"Function time τ · log(1 + τ)", ylabel:o.ylabel??"Accuracy",left:o.left, right:o.right});
+    let html=ax.html;
+    if (o.threshold != null) {
+      html+=line(ax.left,ax.Y(o.threshold),ax.right,ax.Y(o.threshold),'stroke="var(--muted)" stroke-dasharray="3 4"') +
+        text(ax.right-2,ax.Y(o.threshold)-5,o.thresholdLabel,"end","tf-axis");
+    }
+    if (cutoff < o.xmax) html+=line(ax.X(cutoff),ax.top,ax.X(cutoff),ax.bottom,'stroke="var(--muted)" stroke-dasharray="2 4"');
+    series.forEach(({rows},i) => {
+      const points=rows.map(([x,y]) => [ax.X(x),ax.Y(y)]);
+      html+=path(points,i,'opacity=".2"');
+      const j=rows.findLastIndex(([x]) => x<=cutoff);
+      if (j>=0) {
+        html+=path(points.slice(0,j+1),i);
+        if (series.length<=2 || o.markers) html+=circle(...points[j],i===0?4.6:3.1,colors[i],'stroke="var(--paper)" stroke-width="1"');
+      }
+    });
+    return html;
+  }
+
+  function accuracySeries(S,series,condition,options={}) {
+    const times=[...new Set(series.flatMap(s=>s.rows.map(row=>row[0])))].sort((a,b)=>a-b);
+    const xmax=options.xmax??last(times);
+    S.legend(series.map(s=>s.name));
+    S.condition(condition);
+    S.animate(times.length-1,times.length-1,i => (options.cursorLabel??"τ")+" "+sci(times[i]),"Checkpoint", i => {
+      const current=times[i];
+      const read=series.map(s => {
+        const row=s.rows.findLast(r=>r[0]<=current);
+        return s.name+" "+(row?(options.valueFormat??percent)(row[1]):"—");
+      });
+      S.render((w,h) => timeChart(w,h,series,{...options,xmax},current),read.join("  ·  "));
+    });
+  }
+
+  function anatomy(S,data) {
+    const cols=[["Training",1],["Held-out",2]];
+    accuracySeries(S,cols.map(([name,col])=>({name,rows:data.anatomy.map(r=>[r[0],r[col]])})),
+      "Modulo 59 · 50% training · γ = 2 · 512 neurons · seed 0 · zero decay");
+  }
+
+  function ipr(S,data) {
+    const rows=data.anatomy, start=rows[0][3], series=[{name:"Relative IPR increase",rows:rows.map(r=>[r[0],r[3]/start-1])}];
+    // Focus on the warning window so that the 25% threshold is readable.
+    series[0].rows=series[0].rows.filter(r=>r[0]<=150);
+    const end=last(series[0].rows)[0];
+    S.legend(["Relative IPR increase"]);
+    S.condition("Input weights · same 50% run · early checkpoints through τ = "+sci(end));
+    const initial=series[0].rows.findIndex(r=>r[1]>=.25);
+    S.animate(series[0].rows.length-1,initial,i=>"τ "+sci(rows[i][0]),"Checkpoint",i=>{
+      S.render((w,h)=>timeChart(w,h,series,{xmax:end,y:[-.04,1.05],yticks:tickPairs([0,.25,.5,.75,1],percent),ylabel:"Rise over starting IPR",threshold:.25,thresholdLabel:"+25% warning"},rows[i][0]),
+        "IPR "+fmt(rows[i][3],4)+"  ·  Rise "+percent(rows[i][3]/start-1)+"  ·  Held-out "+percent(rows[i][2]));
+    });
+  }
+
+  function decay(S,data) {
+    const series=data.decay.map(([lambda,rows])=>({name:"λ = "+lambda,rows}));
+    accuracySeries(S,series,"Modulo 23 · one-layer Transformer · 70% training · γ = 1 · seed 0. Each curve ends at its last reading.",{ylabel:"Held-out accuracy"});
+  }
+
+  function depth(S,data) {
+    const series=data.depth.map(([d,rows])=>({name:d+" layers",rows}));
+    accuracySeries(S,series,"Modulo 59 · 90% training · γ = 5 · seed 0 · zero decay · shared horizon τ = 10,000",
+      {xmax:10000,ylabel:"Held-out accuracy"});
+  }
+
+  function qwen(S,data) {
+    const series=data.qwen.map((rows,i)=>({name:i?"Replay":"Archive",rows}));
+    accuracySeries(S,series,"Qwen2.5-0.5B adapter · capitals fine-tuning · nine untouched topics · γ = 1 · seed 1",
+      {minX:1,xmax:8,xf:lin,xticks:tickPairs([1,2,4,8]),y:[.35,.6],yticks:tickPairs([.35,.4,.45,.5,.55,.6]),
+       xlabel:"Accepted updates",ylabel:"Mean leakage ratio",valueFormat:n=>fmt(n,3),cursorLabel:"Update"});
+  }
+
+  function cost(S,data) {
+    const rows=data.cost;
+    let metric="updates",index=rows.findIndex(r=>r[0]===100);
+    function draw() {
+      const useTime=metric==="time", column=useTime?1:2;
+      const y=useTime?[1e-9,1e5]:[100,1e6];
+      const yticks=useTime?[[1e-9,"10⁻⁹"],[1e-6,"10⁻⁶"],[.001,"10⁻³"],[1,"1"],[1000,"10³"]]:
+        tickPairs([100,1000,10000,100000,1000000]);
+      const row=rows[index];
+      S.render((w,h)=>{
+        const ax=axes(w,h,{x:[1,1e10],y,xf:Math.log10,yf:Math.log10,xticks:tickPairs([1,100,1e4,1e6,1e8,1e10]),
+          yticks,xlabel:"Richness γ · log scale",ylabel:useTime?"Function time τ to 90% · log scale":"Accepted updates to 90% · log scale",right:24,left:48});
+        return ax.html+rows.map(([g,...values])=>circle(ax.X(g),ax.Y(values[column-1]),3.7,colors[0])).join("")+
+          circle(ax.X(row[0]),ax.Y(row[column]),7.5,"none",'stroke="var(--s1)" stroke-width="2.5"');
+      },"γ = "+compact(row[0])+"  ·  τ = "+sci(row[1])+"  ·  "+fmt(row[2])+" accepted updates");
+    }
+    S.condition("First saved 90% held-out · modulo 59 · 50% training · 512 neurons · seed 0 · zero decay");
+    S.animate(rows.length-1,index,i=>"γ "+compact(rows[i][0]),"Richness setting",i=>{index=i;draw();});
+    S.select("Cost measure",[["updates","Accepted updates"],["time","Function time τ"]],metric,v=>{metric=v;draw();});
+  }
+
+  function field(S,data) {
+    const f=data.field;
+    S.legend(["Network output","Target"]);
+    S.condition("Angular ReLU regression · 240 neurons · γ = 1. Dots under the plot track 24 neuron directions.");
+    S.animate(f.rows.length-1,3,i=>"Update "+fmt(f.rows[i][0]),"Saved update",i=>{
+      const [count,loss,output,angles]=f.rows[i];
+      S.render((w,h)=>{
+        const ax=axes(w,h,{x:[-Math.PI,Math.PI],y:[-1.5,1.8],xticks:[[-Math.PI,"−π"],[0,"0"],[Math.PI,"π"]],
+          yticks:tickPairs([-1,0,1]),xlabel:"Input angle (radians)",ylabel:"Function value",left:30,right:16});
+        const points=curve=>f.input.map((x,j)=>[ax.X(x),ax.Y(curve[j])]);
+        return ax.html+path(points(f.target),1)+path(points(output),0)+
+          angles.map((a,j)=>circle(ax.X(a),ax.bottom+3+(j%2)*2,2.1,colors[0],'opacity=".65"')).join("");
+      },"Update "+fmt(count)+"  ·  Mean half-squared error "+(loss < .001 ? loss.toExponential(2) : fmt(loss,4)));
+    });
+  }
+
+  function phase(S,data) {
+    const {cells,budget}=data.phase;
+    const gammas=[...new Set(cells.map(c=>c[1]))].sort((a,b)=>a-b);
+    const fractions=[...new Set(cells.map(c=>c[0]))].sort((a,b)=>b-a);
+    const times=[0,.1,.5,1,5,10,25,50,100,250,500,1000,2500,5000,budget];
+    S.heatLegend([["Below 90% training","off"],["Training only","fit"],["Training and held-out","both"]]);
+    S.condition("Modulo 59 · two-layer model · width 512 · seed 0 · zero decay. Each cell is one recorded setting.");
+    S.animate(times.length-1,times.length-1,i=>"τ "+fmt(times[i]),"Function-time cutoff",i=>{
+      const cap=times[i];
+      const count=cells.filter(c=>c[3]!=null&&c[3]<=cap).length;
+      const fit=cells.filter(c=>c[2]!=null&&c[2]<=cap).length;
+      S.render((w,h)=>{
+        const l=43,r=w-9,t=24,b=h-38,dx=(r-l)/gammas.length,dy=(b-t)/fractions.length;
+        let out=text(0,13,"Training fraction α","start","tf-label");
+        for(const [alpha,gamma,train,held] of cells) {
+          const x=l+dx*gammas.indexOf(gamma),y=t+dy*fractions.indexOf(alpha);
+          const state=held!=null&&held<=cap?"both":train!=null&&train<=cap?"fit":"off";
+          out+=`<rect x="${x+.5}" y="${y+.5}" width="${dx-1}" height="${dy-1}" fill="var(--heat-${state})"><title>${percent(alpha)} training, γ = ${gamma}; first held-out 90% ${held==null?"unreached":"at τ "+sci(held)}</title></rect>`;
+        }
+        fractions.forEach((v,j)=>{if(j===0||j===fractions.length-1||[.4,.6,.8].includes(v)) out+=text(l-6,t+dy*(j+.6)+2,percent(v),"end");});
+        const show=w<440?[.1,.5,2,10,1000]:[.1,.3,.5,1,2,5,20,1000];
+        show.forEach(g=>{out+=text(l+dx*(gammas.indexOf(g)+.5),b+15,compact(g),"middle");});
+        return out+text((l+r)/2,h-3,"Richness γ · sampled settings","middle","tf-label");
+      },fmt(count)+" / "+cells.length+" reached 90% held-out  ·  "+fmt(fit)+" / "+cells.length+" reached 90% training");
+    });
+  }
+
+  function leakage(S,data) {
+    const labels=["Full fine-tuning","Readout only","Mix 20 / topic"];
+    S.heatLegend([["Measured","s0"],["Frozen-kernel prediction","s1"]],true);
+    S.condition("Two-layer model · 512 neurons · topic separation r = 2 · γ = 1. Means over 3, 2, and 2 reruns, respectively.");
+    S.render((w,h)=>{
+      const left=w<380?91:118,right=w-44,top=20,bottom=h-40;
+      const X=scaled([0,1],left,right);
+      let html="";
+      for (const value of [0,.5,1]) {
+        html+=line(X(value),top,X(value),bottom)+text(X(value),bottom+16,fmt(value),"middle");
+      }
+      data.leakage.forEach((r,j)=>{
+        const y=top+(j+.5)*(bottom-top)/3;
+        html+=text(left-6,y+3,labels[j],"end");
+        [r[2],r[3]].forEach((value,k)=>{
+          const yy=y+(k?2:-10),end=X(value);
+          html+=`<rect x="${left}" y="${yy}" width="${end-left}" height="8" fill="${colors[k]}"/>`+
+             text(end+4,yy+8,fmt(value,3),"start","tf-axis");
+        });
+      });
+      return html+text((left+right)/2,h-3,"Mean leakage ratio","middle","tf-label");
+    });
+  }
+
+  function clock(S) {
+    const start=5, hops=4, modulus=7;
+    S.condition("Worked example · each clockwise step adds one residue.");
+    S.animate(hops,hops,i=>"Hop "+i+" / "+hops,"Number of hops",i=>{
+      const residue=(start+i)%modulus;
+      S.render((w,h)=>{
+        const compactLayout=w<400;
+        const cx=w*(compactLayout?.32:.3),cy=h*.49,r=Math.min(cx*.68,h*.32),tx=w*(compactLayout?.68:.69);
+        const pos=(n,radius=r)=>{const a=2*Math.PI*n/modulus;return [cx+radius*Math.sin(a),cy-radius*Math.cos(a)];};
+        let html=circle(cx,cy,r,"none",'stroke="var(--line)" stroke-width="2"');
+        for(let k=0;k<i;k++) {
+          const from=pos(start+k),to=pos(start+k+1);
+          html+=`<path d="M${from.join(" ")} A${r} ${r} 0 0 1 ${to.join(" ")}" fill="none" stroke="${colors[0]}" stroke-width="5"/>`;
+        }
+        for(let n=0;n<modulus;n++) {
+          const [x,y]=pos(n),[lx,ly]=pos(n,r+17);
+          html+=circle(x,y,n===residue?7:3,n===residue?colors[1]:n===start?colors[0]:"var(--ink)")+
+            text(lx,ly+5,n,"middle","tf-label");
+        }
+        const big=compactLayout?29:Math.min(45,w*.07);
+        html+=text(tx,cy-17,"5 + "+i,"middle","",`style="font-size:${big}px;font-weight:600"`)+
+          text(tx,cy+big*.76,"≡ "+residue,"middle","",`style="font-size:${big}px;fill:var(--s0);font-weight:650"`)+
+          text(tx,cy+big*.76+22,"modulo 7","middle","tf-label");
+        return html;
+      });
+    });
+  }
+
+  const figures={cover:clock,clock,anatomy,ipr,cost,decay,leakage,qwen,field,phase,depth};
+  const descriptions={
+    cover:"Clock arithmetic, counting clockwise from five.",clock:"Clock arithmetic, counting clockwise from five.",
+    anatomy:"Training and held-out accuracy over function time.",
+    ipr:"Relative Fourier concentration increase over early function time.",
+    cost:"Accepted updates or function time required to reach 90% held-out accuracy.",
+    decay:"Held-out accuracy over function time for three decay settings.",
+    leakage:"Mean measured and predicted leakage under three fine-tuning conditions.",
+    qwen:"Mean leakage in the Qwen archive and replay across four checkpoints.",
+    field:"A recorded neural network fit to a target function on a circle.",
+    phase:"Recorded outcomes by richness and training fraction at a chosen observation time.",
+    depth:"Held-out accuracy over time for two-, three-, and four-layer models."
+  };
+
+  window.drawTalkFigure=function drawTalkFigure(container,kind,data) {
+    active.get(container)?.();
+    container.replaceChildren();
+    if (!Object.hasOwn(figures,kind)) return ()=>{};
+    const outer=document.createElement("div");
+    outer.className="talk-fig";
+    outer.innerHTML='<div class="tf-legend" hidden></div><div class="tf-graphic"><svg role="img"></svg></div><div class="tf-controls" hidden></div><p class="tf-reading" hidden></p><p class="tf-condition" hidden></p>';
+    container.append(outer);
+    const get=cls=>outer.querySelector("."+cls), legend=get("tf-legend"),controls=get("tf-controls");
+    const svg=outer.querySelector("svg"),reading=get("tf-reading"),condition=get("tf-condition");
+    svg.setAttribute("aria-label",descriptions[kind]);
+    let timer=null, painter=null, lastWidth=0, cleaned=false;
+    const refresh=()=>{
+      if(!painter || cleaned) return;
+      const width=Math.max(225,Math.round(outer.getBoundingClientRect().width)||510);
+      const height=Math.max(172,Math.min(258,Math.round(width*.52)));
+      lastWidth=width;
+      svg.setAttribute("viewBox",`0 0 ${width} ${height}`);
+      svg.innerHTML=painter(width,height);
+    };
+    const S={
+      legend(labels) {
+        legend.hidden=false;
+        legend.innerHTML=labels.map((name,i)=>`<span><i class="tf-key" data-dash="${i}" style="color:${colors[i]}"></i>${escape(name)}</span>`).join("");
+      },
+      heatLegend(items,seriesColors=false) {
+        legend.hidden=false;
+        legend.innerHTML=items.map(([name,color])=>`<span><i class="tf-cell-key" style="background:var(--${seriesColors?"":"heat-"}${color})"></i>${escape(name)}</span>`).join("");
+      },
+      condition(value) { condition.textContent=value;condition.hidden=false; },
+      render(draw,value) {
+        painter=draw;
+        reading.textContent=value??""; reading.hidden=!value;
+        refresh();
+      },
+      animate(max,initial,label,name,draw) {
+        controls.hidden=false;
+        const play=document.createElement("button"),slider=document.createElement("input"),out=document.createElement("output");
+        play.type="button";play.textContent="Play";
+        play.setAttribute("aria-label","Play "+name.toLowerCase()+" animation");
+        slider.type="range";slider.min="0";slider.max=String(max);slider.step="1";
+        slider.value=String(initial);slider.setAttribute("aria-label",name);
+        controls.append(play,slider,out);
+        function show(i) { slider.value=String(i);out.textContent=label(i);slider.setAttribute("aria-valuetext",out.textContent);draw(i); }
+        function pause() {
+          clearInterval(timer);timer=null;play.textContent="Play";play.setAttribute("aria-label","Play "+name.toLowerCase()+" animation");
+        }
+        function start() {
+          if(timer!==null) {pause();return;}
+          if(+slider.value>=max) show(0);
+          play.textContent="Pause";play.setAttribute("aria-label","Pause "+name.toLowerCase()+" animation");
+          const interval=Math.max(65,Math.min(750,8000/Math.max(1,max)));
+          timer=setInterval(()=>{
+            if(document.hidden||!outer.isConnected){pause();return;}
+            const i=Math.min(max,+slider.value+1);show(i);if(i===max) pause();
+          },interval);
+        }
+        play.addEventListener("click",start);
+        slider.addEventListener("input",()=>{pause();show(+slider.value);});
+        show(initial);
+      },
+      select(name,items,initial,set) {
+        const select=document.createElement("select");
+        select.setAttribute("aria-label",name);
+        for(const [value,title] of items) select.add(new Option(title,value));
+        select.value=initial;
+        select.addEventListener("change",()=>set(select.value));controls.prepend(select);
+      }
+    };
+    figures[kind](S,data);
+    const observer=typeof ResizeObserver==="undefined"?null:new ResizeObserver(()=>{
+      const w=Math.round(outer.getBoundingClientRect().width);
+      if(w>0&&w!==lastWidth) refresh();
+    });
+    observer?.observe(outer);
+    const cleanup=()=>{
+      if(cleaned) return;
+      cleaned=true;clearInterval(timer);observer?.disconnect();outer.remove();
+      if(active.get(container)===cleanup) active.delete(container);
+    };
+    active.set(container,cleanup);
+    return cleanup;
+  };
+})();
+
+(() => {
+  'use strict';
+
+  function start() {
+    const find = id => document.getElementById(id);
+    const dataNode = find('talk-data');
+    const original = JSON.parse(dataNode.textContent);
+    const figures = JSON.parse(find('figure-data').textContent);
+    const slides = original.slides;
+    if (!Array.isArray(slides) || !slides.length) return;
+    const source = document.documentElement.cloneNode(true);
+    const byId = new Map(slides.map(slide => [slide.id, slide]));
+    const mainIds = slides.filter(slide => !slide.appendix).map(slide => slide.id);
+    const defaults = mainIds.length ? mainIds : [slides[0].id];
+    const initial = original.viewer || {};
+    const editableFields = ['section', 'title', 'lead', 'points', 'notes', 'seconds'];
+    const edits = new Map();
+    let selected = new Set(defaults);
+    let theme = 'light';
+    let speaking = false;
+    let disposeFigure;
+    let statusTimer;
+
+    function fingerprint(value) {
+      let code = 2166136261;
+      for (let index = 0; index < value.length; index++) code = Math.imul(code ^ value.charCodeAt(index), 16777619);
+      return (code >>> 0).toString(36);
+    }
+    const storageKey = 'grokking-talk-v1:' + (initial.instance || fingerprint(dataNode.textContent));
+    function applyPreferences(prefs) {
+      if (Array.isArray(prefs.selected)) {
+        const included = prefs.selected.filter(id => byId.has(id));
+        if (included.length) selected = new Set(included);
+      }
+      if (['light', 'dark'].includes(prefs.theme)) theme = prefs.theme;
+      if (!Array.isArray(prefs.edits)) return;
+      for (const entry of prefs.edits) {
+        if (!Array.isArray(entry) || !byId.has(entry[0]) || !entry[1]) continue;
+        const clean = {};
+        for (const field of editableFields) {
+          const value = entry[1][field];
+          if (field === 'points' && Array.isArray(value) && value.every(item => typeof item === 'string')) clean.points = value;
+          else if (field === 'seconds' && Number.isSafeInteger(value) && value >= 0) clean.seconds = value;
+          else if (field !== 'points' && field !== 'seconds' && typeof value === 'string') clean[field] = value;
+        }
+        edits.set(entry[0], clean);
+      }
+    }
+    applyPreferences(initial);
+    try {
+      const stored = JSON.parse(localStorage.getItem(storageKey));
+      if (stored && typeof stored === 'object') applyPreferences(stored);
+    } catch { /* The embedded deck also works when browser storage is unavailable. */ }
+
+    function notify(message) {
+      find('talk-status').textContent = message;
+      clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => { find('talk-status').textContent = ''; }, 3500);
+    }
+    function persist() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({selected:[...selected], theme, edits:[...edits]}));
+        return true;
+      } catch {
+        notify('Browser storage is unavailable. Download the talk to keep these changes.');
+        return false;
+      }
+    }
+    function readHash() {
+      try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
+    }
+    function chosen() { return slides.filter(slide => selected.has(slide.id)); }
+    function content(slide) { return {...slide, ...edits.get(slide.id)}; }
+    let current = byId.has(readHash()) ? readHash() : chosen()[0].id;
+
+    function writeHash(id) {
+      if (readHash() === id) return;
+      const hash = '#' + encodeURIComponent(id);
+      try { history.replaceState(null, '', hash); } catch { location.hash = hash; }
+    }
+    function go(id) {
+      if (!byId.has(id)) return;
+      const changed = current !== id;
+      current = id;
+      writeHash(id);
+      if (changed) {
+        render();
+        window.scrollTo(0, 0);
+      }
+    }
+    function neighbor(step) {
+      const from = slides.indexOf(byId.get(current));
+      for (let index = from + step; index >= 0 && index < slides.length; index += step) {
+        if (selected.has(slides[index].id)) return slides[index].id;
+      }
+      return null;
+    }
+    function updatePosition() {
+      const route = chosen();
+      const index = route.findIndex(slide => slide.id === current);
+      find('slide-count').textContent = index >= 0 ? `Slide ${index + 1} of ${route.length}` : 'Outside selected talk';
+      const progress = find('slide-progress');
+      progress.hidden = index < 0;
+      progress.max = route.length;
+      progress.value = index + 1;
+      find('prev-slide').disabled = !neighbor(-1);
+      find('next-slide').disabled = !neighbor(1);
+    }
+    function textField(id, value) {
+      const el = find(id);
+      el.textContent = value ?? '';
+      el.hidden = !value;
+    }
+    function make(tag, value, className) {
+      const el = document.createElement(tag);
+      if (value !== undefined) el.textContent = value;
+      if (className) el.className = className;
+      return el;
+    }
+    function sourceUrl(raw) {
+      if (typeof raw !== 'string' || !raw.trim()) return null;
+      try {
+        const url = new URL(raw, document.baseURI);
+        if (['https:', 'http:'].includes(url.protocol)) return url.href;
+        if (url.protocol === 'file:' && location.protocol === 'file:' && !/^[a-z][a-z\d+.-]*:/i.test(raw)) return url.href;
+      } catch { /* Skip malformed references. */ }
+      return null;
+    }
+    function draw() {
+      if (typeof disposeFigure === 'function') disposeFigure();
+      disposeFigure = undefined;
+      const panel = find('talk-figure');
+      const kind = byId.get(current).visual;
+      panel.replaceChildren();
+      panel.hidden = !kind;
+      find('talk-layout').classList.toggle('no-figure', !kind);
+      if (kind && typeof window.drawTalkFigure === 'function') disposeFigure = window.drawTalkFigure(panel, kind, figures);
+    }
+    function render() {
+      const slide = content(byId.get(current));
+      textField('slide-section', slide.section);
+      find('slide-section').parentElement.hidden = !slide.section;
+      textField('slide-title', slide.title);
+      textField('slide-lead', slide.lead);
+      const points = slide.points || [];
+      find('slide-points').replaceChildren(...points.map(point => make('li', point)));
+      find('slide-points').hidden = !points.length;
+      const terms = find('term-tools');
+      terms.replaceChildren();
+      for (const term of slide.terms || []) {
+        const definition = original.glossary && Object.hasOwn(original.glossary, term) && original.glossary[term];
+        if (!definition) continue;
+        const button = make('button', term);
+        button.type = 'button';
+        button.setAttribute('aria-label', `Define ${term}`);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => {
+          find('term-title').textContent = term;
+          find('term-meaning').textContent = definition;
+          openDialog(find('term-dialog'));
+        });
+        terms.append(button);
+      }
+      terms.hidden = !terms.childElementCount;
+      textField('slide-notes', slide.notes);
+      find('speaker-notes').hidden = !slide.notes;
+      const referenceSlide = slide.id === 'sources';
+      const links = find(referenceSlide ? 'stage-references' : 'slide-links');
+      for (const id of ['slide-links', 'stage-references']) { find(id).replaceChildren(); find(id).hidden = true; }
+      for (const ref of slide.links || []) {
+        const internal = typeof ref.url === 'string' && ref.url.startsWith('#') && byId.has(ref.url.slice(1));
+        const href = internal ? ref.url : sourceUrl(ref.url);
+        if (!href) continue;
+        const link = make('a', ref.label || ref.url);
+        link.href = href;
+        if (internal) {
+          link.addEventListener('click', event => { event.preventDefault(); go(ref.url.slice(1)); });
+        } else {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+        links.append(link);
+      }
+      links.hidden = !links.childElementCount;
+      const layout = find('talk-layout');
+      layout.classList.toggle('references-slide', referenceSlide && !!links.childElementCount);
+      layout.classList.toggle('cover', slide.id === slides[0].id);
+      layout.classList.toggle('long-title', slide.title.length > 62);
+      updatePosition();
+      draw();
+      document.title = `${slide.title} · Grokking and mean-field dynamics`;
+      find('slide-announcer').textContent = `${find('slide-count').textContent}. ${slide.title}`;
+    }
+    function showTheme() {
+      document.documentElement.dataset.theme = theme;
+      const toggle = find('theme-toggle');
+      const label = theme === 'light' ? 'Use dark theme' : 'Use light theme';
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      toggle.querySelector('span').textContent = theme === 'light' ? 'Dark' : 'Light';
+      toggle.querySelector('use').setAttribute('href', theme === 'light' ? '#ic-moon' : '#ic-sun');
+    }
+    find('theme-toggle').addEventListener('click', () => {
+      theme = theme === 'light' ? 'dark' : 'light';
+      showTheme(); persist(); draw();
+    });
+    find('prev-slide').addEventListener('click', () => go(neighbor(-1)));
+    find('next-slide').addEventListener('click', () => go(neighbor(1)));
+    window.addEventListener('hashchange', () => go(readHash()));
+
+    function openDialog(dialog) {
+      if (!dialog.open) dialog.showModal();
+    }
+    document.querySelectorAll('.talk-app dialog').forEach(dialog => {
+      dialog.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+      dialog.addEventListener('click', event => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+      });
+    });
+    function selectionInfo() {
+      const route = chosen();
+      const seconds = route.reduce((total, slide) => total + (Number(content(slide).seconds) || 0), 0);
+      const minutes = Math.floor(seconds / 60);
+      const time = seconds ? ` · ${minutes}:${String(seconds % 60).padStart(2, '0')} total` : '';
+      find('selection-info').textContent = `${route.length} ${route.length === 1 ? 'slide' : 'slides'}${time}`;
+      find('slide-list').querySelectorAll('.pick-row').forEach(row => {
+        const check = row.querySelector('input');
+        check.checked = selected.has(row.dataset.id);
+        check.disabled = check.checked && selected.size === 1;
+        row.querySelector('button').setAttribute('aria-current', String(row.dataset.id === current));
+      });
+    }
+    function ensureIncluded() {
+      const target = selected.has(current) ? current : neighbor(1) || neighbor(-1) || chosen()[0].id;
+      if (target !== current) go(target);
+      else updatePosition();
+      selectionInfo();
+      persist();
+    }
+    function fillPicker() {
+      const list = find('slide-list');
+      list.replaceChildren();
+      let prevGroup;
+      slides.forEach((base, index) => {
+        const slide = content(base);
+        const group = slide.appendix ? 'Appendix' : 'Main talk';
+        if (prevGroup !== group) list.append(make('h3', group, 'pick-heading'));
+        prevGroup = group;
+        const row = make('div', undefined, 'pick-row');
+        row.dataset.id = slide.id;
+        const check = make('input');
+        check.type = 'checkbox';
+        check.setAttribute('aria-label', `Include ${slide.title}`);
+        check.addEventListener('change', () => {
+          if (check.checked) selected.add(slide.id);
+          else if (selected.size > 1) selected.delete(slide.id);
+          ensureIncluded();
+        });
+        const jump = make('button');
+        jump.type = 'button';
+        jump.append(make('span', String(index + 1).padStart(2, '0'), 'pick-number'), make('span', slide.title));
+        jump.addEventListener('click', () => {
+          find('slide-picker').close();
+          go(slide.id);
+          find('slide-title').focus({preventScroll:true});
+        });
+        row.append(check, jump);
+        list.append(row);
+      });
+      selectionInfo();
+    }
+    function chooseSlides() { fillPicker(); openDialog(find('slide-picker')); }
+    find('choose-slides').addEventListener('click', chooseSlides);
+    find('select-main').addEventListener('click', () => { selected = new Set(defaults); ensureIncluded(); });
+    find('select-all').addEventListener('click', () => { selected = new Set(byId.keys()); ensureIncluded(); });
+
+    find('edit-slide').addEventListener('click', () => {
+      const slide = content(byId.get(current));
+      for (const name of editableFields) {
+        const field = find('field-' + name);
+        field.value = name === 'points' ? (slide.points || []).join('\n') : slide[name] ?? '';
+      }
+      find('field-title').setCustomValidity('');
+      openDialog(find('slide-editor'));
+    });
+    find('field-title').addEventListener('input', () => find('field-title').setCustomValidity(''));
+    find('editor-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const title = find('field-title');
+      if (!title.value.trim()) {
+        title.setCustomValidity('Enter a slide title.'); title.reportValidity(); return;
+      }
+      const change = {};
+      for (const field of editableFields) {
+        const value = find('field-' + field).value.trim();
+        if (field === 'points') change.points = value.split('\n').map(line => line.trim()).filter(Boolean);
+        else if (field === 'seconds') change.seconds = Number(value) || 0;
+        else change[field] = value;
+      }
+      edits.set(current, change);
+      find('slide-editor').close();
+      render();
+      if (persist()) notify('Changes saved in this browser.');
+    });
+
+    function setSpeaking(on) {
+      speaking = on;
+      document.body.classList.toggle('presenting', on);
+      const button = find('present-toggle');
+      button.querySelector('span').textContent = on ? 'Exit' : 'Present';
+      button.querySelector('use').setAttribute('href', on ? '#ic-close' : '#ic-expand');
+      button.setAttribute('aria-label', on ? 'Exit presentation' : 'Present fullscreen');
+      window.scrollTo(0, 0);
+    }
+    function fullscreenElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
+    async function togglePresentation() {
+      if (speaking) {
+        setSpeaking(false);
+        if (fullscreenElement()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          try { if (exit) await exit.call(document); } catch { /* Windowed mode is already restored. */ }
+        }
+        return;
+      }
+      setSpeaking(true);
+      const root = document.documentElement;
+      const request = root.requestFullscreen || root.webkitRequestFullscreen;
+      try { if (request && !fullscreenElement()) await request.call(root); } catch { /* The focused view remains available on mobile or within an iframe. */ }
+    }
+    find('present-toggle').addEventListener('click', togglePresentation);
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(name => document.addEventListener(name, () => {
+      if (!fullscreenElement() && speaking) setSpeaking(false);
+    }));
+    document.addEventListener('keydown', event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.querySelector('dialog[open]')) return;
+      const target = event.target;
+      if (target.closest('input,textarea,select,[contenteditable=true],#talk-figure button,#talk-figure [role=slider],summary')) return;
+      if (event.key === ' ' && target.closest('button,a')) return;
+      const action = {
+        ArrowRight:() => go(neighbor(1)), PageDown:() => go(neighbor(1)), ' ':() => go(neighbor(1)),
+        ArrowLeft:() => go(neighbor(-1)), PageUp:() => go(neighbor(-1)),
+        Home:() => go(chosen()[0].id), End:() => go(chosen().at(-1).id),
+        f:togglePresentation, Escape:() => { if (speaking) togglePresentation(); }
+      }[event.key];
+      if (action) { event.preventDefault(); action(); }
+    });
+
+    function portableUrl(raw) {
+      if (!raw || raw.startsWith('#') || /^[a-z][a-z\d+.-]*:/i.test(raw)) return raw;
+      // An exported deck can move away from both its server and its companion files.
+      if (location.protocol === 'https:' || location.protocol === 'http:') return new URL(raw, document.baseURI).href;
+      const [path, fragment] = raw.split('#');
+      let route = path.replace(/^([./])+|\/+$/g, '').replace(/\.html$/, '');
+      if (route === 'grokking-mean-field-tutorial') route = 'contents';
+      const routes = ['contents','outline','results','important-notes','future-directions','slides'];
+      return routes.includes(route) ? `https://michellejdong.github.io/grokking-mean-field-tutorial/${route}/${fragment ? '#' + fragment : ''}` : raw;
+    }
+    function download() {
+      const deck = {...original, slides:slides.map(content), viewer:{
+        instance:globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+        selected:slides.filter(slide => selected.has(slide.id)).map(slide => slide.id), theme
+      }};
+      deck.slides = deck.slides.map(slide => ({...slide, links:(slide.links || []).map(ref => ({...ref, url:portableUrl(ref.url)}))}));
+      const copy = source.cloneNode(true);
+      copy.querySelectorAll('.results-header a[href]').forEach(link => link.setAttribute('href', portableUrl(link.getAttribute('href'))));
+      copy.dataset.theme = theme;
+      copy.querySelector('#talk-data').textContent = JSON.stringify(deck).replace(/</g, '\\u003c');
+      const blob = new Blob(['<!doctype html>\n', copy.outerHTML], {type:'text/html;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const link = make('a');
+      link.href = url;
+      link.download = 'grokking-mean-field-talk.html';
+      document.body.append(link);
+      link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      notify('Downloaded your selected talk and edits.');
+    }
+    find('download-talk').addEventListener('click', download);
+    showTheme(); render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true});
+  else start();
+})();
+</script>
+</body>
+</html>
+{% endraw %}
