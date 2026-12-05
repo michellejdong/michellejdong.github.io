@@ -1,0 +1,43 @@
+{
+  "study": 299,
+  "question": "Does the change in preferred output words survive when I hold the final RMS normalization scale fixed within each factual contrast?",
+  "motivation": "The edited-pair comparison uses a signed difference of 16 final states. Final RMS normalization multiplies each input by a different scalar. Even though a scalar cannot rotate one vector, different scalars on the 16 terms can rotate their signed sum.",
+  "prediction": "I predict that the tuned checkpoint still favors the queried words on its own edit and the edited words on the other edit when every term receives the mean of the 16 native inverse RMS values. The competing explanation is that variation of the final scalar creates or reverses one of those preferences. The classifier is conditional on reproducing the two registered native directions. Base is a matched descriptive comparison.",
+  "intervention": "For row i let r_i be the residual just before final RMSNorm, g its learned coordinate gain, v_i=g*r_i and a_i=1/sqrt(mean(r_i²)+epsilon). Use the original signed average C(X)=sum(l*F*Q*X)/16. Compare H_native=C(a*v) and H_fixed=mean(a)*C(v) on the same 16 raw rows, keeping g, output rows, token inputs and all earlier layers fixed. The mean is unweighted, taken separately in each rectangle. An identity control uses each original scalar. Apply the same two word readouts in both conditions.",
+  "decomposition": "With vbar=mean(v) and abar=mean(a), H_native=H_fixed + vbar*C(a) + C((a-abar)*(v-vbar)). Archive the signed projections and norms of all three components, their exact reconstruction, the relative RMS vector difference and the fraction of squared logit displacement retained. Components are not assumed orthogonal. The flat-scale cosine equals the gain-weighted pre-normalization contrast cosine. With all scales equal the last two components vanish.",
+  "rule": "Use Study 298's complete angular-selectivity rule separately in each arm and condition, with magnitude at least 0.20, both signs on the prespecified splits and at least 12 of 16 block omissions. If native fails the original edited-pair reversal, the premise fails. If native and fixed both pass, call the reversal preserved. If native passes while a corresponding fixed arm either reverses by the registered rule or has absolute pooled selectivity below 0.10, call the reversal sensitive to the final scale. Classify all remaining outcomes as unresolved. Among preserved results, classify the pooled selectivities as stable within 0.10 only if both absolute fixed-minus-native differences are at most 0.10. Report every arm and the native/fixed raw magnitudes regardless of the label.",
+  "control": "Every native and fixed-scale estimate uses the same raw residual, learned gain vector, exact output directions, factual and query signs, vocabulary panel, and 16 source prompts. Parent geometry checks the native reconstruction. Independently intervene on the final normalization output inside paired model forwards for one frozen rectangle per source block, with full-vocabulary scores for native and fixed scales. Reconstruct from row logits first using the fourth factual corner as an additive holdout. Flat-scale, constant-residual and mixed synthetic cases check the decomposition and sign convention.",
+  "scope": "Two frozen 135M-parameter checkpoints, two word banks and 16 paired layouts. The intervention is confined to the final normalization at the queried token.",
+  "denominators": {
+    "panels": 4,
+    "distinct_model_inputs_per_panel": 6144,
+    "distinct_native_inputs_per_checkpoint": 24576,
+    "rectangles_per_panel": 256,
+    "state_contrasts_per_edit": 1024,
+    "new_forward_inputs_in_tuned_pilot": 1792,
+    "held_cases_per_block": 1,
+    "source_blocks": 8,
+    "paired_intervention_forwards_per_checkpoint": 1024,
+    "paired_intervention_forwards_pilot": 128
+  },
+  "seed": 299,
+  "numerical_tolerance_logits": 0.0008,
+  "numerical_tolerance_cosine": 0.0001,
+  "relative_tolerance_hidden_norm": 0.0005,
+  "sources": [
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "parent": "9634b588087d769678ab97321e0240f01040910d",
+  "source_panel": "data/language/separating-the-queried-and-edited-word-pairs",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

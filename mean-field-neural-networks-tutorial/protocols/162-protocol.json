@@ -1,0 +1,30 @@
+{
+  "study": 162,
+  "question": "How much of the stable eight-cell preference is already present in each lookup question, and can a reusable label-free calibration improve actual retrieval?",
+  "timing": "The preceding two-checkpoint polarity study showed a large shared preference in OPT. These new bare and neutral-prefix prompts have not been scored. Fit no scale or intercept against the printed keys.",
+  "parent": "286303a626274e3ce58b4e0636d40247a6592a2c",
+  "prior_protocol": "e2a1dedd779541634e81fb298687c2abd58249f7f5eeb91f5c78a9d9976a82bf",
+  "models": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
+  },
+  "source_protocol": "3719ef948673d48894721641dfc44386f91f3838c8a69bd131a91bebb37cd627",
+  "fillers": [
+    "stone",
+    "cloud"
+  ],
+  "design": "Use the eight original lookup strings with no prefix. Separately present all eight facts in one of the 56 original orders, replacing all eight label words with the same new one-token filler. Do this once for stone and once for cloud. Keep the original fields and lookup identical. Neither real candidate word occurs in a neutral text; both candidate logits are measured. Compute one centered eight-cell bias vector per word pair and context, first for bare lookups and then by averaging the 112 neutral readings per cell. Archive the individual fillers and orders. Use these fixed biases for every true rule, polarity, and rotation; no truth labels select a method or coefficient.",
+  "dependent_data": "The reference is the polarity-even full-order margin vector for each existing context, word pair, rotation, and rule in study 161. Its mean over the eight queried cells is zero. Compare it with the externally measured fixed biases. The original eight-order score and printed key come from studies 159 and 160. For calibration subtract the neutral vector at unit scale from the original eight-order margins and decode the known four-of-eight assignment. Also test bare subtraction, and the equal mixture of seven matched wrong-cell controls that XOR a fixed nonzero displacement into each lookup before assigning its neutral bias. Score controls as seven separate decisions.",
+  "cost": "Building the shared bare estimate costs eight unique prompts per context. Neutral calibration costs 2 x 56 x 8 = 896 unique prompts per context before reuse. Both held-out word pairs are read from the same model forward passes. Thus 904 fresh primary strings in the pilot and 1,808 in the reserved split per model. Eight original readings still cost 64 prompts per eight-answer list. Report offline calibration cost separately from per-list evaluation.",
+  "predictions": {
+    "H1": "The neutral estimate explains at least 50% of the squared polarity-even signal on the pooled reserved panel, with positive explained energy in at least three of four word-pair/context groups. For a centered target E, explained energy is 1 minus the sum of squared errors over the sum of squared targets, with no fitted intercept or slope. Report an undefined statistic if the target energy is zero.",
+    "H2": "The neutral-prefix estimate exceeds the bare-lookup estimate by at least 0.15 in pooled explained energy on each checkpoint's held-out panel. Also report the two filler words separately and all group results.",
+    "H3": "At the fixed unit coefficient, subtracting the correctly paired neutral vector increases pooled exact-eight accuracy by at least five percentage points over the unadjusted eight-read baseline and at least five points over the equal-cost wrong-cell controls. Report all three tests separately for each model, raw counts, middle-gap abstentions, and the opposite-word ranking even if exact accuracy is at floor."
+  },
+  "validation": "Enumerate all 56 fact orders, parse every bare and neutral prompt, verify all eight queries and absent candidate labels in neutral records, and save token IDs. Measure pinned CPU float32 full-vocabulary outputs with no sampling and no added special tokens. Independently rerun the eight bare lookups and the first and last order of each filler individually for each context (40 repeats per context). Audit all 70 balanced assignments and test the subtraction on a planted query-only bias and an all-tie fixture. Report per-list scores and per-group bias vectors with source digests.",
+  "sources": [
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://arxiv.org/abs/2205.01068",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/161"
+  ]
+}

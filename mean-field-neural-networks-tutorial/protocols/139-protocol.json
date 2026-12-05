@@ -1,0 +1,100 @@
+{
+  "study": 139,
+  "question": "Can removing the two-word interaction at the later edited word alone reproduce the full-prompt score change, and does the exact same vector have greater influence at the word than one token later?",
+  "parent": {
+    "commit": "62305eb73421f01a07d3336f389de711cfdf0943",
+    "registration_sha256": "08bb7a1abde59deddb57287da96436c054ee41e1be70bf549a6942522ac584f1",
+    "known": "The later edited word held a mean 98.06% of the interaction energy in Qwen and 97.77% in LFM2 on held-out opening-quote cases. Whole-prompt removal caused no quote reversals and three parenthesis reversals across the two checkpoints. Word-only, rest-only and identical-vector neighbor interventions have not been measured. SmolLM2 is new to this position experiment."
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0,
+      "seed_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2,
+      "seed_index": 1
+    },
+    "smollm2-135m-instruct": {
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "block_index": 0,
+      "seed_index": 2
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "panel": "Register predictions separately in Qwen2.5-0.5B Instruct and LFM2-350M, and transfer the same design to SmolLM2-135M Instruct. Use sixteen matching templates, two absent-color questions and both markers per word combination. The quote is primary. The pilot word combination is descriptive. Keep the five reserved combinations separate until the pilot has been checked. The models and templates are never pooled.",
+  "texts": "Use the archived study 133 strings. Qwen and LFM2 use their own study 133 tokenization. For SmolLM2, reconstruct both native endpoints from the two individually edited token sequences recorded in studies 128/129; match target/donor IDs and the order of the two edited positions. Verify every native prompt with the checkpoint tokenizer and both SmolLM2 mixed sequences against their original archive. Record the neighboring token ID. Case, marker and label order stay fixed.",
+  "smol_sources": {
+    "single-label-interaction/reserved": {
+      "cases": "1b3e8ca9042621cf61614576c61041dd7ee63bc510bde76f17e3de544f06ee1f",
+      "tokens": "ce4fa1cabfc8b959ff7c4be15315163942b2985c6ef7afa4b8f1e975ce68383e",
+      "capture": "67b3b1e5db4c62b5342fc472f18b0e3d136c7af772d2cf834e9cc56fbdc56502"
+    },
+    "replacement-word-controls/opposite_edges": {
+      "cases": "0640bedd085cedadbb136675f57e276e43cb4ee8575534a9fdc36fda883b7904",
+      "tokens": "9129d649895defb4a809c3b804262725c7c2ee9d9211c989b0d50065d5f19763",
+      "capture": "9fb429d0002db7c35a91ce7b007880adbec8bf4b74b724f19b645c3071de960c"
+    }
+  },
+  "arms": [
+    "native",
+    "zero",
+    "word",
+    "rest",
+    "all",
+    "next_same_vector",
+    "word_at_rest_size",
+    "random0",
+    "random1",
+    "random2",
+    "random3"
+  ],
+  "intervention": "Reconstruct the trained feed-forward interaction field N at the first globally mixing block as in study 138 and enforce its causal prefix only after checking the maximum site norm divided by the unedited donor marker residual norm <=2e-6. Let j be the later of the two edited word positions. Word subtracts only N_j from location j in the native two-edit prompt. Rest subtracts the full field except at j. All subtracts both. Next_same_vector subtracts the unaltered vector N_j at j+1 instead, with the native state at j preserved. Word_at_rest_size rescales the vector at j to the total length of the rest field. The four random arms subtract a perpendicular direction of the original word vector's length at j. All downstream layers run normally. If the word vector has zero length its scaled and random controls are zero and the case is ineligible.",
+  "seeds": "For random control k=0..3 use NumPy Generator(PCG64(SeedSequence([139,20261130,model seed_index,target pair index,donor pair index,template,question,marker,k]))). Draw a standard-normal vector of hidden width, project perpendicular to N_j and rescale to its original length.",
+  "measurement": "The scalar margin m is the first target word logit minus the second. Save both logits in every arm. Define signed Delta_a=m_native-m_a. For retained effect compare |Delta_word-Delta_all| to |Delta_all| so an opposite direction cannot count as a match. Neighbor comparison uses absolute effects. Report robust reversals with opposite signs and both margins >0.001 away from zero, and raw sign reversals.",
+  "eligibility": "Each template-question-marker is one record. Require j+1 strictly before the answer marker, positive donor norm, ||N_j|| / donor norm >1e-6 and native/zero margin discrepancy <=0.001. The positional comparison uses every qualifying case. The signed-recovery comparison further requires |Delta_all|>0.005 logit, to avoid giving agreement credit for two negligible changes. Report total, qualifying and detectable counts in each checkpoint. An empty denominator is unresolved.",
+  "predictions": {
+    "H1": "In at least 75% of detectable held-out opening-quote cases per checkpoint, the later word alone reproduces the signed whole-field score shift within 25% relative error (|Delta_word-Delta_all| <= 0.25*|Delta_all|).",
+    "H2": "In at least two-thirds of qualifying held-out opening-quote cases per checkpoint, the native word site yields an absolute change more than 0.001 logit larger than subtracting the identical vector at the next token. A smaller rate allows a strong signal at the word without privileged downstream influence at its original position.",
+    "secondary": "Show medians of all absolute effects, the remaining signal outside the word, the per-case median of four word-site random directions, the effect of rescaling the word to the rest length, the additive residual Delta_all-Delta_word-Delta_rest, and word and neighbor reversals. Show both markers, individual word combinations and separate replication results."
+  },
+  "verification": "Check word plus rest equals all, next carries the exact vector, word-at-rest-size length matches the rest, and random controls are matched and perpendicular to relative tolerance 1e-10. Verify both mixed corner logits for every checkpoint against earlier native or archived hidden-state readouts within 0.002 per logit. For Qwen and LFM2 also verify native and full removal against study 138 within 0.002 per logit and per-token lengths within 2e-6 times the donor norm. For template 0 question 0 quote and template 15 question 1 parenthesis replay all eleven arms with an independently reconstructed field, individual next-block input hooks and the full vocabulary head; check logits within 0.002 and vector errors divided by donor norm <=2e-6, and record threshold changes. Archive per-case scores, denominators, word/neighbor IDs, candidate IDs, geometry checks, data hashes, model revisions, random seeds and replay vectors.",
+  "sources": [
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://arxiv.org/abs/2502.02737",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/138"
+  ]
+}

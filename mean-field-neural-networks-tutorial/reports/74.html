@@ -1,0 +1,145 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="In the remaining failures, how many words beat the ending?">
+<title>Study 74 · How many tokens outrank the ending at once, and does treating them as independent reproduce the rank distribution? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 74 · Hidden edits and decision boundaries · Completed</p><h1>How many tokens outrank the ending at once, and does treating them as independent reproduce the rank distribution?</h1>
+<p class="lede">At least ten tokens outranked the ending on 6,954/7,072 remaining losses in Qwen 0.5B, 3,269/3,437 in Qwen 1.5B, and 4,148/6,511 in LFM2. Exact mean counts matched within one standard error in all six cells. At the negative projection the measured within-prompt variances were 51.71, 46.56, and 12.01 times the independent-rival values. LFM2 missed both its multiplicity and two-point ending-rate predictions.</p><p><a href="mean-field-results.html#study=74&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Many tokens outranked the ending at once.</strong> Among negative-projection edits where the ending beat two selected rivals but still lost, at least ten other tokens ranked above it on 98.33% of cases in Qwen 0.5B, 95.11% in Qwen 1.5B, and 63.71% in LFM2-350M. The single-rival probabilities accurately predicted the mean count. The independent-rival control underestimated how much the count varied from edit to edit.</p>
+<p>Qwen 0.5B’s ending token beat two selected rivals and still lost on 5,852 fresh edits at a small negative projection. Knowing which token won each time cannot tell us whether the ending was a close second or finished hundreds of places behind. The <strong>rank</strong> of the ending is one plus the number of rival tokens that outrank it. We will measure that number on each edit in Qwen 0.5B, Qwen 1.5B, and LFM2-350M. <a href="reports/73.html">Two-rival results</a></p>
+<h2>A mean we can calculate exactly</h2>
+<p>Fix one prompt, one edit length, and one projection. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></mrow></math></span> when rival <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> beats the ending and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span> otherwise. The count <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>I</mi><mi>j</mi></msub></mrow></math></span> is zero exactly when the ending wins. We already know how to compute the area on the sphere of edit directions where each rival wins. Call that fraction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>j</mi></msub></mrow></math></span>. Adding the indicators and taking their mean gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>K</mi><mo stretchy="false">]</mo><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>q</mi><mi>j</mi></msub><mo>.</mo></mrow></math>
+</div>
+<p>This identity holds even when several rivals beat the ending together. For a matched control, imagine tossing a separate coin for every rival, with its own chance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>j</mi></msub></mrow></math></span> of coming up heads. In that model the chance of an ending and the variance of the count are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>K</mi><mo>=</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∏</mo><mi>j</mi></munder><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><msub><mo>Var</mo><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>K</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>In the real model, one edit direction acts on every token. Two rivals can rise together. The difference between the real count variance and the independent variance equals twice the sum of pairwise covariances. <strong>Covariance</strong> measures whether two indicators tend to be high or low together. The control matches every individual rival’s chance on that specific prompt. We calculate each prompt’s probabilities separately before averaging so different prompt difficulties cannot introduce an apparent correlation. <a href="https://stacks.cdc.gov/view/cdc/191858">Spherical cap area</a> · <a href="https://dlmf.nist.gov/8.17">Incomplete beta function used for the calculation</a></p>
+<h2>What would distinguish the explanations?</h2>
+<p>Two different tokens can win on different edits even when the ending always ranks second. A large <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> means that a single edit moved the ending behind many tokens at once. Our main test asks whether at least ten tokens outrank the ending when it has already passed both fitted rivals but lost overall. We predict this on at least half of such edits in each Qwen checkpoint and on fewer than half in LFM2. We also test whether the coin model matches the observed ending frequency in LFM2 and whether it underestimates the within-prompt variance of the count.</p>
+<p>The 32 prompts, two projections, three checkpoint revisions, four predictions, separate direction banks, and full-rank replay are fixed in the protocol. The rank includes all other token IDs, including the alternative ending ID in Qwen. It describes a first-token choice after a controlled final-state edit. <a href="protocols/74-protocol.json">Registered protocol and matched control</a></p>
+<h2>Forecasts fixed before measuring ranks</h2>
+<p>On the small negative projection, the geometry predicts an average of <strong>5,285.48</strong> output rows above Qwen 0.5B’s ending, <strong>564.00</strong> above Qwen 1.5B’s, and <strong>271.61</strong> above LFM2’s. Each average includes all edits on all 32 prompts. A large average can come from a minority of edits with especially large counts. The distribution on edits that pass the two fitted rivals remains an empirical question.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Expected rivals above ending, −0.25</th>
+<th style="text-align:right">Expected rivals above ending, +1</th>
+<th style="text-align:right">Independent ending probability, −0.25</th>
+<th style="text-align:right">Independent ending probability, +1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">5,285.48</td>
+<td style="text-align:right">55.52</td>
+<td style="text-align:right">9.64 × 10⁻¹²</td>
+<td style="text-align:right">0.00303</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">564.00</td>
+<td style="text-align:right">15.02</td>
+<td style="text-align:right">7.95 × 10⁻¹¹</td>
+<td style="text-align:right">0.00217</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">271.61</td>
+<td style="text-align:right">13.36</td>
+<td style="text-align:right">0.03415</td>
+<td style="text-align:right">0.14757</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two columns are probabilities on a scale of 0 to 1. They use the matched independent-rival control. The first two columns hold with the actual shared edit directions as well. We included every output row other than the target, giving 151,935 eligible rivals in either Qwen checkpoint and 65,535 in LFM2. Altogether the calculation covered 23,641,920 prompt, latitude, and rival combinations. An independent Student’s <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> calculation on prompt 49 matched 738,810 individual rival probabilities within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. All 576 earlier selected-rival probabilities were reproduced within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=74&amp;view=runs&amp;file=9c8ba44b8b96e663892b4e848781e9a273a0d99a">Per-prompt means and logarithmic ending probabilities</a> · <a href="mean-field-results.html#study=74&amp;view=runs&amp;file=a2a007d090e0b52fb3b58715871a37a999d78317">Independent verification and archived checksums</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/e1713a764c7bd6e3a27b3d90bf3e779f14652f01/scripts/language/ending_token_rank_multiplicity.py">Forecast code (private repository)</a></p>
+<h2>Where the ending actually ranked</h2>
+<p>Each checkpoint made 65,536 decisions per projection, using 2,048 independent directions on the same 32 fixed prompts. The first two numeric columns below describe <strong>all edits</strong>. The final two describe <strong>edits where the ending passed both selected rivals and lost to another token</strong>. For example, a count of one means the ending placed second in the vocabulary.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint, projection −0.25</th>
+<th style="text-align:right">Measured mean count ± 1 SE</th>
+<th style="text-align:right">Median count on all edits</th>
+<th style="text-align:right">At least ten ahead on remaining losses</th>
+<th style="text-align:right">Median count on remaining losses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">5,280.56 ± 7.95</td>
+<td style="text-align:right">1,697.5</td>
+<td style="text-align:right">6,954/7,072 (98.33%)</td>
+<td style="text-align:right">9,904.5</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">562.87 ± 2.18</td>
+<td style="text-align:right">107</td>
+<td style="text-align:right">3,269/3,437 (95.11%)</td>
+<td style="text-align:right">753</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">271.88 ± 0.48</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4,148/6,511 (63.71%)</td>
+<td style="text-align:right">108</td>
+</tr>
+</tbody>
+</table></div>
+<p>The prediction of at least 50% held for both Qwen models. We had predicted fewer than half for LFM2, and measured 63.71% with a direction-level standard error of 0.60 percentage points. Only 5, 8, and 684 of the remaining losses, respectively, had exactly one rival above the ending. The conditional medians pool the qualifying edits, so prompts with more such losses contribute more to those medians.</p>
+<p><figure><img alt="The exact and measured mean counts agree closely in all three checkpoints. The stacked bars show how often one, a few, or many rivals outrank the ending on losses remaining after both fitted comparisons passed." loading="lazy" src="figures/462b19cf22370637ea44439fe9ceb30357143f29.webp"/><figcaption><a href="mean-field-results.html#study=74&amp;view=figures&amp;figure=0">The exact and measured mean counts agree closely in all three checkpoints. The stacked bars show how often one, a few, or many rivals outrank the ending on losses remaining after both fitted comparisons passed.</a></figcaption></figure></p>
+<p>The left panel uses a logarithmic scale so all three checkpoints are visible. The right panel groups the actual counts on the remaining losses. The mean sum-of-marginals forecast was within one direction-level standard error in all six checkpoint and projection combinations, inside the registered three-error tolerance. At +1, the measured mean counts fell to 55.06, 14.98, and 13.43. <a href="mean-field-results.html#study=74&amp;view=runs&amp;file=dfa1b4c7fbd1d707ed984b8d04f0cfec59b9fd26">Full rank histograms by prompt and projection</a></p>
+<h2>What the independent control missed</h2>
+<p>We calculated the variance separately within each prompt and then averaged over prompts. This keeps differences in prompt difficulty out of the comparison. At the negative projection, all three variance ratios exceeded the predicted factor of two.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Independent count variance</th>
+<th style="text-align:right">Measured count variance</th>
+<th style="text-align:right">Measured / independent</th>
+<th style="text-align:right">Actual endings out of 65,536</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">4,610.60</td>
+<td style="text-align:right">238,409.93</td>
+<td style="text-align:right">51.71</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">524.72</td>
+<td style="text-align:right">24,428.48</td>
+<td style="text-align:right">46.56</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">255.76</td>
+<td style="text-align:right">3,071.87</td>
+<td style="text-align:right">12.01</td>
+<td style="text-align:right">3,360</td>
+</tr>
+</tbody>
+</table></div>
+<p>In LFM2 the observed ending frequency was 5.13%, compared with 3.42% under independent rivals. The 1.71-percentage-point difference missed our predicted two-point threshold. A correct mean can coexist with large errors for the shape of the distribution. The variance excess shows that the pairwise covariances sum to a positive value under the shared edit direction. Some individual token pairs can still have negative covariance. For a stopping diagnostic, a mean rank and a probability of ending answer different questions. <a href="mean-field-results.html#study=74&amp;view=runs&amp;file=0f289610ab985d29b151d9ee534dbe44d5e5e5e6">All model estimates, failed predictions, sampling uncertainty, and replay records</a></p>
+<h2>Verification and reproduction</h2>
+<p>All 393,216 full-vocabulary rankings put the target first exactly when the greedy decoder selected it. On prompt 49 the original normalization and output layers reproduced all 48 checked winning IDs <strong>and all 48 integer ranks</strong>. We also checked the fast counting implementation against a stable vocabulary sort and reconstructed per-prompt variances from counts and squared counts. The three independent seeds were 202611290740, 202611290741, and 202611290742, in table order. <a href="mean-field-results.html#study=74&amp;view=runs&amp;file=0c642c7c7680b65f0741e93e2ff6bb58f6a7a68a">Prompt-level counts and denominators</a></p>
+<p>Set <code>WEIGHTS</code> to the directory containing the three pinned checkpoint folders and run the commands from the repository root. The measurement resumes from existing batches and the analysis can rebuild the figure without model weights.</p>
+<pre><code class="language-sh">python scripts/language/ending_token_rank_multiplicity.py --weights-root "$WEIGHTS"
+python scripts/language/measure_ending_token_rank_multiplicity.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_ending_token_rank_multiplicity.py
+</code></pre>
+<p>Each raw batch contains every target rank, winning token ID, both fixed-rival comparisons, and the digest of the shared tangent directions. <a href="mean-field-results.html#study=74&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-rank-multiplicity%2Fqwen2.5-0.5b-instruct%2Fbatches%2F">Qwen 0.5B batches</a> · <a href="mean-field-results.html#study=74&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-rank-multiplicity%2Fqwen2.5-1.5b-instruct%2Fbatches%2F">Qwen 1.5B batches</a> · <a href="mean-field-results.html#study=74&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-rank-multiplicity%2Flfm2-350m%2Fbatches%2F">LFM2 batches</a></p>
+</article><footer><p>Archived at <code>e1713a764c7bd6e3a27b3d90bf3e779f14652f01</code> · <code>reports/ending-token-rank-multiplicity/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

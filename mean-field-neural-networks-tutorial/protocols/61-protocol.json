@@ -1,0 +1,52 @@
+{
+  "study": 61,
+  "parent": "bc4d82296e2e8f8df596fcd744d9863c94a6b49d",
+  "question": "How much must the final hidden state move to reverse the model’s greedy decision to stop or continue?",
+  "prior": "Among 32 reserved prompts in study 60, the closest token switch changed stopping on zero prompts in either Qwen checkpoint and all 32 in LFM2. These observations motivated the study. No action-specific radii or new endpoints have been measured. Agreement of the LFM2 radii on these prompts is an expected positive control.",
+  "inputs": "Use all 64 existing plain-text cards per checkpoint with no added special tokens. Cards 0–31 (tickets) are descriptive. Apply criteria to cards 32–63 (tags) separately in each checkpoint. These prompts were examined for a different outcome in study 60. Report denominators and any missing or tied centers.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "stop": [
+        151643,
+        151645
+      ],
+      "state": "1b1b0e9aeb8cd29ed45b598189e5b3be0dc40c929beb52505828bd9d23c97910",
+      "geometry": "9b15875414c00e38787d9476a2179a2790dc8065df5526cf8b2876ffa0612d9a"
+    },
+    "qwen2.5-1.5b-instruct": {
+      "stop": [
+        151643,
+        151645
+      ],
+      "state": "c5f86f7bed881ed6b93f8c41286356031d71710919aa7d6e7254a8fc90ea23ab",
+      "geometry": "9e2c2ec592283756d2635ff15302937e2c4c1907d67d8c496edc66a0b553cf1f"
+    },
+    "lfm2-350m": {
+      "stop": [
+        7
+      ],
+      "state": "0a46d47674fc3d36b8354097e6b3baea476a4d92d3b24ebaa0f377bda0829b11",
+      "geometry": "03de97dd2c2112e945570111b46ddd10625ec3c597cd46d676c7c3cac1b65e5b"
+    }
+  },
+  "competing_explanation": "The distance for the clean winner and the best single opposite-action competitor may suffice. Other continuing tokens can still outrank a stop candidate after it passes the clean winner. Compare the minimum paired distance with the distance to beating all same-action tokens simultaneously.",
+  "geometry": "With p the unit final state and v the effective output rows from study 60, let A contain the tokens of the clean action. For each opposing token b, project p onto all inequalities (v_a-v_b)·y ≤ 0 for a in A. The union over b gives the target action. Bound the distance to each candidate cone from below with nonnegative dual multipliers and from above with an explicitly feasible vector. Minimize the bounds across candidates. A singleton incumbent action permits an exact minimum over pairwise crossings. Record pair-only and any-token radii as controls.",
+  "endpoints": "Evaluate the original native float32 norm and output head at the clean state, an edit at 99% of the predicted projection displacement, a strictly opposite-action point within 101% of the lower bound, and four matched rays at exactly the outside point’s edit norm. Reuse both signs of channel-uniform and mean-zero Gaussian unit directions from study 60 (PCG64 seed 7841). Tie convention is lowest token ID. Record sizes of any interval inversions from floating point.",
+  "tests": {
+    "maximum_interval_width": 0.000001,
+    "minimum_native_brackets_out_of_32": 31,
+    "maximum_control_change_fraction": 0.1,
+    "qwen_minimum_median_action_to_token_ratio": 3,
+    "qwen_minimum_fraction_with_action_at_least_1_10_times_pair": 0.25,
+    "lfm_positive_control_maximum_absolute_action_to_token_ratio_discrepancy": 0.01
+  },
+  "interpretation": "A ratio near one would mean protecting the exact token also measures the stopping decision on these prompts. A larger ratio means several token changes can occur at smaller distance than a change in the stopping decision. A small competing-pair error would favor the simpler forecast. Use real-arithmetic geometry and independently test numerical consequences at native precision.",
+  "verification": "Archive all 192 per-card bounds, candidate/support IDs and multipliers, clean/inside/outside and matched native choices, checkpoint revisions, state and geometry hashes. On card 49 per model, independently replay the perturbations through a complete checkpoint from token IDs. Verify an exactly soluble two-dimensional example in which two active rivals are necessary.",
+  "sources": [
+    "https://arxiv.org/abs/1910.07467",
+    "https://web.stanford.edu/~boyd/cvxbook/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/generation_config.json",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json",
+    "https://huggingface.co/LiquidAI/LFM2-350M/blob/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e/generation_config.json"
+  ]
+}

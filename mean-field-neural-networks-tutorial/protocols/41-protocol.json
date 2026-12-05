@@ -1,0 +1,66 @@
+{
+  "question": "At what sampling temperature does the combined probability of visible first tokens equal the probability of the end token after a supplied correct answer and its period?",
+  "parent_commit": "c5d2a7343af19a4c9ba94e4d386afb8f21d7df30",
+  "model": "ministral-3:8b-instruct-2512-q4_K_M",
+  "upstream_revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "server_build": "b1-f5e6915c2",
+  "boundaries_sha256": "b61545d48ca2e456249b33673220c2dee1c7ace4872605b0d48a6ff0507cd6d6",
+  "classes_sha256": "0ece979696196ff261d6c071ea0b37ead4cc02288b08d1358af9f342462443b6",
+  "previous_trees_sha256": "a29f841d0d35946af0e42b3306ae07c8a9dde999a17fca0eb860ebb355c84904",
+  "sources": 64,
+  "formats": [
+    "raw",
+    "native"
+  ],
+  "styles": [
+    "bare",
+    "bold"
+  ],
+  "cases": 256,
+  "eos_id": 2,
+  "vocabulary": 131072,
+  "seed": 1009,
+  "temperature_grid": [
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    1.75,
+    2,
+    2.5,
+    3
+  ],
+  "replay_quartet": "0bd096f97db33403",
+  "replay_cases": 16,
+  "observed_before_registration": "Study 40 recorded the top 128 first-token log probabilities at temperature one. EOS was the unique highest individual token on all 256 cases. Its probability and lower bounds on visible mass at temperature one were known. No temperature crossover was computed before this protocol.",
+  "controls": "Same checkpoint, records, order, token IDs through the supplied punctuation and token classes as Study 40. Pair on source ID. The lexical answer, its closing punctuation and the prompt wrapper match the registered four conditions. Only the positive scalar temperature changes within a case. Apply no truncation or penalties.",
+  "measurement": "Get all token log probabilities before sampling, keyed by token ID. The first visible event is a single ordinary tokenizer piece containing a Unicode letter, number, punctuation mark or symbol under the frozen Study 40 rules. A whitespace-first path that produces words later is outside this endpoint. Solve sum over V of exp((log p_i - log p_eos)/T)=1 using bisection. Report the fraction of full probability on V, EOS and other pieces separately on the temperature grid. If the end token loses its unique lead or fewer than two visible pieces have positive probability, flag the case and report undefined coverage.",
+  "tests": [
+    {
+      "metric": "median_native_bare_crossover",
+      "relation": "at_most",
+      "threshold": 1.75
+    },
+    {
+      "metric": "native_bare_at_least_0.05_earlier_than_raw_bare",
+      "relation": "at_least",
+      "denominator": 64,
+      "threshold": 48
+    },
+    {
+      "metric": "native_bold_at_least_0.10_later_than_native_bare",
+      "relation": "at_least",
+      "denominator": 64,
+      "threshold": 48
+    },
+    {
+      "metric": "mean_absolute_raw_bold_minus_raw_bare",
+      "relation": "at_most",
+      "threshold": 0.1
+    }
+  ],
+  "aggregation": "Each condition contains one value per source. For 64 records use the mean of the two middle sorted values for the median. Use within-source differences for counts and mean absolute differences. Thresholds are inclusive. Report per-case results and preserve failed predictions. If a required root is undefined, report the affected test as unresolved unless the count threshold can already be decided without it.",
+  "verification": "Serial full-vocabulary replay with prompt reuse off for all four conditions of the frozen four-record quartet. Compare all decisions after replay substitution. On archived spectra independently check roots by direct temperature-scaled softmax over all tokens and the identity R=1 when the two class probabilities agree. Verify normalization at T=1, compare first-token EOS with Study 40, and recover exactly T=2 for a toy system with unnormalized weights 4,1,1,1 and two visible tokens."
+}

@@ -1,0 +1,148 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can changing the pairing of random seeds change agreement?">
+<title>Study 46 · Does sharing a seed make Qwen and Ministral stop together or apart under two decoding policies? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 46 · Sampling and reproducibility · Completed</p><h1>Does sharing a seed make Qwen and Ministral stop together or apart under two decoding policies?</h1>
+<p class="lede">At the calibrated temperature, changing only the top-40 seed from shared to independent moved joint stops from 0/512 to 86/512 for Qwen and from 200/512 to 143/512 for Ministral. Qwen had 249 top-40 stops under each seed assignment. All five registered predictions passed. All 96 uncached replays preserved stopping. One sampled Ministral token ranked 41st in the earlier scores, and counting it either way preserved every decision.</p><p><a href="mean-field-results.html#study=46&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the preceding experiment, unrestricted Qwen and top-40 Qwen stopped immediately on 183 and 240 of the same 512 calibrated trials, yet <strong>zero seed pairs stopped under both policies</strong>. At temperature 1.4, only two pairs went on to print visible text under both. A different question from “how often does each model stop?” is “how often do two runs stop together when they share a seed?” We test that question on both Qwen3-8B and Ministral 3 8B. <a href="reports/45.html">Earlier Qwen paired outputs</a> · <a href="reports/42.html">Earlier Ministral paired outputs</a></p>
+<h2>What happened when only the top-40 seed changed?</h2>
+<p><strong>Sharing a seed moved joint stopping in opposite directions in the two deployments.</strong> At the calibrated temperature, Qwen’s full-vocabulary and top-40 draws both stopped on <strong>0/512</strong> pairs with a shared seed and <strong>86/512</strong> with independent seeds. For Ministral, changing the top-40 seed reduced joint stops from <strong>200/512</strong> to <strong>143/512</strong>. Each comparison reused the same unrestricted draw. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=8b923025412545c3f09f6ca5a8bb90fe3ece14a7">Observed counts, forecasts and paired changes</a></p>
+<p><figure><img alt="Observed fraction of pairs where both Qwen or both Ministral draws stopped, measured against the preregistered forecasts" loading="lazy" src="figures/7b001a0faed3a9434a87e195add86d25463c5b5d.webp"/><figcaption><a href="mean-field-results.html#study=46&amp;view=figures&amp;figure=0">Observed fraction of pairs where both Qwen or both Ministral draws stopped, measured against the preregistered forecasts</a></figcaption></figure></p>
+<p>Each bar shows how often <strong>both</strong> token draws stopped. The number beside it counts pairs out of 512. The vertical tick marks the forecast published before sampling. Each temperature uses the same 64 records and eight fresh seed pairs per record. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=6bf10618da98d3b742cfc2fdefff2c7ad1d1ffdc">Per-record forecasts</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4ec19cca14616b13efc39d513c017b0892ca93a0/scripts/language/plot_sampler_seed_coupling.py">Figure code (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and temperature</th>
+<th style="text-align:right">Both stopped, shared seed</th>
+<th style="text-align:right">Both stopped, independent seeds</th>
+<th style="text-align:right">Change with independent seeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, 1.4</td>
+<td style="text-align:right">98/512</td>
+<td style="text-align:right">178/512</td>
+<td style="text-align:right">+15.63 percentage points</td>
+</tr>
+<tr>
+<td>Qwen, calibrated</td>
+<td style="text-align:right">0/512</td>
+<td style="text-align:right">86/512</td>
+<td style="text-align:right">+16.80 points</td>
+</tr>
+<tr>
+<td>Ministral, 1.4</td>
+<td style="text-align:right">150/512</td>
+<td style="text-align:right">100/512</td>
+<td style="text-align:right">−9.77 points</td>
+</tr>
+<tr>
+<td>Ministral, calibrated</td>
+<td style="text-align:right">200/512</td>
+<td style="text-align:right">143/512</td>
+<td style="text-align:right">−11.13 points</td>
+</tr>
+</tbody>
+</table></div>
+<p>In calibrated Qwen, top 40 stopped <strong>249/512</strong> times under each seed assignment. The unrestricted draw stopped <strong>180/512</strong> times. Changing the top-40 seed changed <em>which trials overlapped</em>, even though its total stop count was identical. For calibrated Ministral, every one of the 200 unrestricted stops coincided with a shared-seed top-40 stop. Under independent seeds that overlap was 143. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=2eb47def49343d37dac2e9bad8651817c7c47440">Qwen’s four possible joint outcomes</a> · <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=c56e0cb0642cae37861a19288aa2825448208ac3">Ministral’s joint outcomes</a></p>
+<p>All <strong>five preregistered tests</strong> passed. Across the two temperatures, the largest error of the shared-number forecast using token IDs for the full list and score ranks for top 40 was <strong>0.15 percentage points</strong> for Qwen and <strong>1.44 points</strong> for Ministral. The largest independent-seed product error across all four settings was <strong>1.27 points</strong>. The alternative that ranks both lists by score predicted <strong>36.90%</strong> joint stops for calibrated Qwen, where the measured rate was zero. The two shared-number forecasts gave the same values to the displayed precision in Ministral. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=60b88c4cce7b931ce5ab11e2323f0588e8d75133">Registered thresholds, values and replay substitutions</a></p>
+<p>For a safety evaluation that compares decoding settings, the marginal stop rates answer how often each setting stops. The joint rate answers how often the same trials stop under both. A per-example “switch” count inherits the rule used to pair random draws. These results support the token-order explanation for aggregate first-token stopping on these quantized deployments and prompts. Predicting the exact token for an individual seed is a separate test.</p>
+<h2>Independent checks</h2>
+<p>The verifier checked each recorded token against the model’s official stop IDs and each top-40 draw against the 40 highest scores for its prompt, including the tie rule. A separate calculation recovered the joint counts from the stop reasons returned by the server. Both use all 6,144 primary draws. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4ec19cca14616b13efc39d513c017b0892ca93a0/scripts/language/verify_sampler_seed_capture.py">Token, seed and score verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4ec19cca14616b13efc39d513c017b0892ca93a0/scripts/language/analyze_sampler_seed_coupling.py">Independent counts from server outcomes (private repository)</a></p>
+<p>All <strong>96/96 uncached replays</strong> reproduced the stop-or-continue outcome. The exact token, text and stop reason matched on <strong>44/48</strong> Qwen draws and <strong>40/48</strong> Ministral draws. Replacing the corresponding primary records with their replays gave the same values for all five tests. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=9c9e6838beddf0b8de1406b5a13ce863cd194749">Qwen replays</a> · <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=240b4f395eb3dadaad1c31865a0f76635c74282a">Ministral replays</a></p>
+<p>Of the <strong>4,160 top-40 draws</strong> across primary and replay runs, <strong>4,159</strong> belonged to the top 40 in the earlier saved scores. One independently seeded Ministral draw at 1.4 returned token 2813, <code> As</code>, on record <code>8964f26098cc8367</code>. It ranked 41st in the saved spectrum, 0.0040 log-score units below the cutoff. The sampling request returned the chosen token only, so its rank in the live request is unknown. We retained the observed continuation. In a sensitivity check, counting it as a stop instead raises the relevant joint count from 100 to 101 out of 512. All five registered decisions still hold. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=60b88c4cce7b931ce5ab11e2323f0588e8d75133">Exact token, seed, scores and sensitivity check</a></p>
+<h2>One random number, two token lists</h2>
+<p>Imagine choosing a token by laying its probability along a ruler from zero to one. Each token occupies a segment whose length equals its probability. Draw a uniform random number <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and pick the token whose segment contains <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. Reordering the segments preserves the probability of every token. It can change which token the <em>same</em> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> picks. A <strong>coupling</strong> specifies how the two draws share randomness. The stop probability of one policy is its <strong>marginal</strong> probability. The probability that both policies stop is their <strong>joint</strong> probability.</p>
+<p>For a given prompt, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> be the full-vocabulary stop probability and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> the top-40 stop probability. If the two draws are independent, the chance of two stops is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mi>q</mi></mrow></math></span>. If they use the same uniform number, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> for the unions of their stop segments. The chance of two stops is the length of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>∩</mo><mi>B</mi></mrow></math></span>. It lies between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>p</mi><mo>+</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>min</mo><mo stretchy="false">(</mo><mi>p</mi><mo>,</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math></span>. The upper bound follows because an intersection fits inside either set. The lower bound follows because their union fits inside the unit interval. We compute these quantities for each record before averaging.</p>
+<p>For example, if the full policy puts a stop on the last 40% of the ruler and top 40 puts its stop on the first 50%, a shared number never stops both. Independent numbers stop both with probability 20%. Moving the full-policy stop to the first 40% gives a 40% joint probability. All three constructions have the same two marginal stop probabilities.</p>
+<p>Our forecast orders the full vocabulary by token ID and the top 40 by descending score. A competing forecast orders both by score. In these models’ bare chat answers, the principal stop is near the end of Qwen’s ID list and near the beginning of Ministral’s. It is the highest-scoring single token in both. This makes an opposite response to a shared seed plausible. The interval calculation is a testable model of the sampler. Differences in how the running implementation draws random numbers can cause it to miss. <a href="https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp">Pinned llama.cpp sampler source</a> · <a href="reports/44.html">Cross-model stop ranks</a></p>
+<h2>Matched experiment</h2>
+<p>Both quantized models receive the same 64 bare completed answers in their native chat formats. Each record is measured at 1.4 and five percent above its own unrestricted crossover. For each new seed pair, we draw one unrestricted token, one top-40 token using the unrestricted seed, and one top-40 token using the independent seed. This changes only the second seed in the comparison. The same prompts, temperatures and cutoff apply to both top-40 draws. We use 512 pairs per model and temperature, totaling 6,144 new primary tokens. A separate set of 96 uncached repeats checks consistency on a four-record group. <a href="protocols/46-protocol.json">Preregistered design, thresholds and seeds</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered measurement</th>
+<th>Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error of the token-ID/score-rank forecast of shared-seed joint stopping for Qwen</td>
+<td>At most 6 percentage points at both temperatures</td>
+</tr>
+<tr>
+<td>Same forecast error for Ministral</td>
+<td>At most 6 points at both temperatures</td>
+</tr>
+<tr>
+<td>Increase in Qwen joint stopping when the top-40 seed is changed to an independent one</td>
+<td>At least 10 points at both temperatures</td>
+</tr>
+<tr>
+<td>Decrease in Ministral joint stopping when the top-40 seed is changed to an independent one</td>
+<td>At least 5 points at both temperatures</td>
+</tr>
+<tr>
+<td>Error of the independent-seed product forecast</td>
+<td>At most 6 points in all four model-temperature settings</td>
+</tr>
+</tbody>
+</table></div>
+<p>If changing only the second seed changes joint stopping in opposite directions across deployments while leaving the marginal rates close to their forecasts, paired examples in an evaluation depend on the sampling procedure. A miss by the interval forecast would leave the source of that dependence open. The experiment measures first-token stopping after a supplied correct answer. <a href="https://huggingface.co/Qwen/Qwen3-8B">Qwen3-8B model card</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral 3 8B model card</a></p>
+<h2>Predictions from the archived scores</h2>
+<p>These are forecasts recorded before sampling the new seeds. Each entry is the predicted percentage of seed pairs on which <strong>both policies stop</strong>. The probability was computed separately on each of 64 records and then averaged. Two independent implementations agreed to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> in probability. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=6bf10618da98d3b742cfc2fdefff2c7ad1d1ffdc">All 256 model, record and temperature forecasts</a> · <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=54daa349026183d9e3c7560fa2ffbc2846c2cb9f">Group averages and bounds</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and temperature</th>
+<th style="text-align:right">Shared number, full list by ID and top 40 by score</th>
+<th style="text-align:right">Shared number, both lists by score</th>
+<th style="text-align:right">Independent numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, 1.4</td>
+<td style="text-align:right">19.29%</td>
+<td style="text-align:right">58.36%</td>
+<td style="text-align:right">35.60%</td>
+</tr>
+<tr>
+<td>Qwen, calibrated</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">36.90%</td>
+<td style="text-align:right">17.46%</td>
+</tr>
+<tr>
+<td>Ministral, 1.4</td>
+<td style="text-align:right">28.93%</td>
+<td style="text-align:right">28.93%</td>
+<td style="text-align:right">19.68%</td>
+</tr>
+<tr>
+<td>Ministral, calibrated</td>
+<td style="text-align:right">37.62%</td>
+<td style="text-align:right">37.62%</td>
+<td style="text-align:right">26.66%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen distinguishes the two ordering hypotheses particularly clearly at its calibrated temperature. Ministral assigns very low IDs to its leading stop token, so the two shared-number forecasts coincide at the precision shown. The independent-seed arm gives a different forecast in all four settings. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4ec19cca14616b13efc39d513c017b0892ca93a0/scripts/language/sampler_seed_coupling.py">Derivation and independent interval calculation (private repository)</a></p>
+<h2>Reproduce the forecasts and draws</h2>
+<p>The panel includes the exact prompt IDs, temperatures and seed pairs for both models. Start the pinned server with the corresponding model weights before running each capture command. The capture saves each completed record and resumes from its journal. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=46517ab276d6ac0cf8abf7379e8aaac18616ce5c">Matched 128 model inputs</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4ec19cca14616b13efc39d513c017b0892ca93a0/scripts/language/measure_sampler_seed_coupling.py">Capture and seed code (private repository)</a></p>
+<p>Each model’s primary journal contains 48 first-token draws per record. The separate replay journals give the uncached outputs for the four prespecified records. <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=5b12d1b1550d30a75f933e5618ef6a3c4e028bf4">Qwen primary draws</a> · <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=9c9e6838beddf0b8de1406b5a13ce863cd194749">Qwen replays</a> · <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=7343df4801d4b3647749a4ede2b7d2e47bea18f4">Ministral primary draws</a> · <a href="mean-field-results.html#study=46&amp;view=runs&amp;file=240b4f395eb3dadaad1c31865a0f76635c74282a">Ministral replays</a></p>
+<pre><code class="language-sh">python scripts/language/sampler_seed_coupling.py
+python scripts/language/measure_sampler_seed_coupling.py prepare
+python scripts/language/measure_sampler_seed_coupling.py capture --model qwen \
+  --api http://127.0.0.1:8080 --weights /path/to/qwen3-8b.gguf --device metal
+python scripts/language/measure_sampler_seed_coupling.py capture --model ministral \
+  --api http://127.0.0.1:8080 --weights /path/to/ministral-3-8b.gguf --device metal
+</code></pre>
+<p>The archived draws and scores suffice to reproduce the joint counts, all five tests and the figure. The analysis checks both models’ input and forecast hashes before counting the returned token IDs and stop reasons.</p>
+<pre><code class="language-sh">python scripts/language/analyze_sampler_seed_coupling.py
+python scripts/language/plot_sampler_seed_coupling.py
+</code></pre>
+</article><footer><p>Archived at <code>4ec19cca14616b13efc39d513c017b0892ca93a0</code> · <code>reports/sampler-seed-coupling/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

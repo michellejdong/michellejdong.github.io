@@ -1,0 +1,81 @@
+{
+  "study": 213,
+  "model": "lfm2-350m",
+  "question": "When four facts are printed in reverse order, does the interaction of two fixed notes follow the same record or the same printed line?",
+  "motivation": "In study 212, the correction estimated from two repeated-noun layouts improved mixed-noun winner prediction by 12.19 and 11.66 percentage points across three held rosters. The registered winner test passed in five of six groups. The advantage over the repeated midpoint for pairwise log odds was only 1.09% and 2.40% of additive squared error. In all those comparisons the same labeled record occupied the same printed line. Reversing the four factual sentences gives different, equal-magnitude predictions for a correction tied to the record and one tied to its printed line.",
+  "design": "For each original rotation and label assignment, reverse just the four complete factual lines. The two sentence slots remain immediately after facts two and three. Use FF (ink, ink), AF (original noun, ink), FB (ink, partner noun), and AB (original noun, partner noun) in both orders of the records. The noun order stays A then B. Every record retains its Set, Zone and label, and stays at the same token offset within a fact line. The header, query, note positions, total length and multiset of tokens match within a reversal. Four new fact orders are disjoint from the original four rotations. Addresses and their assigned words travel together.",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "replacements": {
+    "fork": {
+      "word": "spoon",
+      "token": 45360
+    },
+    "horse": {
+      "word": "sheep",
+      "token": 20806
+    },
+    "chair": {
+      "word": "desk",
+      "token": 26862
+    },
+    "bread": {
+      "word": "cake",
+      "token": 29411
+    }
+  },
+  "source_results_sha256": {
+    "pilot": "954d5d479346c5a0a9c64f4a908b569eaf13f0abce1a2b66a1edba9966b28a4f",
+    "reserved": "a762463de6c73074e41b29a41f136eaed92cd956c5eedaae55e9aa3400512a9a"
+  },
+  "source_revision": "068f169a768977696ab7f7469e03eb9863365d1d",
+  "calibration": "For each split measure the reversed FF, AF and FB layouts. Read the four original layouts from study 212 and its ancestors. Freeze predictions of reversed AB before its first forward pass. Each target capture records the forecast manifest hash. All four rules share the same reversed single-slot forecasts and trials.",
+  "measure": "With scores in record coordinates, let s be the original AB−AF−FB+FF, t the reversed interaction, P the permutation that keeps the physical line fixed, and b the reversed AF+FB−FF. Predict AB using b+s, b+Ps, b+(s+Ps)/2 or b. Compute MSE on six unordered log-odds gaps per question. Report the gain relative to no-interaction MSE, ties, unconditional four-word forecast accuracy, full-vocabulary and within-record switches, and replay deviations. All scores use natural logarithms. For the antisymmetric component s−=(s−Ps)/2, report its source energy share and β=<t,s−>/||s−||². The line-minus-record MSE equals 4<t,s−>. The descriptive slope is reported alongside the four fixed forecasts. The reflection exchanges two pairs. Its antisymmetric space has dimension two of the three centered dimensions, giving an isotropic reference energy share of 2/3. That reference only describes the source. A positive held line-minus-record error depends on covariance with the target.",
+  "tests": {
+    "separation": "At least 20% of source interaction energy is antisymmetric and the RMS discrepancy between the record and line forecasts reaches 0.50.",
+    "record_score": "Record transfer reduces error by at least 20% versus no interaction, beats line transfer by at least 10% of no-interaction error and strictly beats the symmetric midpoint.",
+    "line_score": "The same thresholds with record and line transfer interchanged.",
+    "symmetric_score": "The symmetric midpoint reduces error by at least 15% versus no interaction, and beats both directional transfers by at least 5% of no-interaction error.",
+    "record_winner": "Record transfer gains at least three percentage points in four-word accuracy over no interaction and at least two points over line transfer.",
+    "line_winner": "The same accuracy thresholds with line and record transfer interchanged.",
+    "stability": "Every cutoff must hold separately for each polarity in the pooled data, under each of the two query wordings, and jointly in at least five of six held roster-by-factual-order groups. Boundaries are inclusive except the specified strict midpoint improvement. A predicted or observed winning tie receives zero credit. Zero energy denominators are undefined. The 24 assignments and four rotations reuse the same underlying facts."
+  },
+  "verification": "Check literal addresses and words, all four complete token spans, unchanged intervening tokens and query, matched prompt multiset, the source/target reflection map and exact historical disjointness. Reconstruct prospective predictions from seven raw layouts before target collection. Verify result counts from raw pairwise margins using literal records. Verify the orthogonal identity, planted models for both transport hypotheses and the symmetric alternative, ties, exact denominators, replay positions and deterministic regeneration.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "matched_questions_per_polarity": 768,
+      "new_questions": 6144,
+      "reused_questions": 6144,
+      "new_single_replays": 512,
+      "historical_questions": 35808
+    },
+    "reserved": {
+      "groups": 6,
+      "matched_questions_per_polarity": 4608,
+      "new_questions": 36864,
+      "reused_questions": 36864,
+      "new_single_replays": 3072,
+      "historical_questions": 214848
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/reports/note-word-repetition/README.md",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "prediction": "I predict that the correction carried with the unchanged address and word will reduce squared error by at least 20% against no interaction, beat the position-matched correction by at least 10% of additive error, and beat their midpoint. An advantage for the printed-line correction reverses the interpretation. An advantage for their common component supports weaker directional transfer. The winner tests are distinct from score prediction."
+}

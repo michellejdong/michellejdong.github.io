@@ -1,0 +1,149 @@
+{
+  "study": 252,
+  "base_revision": "4429e1460e3740839d3d2900663490ce3c944d0c",
+  "question": "Does instruction tuning still shift the target-versus-rivals forecast toward the target when all 24 reciprocal pairings of printed and unlisted words are scored?",
+  "motivation": "The original pairing gave a positive shift of 29.63 points on the reference tables and 39.60 points on a disjoint set. The tuned endpoint cleared the target-win threshold only on the reference set. Both word-list means are fixed by the eight logits, while the identity of the unlisted counterpart changes under a pairing.",
+  "base_checkpoint": {
+    "local_name": "smollm2-135m",
+    "repository": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "files": {
+      "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+      "generation_config.json": "2056c988e990b0d13670f63f2f3b87b3b6d07edaf7a3416998ba27dab2d8a059",
+      "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+      "special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+    }
+  },
+  "checkpoint": {
+    "local_name": "smollm2-135m-instruct",
+    "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "files": {
+      "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+      "generation_config.json": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+      "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df"
+    }
+  },
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "vocabularies": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "canonical_token_ids": [
+    [
+      6249,
+      1863,
+      4433,
+      6528
+    ],
+    [
+      14127,
+      16438,
+      20597,
+      4870
+    ]
+  ],
+  "orders": [
+    12,
+    18,
+    13,
+    19,
+    8,
+    20,
+    3,
+    9,
+    15,
+    4,
+    10,
+    22,
+    11,
+    17
+  ],
+  "table_seed": 252021,
+  "row_seed": 252022,
+  "panels": {
+    "reference": "Original 32 tables from studies 248–250.",
+    "repeat": "Different 32 tables scored on base in study 247 and on Instruct in study 251.",
+    "prospective": "Use the eight template blocks from study 235. For each block exclude both earlier sets of physical table prefixes, sort the remaining 40 prefixes lexicographically, and choose four without replacement using successive draws from NumPy PCG64 seed 252021 in ascending block order. Sort selected indices in each block and keep all four queries in query order. Construct the exchanged prompts and their 15 nonempty masks with seed 252022 and the existing frozen starting-record choices. Test all 24 pairings on this panel as the primary outcome."
+  },
+  "intervention": "Enumerate permutations in lexicographic order with zero-based indices. When cloud/book/glass/shell are printed, the unlisted counterpart of index c is brick/fox/bean/star at index p[c]. When the other list is printed, use the inverse permutation. Use that same counterpart as the target in the fully unlisted and target-only cases and omit it from the three unlisted rivals in the fully unlisted and rivals-only cases. Keep listed words, input tokens, mask construction, paired and position starts, output scores and both four-word means fixed. Each of the 24 cases represents one pairing of the same eight words.",
+  "metric": "For each checkpoint and pairing use study 251's four K patterns over 32 equal-weight printed-list and active swap/candidate cells. For each group let B, T and R be the mean squared errors of the listed, target-only and rivals-only K patterns against fully unlisted K. Signed target lead is (R−T)/B, computed over all 32 cells or the 16 for each list. The tuning shift is the tuned target lead minus the base target lead. If either B is zero, that group cannot meet the decision rule.",
+  "primary": "Predict that at least 18 of the 24 paired assignments on the fresh panel give a tuning shift of at least +0.10 pooled and strictly positive shifts on both printed lists. Classify as a robust shift toward rivals under the symmetric rule. Otherwise record unresolved and report both counts. This is an exact count over a finite set of deterministic assignments. The identity pairing, two existing panels, and the number of identical pairings meeting the rule on all three panels are secondary.",
+  "controls": "Identity must reproduce the published base and tuned leads and decisions in each earlier panel. Permuting the unlisted IDs leaves every listed residual, the two four-word means and the checkpoint scores unchanged. Each unlisted word occurs six times per printed position. Before squaring, averaging the 24 fully unlisted margins or their signed residuals gives zero. For the target-only average substitute the unlisted mean for the candidate. For the rivals-only average substitute the unlisted mean for its rivals.",
+  "normalization": "Within each panel and group also calculate the difference between tuned and base raw (R−T) numerators, divided throughout by B from the tuned identity pairing. This holds the scale fixed across both checkpoints and all 24 pairings. Repeat the same direction and count rule. Report any disagreement.",
+  "secondary": "Count genuine categorical reversals separately. Require the native base checkpoint to satisfy the original rivals-win rule and the tuned checkpoint to satisfy the original target-win rule for that same pairing. Report all per-group losses, endpoints, signed shifts and both 32-cell patterns. A positive shift can end below the target-win threshold.",
+  "verification": "Reconstruct signed word residuals by parsing each literal prompt and matching its mask and query. Apply each reciprocal mapping to those residuals and recompute the cell advantages, all normalizations and pairing counts. Check list-mean invariance and the balanced six assignments per candidate. Verify disjoint physical tables, literal inputs, both checkpoint tokenizers, all eight continuations and prior identity controls. For fresh data score base and Instruct on identical token prefixes and replay every 32nd prompt individually across all eight words.",
+  "denominators": {
+    "tables_per_panel": 32,
+    "templates": 8,
+    "queries_per_panel": 128,
+    "queries_per_list": 64,
+    "header_orders": 14,
+    "nonempty_masks": 15,
+    "prompts_per_checkpoint_per_panel": 26880,
+    "checkpoints": 2,
+    "pairings": 24,
+    "active_cells_per_pairing": 32,
+    "forecast_margins_per_readout": 6144,
+    "new_native_logits": 430080,
+    "new_single_prompt_forwards": 1680,
+    "new_single_word_scores": 13440
+  },
+  "scope": "The 24 assignments are all bijections of two fixed lists, with the printed inputs and the words used to mask records held fixed. The three samples share eight templates and one SmolLM2 checkpoint pair.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/4429e1460e3740839d3d2900663490ce3c944d0c/reports/list-means-and-word-specific-score-changes/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ce4b56ac39f437eb25e751eee3d4a5fe46baad5e/reports/crossing-final-states-and-word-rows/README.md",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "study_235": {
+    "inputs.json": "85c7fa8ff1f033982af288adf54bcad536a089616c85eb4754a977502a178450",
+    "design.npz": "1587357f08a44eec2d76ca417f055a660fe0c8e98687fac5463d87ff23be842c"
+  },
+  "study_247": {
+    "inputs.json": "a05d0afb95bcaedcdb7d437172f5286a1e3f807bc917fc5ee33ba4b75d840f59",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "questions.npz": "10dad5fc227930ea315dba88e3d4ae984ce8ba5c76140ed983446611094cbfde",
+    "design.npz": "8ea0ae43aaf3895f96c84e5fe61f6ec1f792a29a34788af0150931004eff793c",
+    "protocol.json": "b96ca4cd8d90edfc55e76986d404b235e23195be79e15647e3695bd9064032cc"
+  },
+  "study_248": {
+    "inputs.json": "03b03d49ff4ce4a5b6d37fc91b67efaccc12b776bffb148817de029c4e55c24b",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "protocol.json": "234d49cb15e8c57a525ae4e612a0e0f82070febd2df3557c960e8a5290a2212b"
+  },
+  "study_249": {
+    "inputs.json": "d267c04bc57cc8f54016a894e4e516c86cb384e60b157fc417d082bbb65aa6a8",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "protocol.json": "72beffec374540866951de70fbef24778f8730914e64c3599f504e27c9f1f87a"
+  },
+  "study_251": {
+    "inputs.json": "f2e09aa307ee090dcf6ab53cb6a517d839930f8a0c14b423f0170d6742be5a6e",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "questions.npz": "10dad5fc227930ea315dba88e3d4ae984ce8ba5c76140ed983446611094cbfde",
+    "design.npz": "8ea0ae43aaf3895f96c84e5fe61f6ec1f792a29a34788af0150931004eff793c",
+    "reference.json": "4bef17dbb99d694acd6334637b084fe350184ba43218c1a9d29eda64b9f411f9",
+    "held.json": "eb15526382095035b9cd358dcf07513c8d1c5d1d701d3c494a9e8ac608d0427f",
+    "protocol.json": "932c78a107866cbe9266232472dc508a5ab3dbb6c6f9cbf9e01c91a72c6e16bc"
+  }
+}

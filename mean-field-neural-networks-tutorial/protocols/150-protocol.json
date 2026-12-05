@@ -1,0 +1,78 @@
+{
+  "study": 150,
+  "question": "Do Pythia’s native midpoint reversals survive swapping which color names each word while keeping its printed position fixed, and does the last printed fact drive the response?",
+  "parent": {
+    "study": 149,
+    "normalization_protocol_sha256": "b3ae46b4f749e698813802a425fb3566023ab400949431e5266335fcd7752bca",
+    "native_revision": "5c85251a4decb9a9a62346639d528057553ac544",
+    "native_protocol_sha256": "9b3db98bf8f1d0487e0922a1112e96ceca755d100db0aa515bf9ea43cab920fb",
+    "revision": "1d8e8144f24b8b01dbf087a3dd3827f0d76a64ae",
+    "gain_results_sha256": {
+      "pilot": "aee69d7c4ff3880ce63d6a1cd361b0956a2e4b025ae0f15e44a8a98bc235674a",
+      "reserved": "386403e107577a778f0f56325b8a028781deefe27c87f1043b214980623abca4"
+    },
+    "native_results_sha256": {
+      "pilot": "e9ee0955998474188f397186621efa57360d7bd6f31577367ca1bcaaae520b07",
+      "reserved": "428c7925f2da4ceb039ac4f32d247fe5bda6cc926cebf06db17aa170b1981c34"
+    }
+  },
+  "knowledge_at_registration": "The parent studies measured individual prompt reversals, final-gain interventions and output ranks. The original prompt texts and individual native scores are already available on the project's review branches. No assignment-balanced triplets, homogeneous-color controls, individual fact effects or position comparisons were calculated before this registration.",
+  "models": [
+    "pythia70",
+    "pythia160"
+  ],
+  "panels": {
+    "pilot": {
+      "windows": [
+        [
+          32000,
+          48000,
+          64000
+        ]
+      ],
+      "configurations_per_size": 64
+    },
+    "reserved": {
+      "windows": [
+        [
+          4000,
+          8000,
+          12000
+        ],
+        [
+          64000,
+          80000,
+          96000
+        ],
+        [
+          96000,
+          112000,
+          128000
+        ]
+      ],
+      "configurations_per_size": 256
+    }
+  },
+  "design": "Group by container context and word pair (a,b). Fix which word is printed first. Independently set the color printed next to a and the color printed next to b to either c0 or c1, producing all four settings. Ask both c0 and c1 questions in every setting. The two distinct-color settings are the original facts with their associations exchanged; both words keep their original positions. The two new same-color settings perturb one fact at a time while reusing every word, question and token position. Across those two controls each color occurs equally often. Same-color settings can be ambiguous or lack the queried color and have no defined correct answer. Use both printed word orders with the original 16 pairs and all contexts per panel. No prompt is selected by its response.",
+  "measurement": "Let Qij be margin(a-b | q0) minus margin(a-b | q1), where i gives a's fact color and j gives b's (0 or 1). The original aligned query shifts are Q01 and -Q10. At fixed printed order D=(Q01-Q10)/2 measures the color-question interaction with the association of the facts. B is D averaged over both printed word orders. Positive B means that exchanging the fact colors moves the relative answer scores toward the matching association on average. It does not require both individual words to be generated.",
+  "single_fact_effects": "To go from (1,0) to (0,1), average the single-fact effects over both orders of editing the facts. Ea=((Q00-Q10)+(Q01-Q11))/2 changes a's color; Eb=((Q11-Q10)+(Q01-Q00))/2 changes b's. Ea+Eb=2D. Map these effects to earlier or later printed position for each of the two word orders. Archive the four unaveraged edge differences, Q values, B, every contributing score and the mixed difference. For both questions the same candidate readout and checkpoint are used.",
+  "threshold": 0.001,
+  "predictions": {
+    "H1": "Fewer than half of the parent native midpoint reversals will have the exact same three decisive signs on the order- and assignment-averaged B triplet in each size and time window. Denominator is the parent's originally reversing configurations, with counts of their distinct word/context groups also reported. If at least half transfer, a substantial share of the original reversals track the association under both factual assignments on average.",
+    "H2": "In each size/window the root mean square effect of editing the later printed fact exceeds that of editing the earlier fact in at least two-thirds of group-checkpoint observations. Compute the two RMS values within each word-pair/context/checkpoint across the two printed word orders, so each word appears in each position once. A tie does not count toward the prediction.",
+    "H3": "Of observations with B greater than 0.001, fewer than half have all four single-fact effects (two facts at both word orders) greater than 0.001. At or above one half, consistent directional evidence for both facts is more common than predicted. An empty denominator for H1 or H3 is unresolved."
+  },
+  "additional": "For reversing native cases, tabulate H1 transfer separately for those that retained or lost their signed triplet under the parent's fixed midpoint LayerNorm gain. Report distinct B reversal groups, ties, and the number of genuine configurations that prefer both correct words to each other. Keep these two-candidate preferences distinct from full-vocabulary accuracy. Cases and group-checkpoint observations within a window share words, contexts and weights.",
+  "checks": [
+    "Validate every prompt with the pinned tokenizer. For each fixed word order and question show that swapping the colors alters exactly the two printed color token positions. Each one-fact change must alter just its own color token. A query change must alter exactly one additional token. Match every genuine text and token sequence to its parent case.",
+    "Recompute the two genuine conditions from fresh batched historical decoder forwards using their original parent capture order. Compare their float64 query shifts with the archived native scores and compare the raw batched native candidate logits with the parent. Use full historical blocks at every registered step, trained embeddings and the trained candidate output rows.",
+    "Individually rerun both questions of all eight factual settings on word-pair indices 0 and 15 in every context and at every time. Independently compute the difference-in-differences by subtracting across assignments within each question first, verify Ea+Eb=2D and reconstruct the observed decisions from the raw pairwise logits. Report all replay changes and any threshold sensitivity between native float32 logits and coordinates contracted in float64."
+  ],
+  "environment": "Deterministic evaluation on CPU with eager attention, three torch threads, float32 decoder, all trained parameters loaded and decoder-construction seed 148. Readout scores use float64 products of the saved final states and trained output rows; also archive the native float32 logits. No stochastic sampling.",
+  "scope": "These finite checkpoint and prompt comparisons test sensitivity to factual edits. Ambiguous controls do not have a correct generated answer. Two-word shifts do not establish free-form retrieval accuracy or a training critical point.",
+  "sources": [
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://huggingface.co/docs/transformers/model_doc/gpt_neox"
+  ]
+}

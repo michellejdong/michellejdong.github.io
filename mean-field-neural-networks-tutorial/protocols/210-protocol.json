@@ -1,0 +1,74 @@
+{
+  "study": 210,
+  "model": "lfm2-350m",
+  "question": "With every fact and query token fixed in position, can isolated sentence substitutions predict how exchanging a note and a matched filler changes record-word log odds and winning answers?",
+  "competition": "In study 209, moving the five-token note also moved the intervening fact five tokens. The gain of a stationary target relative to a distant control could come from the moved fact, from where the distinctive sentence appears, or from interactions between sentences. Holding both occupied slots fixed and exchanging two equal-length sentences removes record displacement. A sum of independently measured local score changes predicts a specific vector of six pairwise log-odds changes with coefficient one. A query-independent table effect predicts that using the other three queries should do as well. A change in magnitude shared across rosters could make a pilot-estimated attenuation improve the forecast even if unit addition fails.",
+  "design": "Use the same LFM2 four-record corpus as studies 208 and 209. Fix two slots just after the second and third of four factual sentences. The registered note N is 'The note mentions WORD.' where WORD is the fifth, unlisted word of that roster. The control F is 'The ink is dry.' Both occupy five tokenizer IDs including the period/newline. Source panels N2 and N3 contain only the note after fact two or three. Collect F2 and F3 as single-sentence matched controls. Collect N2F3 and F2N3 as the two target layouts. The twin layouts have one copy of each sentence, the same token multiset and sequence length, identical record words, four factual label indices, punctuation boundaries, query text, query token indices and final query distance. Exactly six inside-sentence token positions differ. Single N-to-F substitutions change three IDs at an identical slot. The two-sentence test has five more tokens than any of its single-sentence calibration inputs. Effects pertain to this note and the specified filler.",
+  "units": "All four rotations, all 24 assignments, all four printed queries, both clause orders, and affirmative and doubly negated versions. Each query stays matched across six layouts. The pilot uses one roster and one factual order. The reserved set has three other four-word rosters, each tested under both factual field orders. Cases repeat the same four facts and words under planned changes. No sampled prompts or inference-time random choices. Use the same reserved single-input replay indices for every new arm. Synthetic validation uses seed 210.",
+  "derivation": "For a word pair define L_X=log P_X(u)−log P_X(v) in layout X. The observed exchange is C=L_N2F3−L_F2N3. The additive forecast P=(L_N2−L_F2)−(L_N3−L_F3). In a model with an arbitrary occupation-dependent baseline plus an additive content effect per occupied slot that transfers across the two context lengths, this equality C=P follows by cancellation. Residuals can reflect context length or occupancy modifying a content effect, as well as interactions between the sentences. Probability normalization cancels in each L. Use all six unordered pairs of the four actual record words. The identity sum_{a<b}(d_a−d_b)^2=4 sum_a(d_a−mean(d))^2 gives two independent scoring routes.",
+  "forecasts": {
+    "unchanged": "Zero predicted change. The other twin supplies the carried word scores in the two winner tests.",
+    "note_motion": "L_N2−L_N3, from moving the note alone, keeps the old factual displacement in its calibration.",
+    "other_queries": "For each literal table, wording and polarity use the mean of the additive forecasts at the other three printed addresses. Hold assignments and words fixed, and exclude the evaluated query.",
+    "additive": "Apply P with unit coefficient, using the same query and assignments in all single-sentence calibrations.",
+    "pilot_scaled": "Fit a single scalar a on the pilot, pooled across polarities and word pairs, minimizing sum(C−aP)^2 over 0≤a≤1. Use zero if the summed squared norm of the centered pilot forecast ≤1e−12. Freeze a before applying it to reserved data. This evaluates a change in magnitude shared across word rosters, wording and factual field order.",
+    "table_mean": "Mean of the additive predictions across all four queries of an otherwise unchanged table. Apply that same vector at every query. This includes all single-sentence calibrations and never reads the twin outcomes."
+  },
+  "scores": "For forecast k, E_k is mean squared error over all six pairwise exchange odds on every matched query. E_0 is the zero-change loss and sqrt(E_0) the observed exchange RMS. Report (E_b−E_k)/E_0 for comparator b; ratios are undefined when E_0≤1e−12. Also report the unit forecast’s cosine with the observed effect and signed changes of fact lines two and three against line one, oriented toward the note following the respective target. These signed contrasts and the cosine are descriptive.",
+  "choices": "Predict the four-label winner in N2F3 from the measured F2N3 word scores plus the predicted exchange. Predict F2N3 from the measured N2F3 scores minus the same forecast. Compare each with carrying forward the observed source scores. Equal leading scores within 1e−7 are ties. A predicted or observed tie scores zero correct, and every directed pair remains in the denominator. Report correct counts, carried errors corrected and carried hits lost per direction. Count actual unrestricted winner changes directly by vocabulary token ID, including changes between outside words. A switch requires two unique winners. Tied endpoints remain in the denominator.",
+  "predictions": {
+    "fixed_position_content": "On each polarity the observed RMS across six word-pair log odds reaches 0.25 log units and at least 5% of all matched questions change the unique four-label winner between twins.",
+    "additive_score_transfer": "The unit forecast reduces E_0 by at least 25% and beats the note-motion forecast by at least 10% of E_0 for both polarities. Losses can exceed the unchanged-score forecast. Preserve negative gains.",
+    "query_specific_transfer": "The unit forecast improves on zero by at least 10% of E_0 and on each of two controls by at least 5% of E_0 on both polarities. The controls are the common four-query mean forecast and the mean of the three other printed addresses.",
+    "winner_transfer": "The unit forecast gains at least 3 percentage points in four-label accuracy over carrying the source twin’s scores, averaged across both directions. Both directions must improve individually for both polarities. Keep corrected and spoiled decisions separately.",
+    "attenuation_rescue": "The pilot-scaled forecast reduces E_0 by at least 25% and improves on unit addition by at least 10% of E_0 on both polarities.",
+    "stability": "Apply each threshold to the pooled reserved panel separately for affirmation and double negation. Also require every component oriented above +1e−7 under each query clause order and in at least five of six held roster-by-factual-order groups jointly on both polarities. For the winner test require positive net changes in both transfer directions in every qualifying stratum. The pilot decisions are descriptive. A roster is shared by its two factual orders. The finite design supports conclusions about this checkpoint and these materials."
+  },
+  "verification": "Check every new text against its source and all 15 predecessor families. Independently reconstruct the two five-token insertions by splicing the registered token spans into the original four factual sentences; compare every input ID and every factual word’s observed index. Independently parse raw prompt facts, identities, rotation, assignment, printed and requested addresses; recover full and restricted winners, log probabilities, true ranks and unchanged/switch counts from original vocabulary evidence. Recompute predicted winners by evaluating all pairwise margins, both directions, losses and each gate. Replay fixed individual questions and compare the six pairwise log-odds errors. Test planted null, exact addition, attenuation and query-independent cases.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "new_questions": 6144,
+      "reused_questions": 3072,
+      "total_questions": 9216,
+      "matched_tables_per_polarity": 768,
+      "new_single_replays": 512,
+      "historical_questions": 18912
+    },
+    "reserved": {
+      "groups": 6,
+      "new_questions": 36864,
+      "reused_questions": 18432,
+      "total_questions": 55296,
+      "matched_tables_per_polarity": 4608,
+      "new_single_replays": 3072,
+      "historical_questions": 113472
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/60a2e7e971da692f38eb3ebb23d35f9e73d81b59/reports/record-note-boundary/README.md",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "60a2e7e971da692f38eb3ebb23d35f9e73d81b59",
+  "source_results_sha256": {
+    "pilot": "003744117e052e002c9b28b9512e5863c43a18e2b013d4617ed645d55fc19bd7",
+    "reserved": "f2d8b545ec05d2c1fa20e48dcb3e720778eb3398720202f8eb059c0d2c7c74a4"
+  },
+  "motivation": "In study 209, the crossed target fact lay five tokens farther from the query when it immediately preceded the note. Under double negation its log odds against a stationary control fell by 1.268 on fact line two and rose by 1.093 on fact line three. At the slots after facts two and three, the stationary line-two target also showed a −0.209 change when the note followed it."
+}

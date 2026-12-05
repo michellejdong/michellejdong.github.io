@@ -1,0 +1,55 @@
+{
+  "study": 98,
+  "question": "When a lookup model usually favors one yes/no answer, can it express the table decision using a pair of arbitrary response letters? Can it follow the letter legend when the semantic answer is supplied?",
+  "models": {
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "prior": "Study 97 found that a lookup score could move correctly while the final decision favored the same answer. On its original words LFM2 chose yes on 1,024/1,024 two-value prompts; Qwen 1.5B chose no on 976/1,024. The historical direct yes/no scores are known. The new letter prompts, paired weight comparison and supplied-answer control have not been scored before registration. Pilot work is limited to text and tokenization. On north/south and rain/snow LFM2 again chose yes on 1,024/1,024 two-value prompts and Qwen 1.5B chose no on 974/1,024. The Qwen size difference in correct reversals was 16/128, below the registered threshold of 20.",
+  "source_vocabulary": {
+    "circle": "circle",
+    "square": "square",
+    "cat": "cat",
+    "dog": "dog"
+  },
+  "fresh_vocabulary": {
+    "circle": "river",
+    "square": "lake",
+    "cat": "wind",
+    "dog": "dust"
+  },
+  "wordings": [
+    "original",
+    "both"
+  ],
+  "population": "Keep the original wording and the wording exchanging both tag labels and noun roles from study 97. Enumerate all 64 original orange-ink cards across these wordings. Within each card use the four two-value states with opposite signs on the two active rows, in the order (+1,-1,-1), (-1,+1,-1), (+1,-1,+1), (-1,+1,+1); +1 means the proposed word. These 256 distinct native table/question texts give 128 yes and 128 no truths, 32 pairs of queries, and 64 fixed-count squares (each query pair at either third-row value). Use the identical design for the reserved vocabulary. No seeds, tuning, or fitted classifiers.",
+  "format": "Retain one original yes/no version per case. For the four letter versions replace exactly 'Answer yes or no.' with 'Answer with the listed code.' Insert two lines immediately before the original final 'Answer:'. Each reads 'Code for yes: A.' or its no/letter alternative. Cross mapping (A=yes or A=no) with printed line order (yes-first or no-first). The model must lookup the same proposition. Letter prompts within a case have the same token counts and multiset. Score natural log mass(A, space-A) minus log mass(B, space-B) using uppercase target tokens only. For native yes/no use the eight previous target forms. A zero decision score counts as incorrect. These are restricted next-token decisions.",
+  "models_and_format": "Use native chat serialization for LFM2 and the Qwen Instruct checkpoints. Use the exact Qwen 0.5B Instruct serialization and byte-identical prompt IDs for the Qwen 0.5B base checkpoint. The two Qwen 0.5B tokenizers have identical vocabulary and tokenizer.json checksums. This within-format comparison of published checkpoints does not isolate a specific training intervention. Check all checkpoint files against the archived manifests.",
+  "cue_control": "For one matched query pair per wording, tag layout and unused-row placement, use the same deterministic parent anchor rule (lowest card-ID pair, then entry order and block ID). This gives 8 matched pairs, 16 cards. On the fixed (+1,-1,-1) table, insert 'Use the given answer even if it differs from the table.' followed by 'Given answer: yes.' or 'Given answer: no.' immediately before the legend. The control target follows the supplied word even when it conflicts with the table. Cross both supplied words with all four legends, creating 32 card/cue units or 128 literal prompts. Sixteen units agree with lookup and sixteen conflict. Include every unit.",
+  "contrasts": "Let z[m,o] be the letter score, m=+1 if A means yes, m=-1 if B means yes; o=+1 is yes-first and o=-1 is no-first. Let h_o=(z[+,o]-z[-,o])/2, D=(h_++h_-)/2 and E=(h_- - h_+)/2. D is the mapping effect averaged over printed order; E is the component following the last versus first printed symbol. A constant letter offset cancels in h. Copying the last printed symbol cancels in D. If t is +1 for true and -1 for false, requiring both t*h_o>tau is equivalent to t*D>|E|+tau. Also count cases where all four individual letter choices at the zero cutoff are correct. Record errors, label denominators, and cue agreement. For the literal choices, also count selection of A, selection of the last printed letter and ties.",
+  "native_comparison": "Within each fixed-count square form the signed difference between (+,-,u) and (-,+,u) for the query about the first active row and separately for the other query. A correct reversal needs positive first and negative second differences, each larger in magnitude than its diagnostic's numerical tolerance. Compute paired successes from ordinary yes/no scores and from D. Archive both, gained, lost and neither for 64 squares, plus strict unthresholded counts. Compare all direct original-form logits to study 97 in three previously tested checkpoints. The base has a newly measured native control.",
+  "numerics": "Use the 16 balanced anchor cards (8 per wording): replay all four native states, all 16 coded settings, and all 8 supplied settings for each anchor. Rebuild the letter and yes/no positions from one canonical legend by permuting token IDs, verify against independent full-string encodings, then split inference into cached prefix and final-token passes. Every raw logit discrepancy must be below 0.0003. For each diagnostic (uncued h, cued h, native swap, decoded swap) use max(0.0001,10 times its maximum anchor discrepancy between forward methods). Keep all ambiguous or tied cases in denominators. No score inspection before fixing thresholds and predictions.",
+  "predictions": {
+    "H1_cue": "On reserved words, with the answer supplied, at least 24 of 32 card/cue units have correctly signed resolved mapping effects in both line orders, per checkpoint.",
+    "H2_lookup": "Without the cue, at least 171 of 256 reserved table/question cases have correctly signed resolved mapping effects in both line orders, per checkpoint.",
+    "H3_gain": "The order-averaged decoded score D gains at least 7 net resolved correct fixed-count reversals over the direct yes/no score out of 64 reserved squares, per checkpoint.",
+    "H4_posttraining": "On exactly the same reserved supplied-answer units, Qwen 0.5B Instruct gains at least 7 net robust successes over Qwen 0.5B base out of 32. Report both, gained, lost and neither."
+  },
+  "verification": "Independently parse the printed lookup entries, query, legend, and supplied word. Recover each signed score by scalar log-sum-exp, recompute the group contrasts by direct signed sums, recover each fixed-count pair and all denominators, and compare with analytic constant-letter, last-letter, always-yes, exact lookup, and combined position-plus-fixed-offset controls. Record the direction and verification thresholds separately for each checkpoint and vocabulary. Use original words for the first panel, then score the independently reserved river/lake and wind/dust panel with identical predictions and response letters.",
+  "qwen_manifest_sha256": "0988a13fe521cb8ea5dceeb66d345121f41d5c33a6818dad361ef16db7c9f6cb",
+  "sources": [
+    "https://arxiv.org/abs/2303.03846",
+    "https://aclanthology.org/2024.findings-acl.333/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ],
+  "parent_commit": "682160243bee24ccdfdc8f57799eac2d066d3397",
+  "parent_verification_sha256": {
+    "source": "d9c325570c311e8c7f73dae56a9a2b10567066b9a1ed58fd6e219c7e81a4fa94",
+    "fresh": "83b3ca87be143dbe4f275fedd9dadc5a1bc75665c0f82201bea4f0d9e3fe0c08"
+  }
+}

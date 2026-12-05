@@ -1,0 +1,48 @@
+{
+  "study": 85,
+  "question": "At what decoder depths can Qwen rebuild a rule-dependent answer after we erase its signal at the final prompt token?",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "depths": [
+        0,
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "depths": [
+        0,
+        7,
+        14,
+        21,
+        28
+      ]
+    }
+  },
+  "known": "The parent study measured final native and synthetic output-layer states. Its native effects, terminal rule differences and exact output-swap scores are already public on the review branch. Its data contain no intermediate erasure or reversal on these cards.",
+  "mechanism": "A rule-dependent displacement can already be present at the final prompt token early in the network, or later attention can retrieve the key again from the unchanged prefix. An early erasure that leaves the final score intact is compatible with later reconstruction or a weak early signal. We archive the norm of the erased signal at each site to distinguish those possibilities. A loss after a late erasure identifies sensitivity to this intervention at that depth. It does not isolate a specific attention head.",
+  "design": "Use both Qwen Instruct releases, the two registered vocabularies, and top and bottom placement only. The same 32 physical cards in each of two key orders give 64 matched units per placement, model and vocabulary. Each unit has two native rule prompts, one whose true answer is yes and one whose true answer is no. Keep every earlier prompt token native, including its attention keys and values. Intervene only at the final shared assistant cue, immediately before a selected decoder block, or before final RMS normalization at the endpoint. The sweep uses the embedding and four cumulative quarters of decoder depth. The same cards and orders are paired at every site.",
+  "arms": "Identity copies the native run. Erasure replaces the final-token states of both prompts by their arithmetic midpoint at the selected depth. Reversal exchanges the two native states within the same unit at that depth. Both use the native final-token state for every earlier block. All remaining blocks and the learned output head then run normally. Each modified prompt still attends to its own prefix. Fixed checkpoints, deterministic CPU evaluation, no sampling or fitted probe.",
+  "observables": "For each placement and intervention compute per-unit F=f_yes-f_no using the same four positive and four negative answer-token logits as study 84, weighted by a sign +1 when the queried entry is first among the changeable entries and −1 otherwise. Define P as half the mean signed F across all 64 units. C=P_bottom−P_top. Define R for each site and arm as C_arm/C_native. Report both raw coefficients, their contrast, the unclipped ratio, per-position correct ranking counts and ties, plus the native norm of the rule difference relative to the norm of the midpoint. R can be negative or exceed one. Treat a native contrast of absolute size below 0.01 as unresolved for the ratio predictions.",
+  "predictions": [
+    "H1. Erasure halfway through each checkpoint leaves R >= 0.50 on both vocabularies.",
+    "H2. Erasure at the three-quarter site leaves R <= 0.50 in each checkpoint on both vocabularies.",
+    "H3. At the three-quarter site reversal reduces R by at least 0.20 relative to erasure in each checkpoint on both vocabularies. Evaluate the two checkpoints separately and also report joint transfer. Do not choose another site if a threshold fails."
+  ],
+  "controls": "The last input token is identical within every rule pair, so input erasure and reversal are exact no-ops. At the terminal site erasure forces identical output margins and reversal exchanges the native margins, predicting R=0 and −1. Verify the endpoints independently from saved native states and raw logits. Recover the native eight logits within 3e−4 and validate a real intermediate erasure in an independent full-sequence computation without the prefix cache. Publish the first eight original-word units in each placement as a predetermined pilot. The pilot units contribute once to the full panel, and their descriptive score is never a prediction test.",
+  "sequence": "Register the design and controls before any new intermediate intervention. Begin with units 0–7 in sorted (card ID, key order) on original-word Qwen 0.5B. Archive resumable native inputs, per-site state norms and raw logits for every arm. Finish and publish original-word results before evaluating the alternate words, then compare checkpoint sizes. Leave all quantitative outcomes visible, including failed predictions and nonmonotone depth curves.",
+  "meaning": "This measures how much a finite pretrained model's output depends on the last prompt token at five fixed depths, with the earlier tokens still available. It estimates neither a thermodynamic critical point nor a critical exponent.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/48d23bfb1078002a53520fbf9b1ad1bd6a933236/reports/rule-displacement-readout/README.md",
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2202.05262",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ],
+  "parent_commit": "48d23bfb1078002a53520fbf9b1ad1bd6a933236",
+  "parent_summary_sha256": "e792411058a094fe90c09c18977d99ccaa376ddd5d80516715912fdb40826172"
+}

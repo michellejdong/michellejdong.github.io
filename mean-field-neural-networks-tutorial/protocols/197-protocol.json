@@ -1,0 +1,56 @@
+{
+  "study": 197,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "query": "Does naming the requested cell affirmatively reverse LFM2's observed assignment direction on a physically isolated swap?",
+  "parent_pilot": "c735ef975418cfc2e8ad6570ef66a79d7b15f72a",
+  "prior_reciprocal": "40c92c2d62d669a69a939ff26ccd9220c452f563",
+  "arms": [
+    "direct_original",
+    "direct_swapped",
+    "located_original",
+    "located_swapped"
+  ],
+  "design": "Keep the recorded source question's intended cell fixed in the binary Set and Zone grid. Replace each ‘not in Set/Zone NAME’ with ‘in Set/Zone OTHER’ for a direct affirmative, and with ‘located in Set/Zone OTHER’ for a token-length-matched affirmative. Apply both forms to the original and the two-token label-swapped records. Keep the full prompt prefix, note, roster, four records, two answer words, punctuation and query order frozen within each comparison. Verify each affirmative denotes the original cell from its printed names. Verify the complete tokenized query suffix is two tokens shorter in the direct arm and exactly length-matched in the located arm.",
+  "predictions": {
+    "joint_gain": "Both affirmative forms improve true two-context recovery by at least 25 percentage points over double negation. Each form requires a positive gain in at least five of six held-out groups.",
+    "sign_inversion": "The token-length-matched affirmative inverts the sign of the negated two-word assignment score in at least 70% of individual before/after states, with more than 50% in at least five groups. Tied cases remain in the denominator."
+  },
+  "control": "Matched unmodified records and two-label exchanges are the same under all three wordings. The two new affirmative forms differ in length and phrasing. Keep the two possible word identities and their original question order unchanged when comparing signs. A duplicate negated score cannot invert its sign. The panel tests phrasing and surface-address interpretation in four short double-negative question strings at one fixed checkpoint.",
+  "scoring": "Reuse the before/after negated measurements from study 196 and verify them against its raw captures. For each affirmative form obtain the unrestricted next token, both two-word assignment scores and the correct/reversed/no-switch/tie rates, using the same logit tolerance of 1e-7 on half the assignment difference. Count per-source true recovery gain and observed sign inversion. Report all six group outcomes, model/file revisions, corpus and token hashes, full-vocabulary winners, ranks, scores and replay checks.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 384,
+      "distinct_new_questions_per_arm": 96,
+      "new_single_replays": 32
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 2304,
+      "distinct_new_questions_per_arm": 576,
+      "new_single_replays": 192
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/196",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/195",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/188",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

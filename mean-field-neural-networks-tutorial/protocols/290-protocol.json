@@ -1,0 +1,50 @@
+{
+  "study": 290,
+  "question": "Does the interaction between address and answer-word edits grow when the edited facts are the ones named by the questions?",
+  "parent": "f8bf88ea3b1213f370132ca0a8754995b090c97d",
+  "source_panel": "data/language/exchanging-addresses-and-answer-words",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "motivation": "On the completed tuned panel in Study 289 the answer-binding pattern carried 40.10% of energy on edited questions and 5.83% on untouched questions. Every edited pair contained the two words used to score the logits. Querying the changed facts and querying the scored words therefore coincided. A large response could be specific to the queried facts or specific to exchanging the two scored answers.",
+  "design": "Use all 32 affirmative groups and all four questions with the same two token IDs scored throughout. Retain the original baseline and the three independent exchanges of the two scored-word facts from Study 289. In the new panel apply the same address-only X, word-only W and joint B exchanges to the other two facts. A is the shared unedited baseline. For each pair of questions compare both interventions on the very same questions, headers and native logit gap. For each question pair I compare exchanging its own two facts with exchanging the other two facts. Both edits move two addresses or two words. Separately check the 64 of 128 tables where the two factual pairs have equal printed line separation. In these cases both pairs occupy adjacent lines.",
+  "readout": "For each factual edit e and query pair q, retain D from Study 289 and its ordered half-difference c of the two questions. In arm order A,X,W,B the mixed coefficient is m_eq=(c_A−c_X−c_W+c_B)/4. Let K_eq=mean(m_eq²) over matched tables before normalization. Rows e and columns q are respectively the scored-word pair T and the unscored-word pair U. The additive forecast of B is X+W−A. Its residual on the held-out B arm is 4m, so its mean squared error is 16K.",
+  "statistics": "For each query pair, measure the normalized change in mixed-difference energy when editing its own facts versus editing the other facts. Let g_T=(K_TT−K_UT)/(K_TT+K_UT), g_U=(K_UU−K_TU)/(K_UU+K_TU). Primary L=(g_T+g_U)/2 measures concentration on the queried pair. C=(g_T−g_U)/2 measures preference for editing the scored-word pair across both query pairs. Independently reproduce L using the determinant and C using the product difference on the same four K values. A pure intervention-size effect K_eq=a_e b_q has L=0. Report K and both query-specific advantages, overall, each physical header pair, each word family, each of three line-separation relationships, and all 16 omissions with 24 groups each. Freeze K_TT, K_TU, and K_TU/K_TT from the scored-word intervention. When K_TT and K_UT are positive, L changes sign at K_UU/K_UT=K_TU/K_TT.",
+  "prediction": "On tuned I predict L≥+0.10 and both g values positive. L≤−0.10 with both g values negative favors larger effects from editing the other facts. The alternative of a stronger scored-word intervention requires C≥+0.10, g_T>0 and g_U<0. The reverse preference requires C≤−0.10, g_T<0 and g_U>0. For each directional decision require the corresponding L or C sign in both physical header pairs, both word families, the equal-separation subset and at least 12 of 16 paired block omissions. A zero relevant denominator, a missed threshold or failed sign check is unresolved. Apply both rules descriptively on base. These are contrasts of squared mixed differences. The signed coefficients retain the direction of each change.",
+  "historical_control": "Reconstruct the complete 2×2 intervention-by-query comparison from the older negative-question tables for each factual order and checkpoint, using ((c_X−c_A)/2)². X is the address-only exchange of either pair. This mixes the address-position and binding contrasts. Under the four-condition decomposition (c_A−c_X)/2=m_address+m_binding. Archive this descriptive comparison and check the normalized statistics also by products. The reciprocal four-condition panel measures the isolated mixed contrast.",
+  "measurement": "Hash-check the pinned Study 289 native measurements, reconstruct the 2,048 question effects in its four scored-pair conditions per checkpoint, and freeze them before measuring new inputs. Verify the newly exchanged clauses, label words, both pairs' line positions, unchanged questions and token multisets independently from the literal text. Scan prior native prompt archives for duplicate inputs. Store per-batch candidate scores, direct checks and a separate readout projection. Use the same high-ID minus low-ID logit gap throughout.",
+  "denominators": {
+    "groups": 32,
+    "factual_assignments": 2,
+    "physical_header_pairs": 2,
+    "query_pairs": 2,
+    "edit_pairs": 2,
+    "shared_baseline_inputs_per_model": 8192,
+    "inherited_scored_pair_inputs_per_model": 24576,
+    "new_inputs_per_model": 24576,
+    "tables_per_energy_cell": 128,
+    "equal_spacing_tables": 64,
+    "query_effects_per_four_arm_intervention": 2048,
+    "unique_native_inputs_per_model": 57344,
+    "omissions": 16,
+    "groups_per_omission": 24
+  },
+  "synthetic_seed": 290,
+  "sources": [
+    "https://aclanthology.org/2021.emnlp-main.565/",
+    "https://arxiv.org/abs/2202.05262",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "decision_rules": {
+    "threshold": 0.1,
+    "minimum_omissions": 12
+  }
+}

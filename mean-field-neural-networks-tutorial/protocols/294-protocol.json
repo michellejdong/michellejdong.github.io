@@ -1,0 +1,46 @@
+{
+  "study": 294,
+  "question": "Does the part of the factual interaction that changes sign between reciprocal questions account for more literal next-token accuracy than the part they share?",
+  "parent": "1b34928e7b8950fc630bcff03a173ba0bf7b52dc",
+  "source_panel": "data/language/holding-the-header-fixed-while-exchanging-facts",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "motivation": "On the Study 293 accurate roster, removing the complete factual interaction cost the instruction-tuned model 141/4,096 correct answers on the queried edit and 1/4,096 on the other edit. A shared displacement of label scores at both questions could affect accuracy because their initial margins differ. A question-dependent reversal would instead favor opposite labels on the two reciprocal questions. No split-component accuracy was measured before registration.",
+  "paired_questions": "For the two questions about one pair of facts keep the edit, four factual arms, header words, rotation, assignment and group fixed. In each question j, measure the high-ID minus low-ID label gap in A,X,W,B. With F=(1,-1,-1,1), b_j=mean_f F_f*y_fj. Split each factual coefficient into c=(b_0+b_1)/2 and d=(b_0-b_1)/2. The shared component is c at both questions. The opposed component is d at the first and -d at the second. Verify mean_j(b_j^2)=c^2+d^2 and recover b_j independently as one quarter of the additive prediction error on the held-out joint corner. At the queried edit the mean correct-minus-partner gap contributed by the full factorial equals s*d, with s the sign of the correct word at the first question in A (+1 for the high-ID label). At the other edit it is zero. These continuous identities alone do not determine top-1 accuracy.",
+  "interventions": "Remove a gap contribution with opposite half-adjustments to the two target logits. Compare five outcomes against the entire vocabulary: native, retain the shared component only (remove F * sign_j * d), retain the opposed component only (remove F*c), remove both, and exchange the two questions' coefficients (remove 2*F*sign_j*d). The exchange preserves the mean and the squared energy of the two coefficients and reverses the question assignment of the opposed component. Compute signed strict-accuracy contrasts and conservative tie bounds; uncertain rows always stay in the denominator.",
+  "endpoints": "G = accuracy with the opposed component only minus accuracy with the shared component only. J = native accuracy minus accuracy after exchanging the two coefficients. Use the other edit at the identical question and roster as a matched control for both measures. Also report the descriptive symmetric marginal contributions phi_opposed=((native-shared_only)+(opposed_only-neither))/2 and phi_shared=((native-opposed_only)+(shared_only-neither))/2. Their difference is G and their sum is the full accuracy loss.",
+  "prediction": "Primary test: instruction-tuned checkpoint, rotated facts, truthful header. Predict G_own >= .01, G_own-G_other >= .01 and J_own >= .01 together. Use worst-case lower tie bounds for all three. All three must also be strictly positive in each of two queried pairs and each of two word families, and together in at least 12 of 16 matched two-block omissions. A symmetric reversal passes if upper bounds are <= -.01 pooled and strictly negative in the same split and omission rule. Otherwise report unresolved; retain failure of any individual criterion. Counts refer to this finite panel. The base checkpoint, foil roster and original-order reference are descriptive.",
+  "fresh_panel": "Move complete factual sentences from original slots 3,4,1,2 into slots 1,2,3,4 respectively (a half-turn). Apply the same permutation to every Study 293 input. Keep printed headers, fillers, blank lines and question fixed at their exact line numbers. Confirm applying the permutation twice restores the original text, all questions keep their literal answers, the two questions ask for opposite labels, and each prompt has the same tokenizer-ID multiset as its parent. This permutation was chosen by structural text comparison to give zero identical inputs in the original order; full reversal would reuse 6,144 of 12,288. Check the new inputs against all archived prompt banks at the parent revision. The same factual groups, models, label IDs and question wording are reused. The reference gives in-sample component measurements. Only rotated sentence order is held out.",
+  "denominators": {
+    "groups": 32,
+    "blocks": 8,
+    "families": 2,
+    "edits": 2,
+    "assignments": 2,
+    "rosters": 2,
+    "rotations": 4,
+    "query_pairs": 2,
+    "questions_per_pair": 2,
+    "factual_arms_per_edit": 4,
+    "unique_native_inputs_per_checkpoint": 12288,
+    "logical_panel_entries": 14336,
+    "paired_contexts_per_checkpoint": 2048,
+    "factual_quartets_per_checkpoint": 4096,
+    "literal_decisions_per_mode_per_checkpoint": 16384,
+    "decisions_per_roster_edit_alignment": 4096,
+    "paired_omissions": 16
+  },
+  "audit": "Reconstruct the original-order native and full-deletion statuses and both b_j values against the complete Study 293 arrays for every cell. Before prospective inference freeze both reference results and the input manifest. Replay every native and altered decision with explicit ranking of all eight roster tokens plus unmodified outside contenders. Independently predict the missing B corner, retokenize and reproject one row per 128, and rerun one of every 32 rows individually. Archive forced correctness, adjusted whole-vocabulary correctness and signed competitor margins for the two-word comparison, and check the semantic and orthogonality identities. Use complete two-group pilot only for pipeline checks. Retain ties and meaningful nulls.",
+  "sources": [
+    "https://www.rand.org/pubs/papers/P295.html",
+    "https://aclanthology.org/2021.emnlp-main.565/",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "study": 92,
+  "question": "Does the answer score of the same card with its two relevant table values replaced by blank explain why correctly ordered rule pairs need incompatible yes/no cutoffs?",
+  "parent_commit": "67920b35f71aa987691410d0c2604bb1e6553c93",
+  "parent_joint_sha256": "062f2684cf38ba2919c44f221aeef9a4131fcd6f2b13bd4b77698245216ff0a4",
+  "known": "Study 91 already measured intact original and reserved cards, correct answers, closed-set margins and cutoff bounds. Only 17 of 130 correctly ordered SmolLM2 pairs and 23 of 149 LFM2 pairs shared a cutoff on star/heart. We have checked that the proposed masking preserves token lengths. No masked-card model score has been measured at registration.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "population": "Use every study-91 pair in both native chat formats on circle/square and cat/dog, then star/heart and oak/pine. Per model and vocabulary there are 256 rule pairs, 512 intact prompts scored previously, and 256 unique new masked prompts. Include all four wordings, two physical layouts, two unused-row placements, two table orders, and eight tag-word/ink combinations. No random sampling or model fitting.",
+  "intervention": "In one printed card at a time, replace the right-side noun in each of the two active Key entry lines with the lowercase word blank. Select these rows directly from the text by excluding the unused left-hand noun triangle or fox. The two different rules now give byte-identical prompts. Each prompt has exactly two token replacements at the same positions, unaltered length, table keys/order, question, facts and answer cue. The printed token blank is shared across examples and is not a candidate tag word. It removes the table distinction and can itself affect the answer bias. A fresh unmodified forward pass supplies b_i, using the same four yes and four no spellings as the intact card. No companion answer or test labels are required to build the matched reference.",
+  "controls": "For each card define the control reference b_p(i) by flipping only the proposed partner word within its vocabulary. Hold the lookup word, ink, printed labels, role layout, table order and unused-row placement fixed. This involution pairs two masked prompts that differ in one candidate-word token, leaving their masked table identical. Every masked score appears once in each policy. A raw policy subtracts zero, a matched policy subtracts b_i, and a partner-swapped policy subtracts b_p(i). Each subtracts the same number from both margins in a rule pair.",
+  "calibration": "Fit one global cutoff per policy and checkpoint on the original vocabulary, using study 90’s identical candidate set and deterministic ties (most both-correct pairs, then individual answers, then closest to zero and smaller numerical threshold). Publish all six cutoffs before the first masked-model pass on the reserved words. Freeze the control assignment and all policy parameters on transfer.",
+  "endpoints": "Let y_i,n_i be native log odds on the yes-correct and no-correct rules, c_i=(y_i+n_i)/2 and d_i=(y_i−n_i)/2. Centering by b_i moves c_i but keeps d_i fixed and therefore preserves the individually orderable count U. O is the maximum both-correct pairs for any shared cutoff, and B is the count at the published training cutoff. Compute population VAR and COV across all 256 equally weighted pair centers. The equality VAR(c−b_p)−VAR(c−b)=2*(COV(c,b)−COV(c,b_p)) must hold because the two baseline distributions are identical.",
+  "predictions": {
+    "H1_overlap_gain": "On reserved words, O_matched−O_raw >=26 pairs out of 256 (at least ten percentage points).",
+    "H2_transfer_gain": "On reserved words, B_matched exceeds both B_raw and B_partner_swapped by at least 13 pairs out of 256 (at least five percentage points).",
+    "H3_center_variance": "VAR(c−b_matched) <=0.75*VAR(c−b_partner_swapped). Unevaluable if the comparison variance is below 1e-12 squared natural-log units."
+  },
+  "interpretation": "Report every result per checkpoint; a prediction generalizes to these two models only if it holds in each. A transferable gain over raw alone would allow an explanation from baseline features shared by both partner-word cards. A further gain over the partner-swapped baseline specifically supports matching the proposed word. Wrongly ordered pairs remain unreachable by any correction shared within the pair.",
+  "checks": "Verify parent raw score and prompt hashes, released model hashes, pair truth, byte-identical masked twins, exactly two edited tokens per twin, one-token change to the partner-swapped control, control involution, and equal reference distributions. Independently replay the lowest (card,entry_order) per wording, physical layout and unused-row placement with a separate prefix-cache pass (16 masked prompts, 128 individual logits per model and vocabulary). Require agreement below 0.0003. Reconstruct margins and the three policies from archived raw logits. Independently check the interval maximum by endpoint sweep, the variance identity and invariant within-pair gaps. Report raw b and scores, per-wording numerators, absolute denominators, and individual and paired correct counts.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/67920b35f71aa987691410d0c2604bb1e6553c93/reports/rule-cutoff-families/README.md",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M"
+  ]
+}

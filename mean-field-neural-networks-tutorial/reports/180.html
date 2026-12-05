@@ -1,0 +1,121 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a larger model recover more complete word assignments?">
+<title>Study 180 · Can reading four answers together recover the correct record-word mapping after all four labels are exchanged? Does recovery improve from Qwen2.5-0.5B to 1.5B? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 180 · Logical queries and assignments · Completed</p><h1>Can reading four answers together recover the correct record-word mapping after all four labels are exchanged? Does recovery improve from Qwen2.5-0.5B to 1.5B?</h1>
+<p class="lede">On 6,912 identical held-out prompts per checkpoint, one-to-one decoding recovered both assignments on 34/432 exchanges for Qwen 0.5B-Instruct and 6/432 for 1.5B-Instruct. The larger model won 0/6 groups and missed the ten-point size prediction. The ordering held across all five margin cutoffs. LFM2 recovered 51/432, instruction-tuned SmolLM2 8/432 and base SmolLM2 3/432. Independent raw answers recovered zero on every checkpoint.</p><p><a href="mean-field-results.html#study=180&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Base SmolLM2's top word was predictable on 98.1% of the preceding held-out cases, yet it retrieved the correct record on 24.9%. Each of those tables contains four distinct printed words. Suppose a model tends to prefer one word whatever we ask. Reading all four answers together lets us test whether small changes still connect each word to its own record. We also change which records carry the words and require the method to recover both assignments. <a href="reports/179.html">Preceding forecast experiment</a> · <a href="protocols/180-protocol.json">Registered tests and checkpoint revisions</a></p>
+<h2>Four targets, four different words</h2>
+<p>For each table we average the two equivalent clause orders for each of four target cells. This yields a matrix <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mrow><mi>t</mi><mi>w</mi></mrow></msub></mrow></math></span>, the model's score for word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> when we request target <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>. Every method receives these same eight readings.</p>
+<ol>
+<li>Independent decoding selects the highest scoring word in each row. A second independent decoder first subtracts each word's mean across the four requested targets. This removes a fixed preference for a word. Subtracting the mean of the other three targets gives exactly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mo>/</mo><mn>3</mn></mrow></math></span> times the four-target-centered score, with the same rankings.</li>
+<li>Joint decoding assigns each word to exactly one target. For a permutation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>π</mi></mrow></math></span>, its score is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo stretchy="false">(</mo><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>t</mi></msub><msub><mi>M</mi><mrow><mi>t</mi><mo>,</mo><mi>π</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub></mrow></math></span>. Adding an arbitrary constant to a row or column adds the same total to every permutation score. All assignment differences are therefore unchanged, even when a model strongly favors a particular printed word. The scoring code enumerates all 24 assignments. <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html">Linear assignment formulation</a></li>
+<li>Independent row decisions require a lead above 0.002 logits. For a joint target decision, the best assignment containing its correct edge must beat every assignment excluding that edge by more than 0.008, or 0.002 per target. Recovering a whole table requires its true assignment to beat all 23 alternatives by that margin.</li>
+<li>To test whether the retrieved mapping follows the facts, exchange the labels of both pairs of diagonally opposite records. The word inventory, fact-line order and question stay fixed. All four correct words change. Two disjoint swaps preserve permutation parity, so every table has exactly one partner within the same split. A pair counts as recovered only when all eight answers are correct across its two tables.</li>
+</ol>
+<h2>Registered comparisons</h2>
+<p>Each checkpoint contributes 3,456 target decisions, 864 table assignments and 432 paired exchanges on the held-out grid. We test whether subtracting word preferences raises individual accuracy by five percentage points. We separately test whether enforcing a one-to-one assignment raises both whole-table and both-table exchange recovery by five points above the stronger independent decoder. Each test includes its registered group consistency criterion.</p>
+<p>The prospective comparison expands the Qwen2.5-Instruct test from 0.5B to 1.5B parameters on all 6,912 held-out inputs. The larger checkpoint must improve paired-exchange recovery by ten percentage points and win in five of six groups. The checkpoints also have different learned weights. <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Pinned 1.5B release</a></p>
+<h2>What changed when we read all four answers together?</h2>
+<p>Every entry below counts correct decisions on the same held-out prompts. In each column the counts follow the order <strong>independent / word-centered / one-to-one</strong>. There are 288 physical tables, each queried in three polarity conditions, giving 864 table assignments. Each paired exchange requires eight correct answers across its two assignments.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Correct targets out of 3,456</th>
+<th style="text-align:right">Complete assignments out of 864</th>
+<th style="text-align:right">Both exchanged assignments correct out of 432</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">1,091 / 1,270 / 1,286</td>
+<td style="text-align:right">4 / 57 / 166</td>
+<td style="text-align:right">0 / 10 / 51</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">869 / 1,028 / 776</td>
+<td style="text-align:right">0 / 4 / 47</td>
+<td style="text-align:right">0 / 0 / 8</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">951 / 1,259 / 879</td>
+<td style="text-align:right">0 / 36 / 123</td>
+<td style="text-align:right">0 / 2 / 34</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">862 / 875 / 667</td>
+<td style="text-align:right">0 / 3 / 30</td>
+<td style="text-align:right">0 / 0 / 3</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct</td>
+<td style="text-align:right">833 / 834 / 834</td>
+<td style="text-align:right">0 / 11 / 72</td>
+<td style="text-align:right">0 / 0 / 6</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2 and Qwen 0.5B passed both registered comparisons. Subtracting each word's mean recovered 179 and 308 additional targets, respectively. Joint assignment then recovered 41 and 32 additional exchange pairs over the stronger independent decoder, an increase of 9.5 and 7.4 percentage points. Both advantages appeared in each of the six vocabulary and fact-frame groups for each checkpoint. For LFM2, the decoder recovered both assignments on 51/432 pairs (11.8%). <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=98201aeed736537c596939ccbec861431a705fff">LFM2 measurements</a> · <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=1582e1e78940a4798c16902983e1fd02d2506bee">Qwen 0.5B measurements</a></p>
+<p>For example, the first affirmative LFM2 table lists <em>bread</em>, <em>lamp</em>, <em>leaf</em> and <em>clock</em> in A/X, A/Y, B/X and B/Y order. The four independent answers were <em>bread</em>, <em>bread</em>, <em>bread</em> and <em>clock</em>. After the labels were exchanged, the answers became <em>clock</em>, <em>clock</em>, <em>lamp</em> and <em>bread</em>. The one-to-one decoder recovered all four labels both times. This illustrates what each success in the last column requires. <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=94526a388083a5b61d6af8fe61730232f8707c0a">Raw table scores and decoded answers</a></p>
+<p>Neither SmolLM2 checkpoint met either five-point criterion. For the base checkpoint, enforcing uniqueness yielded 30 complete assignments while lowering individual correct answers from 862 to 667. Qwen 0.5B also lost individual answers with joint decoding even as complete assignments rose. Joint decoding can use evidence about which words belong together while sacrificing individual guesses. These counts describe a fixed set of prompts whose polarity conditions reuse the same facts. <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=55679037476d43f264cf66fb5ea2acea46f328ad">Base SmolLM2 measurements</a> · <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=5915157cc7880f94d63729ecc2b70c7e12514f94">Instruction-tuned SmolLM2 measurements</a></p>
+<h2>Prospective Qwen 1.5B comparison</h2>
+<p>The separately collected pilot produced three complete assignments out of 144 with joint decoding and zero complete exchanges out of 72. Qwen 0.5B recovered 15 assignments and two exchanges on the same pilot. All 1,152 input token sequences matched across checkpoints. The largest score difference on 96 individual replays versus the batched 1.5B run was 0.000052 logits. The six-group held-out comparison supplies the registered test of the size prediction. <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=81bf146d6fe1f9d173350b9641614458b1cd792d">1.5B pilot measurements</a> · <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=d58e1029ce5786ca2e715c7ade7cd3603c023a4d">Raw score certificate</a></p>
+<p>We also varied the required lead of the true assignment over its nearest rival. This addition was specified after the pilot and four earlier checkpoints, before inspecting the larger model’s held-out decisions. An exchange counts only if its weaker endpoint clears the cutoff. The registered comparison uses 0.008. <a href="reports/180.html">Dated analysis specification</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Required lead in total logits</th>
+<th style="text-align:right">0</th>
+<th style="text-align:right">0.004</th>
+<th style="text-align:right">0.008</th>
+<th style="text-align:right">0.016</th>
+<th style="text-align:right">0.032</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B exchanges out of 432</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>Qwen 1.5B exchanges out of 432</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>The direction of the checkpoint comparison stayed the same across all five thresholds. <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=365dc565dc0dc2afbd7714593971e1f78b2ac2bb">Counts for all five checkpoints</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f9c6bd46fda3ae87abd569d43b632dbf1566b6ff/scripts/language/assignment_margin_sensitivity.py">Margin calculation (private repository)</a></p>
+<p>The held-out run included 6,912 literal input sequences, all token-for-token identical to the 0.5B run. The larger model recovered <strong>72/864 whole assignments</strong> and <strong>6/432 paired exchanges</strong> by one-to-one decoding. Smaller Qwen recovered 34/432 exchanges, making the larger checkpoint’s rate 6.5 percentage points lower. The 1.5B checkpoint won in 0/6 groups and missed the registered ten-point size prediction. <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=8f2813b79b314f7d1f42195911b37d80131dda9a">Larger Qwen held-out results</a> · <a href="mean-field-results.html#study=180&amp;view=runs&amp;file=909cebee15b84a77d5ad0074cf0e5cac18176b99">Held-out capture and weight hashes</a></p>
+<p>On 1.5B, word centering changed the number of correct single-record answers by +1 across 3,456 targets, improving 3/6 groups. One-to-one decoding changed the number of complete assignments by +61 and paired exchanges by +6 over the better independent decoder for each outcome. Its exchange count improved in 3/6 groups. The larger model missed the registered individual-target criterion and missed the joint-decoding criterion. On 576 held-out prompts scored individually, the maximum logit difference from batched scoring was 0.000053.</p>
+<p><figure><img alt="Single-record and paired-exchange accuracy for all five checkpoints and three decoding methods." loading="lazy" src="figures/910e3f2ec5de3d6267fba6ba7df2fc111452ecfd.webp"/><figcaption><a href="mean-field-results.html#study=180&amp;view=figures&amp;figure=0">Single-record and paired-exchange accuracy for all five checkpoints and three decoding methods.</a></figcaption></figure></p>
+<p>Each orange number in the right panel counts exchanges for which all eight answers were correct. The size comparison covers these two checkpoint releases on a fixed four-record task. The follow-up holds the facts and questions fixed across four orders of the printed records and tests whether pooling their scores recovers more complete exchanges. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f9c6bd46fda3ae87abd569d43b632dbf1566b6ff/scripts/language/plot_four_record_assignment.py">Figure source (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>The four previously measured checkpoints reuse their published joint scores. Their single-answer behavior was known when the new decoding comparisons were registered. The prospective checkpoint re-encodes each question and checks every token and candidate word against the smaller Qwen archive. The runtime pins are in the preceding studies, including Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1, PyTorch 2.13.0, and Transformers 5.24.1. The capture writes resumable batches and individually replays 96 pilot and 576 held-out prompts. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f9c6bd46fda3ae87abd569d43b632dbf1566b6ff/scripts/language/four_record_assignment.py">Enumeration and synthetic checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f9c6bd46fda3ae87abd569d43b632dbf1566b6ff/scripts/language/capture_four_record_assignment.py">Larger Qwen capture (private repository)</a></p>
+<p>A second implementation reads the label exchanges from the literal fact lines. It computes the best score with each individual target-word choice required or forbidden using SciPy's linear assignment solver. It independently reconstructs the target, whole-table and paired-exchange counts for each group and polarity. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f9c6bd46fda3ae87abd569d43b632dbf1566b6ff/scripts/language/verify_four_record_assignment.py">Independent verification (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/four_record_assignment.py --model qwen2.5-0.5b-instruct --split "$split"
+  python scripts/language/capture_four_record_assignment.py --split "$split" --threads 3
+  python scripts/language/four_record_assignment.py --model qwen2.5-1.5b-instruct --split "$split"
+  python scripts/language/verify_four_record_assignment.py --model qwen2.5-1.5b-instruct --split "$split"
+done
+</code></pre>
+<p>Regenerate the margin counts and figure with NumPy 1.26.4 and Matplotlib 3.9.2.</p>
+<pre><code class="language-sh">python scripts/language/assignment_margin_sensitivity.py --output data/language/four-record-assignment/held-out-margin-counts.json
+python scripts/language/plot_four_record_assignment.py --output reports/four-record-assignment/held-out-recovery.png
+</code></pre>
+</article><footer><p>Archived at <code>f9c6bd46fda3ae87abd569d43b632dbf1566b6ff</code> · <code>reports/four-record-assignment/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

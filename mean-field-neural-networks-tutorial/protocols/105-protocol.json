@@ -1,0 +1,73 @@
+{
+  "study": 105,
+  "question": "At what depth does a supplied reply identity start to change the relative odds of Alibaba Cloud and Hugging Face in Qwen and SmolLM2?",
+  "prior": "Study 104 found on original lookup words that switching SmolLM to Qwen reduced Alibaba Cloud's lead over Hugging Face in Qwen. The median reduction was 3.74 doublings in the forward system and 2.65 in the reverse. The corresponding median effects in SmolLM2 were +0.61 and -0.11 doublings. Complete-name probabilities can rise together while the ratio falls. No intermediate-depth scores from these prompts have been inspected. The full-depth results are existing anchors.",
+  "parent": {
+    "study": 104,
+    "registration": "4aab29b3b6d6c54787d42e77105cfbb0233c295a54b87d5f02f2a12ff20ad97e",
+    "source_commit": "faa5c6b70ddc54cdae4610c887dc74b62068ded3"
+  },
+  "checkpoints": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "manifest": "qwen-depth-amplitude/checkpoints.json"
+    },
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "manifest": "smollm2-ending-transfer/state-audit.json"
+    }
+  },
+  "depths": {
+    "qwen2.5-0.5b-instruct": [
+      0,
+      6,
+      12,
+      18,
+      24
+    ],
+    "smollm2-135m-instruct": [
+      0,
+      8,
+      15,
+      22,
+      30
+    ]
+  },
+  "panels": {
+    "source": "All 64 original study 104 lookups. Descriptive.",
+    "fresh": "All 64 reserved study 104 lookups with the same layouts. Score the frozen criteria here."
+  },
+  "systems": [
+    "forward",
+    "reverse"
+  ],
+  "identities": [
+    "Qwen",
+    "SmolLM"
+  ],
+  "providers": [
+    "Alibaba Cloud",
+    "Hugging Face"
+  ],
+  "measurement": "Run each frozen model through the first d residual blocks. For each target token, apply the model's own final RMS norm and output head to the residual at that depth, at the preceding position in the teacher-forced history. Use the full-vocabulary softmax and sum token log probabilities for the complete leading-space string. This defines a shallower model with an unchanged readout. For each lookup and system compute m_d(p)=log P_d(Alibaba Cloud|p)-log P_d(Hugging Face|p), and A_d=m_d(Qwen)-m_d(SmolLM). Positive A_d is an increase in Alibaba Cloud's relative odds under the Qwen prefix. Use d in the specified arrays, and compare changes within a checkpoint.",
+  "control": "Prefixes have the same final word by. Before any contextual block both models use a token embedding at each position and rotary position encoding inside attention. At the first target the preceding token is the same under both identities. At later targets each candidate supplies its own identical preceding tokens under both identities. Consequently the full distribution for each candidate step at d=0 and A_0 must be identical across both reply identities and systems. Verify this analytically, using native norm and output weights and an independent calculation of the normalization and target scores. Anchor the untruncated endpoint to study 104 for every matched prompt, provider and identity.",
+  "predictions": {
+    "H1_Qwen_half": "At least 48/64 reserved Qwen lookups have A_full < -g and A_half < 0.5*A_full - g in both orientations. This tests whether at least half of the negative final effect is already readable at the halfway block.",
+    "H2_Qwen_last_quarter": "At least 48/64 reserved Qwen lookups have A_full - A_three_quarters < -ln(2) - g in both orientations. A reduction by one extra doubling would show a late change even if H1 also holds.",
+    "H3_SmolLM_transient": "On at least 32/64 reserved SmolLM2 lookups, one common interior sampled depth has A_d > ln(2) + g in both orientations and at least one of those orientations at full depth has A_full < ln(2) - g. A success distinguishes an earlier positive response that fades from one that never reaches this level on the sampled depths."
+  },
+  "threshold_counts": [
+    48,
+    48,
+    32
+  ],
+  "verification": "Preserve raw target logits, full-vocabulary log partitions, token IDs, prompt keys, revisions and hashes. Verify complete-name log probabilities at full depth against study 104 and the depth-zero control at d=0. Independently run a truncated decoder or cached token replay on the first archived prompt of each wording and orientation for both models, all prefixes, candidates and sampled depths. Use g=max(0.005,8 times the largest discrepancy in any replayed A or parent full-depth A). Count only lookups clearing every required inequality and retain near-boundary or negative results. Sample enumeration is deterministic and has no sampling seed.",
+  "scope": "Intermediate readouts use final-layer normalization and projection that were trained for the full network. A depth difference measures the effect of stopping this stack early with that readout. The five depths do not establish a universal exponent, physical critical point, or semantic self-knowledge.",
+  "sources": [
+    "https://arxiv.org/abs/2303.08112",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ]
+}

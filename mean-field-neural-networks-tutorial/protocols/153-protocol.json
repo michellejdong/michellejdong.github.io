@@ -1,0 +1,33 @@
+{
+  "study": 153,
+  "question": "When each label appears on exactly two of four facts, can the ordering of a model’s four candidate margins recover the assigned labels both before and after a swap?",
+  "parent": {
+    "study": 152,
+    "pilot_commit": "c38d4c253160416e21a7e5f258a61c454b0e07af",
+    "protocol_sha256": "4669f594e8e0b3b263349c7d32f7c9b115b7eed72305378b0478874e523ec1b5",
+    "source_directory": "data/language/two-cue-binding"
+  },
+  "design": "Secondary analysis of the five frozen parent checkpoints on every color-only, container-only and joint map, both polarities and all 24 orders. Use the four pilot pairs in one context, then the twelve reserved pairs in each of four other contexts. No fitting, sampling or new model calls. The known two-of-four label count comes from the printed facts. Each list is decoded from its own four candidate margins without the answer key, mapping type, relative word positions or the other polarity. Compare on identical logits with the original independent choices. The primary endpoint is exact on all eight choices of a matched pair of label assignments.",
+  "competing_explanations": "A preference that shifts all four margins toward one label can spoil independent decisions while leaving the correct cross-query rankings intact. If ranks also fail, a common offset within each list cannot repair retrieval. Even if the selected cells reverse, they may track a color, container or query-position pattern unrelated to the actual joint labels.",
+  "tie": 0.001,
+  "decoder": "Write m_i for logit(first label) minus logit(second label). Give the first label to the two queries with largest m_i and the second label to the others. Require the gap between the second and third largest margins to exceed 0.002 logits. Otherwise count the whole list as undecided and unsuccessful. This is equivalent to centering at the midpoint of the two middle margins and demanding a strict 0.001 margin. The independent control uses threshold zero and the same 0.001 tolerance. For all scoring, undecided lists remain in the full denominator.",
+  "permutation_control": "Apply each of the 24 permutations of the four query identities identically to the predictions in both polarities, preserving ranks, ties, reversal consistency and the matched scores. If both lists are decisive and select complementary two-cell subsets, exactly four permutations give two correct assignments. In every other case none does. The null paired count is therefore C/6, where C counts decisive complementary pairs. Enumerate all permutations to check it. This is a descriptive null for query correspondence, not a sampling model or an inference over checkpoints.",
+  "common_offset": "For sorted margins m1<=m2<=m3<=m4, the open interval (m2+0.001,m3-0.001) contains every common threshold giving that list’s balanced ranking at the registered tolerance. For two correct ranked lists test whether their two intervals intersect. Report how often a single threshold explains a rescue of a pair that independent decoding missed. This uses both assignments and diagnoses feasibility; it is separate from the single-list decoder.",
+  "predictions": {
+    "H1": "In each checkpoint, ranking will add at least five percentage points of exact paired joint lists relative to independent decoding, using all group/order pairs as denominator.",
+    "H2": "Among decisive joint pairs with complementary ranked assignments, the fraction that match both answer keys will exceed the permutation baseline of 1/6 by at least ten percentage points in each checkpoint (at least 4/15 correct). An empty complementary set leaves this unresolved.",
+    "H3": "In each checkpoint, at least two-thirds of the joint pairs rescued by ranking will admit one shared threshold for both assignments. An empty rescue set leaves this unresolved."
+  },
+  "reporting": "Keep counts of all paired lists, undecided lists, single-list exact, independently exact pairs, decisive complementary pairs, complementary pairs aligned to the key, rescues and shared-threshold rescues. Report all three rules separately. The unit for the full panel is one word-pair/context/order, with dependent permutations. Give per-context and per-word-pair counts for the reserved split. Compare the replay and native-readout decisions with the float64 batched measurements.",
+  "checks": [
+    "Independently parse the printed facts and questions, rebuild raw margins, enumerate all six balanced assignments by their summed evidence, and compare the best-vs-runner-up gap and decisions with the sorted-margin method.",
+    "Enumerate all 24 common query permutations for both assignments and verify the exact null count. Independently derive and test the interval using the eight labeled inequalities. Check independent exact implies ranked exact.",
+    "Validate against constructed logits representing an exactly solvable common shift, disjoint thresholds, incorrect complementary ranks and a boundary tie. Repeat calculations on the native float32 logits and the unbatched model replays supplied by the parent."
+  ],
+  "scope": "The endpoint is exact two-candidate decoding given the correct count and the four queries together. A positive result demonstrates accessible cross-query ordering under this information. It does not identify the source of a common shift or imply that the model generates the labels unaided. Parent pilot outcomes were public on its review branch before this registration. The ranking endpoints have not been measured at registration.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/c38d4c253160416e21a7e5f258a61c454b0e07af/reports/two-cue-binding/README.md",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "study": 243,
+  "question": "After moving every listed word to a new starting slot, do accurate single-word forecasts follow the word identities or the header positions learned in study 242?",
+  "base_revision": "8c304ec6f80ff4ef903fd58636c78727ed74deeb",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "study_242": {
+    "protocol.json": "9708e7922e8f5d6b0a86fa38cdab9556e4d47c8806da8b22dba7cc51c3bca68e",
+    "policy.npz": "caf9684f86541219c13b6354c44344b3f4e9d7d05da4562700ced6b14cd4ac99",
+    "calibration.json": "5ad13d2dbd75f1f861b3c02aa5b5ad2685e18bd268ac8dde78f4ac6a911d2c33",
+    "inputs.json": "835169d5259544c2bc845227533b969a846477aab3c5fa3f6baf75bbd2dcad5f",
+    "results.json": "d911cb99ec0121f9b244b6cd14c8b313a22e05d7c6f72edf96e5885294e6b7c2",
+    "target-errors.npz": "f018077bd3673d8fd1754910224d2ab3d47a6f2e954b05131f4140531a6dde19"
+  },
+  "design": "Reuse the 32 held-out physical tables and 128 queries from study 242. Only reorder the four words on the first line. Use all three permutations that exchange two disjoint pairs of slots, so every word changes slot and visits each other slot once. For each new reference, perform each of the six single swaps on top of it and score the two candidates left fixed. These changed orders are odd and already measured. Read the seven forecast inputs for each anchor and the full targets from their pinned score archives. Measure the fourteen partial restoration masks for each of the three new reference headers. Reuse the full-word reference logits in study 235. No empty pattern enters any forecast.",
+  "references": [
+    7,
+    16,
+    23
+  ],
+  "masks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "selection": "Let r[i] be the canonical word now in reference slot i. For a swap of slots i and j and fixed candidate in slot c, the position rule reads the frozen study-242 choice for swapped slots i,j and candidate c, then uses the actual word now occupying the predicted slot. The word rule reads the same frozen policy for the swap of word identities r[i],r[j] and the actual candidate r[c], then uses that policy's predicted word identity. Neither rule fits parameters. Every selected forecast uses the same seven mask observations as study 242. Form the candidate logit margin against the other three words, and subtract its value on the new reference header from its value on the swapped header at each mask.",
+  "predictions": "Predict at least a 10% reduction in pooled squared error for the word rule against the expected squared error of a uniformly selected word, with positive gains on both lists. Predict the word rule beats the position rule by at least five percentage points of that uniform loss pooled and has a positive advantage on each list. A reversal reaching five points in the other direction with the same sign on each list supports position transfer. A smaller or mixed difference leaves that comparison unresolved. The controls use the identical restoration masks and focal margin. Report pooled, by vocabulary, by reference, and on disagreements, with counts and absolute squared-error sums. Check that the two predictions coincide at the original reference and reproduce study 242.",
+  "checks": "Freeze every word and position choice and all input token sequences before running inference. Independently recompute the mappings using the actual word strings, check every intervened prompt's body, candidate token identities and lengths, and verify single-prompt against batched logits. For the final scoring, validate all four individual forecasts from the raw candidate margins by a separate calculation. Preserve shared-table dependence across references, queries and swaps.",
+  "row_seed": 243021,
+  "denominators": {
+    "tables": 32,
+    "questions": 128,
+    "reference_orders": 3,
+    "partial_masks": 14,
+    "new_prompts": 5376,
+    "new_candidate_logits": 21504,
+    "reused_full_reference_prompts": 384,
+    "single_replays": 168,
+    "single_candidate_logits": 672,
+    "held_margins": 4608,
+    "uniform_anchor_comparisons": 18432,
+    "unique_policy_pairs": 72
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8c304ec6f80ff4ef903fd58636c78727ed74deeb/reports/which-word-to-restore-first/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://aclanthology.org/2024.findings-naacl.130/"
+  ]
+}

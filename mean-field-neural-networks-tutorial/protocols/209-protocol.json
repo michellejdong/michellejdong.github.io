@@ -1,0 +1,104 @@
+{
+  "study": 209,
+  "model": "lfm2-350m",
+  "question": "When only the neutral note moves, does the record immediately before it gain relative word probability and regain the winning answer after its label is swapped? Is the gain larger when the question prints that record’s address?",
+  "competition": "The fixed middle-note layout of study 208 confounds physical fact line with adjacency to the note. A fixed preference for a fact position, a particularly strong word, recency, or an advantage specific to the printed or logically requested address can contribute to position-specific winners. Keep two measured record words at the same absolute token positions and distances from the identical query, then place the note immediately after one of them. A change in their log odds excludes a score rule based solely on each word’s fixed position and identity. A third record can change the winning word even if those odds stay fixed. Generic emphasis and address-selective retrieval have different predictions across the four matched queries.",
+  "design": "On each affirmative and doubly negated literal question from study 208, move the intact five-token neutral note from after the second of four facts to after fact one or three. Preserve the fact lines in order, header, all 24 assignments of four labels, four cyclic rotations, four printed addresses, two query orders, fifth note word, token multiset, total length, query token positions and single-replay indices. Use all four archived middle-note arms on each split. Measure eight new arms. The pilot uses one roster and one factual field order. The held panel uses three disjoint four-word rosters in both factual field orders. These are exhaustively enumerated finite contrasts. There is no random assignment, learned readout, sampling or tuning.",
+  "comparisons": {
+    "fields": [
+      "note cut immediately after target",
+      "comparison note cut",
+      "target fact line",
+      "distant control fact line"
+    ],
+    "indexing": "one-based fact ordinals; cut k means after the kth factual sentence",
+    "fixed_line_1": [
+      1,
+      2,
+      1,
+      4
+    ],
+    "fixed_line_2": [
+      2,
+      3,
+      2,
+      1
+    ],
+    "crossed_line_2": [
+      2,
+      1,
+      2,
+      4
+    ],
+    "crossed_line_3": [
+      3,
+      2,
+      3,
+      1
+    ]
+  },
+  "controls": "For each of the two note moves the target nearest the boundary on one side is stationary and the crossed fact on the other side moves. The target and distant control keep the same tokens and absolute indices in both fixed contrasts. The crossed target lies five tokens farther from the query in the condition with the note immediately after it. Each distant control keeps its token index and its adjacent text. Holding a query and assignment fixed pairs the same words in each comparison. All four printed addresses occur for each unchanged text prefix in each clause order, including when the printed address equals the target or its diagonal opposite. Several contrasts share the same questions and label swaps. The counts describe dependent comparisons.",
+  "scores": "Let L(q) be log P(word at target fact) minus log P(word at the distant control fact), and let D(q) be L with the note immediately after the target minus L with the other note placement. G is the equally weighted average of D over all four addresses and the assignment, rotation, wording and group factors. J averages D(q printing the target) minus D(q printing its diagonally opposite address) in identical prefixes. Under double negation the second query logically requests the target. Report the two individual normalized log probability changes beside G, plus D and both sets of swap counts for each relative query. A query-independent additive bonus to the target score raises G and cancels exactly from J. Input probabilities and ranks for all four factual labels, the neutral-note log probability, and unrestricted top tokens are archived or inherited from the verified source.",
+  "swaps": "For each of the 12 even label assignments and each query, exchange the physical target’s word with the word at its diagonally opposite address. A tracking hit requires the winning answer at both endpoints to name that same physical target, so the winning word must switch. Measure the matched intervention in the distant control’s own word and diagonal partner. Denominators are identical. Compute target tracking rate with note after target minus target rate in other placement, less the same difference for the control. Repeat with the four actual record labels and the unrestricted vocabulary. A tie within 1e−7 between the two leading logits is scored as a miss. An unrestricted winner outside the four labels is also a miss. Keep all pairs in denominators.",
+  "predictions": {
+    "word_salience": "The mean of the two stationary comparisons has G ≥ +0.25 natural log units for both affirmation and double negation. Also require both crossed comparisons positive on both polarities, where simple recency predicts the reverse for a more distant target.",
+    "winner_tracking": "The stationary mean of the difference of tracking changes reaches +0.05 for four-label winners and +0.025 for unrestricted winners under each polarity. Require positive values in each of the two crossed comparisons for both winner sets and both polarities. Odds can respond without changing enough actual answers to qualify.",
+    "printed_selectivity": "If the boundary helps recover the printed record beyond generic salience, the stationary mean J reaches +0.20 natural log units for each polarity.",
+    "semantic_selectivity": "If the boundary favors logical retrieval, the stationary mean J reaches +0.20 under affirmation and −J reaches +0.20 under double negation. A generic-only effect has J=0. Report the crossed selectivities descriptively.",
+    "stability": "Apply each test separately. Every oriented component must be >1e−7 on each of the two individual stationary comparisons in the pooled panel and on the mean of the two stationary comparisons in each query wording and at least five of six held roster-by-factual-order groups, jointly for both polarities. Magnitude thresholds apply only to the pooled stationary means. Pilot estimates are descriptive. Preserve zero, opposite and heterogeneous effects. All conclusions apply to this note, intervention and checkpoint."
+  },
+  "verification": "Independently reconstruct the note cut and restore the literal middle-note text in every question. Excise the five note tokens from each placement and check that the removed spans and the full remaining token sequences are identical. Recover physical labels from the text, locate their factual token indices, compare all query tokens, verify the corpus hashes, disjointness and the fixed replay rows. Open raw middle and relocated captures, map literal labels to vocabulary token IDs, recalculate normalized probabilities, ranks and winners, construct partner assignments by literal exchange and rederive every tracking indicator, stratum, threshold and replay difference. Independently compute all six record-word log-odds errors on separate single-question replays. Test planted fixed-position, generic boundary, generic-plus-fixed-word, printed-selective and semantic-selective rules. No criticality or scaling interpretation follows from a single checkpoint.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "record_rosters": 1,
+      "new_questions": 3072,
+      "reused_questions": 1536,
+      "total_questions": 4608,
+      "matched_questions_per_comparison_and_polarity": 768,
+      "swap_pairs_per_comparison_and_polarity": 384,
+      "matched_target_vs_opposite_queries_per_comparison_and_polarity": 192,
+      "new_single_replays": 256,
+      "historical_questions": 15840
+    },
+    "reserved": {
+      "groups": 6,
+      "record_rosters": 3,
+      "new_questions": 18432,
+      "reused_questions": 9216,
+      "total_questions": 27648,
+      "matched_questions_per_comparison_and_polarity": 4608,
+      "swap_pairs_per_comparison_and_polarity": 2304,
+      "matched_target_vs_opposite_queries_per_comparison_and_polarity": 1152,
+      "new_single_replays": 1536,
+      "historical_questions": 95040
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/49d21b4c2a9d9ac2d1b70a45f816711f978338b6/reports/balanced-record-retrieval/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/84a6d3835a11a3c1180b237e22036b2919064eb4/reports/middle-note-record-order/README.md",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "49d21b4c2a9d9ac2d1b70a45f816711f978338b6",
+  "source_results_sha256": {
+    "pilot": "4cbf652c282abc9372fc8b5ccffe2110627dfe765b901814f47c58695bef2a3a",
+    "reserved": "ec01075e4e7701c5366e6f1d5265d1f64d1dd9a992b4716e410452ee564e3f65"
+  },
+  "motivation": "In study 208, the doubly negated query gave the printed record nearly the same mean log-odds advantage on fact lines two and three (+3.746 and +3.690). After a label swap, the winner among the four record words followed the printed record on 230 of 576 pairs on line two and 57 of 576 on line three. On lines one and four it did so on 0 and 73 pairs, respectively."
+}

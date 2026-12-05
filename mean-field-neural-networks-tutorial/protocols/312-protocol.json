@@ -1,0 +1,41 @@
+{
+  "study": 312,
+  "question": "At fixed list-first causal order, do the rotary phase changes on question-to-list attention edges account for the change in the edited word’s list contrast?",
+  "motivation": "Study 311’s tuned pilot found a rotary share of 0.847 for the list at 16 targets. A whole-section coordinate change also alters the phases of record keys seen by the question and of list keys seen by records. The list’s position in the prompt alone cannot identify which of these pathways carries its response.",
+  "prediction": "I predict the direct question-to-list rotary change accounts for at least 0.75 of the signed full rotary change on the edited word for an edit outside the question in the tuned checkpoint, and that the two new responses match the direct-edge template within a normalized error of 0.35. Direction and predictive accuracy are separate outcomes.",
+  "control": "Keep the printed sequence and native list-first causal mask fixed. On the 192 allowed edges from the 12 question queries to the 16 list keys use either the early or late relative phases. On the remaining edges use either the early or late phases as one factor. This complementary change affects 1,152 record-query/list-key pairs and 864 question-query/record-key pairs. Each within-section phase, all other attention terms at a fixed hidden state, the tokens and the recipient intervention remain matched. Cross the factors. The ordinary early and all-late-coordinate circuits reuse Study 311’s actual causal-list-first endpoints. The two mixed circuits are new.",
+  "measure": "For the two edit arms, both readouts, and the list, facts and facts-minus-list contrasts, let Y_bq be the companion-retained minus scored-retained response. The first index b selects the complementary phases, and the second index q selects the direct question-to-list phases (0 early, 1 late). T=Y11-Y00, Q=((Y01-Y00)+(Y11-Y10))/2, B=((Y10-Y00)+(Y11-Y01))/2 and J=Y11-Y10-Y01+Y00. Report dot(Q,T)/SS(T) and dot(B,T)/SS(T), the two conditional effects, normalized interaction and template errors. The direct template predicts Y01=Y11 and Y10=Y00. The complementary template predicts Y01=Y00 and Y10=Y11. Normalize the sum of the two squared residuals by 2 SS(T) and take its square root. Verify Q+B=T and the corresponding quadratic identities. Report pooled and individual-donor estimates.",
+  "decision": "Use the 311 reference bounds, with natural change replaced by T. Require positive norms, target RMS at least 0.25 of direct RMS, original donor error at most 0.25 target RMS, and full rotary change RMS at least 0.10 of target RMS. A majority needs signed share at least 0.75 pooled, above 0.50 on eight prespecified halves and at least 12 of 16 paired omissions. Accurate transfer additionally requires matching template error at most 0.35 pooled and at most 0.50 on the qualifying splits. The complementary hypothesis uses the symmetric rule. Weak or undefined references, partial transfer, numerical failure, and interactions remain reportable.",
+  "sample": "256 targets per edit arm per checkpoint on the original cohort, 4 donors per target. A tuned group-zero pilot has 16 targets per arm and is part of the 256. The pilot’s numerical verification tuple is separate from the eight held-out ones. Two new mixed phase assignments on each of 28,672 donor inputs give 57,344 new forwards and 114,688 word derivatives per checkpoint.",
+  "independent": "Recombine two native attention outputs within each layer, keeping prefix rows from the complementary schedule and question rows from the same schedule with list-key coordinates reassigned to the direct schedule. Independently reconstruct the circuit by adding the exact pre-softmax query-key logit correction on the 192 edges only. Use the two implementations to compare analytic derivatives with centered word-score interventions at steps 1/8 and 1/16. Reconstruct both previous endpoints from their archived raw logits and replay selected controls with uniform schedules and the alternate serialization. Require maximum donor difference 0.002 raw logits per unit dose, aggregate RMS at most 0.02 of direct RMS and restored endpoint word-logit error at most 0.0008. Validate both implementations on all token positions, nonlinear output gradients and a common-origin rotary shift in a separately initialized model with seed 312. Each of the eight full-panel verification tuples adds 4,096 two-sided mixed-circuit evaluations and 64 uniform control evaluations, with 4,124 previous evaluations contributing to the endpoint archives. This gives 33,280 new and 32,992 reused evaluations per full checkpoint. The pilot uses one separate tuple.",
+  "scope": "The 192 edges operate in every layer and include all question queries and all list keys. The contrast tests sufficiency of their phase change at list-first causal order. It does not assign responsibility to one token, attention head, layer, or a retrieval algorithm.",
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "validation_seed": 307,
+  "synthetic_seed": 312,
+  "derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "control_logit_tolerance": 0.0008,
+  "primary_sources": [
+    "https://arxiv.org/abs/2104.09864",
+    "https://arxiv.org/abs/1706.03762",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "checkpoint_sources": [
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ],
+  "source_timing": "The primary instruction-tuned uniform endpoints, including their full numerical checks, are available at registration. The secondary base comparison will bind the completed uniform base endpoints to a descendant revision with the identical Study 311 design and registration. Its separate data manifest preserves the input geometry and all primary-study hashes. The same predictions, recipients and tolerances apply to both checkpoints.",
+  "parent": "e832485fea6149302884754fc3c408f673611ecc",
+  "source_panel": "data/language/separating-rotary-positions-from-section-order",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

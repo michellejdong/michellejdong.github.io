@@ -1,0 +1,209 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the layer where an interaction starts also supply most of it?">
+<title>Study 135 · Does attention itself supply most of the first two-word interaction, or does the subsequent feed-forward step contribute the larger share? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 135 · Tracing word interactions · Completed</p><h1>Does attention itself supply most of the first two-word interaction, or does the subsequent feed-forward step contribute the larger share?</h1>
+<p class="lede">On five held-out word combinations, attention produced a detectable interaction immediately in 160/160 opening-quote cases per model. It supplied at least half of the outgoing change in 0/160 for either model. Median feed-forward shares along that change were 98.83% in Qwen2.5 Instruct and 71.39% in LFM2. The 160 independent held-out replay sequences reproduced every tested majority decision. The native and clamped measurements are archived for every combination.</p><p><a href="mean-field-results.html#study=135&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word combinations, attention produced a detectable joint change at the answer marker in <strong>160/160 opening-quote cases per checkpoint</strong>. The feed-forward step then supplied the larger share along the block’s outgoing change in every case. Its median share was <strong>98.8% in Qwen Instruct</strong> and <strong>71.4% in LFM2</strong>. <a href="protocols/135-protocol.json">Registered prediction and matched control</a></p>
+<p><figure><img alt="Held-out opening-quote medians and interquartile ranges. The feed-forward contribution exceeds half in both models." loading="lazy" src="figures/695106334f81bccab55d7afd344cd5b03684b1cb.webp"/><figcaption><a href="mean-field-results.html#study=135&amp;view=figures&amp;figure=1">Held-out opening-quote medians and interquartile ranges. The feed-forward contribution exceeds half in both models.</a></figcaption></figure></p>
+<h2>What a share measures</h2>
+<p>In the previous experiment, the same two printed words first affected the answer marker together in Qwen’s first block and LFM2’s third block. We now look inside those blocks. <strong>Attention</strong> combines information across positions. The <strong>feed-forward network</strong> transforms the resulting vector at the marker itself. A <strong>residual connection</strong> adds each step’s update to the incoming vector. <a href="reports/134.html">Layer-by-layer study</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen technical report</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a></p>
+<p>We run four real prompts that change neither printed word, only the first word, only the second word, or both. For any intermediate vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>, subtracting the two single-word changes from the joint change gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>h</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>h</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. If the words affect the vector independently, this difference is zero. We measure it at three positions inside the block.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Position in the block</th>
+<th>Symbol</th>
+<th>Contribution to the two-word effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On entry</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span></td>
+<td>Incoming effect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math></span></td>
+</tr>
+<tr>
+<td>Just after adding the attention update</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi></mrow></math></span></td>
+<td>Attention adds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mi>V</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math></span></td>
+</tr>
+<tr>
+<td>Just after adding the feed-forward update</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span></td>
+<td>Feed-forward adds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>=</mo><mi>V</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>−</mo><mi>V</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The final effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mi>V</mi><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>=</mo><mi>V</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mi>A</mi><mo>+</mo><mi>F</mi></mrow></math></span>. Its <strong>signed attention share</strong> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><mi>A</mi><mo>,</mo><mi>Y</mi><mi>⟩</mi><mo>/</mo><mo>‖</mo><mi>Y</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span>. This is the attention update’s contribution along the direction of the final change. A value of 0.5 supplies half of that change. A negative value points against it. Compute the feed-forward and incoming shares the same way and all three add to one. The shares describe the hidden state at this one position and depth. Attention brings information from the distant words to the marker before the feed-forward calculation. Predicting the answer also involves later blocks and the final output layer. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fde48c2d0aca63b00d955c6ee4a59db070828cc2/scripts/language/first_block_interaction_components.py">Raw measurements and calculation (private repository)</a></p>
+<h2>Five held-out word combinations</h2>
+<p>In each checkpoint there were 80 physical templates, two neutral questions per template and two opening punctuation marks. That gives 160 correlated template-question records per marker. Every record qualified. The four native prompts kept all positions fixed except the two printed words. We fixed the quote as the primary marker before measuring.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and answer marker</th>
+<th style="text-align:right">Detectable immediately after attention</th>
+<th style="text-align:right">Attention supplied at least half</th>
+<th style="text-align:right">Median attention share</th>
+<th style="text-align:right">Median feed-forward share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct, quote</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0 / 160</td>
+<td style="text-align:right">1.17%</td>
+<td style="text-align:right"><strong>98.83%</strong></td>
+</tr>
+<tr>
+<td>LFM2-350M, quote</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0 / 160</td>
+<td style="text-align:right">28.61%</td>
+<td style="text-align:right"><strong>71.39%</strong></td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct, parenthesis</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0 / 160</td>
+<td style="text-align:right">1.01%</td>
+<td style="text-align:right">98.99%</td>
+</tr>
+<tr>
+<td>LFM2-350M, parenthesis</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0 / 160</td>
+<td style="text-align:right">17.02%</td>
+<td style="text-align:right">82.98%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The prediction of an attention majority in at least 75% of quote cases failed in both models. The prediction of a detectable signal immediately after attention in at least 75% passed in both. The feed-forward share at the quote ranged from <strong>98.32% to 99.83%</strong> in Qwen and <strong>59.03% to 82.00%</strong> in LFM2. The same account holds across all five replacements, with a larger attention contribution in LFM2. <a href="mean-field-results.html#study=135&amp;view=runs&amp;file=ecff4cf2477e239c2ef604a72d333b9c262ec557">Qwen held-out measurements</a> · <a href="mean-field-results.html#study=135&amp;view=runs&amp;file=91260d334175066bb853d4272c127c026800b1bf">LFM2 held-out measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed labels before → after</th>
+<th style="text-align:right">Qualified quote cases per checkpoint</th>
+<th style="text-align:right">Median attention share in Qwen</th>
+<th style="text-align:right">Median attention share in LFM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur, loop → shore, clip</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">1.07%</td>
+<td style="text-align:right">28.04%</td>
+</tr>
+<tr>
+<td>van, wash → fur, loop</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">1.44%</td>
+<td style="text-align:right">25.29%</td>
+</tr>
+<tr>
+<td>yard, rust → van, wash</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0.29%</td>
+<td style="text-align:right">23.41%</td>
+</tr>
+<tr>
+<td>fur, loop → yard, rust</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">1.50%</td>
+<td style="text-align:right">30.38%</td>
+</tr>
+<tr>
+<td>van, wash → shore, clip</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">1.08%</td>
+<td style="text-align:right">37.19%</td>
+</tr>
+</tbody>
+</table></div>
+<p>A large feed-forward contribution has two possible explanations. The step could amplify a joint signal delivered by attention, or its nonlinear response could make two otherwise additive word shifts interact. Removing the joint component from the input to that step distinguishes the two mechanisms.</p>
+<h2>Pilot measurements</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and answer marker</th>
+<th style="text-align:right">Detectable before feed-forward</th>
+<th style="text-align:right">Attention supplied at least half</th>
+<th style="text-align:right">Median attention share</th>
+<th style="text-align:right">Median feed-forward share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen Instruct, quote</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">2.14%</td>
+<td style="text-align:right">97.86%</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">39.20%</td>
+<td style="text-align:right">60.80%</td>
+</tr>
+<tr>
+<td>Qwen Instruct, parenthesis</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">1.66%</td>
+<td style="text-align:right">98.34%</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">34.55%</td>
+<td style="text-align:right">65.45%</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>case</strong> here is one of 16 templates with one of two neutral color questions at a specified marker. The study used the same 16 templates and four native word substitutions in both models. Every case qualified under the original signal and duplicate thresholds. The incoming joint signal was exactly zero throughout this pilot. The pilot used a separate word combination. <a href="mean-field-results.html#study=135&amp;view=figures&amp;figure=0">Pilot figure</a> <a href="mean-field-results.html#study=135&amp;view=runs&amp;file=3d88da6be5022a8161192d5a45378efa7bc64eea">Qwen pilot results</a> · <a href="mean-field-results.html#study=135&amp;view=runs&amp;file=bf8534f99b74ff8b83e547d4021301591d5a8627">LFM2 pilot results</a></p>
+<h2>What the control changed</h2>
+<p>We reran each prompt and fixed only the feed-forward output at the marker to the vector it had produced for the unedited prompt. Attention and the rest of the sequence ran normally. Because the same feed-forward vector is then added at all four corners, it cancels in the signed difference. The measured clamped signal agreed with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math></span> within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.3</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></math></span> of the unedited outgoing vector length. The control changed the unedited outgoing marker vector by exactly zero in both models. This shows that a transformation acting on a single position can contribute most of an interaction once attention has delivered information about both words to it.</p>
+<p>The five held-out combinations added <strong>6,400 native and clamped batch sequences</strong> and <strong>160 independent single-sequence replays</strong>. Including the pilot gives 7,680 batch sequences and 192 independent replay sequences across both models. We checked the signed shares independently from vector lengths using <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>⟨</mi><mi>A</mi><mo>,</mo><mi>Y</mi><mi>⟩</mi><mo>=</mo><mo>‖</mo><mi>A</mi><mo>+</mo><mi>Y</mi><msup><mo>‖</mo><mn>2</mn></msup><mo>−</mo><mo>‖</mo><mi>A</mi><mo>−</mo><mi>Y</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span>. The maximum discrepancy in the calculated shares was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>, and single-sequence replay changed zero majority decisions. <a href="mean-field-results.html#study=135&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-block-interaction-components%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Qwen raw arrays and replay vectors</a> · <a href="mean-field-results.html#study=135&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-block-interaction-components%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw arrays and replay vectors</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=135&amp;view=runs&amp;file=533d560adc9003da6a77036d95ebedbdac0a2fc2">Protocol</a></td>
+<td>Primary and secondary predictions, exact checkpoint revisions and split</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=135&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2F">Parent case records</a></td>
+<td>Input order, marker IDs and the independently measured outgoing effect</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=135&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-block-interaction-components%2Fpilot%2F">Pilot summaries</a> and <a href="mean-field-results.html#study=135&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-block-interaction-components%2Freserved%2F">held-out summaries</a></td>
+<td>Per-marker denominators, distributions and verification errors</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fde48c2d0aca63b00d955c6ee4a59db070828cc2/scripts/language/first_block_interaction_components.py">Capture and check (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fde48c2d0aca63b00d955c6ee4a59db070828cc2/scripts/language/plot_first_block_interaction_components.py">figure script (private repository)</a></td>
+<td>Deterministic commands for both splits</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, with the pinned model folders under <code>WEIGHTS_DIR</code>, run either split as shown. The check and plot also work directly on archived data.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/first_block_interaction_components.py capture --split "$split" --weights-dir "$WEIGHTS_DIR"
+  python scripts/language/first_block_interaction_components.py check --split "$split"
+  python scripts/language/plot_first_block_interaction_components.py --split "$split"
+done
+</code></pre>
+</article><footer><p>Archived at <code>fde48c2d0aca63b00d955c6ee4a59db070828cc2</code> · <code>reports/first-block-interaction-components/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

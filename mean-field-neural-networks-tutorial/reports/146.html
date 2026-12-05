@@ -1,0 +1,477 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can rotating between readouts hide a temporary reversal?">
+<title>Study 146 · Can a word-edit winner disappear partway between checkpoint readouts, and are learned rotations more disruptive than random rotations of the same angle and length? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 146 · Tracing word interactions · Completed</p><h1>Can a word-edit winner disappear partway between checkpoint readouts, and are learned rotations more disruptive than random rotations of the same angle and length?</h1>
+<p class="lede">Across five held-out substitutions, 591/592 Qwen and 385/386 SmolLM2 measurements with the same decisive word-edit winner at both endpoint readouts kept that winner throughout the rotation. Both temporary ties recurred in individual full-vocabulary replays. Learned rotations exceeded at least 24/32 controls in one of eight groups. The local slope detected at least 80% of losses in seven groups. All 1,920 prespecified replay classifications matched.</p><p><a href="mean-field-results.html#study=146&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word substitutions, 976 of 978 measurements with the same decisive word-edit winner at both endpoint readouts kept that winner throughout the rotation. The two exceptions temporarily entered the tie region. Individual full-vocabulary forward passes reproduced both dips. These are mathematical rotations of a fixed transformer readout. The experiment measures how reliably endpoints summarize the intervening arc. <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=56fdc5bcf25d4a1944b5a8fa264af029a8deb33e">Held-out results</a></p>
+<p><figure><img alt="Held-out losses under learned and matched readouts, and the least stable endpoint survivor" loading="lazy" src="figures/5692612825921fa0f25c7f4a670f5e8af01e9ffa.webp"/><figcaption><a href="mean-field-results.html#study=146&amp;view=figures&amp;figure=1">Held-out losses under learned and matched readouts, and the least stable endpoint survivor</a></figcaption></figure></p>
+<h2>What happens between two trained readouts?</h2>
+<p>The earlier study crossed base and instruction-tuned readouts on exactly the same saved transformer states. Many decisive winners survived the endpoint swap, even when a bound based on the size of the rotation could not certify them. An endpoint comparison leaves two possibilities. The advantage can stay above the decision threshold throughout the rotation, or it can dip below the threshold and recover by the end. We can distinguish the two without running the transformer again. <a href="reports/145.html">Terminal-state study</a></p>
+<p>Each body keeps its own input embeddings, all transformer blocks and the same first-block edit. A positive advantage <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> favors the edit derived from the prompt's own label words. A negative advantage favors the disjoint-word edit. We use the same decisive threshold of 0.001 in either direction. We rotate only the effective difference between two candidate output rows after including the final RMSNorm gain. The intermediate directions are mathematical interventions. Only the native and unscaled donor directions come from actual checkpoints. <a href="https://arxiv.org/abs/1910.07467">RMS normalization</a></p>
+<h3>Calculating the worst point on the arc</h3>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> for the native output-margin vector and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> for the other checkpoint's vector rescaled to the same length. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> be their cosine and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>c</mi></mrow></math></span>. The following curve traverses the shorter great-circle arc and keeps the output-vector length fixed.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><mi>u</mi><mo>+</mo><mi>t</mi><mi>v</mi></mrow><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>D</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msqrt><mrow><mn>1</mn><mo>−</mo><mn>2</mn><mi>k</mi><mi>t</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msqrt><mo>,</mo><mspace width="2em"></mspace><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>1</mn><mo>.</mo></mrow></math>
+</div>
+<p>For each edit source we have eight saved terminal displacements <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span>, covering the original and changed punctuation, two word-edit vectors, and two sites. Their projections on the unnormalized chord are affine functions <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mi>t</mi></mrow></math></span>. Within each context we subtract the absolute margin change at the word from the absolute change at its following punctuation. We compare these differences across contexts, then subtract the absolute disjoint-word response from the absolute own-word response. These nested absolute values can introduce bends even when the underlying projections vary linearly.</p>
+<p>We split the chord at every interior root of the eight projections. Within each resulting interval we also split at roots of the own-word and disjoint-word punctuation responses. The signed advantage favoring the original winner is then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mi>t</mi><mo stretchy="false">)</mo><mo>/</mo><mi>D</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> on each piece. We evaluate its endpoints and any interior stationary point satisfying</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>+</mo><mi>k</mi><mi>A</mi><mo>−</mo><mi>k</mi><mo stretchy="false">(</mo><mi>B</mi><mo>+</mo><mn>2</mn><mi>A</mi><mo stretchy="false">)</mo><mi>t</mi><mo>=</mo><mn>0</mn><mo>.</mo></mrow></math>
+</div>
+<p>A minimum above 0.001 means the native winner survives the whole arc. A minimum in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>0.001</mn><mo>,</mo><mn>0.001</mn><mo stretchy="false">]</mo></mrow></math></span> means the path reaches the tie region. A minimum below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.001</mn></mrow></math></span> means the opposite edit becomes decisive somewhere. Every reported minimum comes from this finite set of candidates in floating-point arithmetic. A separate dense calculation checks the result. Related work computes exact partitions of piecewise-linear functions restricted to lines. Here we also account for the changing denominator required to keep the readout length fixed. <a href="https://proceedings.neurips.cc/paper_files/paper/2019/hash/908075ea2c025c335f4865f7db427062-Abstract.html">Sotoudeh and Thakur</a> · <a href="https://www.cs.cmu.edu/~kiranb/animation/p245-shoemake.pdf">Shoemake on spherical interpolation</a></p>
+<h3>Predictions and controls</h3>
+<ol>
+<li>At least 95% of decisive winners preserved at the learned endpoint should survive the full arc in each body and fixed edit source.</li>
+<li>The learned rotation should lose the native winner in more prompts than at least 24 of 32 random rotations matched in both angle and length. Each control direction is shared across all prompts with the same family, body and candidate word pair. Strict ties in the control loss count stay separate.</li>
+<li>Extending the first piece's affine numerator along the whole normalized chord should flag at least 80% of actual learned-path losses. We retain false alarms and leave sensitivity undefined when there are no losses.</li>
+</ol>
+<p>The registered test uses five held-out word substitutions and the nearby punctuation change at an opening quote. The earlier punctuation and opening-parenthesis results are preserved separately. Each geometric control chooses a uniformly distributed direction orthogonal to the native head and rotates toward it by the measured angle. Keeping the native readout fixed gives a zero-rotation control. These comparisons reuse prompts and candidate pairs. Counts are descriptive for each checkpoint, edit source and panel. <a href="protocols/146-protocol.json">Predictions, seed construction and matched controls</a></p>
+<h2>Test on five held-out word substitutions</h2>
+<p>We tested the five substitutions specified before the pilot, with 160 eligible opening-quote configurations per body and edit source. The comparisons share prompts and word pairs. Among those with the same decisive winner at both ends, 591/592 Qwen and 385/386 SmolLM2 measurements retained that winner throughout the rotation. All eight groups exceeded the registered 95% threshold.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Edit source</th>
+<th style="text-align:right">Native decisive</th>
+<th style="text-align:right">Same winner at endpoint</th>
+<th style="text-align:right">Survived entire arc</th>
+<th style="text-align:right">Lost only in interior</th>
+<th style="text-align:right">Ever opposite</th>
+<th style="text-align:right">Only reached tie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td>base</td>
+<td style="text-align:right">153</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Qwen2.5 base</td>
+<td>Instruct</td>
+<td style="text-align:right">154</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>base</td>
+<td style="text-align:right">159</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">148</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>base</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>Instruct</td>
+<td style="text-align:right">88</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>base</td>
+<td style="text-align:right">132</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">19</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">131</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">119</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">11</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two temporary ties occurred with an Instruct body and Instruct-supplied edit. For each, we reran the original prompt and all interventions individually, 30 forward passes per case. We used the model's full-vocabulary logits at the native endpoint and PyTorch to project the donor readout. The table reports the advantage <strong>for the edit that won at the start</strong>, so positive values favor that edit in both rows. Both replay minima fall inside the ±0.001 tie region. The same edit had a positive advantage throughout.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Own words / disjoint words</th>
+<th>Native winner</th>
+<th style="text-align:right">Replay start</th>
+<th style="text-align:right">Replay minimum</th>
+<th style="text-align:right">Chord position at minimum</th>
+<th style="text-align:right">Replay endpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>shore, clip / van, wash</td>
+<td>own-word edit</td>
+<td style="text-align:right">0.001500</td>
+<td style="text-align:right">0.000524</td>
+<td style="text-align:right">0.271</td>
+<td style="text-align:right">0.004166</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>shore, clip / fur, loop</td>
+<td>disjoint-word edit</td>
+<td style="text-align:right">0.001150</td>
+<td style="text-align:right">0.000936</td>
+<td style="text-align:right">0.293</td>
+<td style="text-align:right">0.002730</td>
+</tr>
+</tbody>
+</table></div>
+<p>The batched minima were 0.000508 and 0.000926, respectively. The fresh replays recovered both classifications even though the exact minima shifted. <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=09267d51ca41ed0f1bbecfcadbe99f68cba2e892">Qwen replay</a> · <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=a6e13d5877468b9f9ef76f899480c494aa875eab">SmolLM2 replay</a></p>
+<h3>Matched rotations and the starting slope</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Edit source</th>
+<th style="text-align:right">Learned losses</th>
+<th style="text-align:right">Random minimum / median / maximum</th>
+<th style="text-align:right">Controls strictly lower</th>
+<th style="text-align:right">Controls equal</th>
+<th style="text-align:right">Local slope detected / actual losses</th>
+<th style="text-align:right">False alarms / actual survivors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td>base</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3 / 10 / 13</td>
+<td style="text-align:right">13/32</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">10/10</td>
+<td style="text-align:right">2/143</td>
+</tr>
+<tr>
+<td>Qwen2.5 base</td>
+<td>Instruct</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0 / 5 / 10</td>
+<td style="text-align:right">13/32</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5/5</td>
+<td style="text-align:right">2/149</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>base</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5 / 11 / 17</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">0/151</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">2 / 8 / 13</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">7/7</td>
+<td style="text-align:right">0/148</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>base</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8 / 12 / 20</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">11/13</td>
+<td style="text-align:right">2/81</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>Instruct</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">9 / 15.5 / 23</td>
+<td style="text-align:right">5/32</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">12/13</td>
+<td style="text-align:right">1/75</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>base</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">10 / 14.5 / 23</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">18/22</td>
+<td style="text-align:right">1/110</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">1 / 10 / 18</td>
+<td style="text-align:right">22/32</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">9/12</td>
+<td style="text-align:right">1/119</td>
+</tr>
+</tbody>
+</table></div>
+<p>The learned rotation lost more prompts than at least 24/32 matched rotations in one of eight groups. With the SmolLM2 Instruct body and base-supplied edits, 22/132 native winners lost their advantage somewhere on the learned arc. Thirty controls lost fewer. For the other seven groups the number of controls losing fewer ranged from 3 to 22. A general claim that learned rotations are unusually disruptive received little support here.</p>
+<p>The starting slope detected 30/30 Qwen losses and 50/60 SmolLM2 losses, including both intermediate-only ties. It met the registered 80% sensitivity threshold in seven of eight groups. For SmolLM2 Instruct with its own edits it detected 9/12 losses. There were four false alarms in Qwen and five in SmolLM2 across the four groups per family.</p>
+<p>The held-out archive contains 174,080 batched paths across both punctuation comparisons, both edit sources and 34 directions. A separate 513-point grid checked 10,560 paths. Its largest gap above the analytic minimum was 0.00001590, inside the computed error bracket. Direct evaluation at each analytic minimizer agreed within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.54</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> logit. All 1,920 prespecified single-sequence replay classifications agreed. The archive includes the other punctuation conditions and zero-rotation results. <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=56fdc5bcf25d4a1944b5a8fa264af029a8deb33e">Held-out counts and checks</a></p>
+<h2>Pilot on the yard and rust labels</h2>
+<p>A continuous readout rotation revealed one temporary tie in the SmolLM2 pilot that checking only the two endpoints missed. The same edit won at both ends. Its advantage dropped below the 0.001 decision threshold near two-thirds of the way through the rotation, then recovered. An independent full-vocabulary replay reproduced the dip. All 102 Qwen endpoint survivors and 45 of 46 SmolLM2 endpoint survivors kept their winner throughout the arc. These are repeated measurements on one word substitution. <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=f0588f8969189a4cdad20394b3163b5af2166734">Pilot results</a></p>
+<p><figure><img alt="Learned versus angle-matched loss rates and the trajectory of the SmolLM2 prompt with a temporary tie" loading="lazy" src="figures/471319cb6922837a8004596ecdf019f1b2078f87.webp"/><figcaption><a href="mean-field-results.html#study=146&amp;view=figures&amp;figure=0">Learned versus angle-matched loss rates and the trajectory of the SmolLM2 prompt with a temporary tie</a></figcaption></figure></p>
+<p>The primary comparison uses 32 eligible opening-quote prompts per body and edit source. “Endpoint preserved” requires a decisive native winner and the same decisive winner under the length-matched donor readout. The last two columns describe the worst point on the learned arc among all originally decisive prompts. A path that reaches the opposite decisive winner also travels through the tie region. We count it in the opposite-winner column once.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Edit source</th>
+<th style="text-align:right">Native decisive</th>
+<th style="text-align:right">Endpoint preserved</th>
+<th style="text-align:right">Survived entire arc</th>
+<th style="text-align:right">Lost only in interior</th>
+<th style="text-align:right">Ever opposite</th>
+<th style="text-align:right">Only reached tie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td>base</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>Qwen2.5 base</td>
+<td>Instruct</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>base</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>base</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>Instruct</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>base</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>In Qwen, all 102 endpoint-preserved measurements survived every intermediate readout. In SmolLM2, 45/46 survived. The exception occurred with the Instruct body and base-supplied edit at template 9, question 1. Its own-word advantage started at +0.00100084, dropped to +0.00088122 at chord position 0.6430, and ended at +0.00195834. The local slope at the starting readout was positive. The intermediate dip entered the tie region while the own-word advantage stayed positive throughout. The figure shows this prompt because it has the smallest minimum among primary endpoint survivors.</p>
+<p>The starting advantage is close to the +0.001 decision threshold. We therefore ran an additional post hoc replay of this exact prompt, holding all four intervention vectors fixed, intervening at the next block input and computing each of the 30 sequences separately. The fresh pre-normalization states reproduced the folded path values above. Using actual native full-vocabulary logits and a separate float32 PyTorch projection at the donor end gave +0.00100327 initially, a minimum of +0.00090047 at 0.6499, and +0.00198968 at the endpoint. Both calculations recovered the temporary tie. <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=d73f0ace677276720c430d352e97cfdb488147b2">Targeted replay measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5e58ab811ad7323ec6be2566ff4fb98c72662907/scripts/language/replay_readout_rotation_case.py">Fresh forward-pass code (private repository)</a></p>
+<h3>Do learned rotations cause more losses than random rotations?</h3>
+<p>The three control numbers show the minimum, median and maximum loss counts across 32 orientations matched to the learned angle and readout length. The fifth column counts orientations losing strictly fewer prompts than the learned rotation. The final columns give results for the local extrapolation. A 0/0 sensitivity is unresolved.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Body</th>
+<th>Edit source</th>
+<th style="text-align:right">Learned losses</th>
+<th style="text-align:right">Random minimum / median / maximum</th>
+<th style="text-align:right">Controls strictly lower</th>
+<th style="text-align:right">Controls equal</th>
+<th style="text-align:right">Local slope detected / actual losses</th>
+<th style="text-align:right">False alarms / actual survivors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td>base</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0 / 2 / 5</td>
+<td style="text-align:right">13/32</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">0/24</td>
+</tr>
+<tr>
+<td>Qwen2.5 base</td>
+<td>Instruct</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1 / 2.5 / 6</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">0/25</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>base</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0 / 2 / 5</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">2/3</td>
+<td style="text-align:right">1/25</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0 / 1 / 3</td>
+<td style="text-align:right">8/32</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/28</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>base</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0 / 4 / 8</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">2/2</td>
+<td style="text-align:right">0/13</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1 / 2 / 4</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0/0</td>
+<td style="text-align:right">0/11</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>base</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0 / 3 / 6</td>
+<td style="text-align:right">18/32</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">2/4</td>
+<td style="text-align:right">0/15</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0 / 2.5 / 5</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">0/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the eight primary groups, the learned rotation lost more prompts than 0 to 18 of the 32 matched controls. The pilot gives little support for unusually disruptive learned directions at these angles. The local extrapolation flagged eight of nine Qwen losses and four of seven SmolLM2 losses. It missed the SmolLM2 interior dip. Family totals include repeated observations on the same prompts. The registered decisions use held-out, body-specific denominators.</p>
+<h3>Independent numerical checks</h3>
+<p>The pilot covers 34,816 batched paths across four bodies, both edit sources, both punctuation comparisons, all 64 question and marker records, and 34 directions including the zero-rotation control. A separate 513-point evaluation checked 2,112 learned or random paths across batched and independent captures. Re-evaluating each reported minimizing point from the five relevant native and edited margins agreed within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.0</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> logit. The largest difference between a grid minimum and its analytic minimum was 0.00000173 and lay inside the computed Lipschitz bracket. All 384 replay classifications agreed on the prespecified single-sequence cases. The zero-rotation control preserved every decisive native result. <a href="mean-field-results.html#study=146&amp;view=runs&amp;file=f0588f8969189a4cdad20394b3163b5af2166734">Full pilot counts, secondary conditions and numerical checks</a></p>
+<h2>Reproduction</h2>
+<p>From the repository root, compute either split or reconstruct its summary from the archived paths. The first command uses the terminal states from study 145 in the same checkout. A separate checkout can supply them with the optional <code>--parent-dir</code> argument pointing to its <code>data/language/checkpoint-output-readout</code> directory. NumPy generates the 32 random directions for each body and candidate pair with PCG64. The saved files include each direction, per-prompt minima and their locations, endpoints, local predictions, the learned chord projections, and independent single-sequence cases. Each manifest pins the model and input archive revisions, the raw data hash, and the full seed prefix. <a href="mean-field-results.html#study=146&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-rotation-path%2F">Raw paths and manifests</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5e58ab811ad7323ec6be2566ff4fb98c72662907/scripts/language/readout_rotation_geometry.py">Geometry and analytic test cases (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5e58ab811ad7323ec6be2566ff4fb98c72662907/scripts/language/readout_rotation_path.py">Reconstruction, controls and numerical checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5e58ab811ad7323ec6be2566ff4fb98c72662907/scripts/language/plot_readout_rotation_path.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/readout_rotation_path.py --split pilot
+python scripts/language/readout_rotation_path.py --split reserved
+python scripts/language/readout_rotation_path.py --split reserved --analyze-only
+python scripts/language/plot_readout_rotation_path.py --split reserved
+python scripts/language/replay_readout_rotation_case.py --weights-dir /path/to/weights --split pilot
+python scripts/language/replay_readout_rotation_case.py --weights-dir /path/to/weights --split reserved
+</code></pre>
+</article><footer><p>Archived at <code>5e58ab811ad7323ec6be2566ff4fb98c72662907</code> · <code>reports/readout-rotation-path/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

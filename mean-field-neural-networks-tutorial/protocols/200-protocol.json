@@ -1,0 +1,60 @@
+{
+  "study": 200,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revisions": {
+    "set_first": "bbfee4019e6f1da5c0d2751369a19cafb75eef43",
+    "zone_first": "a43d254203c9c9d658f862a69c3b4aa9c473d7c0"
+  },
+  "question": "Do the assignments of two wrong answers follow their current physical labels when those labels exchange positions?",
+  "hypotheses": "LFM2 may retrieve the current word at a particular wrong record, or it may favor the same word for a given pair of printed question names regardless of where the foil words appear. Earlier swaps moved only the two correct answers and left both foil words in place. Moving the foil words makes these explanations predict opposite assignments of the very same words. The edit can test dependence on the record text, although different ways of selecting a record line can still produce the same answer.",
+  "design": "Start from the original four-record table in studies 198 and 199. Transpose exactly the two word tokens at the two unqueried physical addresses. Keep the correct labels, the query pair, records and header order, note, clause polarity and order, word frequency and whole input token multiset fixed. Run Set-first and Zone-first versions of both mixed wordings. Reuse both the unedited table and the previous exchange of the two correct words as controls. Reject a panel if its texts already occur among that split's two prior states or if a new input changes any token other than the intended two. Run every source row once in each new arm.",
+  "readout": "Anchor the two foil columns to their identities in the original table. The first column is the word at the Zone-flipped address relative to the first question, the second is at the Set-flipped address. Compute half the difference between the sums of normalized log probabilities for the two ways of assigning the words to the questions. Positive is the original Zone-flipped-first orientation. In the original table the printed addresses predict positive for the Set-affirmative wording and negative for the Zone-affirmative wording. A foil exchange reverses both signs. An exchange of only the two correct answer words leaves both expected signs unchanged. A half-margin with absolute value at most 1e-7 is tied. Ties stay in every denominator.",
+  "predictions": {
+    "follows_moved_words": "For each clause order, both wordings assign the two foil words to the printed addresses before and after those words physically move on at least two thirds of all 288 held-out exchanges. Require a strict majority in at least five of six groups per order. The joint prediction requires both orders to pass.",
+    "specific_to_foil_edit": "For each clause order, count source exchanges on which both mixed wordings reverse their fixed-word assignment signs from the original table, regardless of starting direction. Predict that the rate under the foil-word edit exceeds the rate under the correct-word control edit by at least 40 percentage points, with a positive paired difference in at least five groups per order. The two edits each transpose just two record-label token IDs. A tied sign does not count as a reversal."
+  },
+  "reporting": "Archive margins in the fixed word identity convention, four-record and full-vocabulary choices by physical address, foil-word ranks through the five-candidate readouts, input texts and token packs, and single-input replays. For both clause orders report the pooled tests, group counts, recovery with unedited and control tables, and how often all eight printed-address answers win among the four records or over the full vocabulary across the original and foil-swapped tables. One source exchange contributes once to each primary comparison. Report the magnitude even if a threshold is missed. The 48-exchange pilot is descriptive, with the separate 288-exchange panel reserved for registered decisions.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 384,
+      "distinct_new_questions_per_arm": 96,
+      "new_single_replays": 32
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 2304,
+      "distinct_new_questions_per_arm": 576,
+      "new_single_replays": 192
+    }
+  },
+  "arms": [
+    "set_first_set",
+    "set_first_zone",
+    "zone_first_set",
+    "zone_first_zone"
+  ],
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/196",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/198",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/199",
+    "https://arxiv.org/abs/2303.03846",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

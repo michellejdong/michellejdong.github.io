@@ -1,0 +1,92 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a different path improve early extrapolation?">
+<title>Study 133 · Does restoring the length of the halfway word embeddings explain the uneven interaction in Qwen and LFM2? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 133 · Tracing word interactions · Completed</p><h1>Does restoring the length of the halfway word embeddings explain the uneven interaction in Qwen and LFM2?</h1>
+<p class="lede">The five held-out combinations gave first-quarter errors 0.764 times the straight-path error in Qwen Instruct and 1.316 times in LFM2. Both missed the predicted maximum of 0.75. Unevenness rose by 4.1% and 22.6%, respectively. LFM2’s improvement on the pilot reversed on held-out words. Independent calculations rebuilt 6,144 signed quarter effects across both splits.</p><p><a href="mean-field-results.html#study=133&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word combinations, restoring the length of each halfway embedding reduced Qwen’s first-quarter prediction error by <strong>23.6%</strong> and increased LFM2’s by <strong>31.6%</strong>. The prediction specified a reduction of at least 25% in each model. Restoring length also raised the total deviation from four equal quarters by <strong>4.1% in Qwen</strong> and <strong>22.6% in LFM2</strong>. One pilot combination had suggested a large improvement in LFM2. The five new combinations reversed that result. <a href="protocols/133-protocol.json">Prediction recorded before measurement</a></p>
+<p><figure><img alt="Measured input lengths and output errors for five held-out combinations. The two output measures rise above one for LFM2. Qwen’s first-quarter error falls to 0.764 of its original value." loading="lazy" src="figures/1c3130fe4899faee3bd898a80b6447296fea42b0.webp"/><figcaption><a href="mean-field-results.html#study=133&amp;view=figures&amp;figure=1">Measured input lengths and output errors for five held-out combinations. The two output measures rise above one for LFM2. Qwen’s first-quarter error falls to 0.764 of its original value.</a></figcaption></figure></p>
+<h2>What does it mean to restore length?</h2>
+<p>Imagine reading “The label on the red box is <strong>shore</strong>” and “The label on the blue box is <strong>clip</strong>.” We can replace the two labels with <strong>yard</strong> and <strong>rust</strong>, one at a time or together. Each printed label has an <strong>embedding</strong>, a vector of numbers the model reads for that token. We can also feed it a point halfway between the original and replacement vectors. These fractional inputs let us measure how the output changes between two real prompts. <a href="mean-field-results.html#study=133&amp;view=runs&amp;file=a2828852322f829b93af6af8f9366285eef7a550">Example with exact prompts and token positions</a></p>
+<p>The <strong>norm</strong> is the length of a vector. For two word vectors <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> that point in different directions, their average <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>y</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> is shorter than the average of their lengths. The control follows that straight line. The treatment multiplies only the halfway vector by the positive number <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>‖</mo><mi>x</mi><mo>‖</mo><mo>+</mo><mo>‖</mo><mi>y</mi><mo>‖</mo><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mo>‖</mo><mi>m</mi><mo>‖</mo><mo stretchy="false">)</mo></mrow></math></span>. This moves its tip outward along exactly the same direction. We apply the rule independently to each edited word. The four real-word prompts at the corners are identical in both conditions. Across the held-out combinations, the straight midpoints had <strong>69.1–73.6%</strong> of their target lengths in Qwen and <strong>71.1–75.9%</strong> in LFM2. <a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Fword-midpoint-norm-control%2Fqwen2.5-0.5b-instruct%2F">Qwen geometry and inputs</a> · <a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Fword-midpoint-norm-control%2Flfm2-350m%2F">LFM2 geometry and inputs</a></p>
+<p>Qwen2.5-0.5B Instruct is a language model that uses causal self-attention to combine earlier tokens. LFM2-350M interleaves short convolutions, which mix nearby tokens, with attention. Each comparison uses the same checkpoint, texts, answer choices, token positions and scoring for both paths. The cross-model differences here describe two specific sets of trained weights. <a href="https://arxiv.org/abs/2412.15115">Qwen technical report</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 checkpoint</a></p>
+<h2>How to read the grid and the errors</h2>
+<p>Each word takes its original, halfway or replacement value. Crossing them gives nine points. At each point we take the difference of two candidate words’ <strong>logits</strong>, the model’s scores before they are converted into probabilities. We average that difference across two questions about colors absent from the prompt. The <strong>interaction</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> is the change in one word’s effect when the other word also changes. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mi>s</mi><mi>t</mi></mrow></msub></mrow></math></span> is the measured score at settings <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow></math></span>, then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. Applying the same subtraction to the four smaller rectangles gives four signed numbers <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span> that sum to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span>. <a href="reports/132.html">Illustrated grid and worked example</a></p>
+<ul>
+<li><strong>Unevenness error</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><mo>∑</mo><mo stretchy="false">|</mo><mi>J</mi><mo>−</mo><mi>I</mi><mo>/</mo><mn>4</mn><mo stretchy="false">|</mo></mrow></math></span> adds up how far the quarters are from an equal share. A small value means the interaction accumulates evenly.</li>
+<li><strong>First-quarter error</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mo>∑</mo><mo stretchy="false">|</mo><mn>4</mn><msub><mi>J</mi><mrow><mn>00</mn></mrow></msub><mo>−</mo><mi>I</mi><mo stretchy="false">|</mo></mrow></math></span> measures how far we would be off if we used only the quarter nearest the starting words, multiplied by four, to predict the entire interaction.</li>
+<li>Each table entry divides the error on the restored path by the error on the straight path. A ratio of 1 means zero change. A ratio of 0.75 means a 25% reduction. We fixed the opening quote as the primary answer marker and the opening parenthesis as a secondary check before collecting the restored paths. <a href="mean-field-results.html#study=133&amp;view=runs&amp;file=009a21011fdb476e5b4290b1f60e2fad999236de">Registered measures and controls</a></li>
+</ul>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out checkpoint and answer marker</th>
+<th style="text-align:right">Unevenness error, restored / straight</th>
+<th style="text-align:right">First-quarter error, restored / straight</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen Instruct, quote</td>
+<td style="text-align:right">248.123 / 238.268 = <strong>1.041</strong></td>
+<td style="text-align:right">172.481 / 225.656 = <strong>0.764</strong></td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">390.511 / 318.495 = <strong>1.226</strong></td>
+<td style="text-align:right">435.792 / 331.158 = <strong>1.316</strong></td>
+</tr>
+<tr>
+<td>Qwen Instruct, parenthesis</td>
+<td style="text-align:right">196.349 / 196.629 = <strong>0.999</strong></td>
+<td style="text-align:right">177.872 / 195.185 = <strong>0.911</strong></td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">352.117 / 308.666 = <strong>1.141</strong></td>
+<td style="text-align:right">408.777 / 298.016 = <strong>1.372</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row covers <strong>80 physical prompt templates</strong> across five held-out word combinations, with 16 templates per combination. We read out both pairs of candidate words from each grid, giving 160 directed records per marker. The two readouts share the underlying model evaluations. On the separate 16-template pilot the quote ratios were <strong>0.974 and 0.975</strong> in Qwen and <strong>0.524 and 0.364</strong> in LFM2, in the same column order. The pilot and the held-out results are reported separately. <a href="mean-field-results.html#study=133&amp;view=figures&amp;figure=0">Pilot figure</a> · <a href="mean-field-results.html#study=133&amp;view=runs&amp;file=09766923789c0460d2f47ffa5e9c52224e0d0363">Held-out Qwen measurements</a> · <a href="mean-field-results.html#study=133&amp;view=runs&amp;file=9138db0a2607370ffd352ad5f9f0ccfab4bb80dc">Held-out LFM2 measurements</a></p>
+<p>The shortening was large enough to correct in both models. Changing it alone failed to make the two-word response uniformly predictable on these prompts. Qwen’s improvement on one measure also shows why it helps to ask separately whether the first quarter predicts the total and whether <em>all four</em> quarters are similar. The experiment measures responses of fixed models on a finite set of prompts. It supplies no estimate of a critical point or critical exponent.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=133&amp;view=runs&amp;file=009a21011fdb476e5b4290b1f60e2fad999236de">Study protocol</a></td>
+<td>Exact checkpoint revisions, word combinations, thresholds, controls and source references</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Fword-midpoint-norm-control%2Fqwen2.5-0.5b-instruct%2F">Raw Qwen inputs and scores</a>, <a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Ftwo-word-embedding-surface%2Fqwen2.5-0.5b-instruct%2F">reused Qwen straight grids</a> and <a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Fword-midpoint-norm-control%2Flfm2-350m%2F">both LFM2 paths</a></td>
+<td>Input IDs, embedding lengths and directions, score arrays, single-prompt replays, weight-file hashes and runtime versions</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Fword-midpoint-norm-control%2Fpilot%2F">Pilot analysis</a> and <a href="mean-field-results.html#study=133&amp;view=runs&amp;prefix=data%2Flanguage%2Fword-midpoint-norm-control%2Freserved%2F">held-out analysis</a></td>
+<td>Per-record quarter effects, absolute sums, denominators, ratios and independent verification</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/010f645d5162527e1cdc67805f7eb80367fd5f0a/scripts/language/capture_word_midpoint_norm.py">Model capture (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/010f645d5162527e1cdc67805f7eb80367fd5f0a/scripts/language/word_midpoint_norm.py">analysis and independent check (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/010f645d5162527e1cdc67805f7eb80367fd5f0a/scripts/language/plot_word_midpoint_norm.py">plots (private repository)</a></td>
+<td>Runnable Python scripts</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across both splits, we evaluated <strong>5,760 new fractional inputs</strong>. Qwen reused its previously archived straight paths. We independently rebuilt all <strong>6,144</strong> signed quarter effects from raw scores. All <strong>12,288</strong> scalar comparisons at real-word corners matched exactly. All 864 single-sequence preference checks, including 216 reused Qwen straight-path checks, agreed with the batch calculations. The largest absolute discrepancy in a replayed margin was <strong>0.000168 logits</strong> when rounded up. <a href="mean-field-results.html#study=133&amp;view=runs&amp;file=e30cabe2e126df8ee15f0a95152d4af2f74787f2">Qwen held-out verification</a> · <a href="mean-field-results.html#study=133&amp;view=runs&amp;file=83016959c8d53f610afdfd5a0d46d37276479838">LFM2 held-out verification</a></p>
+<p>Point <code>WEIGHTS_DIR</code> at the directory containing the two pinned checkpoint folders. Run from the repository root. The analysis, check and plots can also run directly against the archived captures.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/capture_word_midpoint_norm.py --split "$split" --weights-dir "$WEIGHTS_DIR"
+  python scripts/language/word_midpoint_norm.py analyze --split "$split"
+  python scripts/language/word_midpoint_norm.py check --split "$split"
+  python scripts/language/plot_word_midpoint_norm.py --split "$split"
+done
+</code></pre>
+</article><footer><p>Archived at <code>010f645d5162527e1cdc67805f7eb80367fd5f0a</code> · <code>reports/word-midpoint-norm-control/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

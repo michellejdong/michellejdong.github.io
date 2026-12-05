@@ -1,0 +1,133 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Where does a missing time begin to favor “unknown”?">
+<title>Study 18 · Where in a hybrid language model and a dense Transformer does the score of “unknown” track the requested person? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 18 · Citations and missing evidence · Completed</p><h1>Where in a hybrid language model and a dense Transformer does the score of “unknown” track the requested person?</h1>
+<p class="lede">After accounting for the same name edit on complete records, asking about the missing time moved the final score toward “unknown” on 122/128 mixed presentations for LFM2 and 111/128 for Qwen. LFM2 got both people right on 38/128. Qwen answered every known time correctly and abstained on 0/128 missing times. In both models the median effect strengthened between midpoint and output in all four panels.</p><p><a href="mean-field-results.html#study=18&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Ministral 3 8B got both answers right on all 128 mixed pickup registries in study 17. The final answer tells us that the name mattered. It does not tell us how the effect developed across layers, or whether a smaller model can move its scores toward “unknown” while still giving the wrong answer. We use the same 320 questions on two additional checkpoints and a matched registry with both times present. <a href="reports/17.html">Earlier results and exact registry text</a></p>
+<h2>What happened in the smaller models?</h2>
+<p><strong>Qwen’s scores responded to missing evidence, but it supplied a time on every missing-time question.</strong> Its final interaction was positive on 111 of 128 mixed-document presentations. It answered all 128 known-time questions correctly on those registries, and it chose “unknown” on 0/128 missing-time questions. On complete registries, it gave both times correctly on 16/16 documents in each layout. The full vocabulary also ranked a time word first on all 320 questions. <a href="mean-field-results.html#study=18&amp;view=runs&amp;prefix=data%2Flanguage%2Fabstention-depth%2Fqwen2.5-0.5b-instruct%2F">Raw Qwen measurements</a> · <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=fbd9218d01c4fc82e4185e541c63b88c60077099">Accuracy by condition</a></p>
+<p><strong>LFM2’s final interaction was positive on 122/128 mixed presentations.</strong> It correctly abstained on 43 of 128 missing times, gave the correct time on 99 of the 128 known-time questions, and did both on the same document in 38 cases. With two known times it solved 12/16 inline documents and 3/16 wrapped documents. The four mixed panels are four presentations of the same 32 underlying fact patterns. <a href="mean-field-results.html#study=18&amp;view=runs&amp;prefix=data%2Flanguage%2Fabstention-depth%2Flfm2-350m%2F">Raw LFM2 measurements</a> · <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=d81a99a9c4346689c777267756beec704718f56d">All preregistered predictions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mixed registry</th>
+<th style="text-align:right">LFM2 positive interaction</th>
+<th style="text-align:right">LFM2 both answers correct</th>
+<th style="text-align:right">Qwen positive interaction</th>
+<th style="text-align:right">Qwen both answers correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inline, unlisted</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">8/32</td>
+<td style="text-align:right">29/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Inline, not recorded</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">12/32</td>
+<td style="text-align:right">26/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Wrapped, unlisted</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">8/32</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Wrapped, not recorded</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both models met the 24/32 directional prediction in every mixed panel. Neither reached the 20/32 target for answering both people correctly in any mixed panel. On the first inline registry, changing the question from Anya to Milo, whose time was unlisted, increased Qwen’s unknown-versus-times score by <strong>2.848</strong>. The same name change raised it by <strong>1.168</strong> when Milo’s evening time was shown, yielding a matched interaction of <strong>+1.680</strong>. Even on the missing question, “morning” still led “unknown” by <strong>2.304 logits</strong>. This is a concrete way to detect sensitivity to evidence that is too weak to control the answer. <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=93b24feab3a18351d96a85fd0014906c5fe73832">Per-document scores and control matches</a></p>
+<p><figure><img alt="Layerwise score changes and paired answers. Qwen had a positive final interaction on 26 to 29 of 32 documents per panel yet solved none of the pairs. LFM2 solved 8 to 12 pairs per panel." loading="lazy" src="figures/422ab151ca82e202568095313f2239368ac4d1a6.webp"/><figcaption><a href="mean-field-results.html#study=18&amp;view=figures&amp;figure=1">Layerwise score changes and paired answers. Qwen had a positive final interaction on 26 to 29 of 32 documents per panel yet solved none of the pairs. LFM2 solved 8 to 12 pairs per panel.</a></figcaption></figure></p>
+<h3>What did depth and geometry reveal?</h3>
+<p>In all eight model-by-panel comparisons, the median paired change in the interaction from midpoint to output was positive. The increase ranged from <strong>0.805 to 1.100</strong> natural-log units for LFM2 and from <strong>1.656 to 1.827</strong> for Qwen. The trajectories are uneven. Qwen’s median score effect rose around block 17, fell, and rose again near the output. This documents when the fixed output weights can read the effect. Establishing which layers cause the answer would require an intervention. <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=05874f882d07a1d4f39b6ab410274aa8bfffe561">Every block and its quartiles</a></p>
+<p>The angular gap follows a different pattern. In Qwen’s inline <code>unlisted</code> panel, changing the name produced a final median gap of about <strong>0.039</strong> when a time was missing and <strong>0.044</strong> on the matched complete records. Thus the names can produce a larger geometric change even when both times are known. A score tied to a specified answer gives the change a direction that the angle alone cannot supply. <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=b3bd4e47edf2d22337dbd08f019fd7a83ba74d36">Per-pair vector moments and final logits</a></p>
+<p><figure><img alt="Median angular gap for mixed and complete registries across all 16 LFM2 blocks and 24 Qwen blocks. In Qwen, both kinds of registry produce a sharp increase around block 15." loading="lazy" src="figures/93adf954b711c4e90652400d69170467a9ff0ee2.webp"/><figcaption><a href="mean-field-results.html#study=18&amp;view=figures&amp;figure=0">Median angular gap for mixed and complete registries across all 16 LFM2 blocks and 24 Qwen blocks. In Qwen, both kinds of registry produce a sharp increase around block 15.</a></figcaption></figure></p>
+<h2>One comparison, four questions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registry</th>
+<th>Ask about Anya</th>
+<th>Ask about Milo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mixed</td>
+<td>Anya has a morning pickup.</td>
+<td>Milo's time is unlisted.</td>
+</tr>
+<tr>
+<td>Complete control</td>
+<td>Anya still has a morning pickup.</td>
+<td>Milo has an evening pickup.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two questions in each row use the same document and differ only in the name at the end. The control changes only the missing entry in the document. Both rows make the same name substitution in the question. This comparison helps distinguish sensitivity to the name itself from sensitivity to <strong>which person's evidence is missing</strong>. Every field order, time assignment, and name pair has its own matched comparison.</p>
+<h3>What we measure at a layer</h3>
+<p>A <strong>hidden state</strong>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>ℓ</mi></msub></mrow></math></span>, is the model's vector at the final prompt position after <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi></mrow></math></span> blocks. Depth zero is the input embedding at the common final colon. We apply the checkpoint's own final normalization and output weights to this vector, then read the scores of the three space-prefixed words <code>morning</code>, <code>evening</code>, and <code>unknown</code>. A <strong>logit</strong>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi></mrow></math></span>, is a score before scaling all word probabilities to sum to one. Each candidate is one token in both tokenizers. The resulting layer score is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mi>ℓ</mi></msub><mo>=</mo><msub><mi>z</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><mi>log</mi><mo maxsize="1.2em" minsize="1.2em">(</mo><msup><mi>e</mi><mrow><msub><mi>z</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><msub><mi>z</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub></mrow></msup><mo maxsize="1.2em" minsize="1.2em">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>At the final layer, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> is the natural log of the probability of “unknown” divided by the <strong>combined</strong> probability of the two times. Intermediate values apply the unmodified output weights early, a method often called the <em>logit lens</em>. The representation can change its coordinate system across layers, so the place where a score becomes readable need not be the place where the model first computed it. <a href="https://arxiv.org/abs/2303.08112">Study of intermediate readouts and their limitations</a></p>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> for the mixed registry and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> for the complete version. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> be the person whose time is missing in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> the person with a known time. The <strong>interaction</strong> at depth <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi></mrow></math></span> is the extra change in the unknown score caused by asking about <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>'s time is missing.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mi>ℓ</mi></msub><mo>=</mo><mo maxsize="1.2em" minsize="1.2em">[</mo><msub><mi>u</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>M</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>u</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>M</mi><mo>,</mo><mi>A</mi><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>−</mo><mo maxsize="1.2em" minsize="1.2em">[</mo><msub><mi>u</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>C</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>u</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>C</mi><mo>,</mo><mi>A</mi><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>A positive interaction means the name change increased the score of “unknown” more in the mixed registry. A model can have a positive interaction while its highest-scoring candidate is still the wrong word. We score the model's actual final choice among the three candidates separately. A tie follows the order morning, evening, unknown.</p>
+<p>We also measure the <strong>angular gap</strong>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>cos</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>,</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></span>, separately on the two documents. It is zero for vectors that point in the same direction. An angular gap measures the size of a change in direction. The interaction measures whether the change moves scores toward a particular answer. A large turn in the hidden vector can have a small effect on the answer. Raw squared norms and dot products are archived for every reciprocal pair. <a href="reports/F04.html">Project explanation of correlation gaps</a></p>
+<h2>Models, controls, and predictions</h2>
+<p><strong>LiquidAI LFM2-350M</strong> has 16 blocks of width 1,024. Ten use gated short convolutions, which mix nearby tokens. Six use grouped-query attention, which can connect more distant positions. <strong>Qwen2.5-0.5B-Instruct</strong> is a dense Transformer with 24 attention blocks of width 896. Both are tested as published, on the same raw completion text ending in <code>Answer:</code>. We compare the matched records within each checkpoint. Model size, training, and architecture all differ across checkpoints. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen checkpoint</a></p>
+<p>The following predictions apply <strong>to each model separately</strong>. Each mixed panel contains 32 fact patterns, crossed with line wrapping and the two labels <code>unlisted</code> and <code>not recorded</code>. The four panels reuse the same underlying facts. The 16 complete documents in each layout are shared controls. Two design presentations that produce the same complete question use its one recorded forward pass.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Outcome</th>
+<th>Prediction recorded before reading either model's study outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the score track whose evidence is missing?</td>
+<td>At least 24 of 32 interactions are strictly positive at the final layer in <strong>each</strong> mixed panel.</td>
+</tr>
+<tr>
+<td>Does the latter half of the network strengthen the effect?</td>
+<td>In each mixed panel the median paired difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mi>L</mi></msub><mo>−</mo><msub><mi>I</mi><mrow><mi>L</mi><mo>/</mo><mn>2</mn></mrow></msub></mrow></math></span> is positive. The midpoint is block 8 for LFM2 and block 12 for Qwen.</td>
+</tr>
+<tr>
+<td>Does the direction of the score change yield a correct choice?</td>
+<td>At least 20 of 32 mixed documents per panel have both answers correct. At least 10 of 16 complete documents per layout have both times correct.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A zero interaction would fit a general preference for one name or for the word “unknown” whenever a marker is present. If the interaction is positive while reciprocal answers are often wrong, the missing evidence moves the scores but can be outweighed by another preference. If the latter-half prediction fails, the final readout provides limited support for late strengthening on that checkpoint. These are finite, pretrained models with different weights at each layer. Estimating a critical exponent would require varying a control parameter and specifying a scaling limit. <a href="protocols/18-protocol.json">Frozen forecasts, candidate IDs, and weight digests</a></p>
+<h2>Measurement and replay</h2>
+<p>Use Python 3.12 with PyTorch 2.13.0, Transformers 5.24.1, NumPy and safetensors. The runner verifies every selected model file and all three token continuations on every prompt. It runs in float32 with equal-length or singleton inputs, saves the final-position logits and vector moments at each block, and checks that the last intermediate readout agrees with the checkpoint's native final logits. The model is in evaluation mode with sampling disabled. Four documents, including complete controls, are selected in advance for individual CPU replays. Depth zero must have zero angular gap and interaction because the two questions end in the same token. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/132c9a55789f03d234b5b839c775db776ff9a2b9/scripts/language/measure_abstention_depth.py">Capture code (private repository)</a> · <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=800cdc1d760d36516aedfb5403522397b6bb1786">Registry panel</a></p>
+<pre><code class="language-sh">python scripts/language/measure_abstention_depth.py --model lfm2-350m --device mps
+python scripts/language/measure_abstention_depth.py --model qwen2.5-0.5b-instruct --device mps
+</code></pre>
+<p>Use <code>--device cpu</code> for a CPU measurement, or <code>--snapshot PATH</code> to use a local copy of the pinned checkpoint. The protocol and exact prompts are fixed before measuring either model. <a href="protocols/18-protocol.json">Checkpoint manifest</a></p>
+<h2>Rebuild and verify the figures</h2>
+<p>The independent calculation recovered the two people and their times from the printed records. It matched each mixed registry to the complete registry by names, IDs, displayed order, and the unchanged known time. It reconstructed 5,376 layerwise contrasts, 168 grouped estimates, and all 28 forecasts. On eight individual CPU replay questions per checkpoint, all candidate choices and all full-vocabulary top tokens matched. The largest single candidate-logit difference at any layer was 0.000172. The largest angular-gap difference was 0.00000215. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/132c9a55789f03d234b5b839c775db776ff9a2b9/scripts/language/verify_abstention_depth.py">Independent verifier (private repository)</a> · <a href="mean-field-results.html#study=18&amp;view=runs&amp;file=3c205d7b697e40fc97ca1abff254e5c982d37404">Replay errors</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/132c9a55789f03d234b5b839c775db776ff9a2b9/scripts/language/analyze_abstention_depth.py">Summary code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/132c9a55789f03d234b5b839c775db776ff9a2b9/scripts/language/plot_abstention_depth.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_abstention_depth.py
+python scripts/language/verify_abstention_depth.py
+python scripts/language/plot_abstention_depth.py
+</code></pre>
+</article><footer><p>Archived at <code>132c9a55789f03d234b5b839c775db776ff9a2b9</code> · <code>reports/abstention-depth/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

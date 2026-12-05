@@ -1,0 +1,113 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does later processing amplify a midpoint deletion?">
+<title>Study 301 · How much of the actual midpoint deletion effect can be explained by carrying the same vector directly to the final residual? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 301 · Attention pathways and word scores · Completed</p><h1>How much of the actual midpoint deletion effect can be explained by carrying the same vector directly to the final residual?</h1>
+<p class="lede">Across 256 edits to records outside the question, final-only and midpoint losses were 0.467% and 0.688% of native edited-word RMS on tuned, and 0.361% and 0.496% on base. Both met the registered small-effect rule. Each checkpoint passed 1,536 independent full-vocabulary forward sequences.</p><p><a href="mean-field-results.html#study=301&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On both checkpoints, moving the midpoint deletion directly to the final readout produced an RMS loss smaller than 0.5% of the native edited-word response on edits outside the question. Removing the component at the midpoint produced a loss smaller than 0.7%. Both effects met the registered small-effect rule.</p>
+<p>In Study 300, deleting the signed midpoint interaction on the tuned other-edit arm gave a final edited-word retention slope of 1.0025. The removed vector had a median length of 0.0298% of the native last-token state. Its size alone cannot tell me how much it contributes along the final word direction. I test this by subtracting the same vector at the final residual and comparing the two interventions on identical inputs. <a href="reports/300.html">Study 300 and its independent replay</a></p>
+<h2>Direct and total losses</h2>
+<p>For the two layouts, four factual corners and two reciprocal questions, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub><mo>/</mo><mn>16</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mrow><mn>15</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. The signs <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> are the product of the layout, factual and reciprocal-question signs. Study 300 removed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span> from the last prompt token after block 15. All remaining blocks ran on those edited states. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> be the native signed final logit contrast in the edited-word direction divided by the length of its word-weight difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi></mrow></math></span> be the corresponding readout after the midpoint deletion. Its total signed loss is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>V</mi></mrow></math></span>.</p>
+<p>For the direct comparison, I leave the model native through block 30 and subtract <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span> at the input to final RMSNorm. All conditions share the mean native inverse RMS <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>a</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> and learned gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span>. Because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi><mo stretchy="false">)</mo><mo>=</mo><mi>m</mi></mrow></math></span>, the direct loss is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mover><mi>a</mi><mo stretchy="true">¯</mo></mover><mfrac><mrow><mi>⟨</mi><mi>g</mi><mo>⊙</mo><mi>m</mi><mo>,</mo><mi>w</mi><mi>⟩</mi></mrow><mrow><mo fence="false" stretchy="false">‖</mo><mi>w</mi><mo fence="false" stretchy="false">‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mi>D</mi></msub></mrow></math></span> for the sum of residual updates from blocks 16 through 30 on native and midpoint-deleted passes. The corresponding final states have the form <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mrow><mn>15</mn></mrow></msub><mo>+</mo><msub><mi>F</mi><mi>N</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mrow><mn>15</mn></mrow></msub><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi><mo>+</mo><msub><mi>F</mi><mi>D</mi></msub></mrow></math></span>. Applying just the subtraction to the native final residual keeps <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mi>N</mi></msub></mrow></math></span> fixed. The amount contributed by changes in the downstream updates is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mi>D</mi><mo>−</mo><mi>T</mi></mrow></math></span>, so <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>D</mi><mo>+</mo><mi>B</mi></mrow></math></span>. If those updates reinstate the direct component, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> points along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> over the matched cases. This identity uses the common final scale and gives the net contribution of all 15 later blocks. Individual later blocks can still contribute in opposite directions. <a href="https://transformer-circuits.pub/2021/framework/index.html">Residual-stream addition in transformer circuits</a> · <a href="https://arxiv.org/abs/1910.07467">RMSNorm</a></p>
+<p>Two final shams use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><msub><mi>t</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span> of the same length, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math></span> the product of just the layout and factual signs. Since <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span>, both preserve the signed readout. A positive control subtracts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mi>C</mi><mo stretchy="false">(</mo><msub><mi>r</mi><mrow><mn>30</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></span> and must erase the entire signed fixed-scale final readout. I reconstruct each condition from its sixteen row logits. In the independent model replay, I read the input to final RMSNorm, apply the intervention, multiply by the fixed scale and gain, and pass that state to the complete vocabulary head. <a href="https://arxiv.org/abs/2202.05262">Prior causal tracing experiments</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Prediction and measurement</h2>
+<p>I compare <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>D</mi></msub><mo>=</mo><msqrt><mrow><mo>∑</mo><msup><mi>D</mi><mn>2</mn></msup><mo>/</mo><mo>∑</mo><msup><mi>U</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>T</mi></msub><mo>=</mo><msqrt><mrow><mo>∑</mo><msup><mi>T</mi><mn>2</mn></msup><mo>/</mo><mo>∑</mo><msup><mi>U</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span>. These ratios measure RMS losses in units of the native RMS response. Large losses of opposite signs across inputs still contribute. I also record the signed slopes, the relative RMS size of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∑</mo><mi>D</mi><mi>B</mi><mo>/</mo><mo>∑</mo><msup><mi>D</mi><mn>2</mn></msup></mrow></math></span>, the fraction of the direct case pattern offset by changed downstream updates. The last fraction is sensitive to a small direct denominator, which is archived alongside it.</p>
+<p>I predict small direct and total effects on the tuned other edit. Both pooled ratios must be below 0.10, both must be below 0.20 on all eight registered splits, and both must be below 0.15 on at least 12 of 16 paired block omissions. Compensation requires a direct RMS loss of at least 0.20, a total loss at most half as large, and at least half the direct case pattern offset. The protocol also tests the converse pattern of downstream amplification. Other outcomes remain unresolved. The queried edit, unedited words and base checkpoint provide matched comparisons. <a href="protocols/301-protocol.json">Prediction and complete rule</a></p>
+<p>The full comparison reuses 512 rectangles and 7,040 distinct parent inputs per checkpoint. Each edit arm contributes 256 cases. Seed 301 chooses eight new tuples spanning all eight layout blocks and two per vocabulary panel. These selected rectangles contain 224 distinct token sequences, with no prompt rows shared with Study 300's direct replays or this pilot. I retokenize the 16 inputs in each tuple for both edit arms, perform a clean singleton pass, and separately run five matched intervention lanes. The 256 singleton calls and 256 five-lane calls give 1,536 forward sequences per checkpoint. <a href="mean-field-results.html#study=301&amp;view=runs&amp;file=42b01223ffaa0a4211cccac0a4ccc73d88da914a">Selections, checkpoint revisions and parent manifests</a></p>
+<h2>Full matched comparison</h2>
+<p>Each row contains 256 matched cases. The three columns give the RMS magnitude of the signed effects as a percentage of the native edited-word RMS across those same cases. The downstream column measures the difference between the two effects case by case. Squaring each case before averaging keeps large effects of opposite signs visible.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Final-only loss</th>
+<th style="text-align:right">Midpoint loss</th>
+<th style="text-align:right">Downstream change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td style="text-align:right">0.265%</td>
+<td style="text-align:right">0.377%</td>
+<td style="text-align:right">0.387%</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td style="text-align:right">0.467%</td>
+<td style="text-align:right">0.688%</td>
+<td style="text-align:right">0.676%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">0.366%</td>
+<td style="text-align:right">0.363%</td>
+<td style="text-align:right">0.422%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">0.361%</td>
+<td style="text-align:right">0.496%</td>
+<td style="text-align:right">0.641%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Paired signed losses at the readout and at the midpoint for 256 cases per checkpoint" loading="lazy" src="figures/eacd795efe196d50f58800c4c8ed2fd8ccb6f036.webp"/><figcaption><a href="mean-field-results.html#study=301&amp;view=figures&amp;figure=0">Paired signed losses at the readout and at the midpoint for 256 cases per checkpoint</a></figcaption></figure></p>
+<p>Each point is one other-record edit. Both axes use the checkpoint’s native RMS over all 256 cases. On the dashed line, the two deletion sites have equal effects. Off-diagonal cases show that later layers can change the response to removal even when the absolute change is small.</p>
+<p>On tuned, the largest final-only and midpoint losses over the eight prespecified splits were 0.52% and 0.78% of native RMS. All 16 paired block omissions met the 15% cutoff. The losses agreed in sign on 163/256 cases. The native, direct-loss and midpoint-loss sums of squares were 0.103749, 2.2621e-06 and 4.91487e-06. <a href="mean-field-results.html#study=301&amp;view=runs&amp;file=ceaba3dc5f28ac04fda2bb1d513537a8cd8df83f">All word roles, vocabulary panels and registered splits</a></p>
+<p>On base, the largest final-only and midpoint losses over the eight prespecified splits were 0.47% and 0.62% of native RMS. All 16 paired block omissions met the 15% cutoff. The losses agreed in sign on 132/256 cases. The native, direct-loss and midpoint-loss sums of squares were 0.0952152, 1.23957e-06 and 2.34576e-06. <a href="mean-field-results.html#study=301&amp;view=runs&amp;file=c59b90822b7e37bac9f498cc23e66c1b370a4b5c">All word roles, vocabulary panels and registered splits</a></p>
+<p>The result favors a weak direct contribution of this particular midpoint interaction to the final word gap. Some downstream changes offset it and others reinforce it. Their absolute size leaves little room for a large hidden direct effect on this readout. Earlier tokens, other directions at the last token and subsequent attention and feed-forward updates can still contribute to the native signal.</p>
+<h2>Independent checks</h2>
+<p>The row-first calculation reproduced all 6,144 logit contrasts and 1,024 direct projections per checkpoint. For the model replay, seed 301 selected 16 rectangles containing 224 distinct prompts disjoint from the prior direct checks and the pilot. Each checkpoint used 256 singleton forwards and 256 five-lane forwards, for 1,536 sequences through the full vocabulary head.</p>
+<p>On tuned, the largest signed-logit discrepancy was 4.4e-06. The two shams moved a signed gap by at most 3.7e-06 logits. Subtracting the entire final interaction left at most 2.9e-06 logits. Across both arms, the largest discrepancy in the direct or midpoint RMS losses was 0.0031% of native RMS. <a href="mean-field-results.html#study=301&amp;view=runs&amp;file=838d9cad0b1591da396ec900a4c060afef3dccd4">Held-out rows, four-word logits and independent replay</a></p>
+<p>On base, the largest signed-logit discrepancy was 4.9e-06. The two shams moved a signed gap by at most 3.6e-06 logits. Subtracting the entire final interaction left at most 4.9e-06 logits. Across both arms, the largest discrepancy in the direct or midpoint RMS losses was 0.0036% of native RMS. <a href="mean-field-results.html#study=301&amp;view=runs&amp;file=ae0e406b5cea730f7be4d48508cdf1cd4c4b49d6">Held-out rows, four-word logits and independent replay</a></p>
+<h2>First matched layout pair</h2>
+<p>The tuned pilot uses 16 cases per edit arm across the four vocabulary panels. Its first row tests edits to the queried records. The second tests edits to the other records. The registered decision uses all 16 layout groups.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th style="text-align:right">Direct RMS / native</th>
+<th style="text-align:right">Actual RMS loss / native</th>
+<th style="text-align:right">Downstream RMS / native</th>
+<th style="text-align:right">Signed direct slope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">0.00190</td>
+<td style="text-align:right">0.00180</td>
+<td style="text-align:right">0.00195</td>
+<td style="text-align:right">-0.00066</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">0.00349</td>
+<td style="text-align:right">0.00383</td>
+<td style="text-align:right">0.00292</td>
+<td style="text-align:right">-0.00087</td>
+</tr>
+</tbody>
+</table></div>
+<p>The row-first calculation reproduced 384 signed word gaps within 2.9e-15. The independent model replay used 192 forward sequences. The largest signed gap after complete final deletion was 2.3e-06 logits. The two final shams changed the signed native gaps by at most 3e-06. <a href="mean-field-results.html#study=301&amp;view=runs&amp;prefix=data%2Flanguage%2Fcarrying-the-midpoint-edit-to-the-final-residual%2Fpilot%2Finstruct%2F">Effects, squared denominators, row reconstructions and full-vocabulary replay</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the immutable parent study and source revisions in the registration and selection manifest. Set <code>WEIGHTS_ROOT</code> to the directory that holds both verified checkpoints. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_the_direct_midpoint_carry_test.py
+python scripts/language/compare_midpoint_deletion_with_direct_carry.py
+python scripts/language/intervene_on_the_direct_midpoint_carry.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/plot_direct_and_midpoint_losses.py
+</code></pre>
+<p>For the first group, add <code>--pilot --model instruct</code> to the measurement and replay commands.</p>
+</article><footer><p>Archived at <code>6c93279583280c8a64d0f51ede1bace67ef22492</code> · <code>reports/carrying-the-midpoint-edit-to-the-final-residual/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

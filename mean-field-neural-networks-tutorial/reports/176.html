@@ -1,0 +1,92 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does it matter whether the positive clause comes first?">
+<title>Study 176 · When two clauses select exactly the same partner and have the same tokens, does reversing their order change the retrieved word? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 176 · Logical queries and assignments · Completed</p><h1>When two clauses select exactly the same partner and have the same tokens, does reversing their order change the retrieved word?</h1>
+<p class="lede">On 1,152 held-out word swaps per checkpoint, placing the affirmative clause first raised correct-direction shifts from 582 to 1,005 for Qwen2.5-0.5B-Instruct and from 585 to 718 for SmolLM2-135M-Instruct. All 425 Qwen verdicts that changed improved. Strict two-answer flips rose from 87 to 216 for Qwen and from 24 to 56 for SmolLM2. Both checkpoints favored the reverse of the registered clause-order prediction.</p><p><a href="mean-field-results.html#study=176&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A pot belongs to Set A. With only two sets in the prompt, “in Set A and not in Set B” picks out exactly the same records as “not in Set B and in Set A.” Once the question excludes the pot itself, each wording leaves the same single partner. Reversing the two clauses changes which tag is closest to the answer and preserves every word. This tests one explanation for the earlier result that explicitly naming the set helped both SmolLM2 checkpoints. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/175">Earlier partner retrieval experiment (private repository)</a></p>
+<p>We compare SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct in the same unwrapped completion format. The four fact lines stay fixed within each comparison. We switch which record is the correct partner by changing the group assignments, then ask whether the relative scores of the two candidate words move toward the newly correct word. We evaluate both orders on exactly the same swaps. Truong and colleagues studied the effect of negation across several language model benchmarks. Here the two instructions have identical truth conditions and token counts, and a program checks their matching records directly. <a href="https://aclanthology.org/2023.starsem-1.10/">Truong et al.</a> · <a href="protocols/176-protocol.json">Registered design and checkpoint revisions</a></p>
+<p>The first prediction is that putting the affirmative clause last improves the ranking by at least five percentage points and wins in at least twelve held-out exchanges. A second check asks whether the two formulations behave similarly on individual swaps. It requires a gap of at most two points and agreement on at least 90% of the hit, tie and miss classifications. There are 1,152 matched comparisons per wording on the eighteen held-out word-pair and context combinations.</p>
+<h2>Pilot results</h2>
+<p>Both instruction-tuned models favored the wording that put the affirmative clause first. This reverses the registered directional prediction on the four pilot exchanges. Each wording has 256 matched comparisons. A rank hit means the two scores moved toward the newly correct word. A strict flip requires the correct word to lead on both prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Affirmative last, rank hits</th>
+<th style="text-align:right">Negative last, rank hits</th>
+<th style="text-align:right">Strict flips in the same order</th>
+<th style="text-align:right">Same hit, tie or miss classification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">120/256</td>
+<td style="text-align:right">167/256</td>
+<td style="text-align:right">0 and 2</td>
+<td style="text-align:right">179/256</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">129/256</td>
+<td style="text-align:right">233/256</td>
+<td style="text-align:right">11 and 53</td>
+<td style="text-align:right">152/256</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Qwen, all 104 comparisons that changed classification went from a miss with the affirmative clause last to a hit with the negative clause last. The words, their token counts and the correct answers were identical. The order of the clauses also changes which condition is introduced first, so the pilot cannot isolate a single cause. All four pilot exchanges use one context and one word pair. The registered test uses eighteen held-out exchanges. <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=f437b78edbe5a7ec4a771e4159165362be95840e">Qwen comparison matrix</a> · <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=768300ae33f3f56ff980aa8e08377bf647673a12">SmolLM2 comparison matrix</a></p>
+<p>Each checkpoint scored 1,536 pilot inputs and verified 768 equal-token pairs. Repeating 96 prompts one at a time changed zero hit, tie or miss classifications on the 16 paired comparisons per wording covered by those replays. A separate calculation rejoined the raw scores by the printed anchor, partner and facts and recovered the full comparison matrices. <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=4b1f3b33404a261850dcdd6dfc96c6c6faaad746">Qwen capture</a> · <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=37c52fd8f6c6415e4310f4fb054f9be12ef30f67">SmolLM2 capture</a></p>
+<h2>Held-out results</h2>
+<p>Both instruction-tuned checkpoints favored the affirmative clause first on new word pairs and contexts. For Qwen, putting “in Set A” before “not in Set B,” or its counterpart under the tag-name swap, moved <strong>423 additional comparisons</strong> toward the correct partner. It won in every exchange group. The smaller SmolLM2 model showed the same direction in 17 groups. Each denominator below is 1,152 matched comparisons.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Rank hits, affirmative first</th>
+<th style="text-align:right">Rank hits, affirmative last</th>
+<th style="text-align:right">Gain from affirmative first</th>
+<th style="text-align:right">Strict flips, first / last</th>
+<th style="text-align:right">Groups favoring first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">718</td>
+<td style="text-align:right">585</td>
+<td style="text-align:right">+11.5 points</td>
+<td style="text-align:right">56 / 24</td>
+<td style="text-align:right">17/18</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">1,005</td>
+<td style="text-align:right">582</td>
+<td style="text-align:right">+36.7 points</td>
+<td style="text-align:right">216 / 87</td>
+<td style="text-align:right">18/18</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Qwen, all 425 changes in the hit, tie or miss classification were improvements when the affirmative clause came first. Of these, 421 went from miss to hit, two from miss to tie, and two from tie to hit. SmolLM2 had 214 improvements and 78 declines. The fraction retaining the same classification was 63.1% for Qwen and 74.7% for SmolLM2. Both checkpoints missed the registered affirmative-last prediction and the 90% agreement rule for stability. <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=9c754b52aaf0d6583b4f7e287a08d9059d3464e5">Qwen exchange results and transition counts</a> · <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=7693467e1f4a39264d069d65ce30e68d736618d5">SmolLM2 exchange results and transition counts</a></p>
+<p><figure><img alt="Counts of misses, ties and hits on identical queries with opposite clause orders for SmolLM2 and Qwen." loading="lazy" src="figures/8790508870c8b6512243698fc17dde6d55d3718a.webp"/><figcaption><a href="mean-field-results.html#study=176&amp;view=figures&amp;figure=0">Counts of misses, ties and hits on identical queries with opposite clause orders for SmolLM2 and Qwen.</a></figcaption></figure></p>
+<p>Each checkpoint scored 6,912 inputs forming 3,456 equal-token pairs. Repeating 288 inputs individually preserved the classifications for all 48 matched comparisons per wording covered by those replays. Separately joining the published raw scores by the printed facts and partner identities recovered every exchange matrix. <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=3ef36e06a53995ca3eaa748d1d29c2acfa715ed6">Qwen raw scores and input IDs</a> · <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=477deceb226be3a52f5660e83cec436008c82145">SmolLM2 raw scores and input IDs</a></p>
+<p>Because “in Set A” and “not in Set B” each specify the same two records in this task, the model can select the partner using a single condition. A follow-up crosses set and zone membership so that each condition by itself leaves a different wrong record. That makes it possible to measure which condition draws the response toward its own distractor.</p>
+<h2>Reproduction</h2>
+<p>The generator checks the logical conditions against each record. A second check reads the scored token IDs from the capture and verifies that exchanging clauses preserves every token count. The held-out corpus contains 6,912 distinct prompts and 3,456 paired word orders per checkpoint. <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=4ef89e4869937d95d90e0b87f0a758938b20bbeb">Pilot input audit</a> · <a href="mean-field-results.html#study=176&amp;view=runs&amp;file=fc0bc6a195cdfef17fc1ffb76e81e22565b6fdf9">Held-out input audit</a></p>
+<p>The runs used Python 3.12.7, a CPU, eager float32 inference and two threads. Use a fresh environment for the pinned versions.</p>
+<pre><code class="language-sh">python -m pip install numpy==1.26.4 scipy==1.13.1 torch==2.13.0 transformers==5.24.1 tokenizers==0.23.3 safetensors==0.8.0 huggingface-hub==2.5.0 matplotlib==3.9.2
+python scripts/language/equivalent_set_clauses.py --split pilot
+python scripts/language/capture_equivalent_set_clauses.py --split pilot --model qwen2.5-0.5b-instruct
+python scripts/language/measure_equivalent_set_clauses.py --split pilot --model qwen2.5-0.5b-instruct
+python scripts/language/verify_equivalent_set_clauses.py --split pilot --model qwen2.5-0.5b-instruct
+</code></pre>
+<p>The same commands accept <code>--split reserved</code> and <code>--model smollm2-135m-instruct</code>. Capture resumes from saved batches after checking the corpus, tokenizer, code and checkpoint. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a103cf0c208b465dabb3baab679014abb60a2692/scripts/language/equivalent_set_clauses.py">Input generator (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a103cf0c208b465dabb3baab679014abb60a2692/scripts/language/capture_equivalent_set_clauses.py">Inference (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a103cf0c208b465dabb3baab679014abb60a2692/scripts/language/measure_equivalent_set_clauses.py">Matched comparison analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a103cf0c208b465dabb3baab679014abb60a2692/scripts/language/verify_equivalent_set_clauses.py">Independent count (private repository)</a></p>
+<p>Regenerate the comparison matrices figure after scoring both held-out checkpoints. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a103cf0c208b465dabb3baab679014abb60a2692/scripts/language/plot_equivalent_set_clauses.py">Figure source (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/plot_equivalent_set_clauses.py --output reports/equivalent-set-clauses/held-out-classifications.png
+</code></pre>
+</article><footer><p>Archived at <code>a103cf0c208b465dabb3baab679014abb60a2692</code> · <code>reports/equivalent-set-clauses/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

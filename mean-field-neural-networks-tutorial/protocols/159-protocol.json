@@ -1,0 +1,121 @@
+{
+  "study": 159,
+  "question": "Does a second reading help because each serial position retains its label word, or because both attributes that determine a label move?",
+  "timing": "Four-cell Qwen records favored a word-preserving reorder. In those records that reorder also changed both attributes at every position. The eight-record model panels below, their rank statistics and their exact-list outcomes have not been evaluated.",
+  "source": {
+    "parent": "743bb3a18a5806a782f7861284eb433944b913ff",
+    "release_protocol_sha256": "4669f594e8e0b3b263349c7d32f7c9b115b7eed72305378b0478874e523ec1b5",
+    "model": "qwen2.5-0.5b",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987"
+  },
+  "bits": [
+    "color",
+    "container",
+    "place"
+  ],
+  "target_masks": [
+    3,
+    5,
+    6
+  ],
+  "texts": {
+    "fact": "The {color} {container} in the {place} has the label {word}.",
+    "lookup": "The label on the {color} {container} in the {place} is"
+  },
+  "word_pairs": [
+    [
+      "garden",
+      "window"
+    ],
+    [
+      "shell",
+      "coin"
+    ],
+    [
+      "lake",
+      "brush"
+    ]
+  ],
+  "splits": {
+    "pilot": {
+      "pairs": [
+        0
+      ],
+      "contexts": [
+        {
+          "colors": [
+            "red",
+            "blue"
+          ],
+          "containers": [
+            "bin",
+            "box"
+          ],
+          "places": [
+            "hall",
+            "yard"
+          ]
+        }
+      ],
+      "groups": 1,
+      "original_orders": 56,
+      "lists_per_rule": 112,
+      "primary_queries": 2688
+    },
+    "reserved": {
+      "pairs": [
+        1,
+        2
+      ],
+      "contexts": [
+        {
+          "colors": [
+            "green",
+            "gold"
+          ],
+          "containers": [
+            "case",
+            "tray"
+          ],
+          "places": [
+            "barn",
+            "park"
+          ]
+        },
+        {
+          "colors": [
+            "white",
+            "black"
+          ],
+          "containers": [
+            "jar",
+            "crate"
+          ],
+          "places": [
+            "shop",
+            "room"
+          ]
+        }
+      ],
+      "groups": 4,
+      "original_orders": 56,
+      "lists_per_rule": 448,
+      "primary_queries": 10752
+    }
+  },
+  "layout": "Represent each fact as a three-bit cell, with color bit 1, container bit 2 and place bit 4. Every original list prints all eight facts once. Use each of the three two-bit parity rules at both orientations. Each word occurs four times. At position j print cell A^k(j) XOR b, k from 0 through 6, b from 0 through 7, where A multiplies by x modulo x^3+x+1 on the three-bit coefficient vectors. This finite set closes under the seven attribute toggles while balancing each toggle across the seven nonidentity XOR displacements of record positions.",
+  "methods": "For every starting list and each of seven nonempty attribute masks t, form the second text by replacing every record at its slot with the original record whose cell is c XOR t. Its actual label follows the record. Ask the identical eight questions in both orders. Average first-minus-second word logits per cell, assign the first word to the four highest, and abstain on the whole list when the gap between fourth and fifth is at most 0.002 logits. Also report single-view ranking. The treatment and each comparator use 16 queries per original list. The scorer labels the intervention categories using the registered task rule. This tests a mechanism under controlled permutations.",
+  "conditions": "For a true two-attribute rule s, toggling both active bits t=s and toggling only the unused bit t=7 XOR s each preserve the word at every position. They differ in whether the defining attributes move. A second control toggles one active plus the unused bit, moving two attributes while switching each position's word. Average the two possible choices equally, scoring them separately. Report all seven individual toggles and all three rules even if the exact-list outcome is at floor.",
+  "predictions": {
+    "H1": "On the reserved panel, toggling both active attributes raises pooled exact-eight-list accuracy over toggling the unused attribute by at least ten percentage points, with no decline on any of the three parity rules.",
+    "H2": "Toggling both active attributes raises pooled exact-eight-list accuracy over the equal mixture of one-active-plus-unused masks by at least ten percentage points.",
+    "H3": "Toggling both active attributes raises the mean within-list fraction of correctly ordered opposite-word cell pairs by at least five percentage points over toggling only the unused attribute. Each list has sixteen comparisons. Score a difference above 0.002 logits as one, below -0.002 as zero, and inside the closed interval as one half."
+  },
+  "verification": "Before measuring, check the 56 orders, all seven literal prompt rewrites and their unchanged questions, exact serial-displacement balance, four copies of each word, the declared fact and answer counts, and the distinction between preserving a word and preserving the defining attributes. Recompute exact choices by enumerating the 70 balanced four-of-eight assignments. Check the rank statistic by enumerating opposite-word pairs. Independently replay the first word pair in each context for all eight b at k=0, compare native float32 output-row products with float64 projections, and check a full-vocabulary model forward on all three rules and both polarities for the first order and the first question pair. Archive blocked raw capture, source revision and numerators with exact denominators.",
+  "sources": [
+    "https://aclanthology.org/2022.acl-long.556/",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/743bb3a18a5806a782f7861284eb433944b913ff/reports/record-position-balance/README.md"
+  ]
+}

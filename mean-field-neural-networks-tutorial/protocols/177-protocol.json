@@ -1,0 +1,93 @@
+{
+  "study": 177,
+  "question": "When both clauses are independently necessary, does reversing them favor the wrong record satisfying the first condition?",
+  "source_revision": "a103cf0c208b465dabb3baab679014abb60a2692",
+  "known_at_registration": "Study 176 found an affirmative-first ranking advantage with redundant clauses on both held-out checkpoints. The sixteen proposed label words have each been checked for single-token encoding on all three tokenizers. No independent-set/zone prompts have been evaluated and no model outcomes were inspected for this study.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "lexicons": {
+    "pilot": [
+      [
+        "train",
+        "moon",
+        "stone",
+        "boat"
+      ]
+    ],
+    "reserved": [
+      [
+        "bread",
+        "lamp",
+        "clock",
+        "leaf"
+      ],
+      [
+        "horse",
+        "bell",
+        "snow",
+        "drum"
+      ],
+      [
+        "chair",
+        "rope",
+        "flame",
+        "pipe"
+      ]
+    ]
+  },
+  "fact_orders": [
+    [
+      0,
+      1,
+      3,
+      2
+    ],
+    [
+      1,
+      2,
+      0,
+      3
+    ],
+    [
+      2,
+      3,
+      1,
+      0
+    ],
+    [
+      3,
+      0,
+      2,
+      1
+    ]
+  ],
+  "fact_frames": {
+    "pilot": [
+      "set_then_zone"
+    ],
+    "reserved": [
+      "set_then_zone",
+      "zone_then_set"
+    ]
+  },
+  "assignment_parity": {
+    "pilot": "even",
+    "reserved": "odd"
+  },
+  "design": "Number cells 0,1,2,3 in Set A/B by Zone X/Y row-major order. Write exactly one record per cell, e.g. 'The record in Set A and in Zone X has the label bread.' The second frame reverses the two positive fact predicates. Use all twelve label assignments of a given parity crossed with four balanced fact-line orders. Each pair of distinct cells sees each ordered pair of distinct words exactly once at each fact-line order. Query every target. The six distinct query forms are the two axis orders of each of three logically equivalent predicate pairs: both affirmative, only the Set predicate affirmative, or only the Zone predicate affirmative. Negation uses the complementary tag on the other dimension. E.g. for A/X, 'The record in Set A and not in Zone Y has the label' and the reverse. Each clause alone selects two records and their intersection selects exactly one. Verify both logically from text and check equality of the token multisets within each reversed pair. All models see literal completions without chat wrapping.",
+  "counts": "One pilot panel has one quartet and fact frame, 12 label assignments, 4 fact orders, 4 targets and 6 forms, making 1,152 distinct prompts. Six held-out panels cross three new quartets with both frames for 6,912 held-out prompts per model. The unit for group tallies is the quartet and fact-frame combination. Mixtures contribute 2,304 held-out paired clause-order contrasts (384 in the pilot). All-affirmative controls contribute 1,152 (192 in the pilot). There are 4,608 mixed and 2,304 all-affirmative held-out prompts for four-candidate accuracy. The same all-affirmative contrast is counted once per target. All conditions and labels are fixed, with no random seed or fitted coefficient.",
+  "primary": "Under one affirmative and one negated condition, let P be the wrong record satisfying only the affirmative condition, and N the wrong record satisfying only the negated condition. Set u=L(P)-L(N), and D=(u_affirmative-first-u_negative-first)/2 on identical facts and target. Positive D means reversing the clauses moved the two competing wrong words toward the condition read first. Stable candidate-word logit offsets cancel. The prediction of first-clause weighting requires mean D at least 0.05 logits, D above 0.002 on at least 60% of all mixed contrasts, and a positive group mean in at least 5 of 6 held-out groups per checkpoint. Ties stay in the denominator. Report negative, near-zero and positive counts, conditional means by affirmative axis, group effects, and the same alignment for the matched all-affirmative control (Set-only vs Zone-only). A planted first-only scorer should give D=+1, a last-only scorer D=-1, and exact intersection or a fixed label preference D=0.",
+  "secondary": "If including negation impairs retrieval even though both facts are required in either syntax, strict four-candidate accuracy will be at least 5 percentage points lower under the mixed positive/negative queries than under the all-affirmative control with the same target. Require lower accuracy in at least 5/6 held-out groups for each checkpoint. A correct answer has L(target) greater than each of the three other printed label logits by more than 0.002. Report hits, near ties against the best rival, and misses. Give winning distractor roles for errors, with near ties for best candidate recorded separately. Correct four-word preference and D assess different questions. Partial effects are to be reported.",
+  "verification": "Independently evaluate the predicates on the actual fact lines and identify target, first-only, second-only and neither. Check every interaction on at least one planted four-word model and reconstruct pooled and per-group tallies separately from the literal texts and published logits. Repeat the first word assignment in all four fact orders, six question forms and four targets, individually without caching: 96 pilot or 576 held-out repeats per model. Archive the complete token arrays, four candidate scores, capture software, code and pinned release hashes. Report the three tested checkpoints individually without attributing differences to size or architecture alone.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/176",
+    "https://aclanthology.org/2020.emnlp-main.731/",
+    "https://aclanthology.org/2023.starsem-1.10/",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/LiquidAI/LFM2-350M"
+  ]
+}

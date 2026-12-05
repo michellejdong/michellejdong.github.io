@@ -1,0 +1,35 @@
+{
+  "study": 94,
+  "question": "At what measured distance from the midpoint does the even response to a rule swap behave quadratically, and does that local approximation help the scores straddle the midpoint?",
+  "parent_commit": "be41f532668c491354330320f4540e5b37b6f2fc",
+  "parent_midpoint_summary_sha256": "48cd88309c1fab3d47e56edfcccc0adae1e35b68dc94f7f910ae4f086f8f99d3",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "known": "Studies 91–93 measured both endpoints, midpoint and two half-distance scores on both vocabularies, with intact and literal-blank controls. The new quarter- and eighth-distance model outputs have not been measured at registration. Using half-distance measurements to predict the full even response on reserved words gave errors of 236.1% and 255.4% for SmolLM2 and LFM2.",
+  "population": "Use all 256 rule pairs per vocabulary and checkpoint from study 93. The four wordings contribute 64 pairs each. Repeat the exact table-word interpolation, native frames, frozen checkpoint revisions and eight answer-token log-odds definition. No sampling or fitting. Publish original-word results first, then use the same rules on reserved star/heart and oak/pine.",
+  "new_coordinates": [
+    -0.25,
+    -0.125,
+    0.125,
+    0.25
+  ],
+  "design": "Reuse f(0), f(±1/2), f(±1); newly measure f(±1/4), f(±1/8). Here a is the fraction of the path from the neutral input to either printed rule. Let O(a)=[f(+a)−f(−a)]/2 and E(a)=[f(+a)+f(−a)]/2−f(0). For a smooth score the leading nonzero terms are normally a*f'(0) and a²*f''(0)/2. Correctly oriented straddling at radius a means f(−a)<f(0)<f(+a), equivalently O(a)>|E(a)|. Label directions at fractional inputs refer to their corresponding endpoints.",
+  "comparison": "At outer radii a=1,1/2,1/4 and for each Z in {E,O}, compute R_k(a)=sum_i |Z_i(a)−2^k Z_i(a/2)|/sum_i |Z_i(a)| for k=1,2 over the identical pairs. The matched control exchanges the factors of two and four on the same scores; the intended factors are four for E and two for O. Also report log2(mean|Z(a)|/mean|Z(a/2)|) when resolved. This is a finite-interval response power on two fixed networks.",
+  "resolution": "At every radius compare E and O from the primary batched passes and independent prefix/last-token replays on the 16 prespecified pairs per checkpoint and vocabulary. For each channel/radius take epsilon=max(0.0001,10*largest absolute full-versus-replay discrepancy for that channel). An amplitude is resolved if mean|Z| over the panel is at least epsilon. Each relative prediction needs both radii resolved. Return unevaluable for its affected prediction if unresolved; retain counts, absolute discrepancies and raw residuals. Use the same rule within the four wording subgroups with their four matching replay pairs.",
+  "predictions": {
+    "H1_local_curvature": "On the reserved vocabulary the even-channel quadratic residual at a=1/4 is at most 0.25 and at most half its value at a=1; return unevaluable if either scale comparison is unresolved.",
+    "H2_parity_control": "At a=1/4, the correct scaling beats the exchanged scaling by at least 0.10 normalized-error units in each channel, requiring R1_even−R2_even>=0.10 and R2_odd−R1_odd>=0.10. Both channels must resolve.",
+    "H3_paired_straddling": "Within the exact same pairs with O(1)>0 AND O(1/4)>0, the fraction straddling f(0) at a=1/4 rises at least 25 percentage points over a=1. Return unevaluable if fewer than 32 pairs meet the common-order condition. Report gained, lost, both, neither, and total orderable at each radius."
+  },
+  "checks": "Verify raw parent hashes, model and answer token IDs, changed positions, four new coordinates, finite logits and strict paired inequalities. For each wording use the lowest (card,entry_order) in each layout and unused-row-placement combination, independently assemble the embeddings from one table and replay through the prefix cache. Require maximum logit difference <0.0003 and the same bound on unmodified endpoint checks. Independently compute all nine log odds per case, the two channel errors, numerical gates, registered outcomes and the paired transition table. Use exact linear-plus-quadratic synthetic curves to validate parity factors and an opposite-parity control curve to check sensitivity to swapping factors.",
+  "scope": "Record results separately by model. Accuracy on the discrete printed rules was measured in study 93. A closer synthetic input is a test of local geometry. A phase transition or a universal critical exponent requires additional variation of system size and control parameters.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/be41f532668c491354330320f4540e5b37b6f2fc/reports/rule-embedding-midpoint/README.md",
+    "https://dlmf.nist.gov/3.4#i",
+    "https://proceedings.mlr.press/v70/sundararajan17a.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

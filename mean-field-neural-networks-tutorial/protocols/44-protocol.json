@@ -1,0 +1,86 @@
+{
+  "question": "Does top 40 reverse the outcome after calibrating temperature to each bare chat answer's full visible-versus-stop crossing in each model?",
+  "parent_commit": "9127ed6775c0b097d7df097bbf80948ac8012733",
+  "known_before_registration": "Study 43 tested scores at 1 and 1.4. At 1.4 there was one Qwen reversal and 64 Ministral reversals. Ministral Study 42 published its crossings. The Qwen roots, class probabilities at the relative temperature, and new seeds have not been evaluated. The location criterion uses the known 1.4 baseline and is only partly prospective.",
+  "models": {
+    "qwen": {
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "weights_sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+      "sources_folder": "qwen-topk-transfer/qwen3-8b",
+      "manifest_sha256": {
+        "primary": "bd576d8b541fdee17221a7a3d396719d63fe7dc940752aa9d1955cbfb7b40196",
+        "replay": "e92bea44620f394853307b25f31f752254d1a263c2335460426936b338b2c282"
+      },
+      "classes_path": "qwen-topk-transfer/token-classes.txt",
+      "classes_sha256": "78bd49117801bfec498440727733c91354353da0e49413885f323bd81ba8e3bc",
+      "stop_ids": [
+        151645,
+        151643
+      ]
+    },
+    "ministral": {
+      "revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+      "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+      "sources_folder": "ministral-temperature-crossover/ministral",
+      "manifest_sha256": {
+        "primary": "755853bfefa1ca173077bb6426aebb7cbb7abfe18042a9a7f215febe96a0d088",
+        "replay": "a375e1bbf4028beed69b39f6904b2a244b545c46f030679c86cdea29931b5918"
+      },
+      "classes_path": "ministral-visible-continuations/token-classes.txt",
+      "classes_sha256": "0ece979696196ff261d6c071ea0b37ead4cc02288b08d1358af9f342462443b6",
+      "stop_ids": [
+        2
+      ]
+    }
+  },
+  "qwen_panel_sha256": "d8599a6dc7116ccad9d1919f5bd986a801167b92e315a4c97497814e30b80cb7",
+  "server_build": "b1-f5e6915c2",
+  "format": "native",
+  "style": "bare",
+  "source_records": 64,
+  "replay_records_per_model": 4,
+  "replay_quartet": "0bd096f97db33403",
+  "policies": {
+    "full": 0,
+    "top40": 40
+  },
+  "fixed_temperature": 1.4,
+  "relative_factor": 1.05,
+  "predictions": [
+    {
+      "metric": "Qwen full crossing in (1.4, 2.4]",
+      "threshold": 48,
+      "denominator": 64
+    },
+    {
+      "metric": "Qwen reversal at 1.05 times its own full crossing",
+      "threshold": 48,
+      "denominator": 64
+    },
+    {
+      "metric": "Qwen relative width is strictly smaller than matched Ministral relative width",
+      "threshold": 48,
+      "denominator": 64
+    },
+    {
+      "metric": "Qwen visible draw fraction full minus top40 at the relative temperature",
+      "threshold": 0.1,
+      "denominator": "512 paired seeds on all 64 records, conditional on full crossing coverage"
+    }
+  ],
+  "definition": "At temperature T and on fixed support, D=P(visible)-P(all published stop tokens). A reversal requires strictly D_full>0>D_top40 for the same scores at the same T. Solve class-sum equality using finite scores. w=T_top40/T_full-1 retains its sign. Sort by descending score and break ties by smaller token ID. Stop contributions and top-40 membership can differ by model.",
+  "coverage": "Certify unique roots if the leading retained stop strictly exceeds every visible score, one or two stops have finite scores, and strictly more visible scores are finite than stops. Uncertified roots are unresolved. Keep all 64 records in all three count denominators, count unresolved as not meeting the criterion and report coverage. Sample all fixed controls. Skip relative sampling where a full root is unresolved and report the fourth check as unevaluable if any are missing.",
+  "sampling": {
+    "model": "qwen",
+    "seed": 2357,
+    "draws_per_record": 8,
+    "seeding": "draw_seed(2357, 'relative-temperature/native/bare/{draw}', prompt_id), zero-based draw. Identical seed across both policies and both temperatures for each record.",
+    "planned_draws": 2048,
+    "conditions": [
+      "fixed",
+      "relative"
+    ],
+    "generation": "One token after the same complete gold answer. Reuse the pinned Qwen chat IDs and stop classes. Full sampling and top 40 use only top_k followed by temperature. Store token ID, text and backend stop type. Compute marginal count ranges per setting, preserve pairing."
+  },
+  "verification": "Recompute roots independently with log-sum-exp or normalized probabilities and bracketed root search to absolute difference below 1e-8. Reproduce the analytic two-stop T=2 toy; replace the four predesignated bare chat arrays per family with uncached replays. Check both absolute-temperature reversal counts against Study 43 and Ministral roots against Study 42 before interpreting the relative temperature."
+}

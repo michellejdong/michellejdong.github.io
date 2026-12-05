@@ -1,0 +1,197 @@
+{
+  "question": "Can the frequency or printed position of a color explain the apparent effects of changing a single fact about two candidate words?",
+  "parent": {
+    "study": 150,
+    "protocol_sha256": "20c5a6934121c1417c796b41472d3c991a73efcf16d511ee0c0ea4de76c997ed",
+    "commit": "6be946705e31bd34ffd9204d6f9e7d91ad489a35"
+  },
+  "models": {
+    "pythia70": {
+      "repository": "EleutherAI/pythia-70m",
+      "step": 48000,
+      "revision": "963d0ddf8852ce1e02388c85dc0a70592efeff07",
+      "lfs_sha256": "c2b3824c55e84952151e7a39b002591598e83815ec61548c574814f52c31302e",
+      "tokenizer_revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "tokenizer_sha256": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624",
+      "width": 512
+    },
+    "pythia160": {
+      "repository": "EleutherAI/pythia-160m",
+      "step": 48000,
+      "revision": "b4a0a404a63aa5946fbae0fc469426f685b1977b",
+      "lfs_sha256": "e6c5da941e54b850636538215dee55b82a58faaa12778dca995cfa4cd6ac7ff8",
+      "tokenizer_revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+      "tokenizer_sha256": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624",
+      "width": 768
+    },
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "blocks": 30,
+      "width": 576,
+      "model_type": "llama"
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "blocks": 30,
+      "width": 576,
+      "model_type": "llama"
+    }
+  },
+  "word_pairs": [
+    [
+      "garden",
+      "window"
+    ],
+    [
+      "river",
+      "candle"
+    ],
+    [
+      "pocket",
+      "forest"
+    ],
+    [
+      "mirror",
+      "carpet"
+    ],
+    [
+      "silver",
+      "paper"
+    ],
+    [
+      "table",
+      "stone"
+    ],
+    [
+      "boat",
+      "clock"
+    ],
+    [
+      "bread",
+      "leaf"
+    ],
+    [
+      "door",
+      "wheel"
+    ],
+    [
+      "chair",
+      "bank"
+    ],
+    [
+      "fish",
+      "house"
+    ],
+    [
+      "road",
+      "milk"
+    ],
+    [
+      "bridge",
+      "train"
+    ],
+    [
+      "shoe",
+      "glass"
+    ],
+    [
+      "kitchen",
+      "apple"
+    ],
+    [
+      "bottle",
+      "floor"
+    ]
+  ],
+  "third_words": [
+    "book",
+    "coin"
+  ],
+  "splits": {
+    "pilot": {
+      "contexts": [
+        [
+          "bin",
+          "red",
+          "blue"
+        ]
+      ],
+      "pairs": [
+        0,
+        5,
+        10,
+        15
+      ]
+    },
+    "reserved": {
+      "contexts": [
+        [
+          "box",
+          "green",
+          "black"
+        ],
+        [
+          "bag",
+          "white",
+          "pink"
+        ],
+        [
+          "folder",
+          "gold",
+          "gray"
+        ],
+        [
+          "jar",
+          "brown",
+          "orange"
+        ]
+      ],
+      "pairs": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  },
+  "design": "At fixed word pair (a,b), introduce a third word d whose logits are never scored. Independently set each printed fact color to c0 or c1, rotate all six word orders and ask about both colors in each setting. Repeat with each of the two third words. Also measure the two-line reference across all color settings and both word orders once per pair/context. Use the same raw English completions for all four checkpoints with no special tokens or chat formatting. Ambiguous prompts are used for score contrasts. No outcome-based selection or sampling.",
+  "measurement": "M is the next-token logit of a minus that of b. Q is M on the c0 question minus M on the c1 question. In each printed word order T_r is mean Q with word r set to c0 minus mean Q with r set to c1, averaging the other colors. Average T across all orders, yielding A, F and D for the first candidate, second candidate and third word. C=(A+F)/2 measures common response, B=(A-F)/2 the balanced association. Uncompensated signed contributions are (A,-F). Directly swapping the colors of a candidate and d, averaging over the unchanged candidate and orders, gives (A-D,D-F). Each direct swap preserves the two color counts. Both signed pairs sum to 2B. Any improvement must be in how that sum is divided between candidates.",
+  "predictions": {
+    "H1": "For each checkpoint, the normalized error sqrt(sum((D-C)^2)/sum(C^2)) will be at most 0.50 across three-word groups. A larger error would undermine using the third word to estimate the common color response. If sum(C^2) is at most 1e-12, leave H1 unresolved.",
+    "H2": "Among groups with B>0.001, the fraction in which both contributions exceed 0.001 will increase by at least 0.25 after switching from simple edits to count-preserving swaps, evaluated separately per checkpoint. Report both fractions on the same denominator. Leave an empty denominator unresolved.",
+    "H3": "Within each three-word group, center the eight Q observations separately for each printed order. Leave one entire order out at a time. Fit mean responses on the five other orders using (1) number of c0 facts, (2) the three binary colors indexed by printed slot, or (3) the three binary colors indexed by word identity. Score all eight centered values on each held-out order. Predict at least a 10% reduction in summed squared error for slots versus counts in at least two-thirds of groups at each checkpoint. Exclude groups with count SSE at most 1e-12 and report the denominator. Word identity has the same eight lookup cells as slots. Report its error and the three pooled held-out errors."
+  },
+  "controls": [
+    "Compare the bin pilot two-line reference with the prior Pythia experiment at step 48,000, matching each prompt text and candidate. No parent logit reference exists at this step for the other four contexts. Keep two-line and three-line results separate.",
+    "For both tokenizers, verify single-token candidate words, one-position fact and question edits, and identical token multisets in opposite-color exchanges.",
+    "Project the native float32 states onto the identical pair of output rows in float64. Keep native float32 candidate logits as a precision check. Replay the first registered pair in each context individually, through all its prompts, assignments and third words. Validate compact SmolLM2 lookup against full-vocabulary forward scores on a two-line and three-line prompt pair.",
+    "Independently calculate both compensated effects by averaging raw Q differences across explicit matched swaps. Verify the sum identity and check predictions from the three cross-validation lookups using a separate training-cell average."
+  ],
+  "scope": "Group = one word pair, third word and container context. Two third words share the same candidate pair. Groups and checkpoints are finite, correlated probes. These two-logit effects on plain completions do not quantify general retrieval accuracy or isolate instruction tuning as a causal intervention.",
+  "sources": [
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

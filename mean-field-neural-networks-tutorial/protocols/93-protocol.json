@@ -1,0 +1,30 @@
+{
+  "study": 93,
+  "question": "When a lookup rule swaps two printed words, does averaging their input embeddings give a neutral reference that can recover the direction of the swap at the model output?",
+  "parent_commit": "7ad9db2f74d88269147caba784d5496d8fabc4aa",
+  "parent_masked_summary_sha256": "9d9ead0829ea6bbd1f4e2c9b307c920a9e91c776ff5107fd8e90c6cdd8ea0c1c",
+  "intact_summary_sha256": "062f2684cf38ba2919c44f221aeef9a4131fcd6f2b13bd4b77698245216ff0a4",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "known": "Intact and literal-blank forward scores on both vocabularies are public within the project. The frozen matched blank recovered 30/256 and 7/256 reserved pairs for SmolLM2 and LFM2; 130 and 149 pairs respectively were correctly ordered. No model output on the embedding interpolation has been measured.",
+  "population": "All four wordings, two tag layouts, two unused-row placements, two table orders and eight tag/ink combinations from studies 91–92. 256 paired rule reversals (512 intact prompts) per model and vocabulary. Original circle/square and cat/dog first; reserve star/heart and oak/pine for the same fixed tests. No randomness, fitted slope, fitted cutoff or tolerance-based adjustment of the binary score.",
+  "intervention": "At each of the two table value positions take the affine mixture ((1+s)/2)*E_yes + ((1-s)/2)*E_no of the input embeddings from the two intact table assignments. Keep every other token representation, its position and the native chat frame fixed. Orient the archive using the yes-correct and no-correct assignments. The midpoint s=0 is identical from either assignment and can be constructed from one table by interchanging the two active values without reading its correct label. States with |s|<1 are synthetic vectors. Record native next-token logits for all eight registered yes/no spellings at s=-1/2,0,1/2 for every pair; intact s=±1 results come from study 91.",
+  "controls": "Compare a fixed zero cutoff after subtracting f(0) with a matched-control zero cutoff after subtracting the midpoint of the otherwise identical card with the other proposed partner tag. Reuse the study-92 one-word involution. Also compare against the same card's literal-blank score with the study-92 published cutoff as primary control, and with zero descriptively. Retain raw frozen results and the per-pair ordering ceiling. The matched and partner-swapped methods use the same set of reference scores once each.",
+  "geometry": "f(s) is the natural log of summed probability of the four yes forms divided by summed probability of the four no forms. D=(f(+1)-f(-1))/2, C=(f(+1)+f(-1))/2, and E_a=(f(+a)+f(-a))/2-f(0). A strict yes/no pair is recovered at zero after midpoint subtraction exactly when D>|E_1|. U counts D>0. For quadratic f, 4*E_(1/2) equals E_1. A dimensionless residual is the sum of |4*E_(1/2)-E_1| divided by the sum of |E_1|. Linear f has E_1=0, so this ratio alone cannot test linearity. Report both absolute even residuals and the ratio.",
+  "predictions": {
+    "H1_orderable": "On reserved words the matched midpoint at zero recovers at least half the orderable pairs (2*B_mid>=U; unevaluable for U=0).",
+    "H2_specific_gain": "On reserved words B_mid exceeds both the partner-swapped midpoint at zero and the study-92 matched literal-blank result at its frozen cutoff by at least 13/256 pairs.",
+    "H3_quadratic": "On reserved words the dimensionless half-step residual is at most 0.25. Declare unevaluable when mean |E_1| < 0.0001 natural-log units."
+  },
+  "checks": "Validate the two edited token IDs are exchanged and that all other token IDs agree; reuse pinned checkpoint file hashes. On the lowest (card,entry_order) in each of the four physical-layout and unused-row-placement strata of each wording, replay the three new states with split prefix/last-token evaluation and independently assembled mixtures. Replay both unmodified endpoints through the embedding-input path against the published token-input logits. Require maximum per-token logit discrepancy below 0.0003. Independently reconstruct all class odds and all counts, the curvature identity criterion and the H3 ratio with scalar arithmetic. Report the number of ordered pairs for which an absolute score change of 0.0012 at the nearest midpoint decision could change the count, as a numerical sensitivity diagnostic.",
+  "decision": "Apply each rule separately to each checkpoint. Report all original-panel estimates and each reserved outcome, denominators, no-correct and yes-correct counts, and per-wording results. A midpoint benefit without a gain over the partner-swapped control is compatible with a generic table bias. A test on two fixed pretrained networks along a finite input path measures decision geometry; it does not estimate a phase-transition exponent.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/7ad9db2f74d88269147caba784d5496d8fabc4aa/reports/rule-masked-baseline/README.md",
+    "https://proceedings.mlr.press/v70/sundararajan17a.html",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

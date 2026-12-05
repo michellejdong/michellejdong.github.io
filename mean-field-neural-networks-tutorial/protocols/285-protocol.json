@@ -1,0 +1,95 @@
+{
+  "study": 285,
+  "question": "When a word is left unchanged in a three-word header edit, does its interaction transfer better from the donor with the same local pair order?",
+  "parent": "0aaf2e10130f052e05e0208c0a44bb7d1f5e3f98",
+  "source_pilot": "326a256a482e5875531efc6bc31c3f62c6ab741b",
+  "donor_study": "c32f30e94c501d014209039e743984c6bc7b2a73",
+  "completed_first_permutation": "d30d05a46359775c971bb42f113db336f52141d9",
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "generic_calibration": "82a003ba038b9a11b21a1d3e67b0e72f39e2c9c0"
+  },
+  "row_seed": 248021,
+  "synthetic_seed": 285,
+  "wave": 3,
+  "orders": [
+    "rotated",
+    "original"
+  ],
+  "receiver_permutations": [
+    [
+      1,
+      0,
+      2,
+      3
+    ],
+    [
+      0,
+      1,
+      3,
+      2
+    ]
+  ],
+  "donor_permutations": [
+    [
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      1,
+      0,
+      3,
+      2
+    ]
+  ],
+  "weight": 0.5,
+  "primary_model": "instruct",
+  "primary_order": "rotated",
+  "primary_margin": "target gap minus the mean gap on the two off-target questions",
+  "motivation": "The fresh rotated tuned panel in Study 284 left 85.16% of the reference error within the four omitted words. The donor mean was a weak predictor of their shared error. Study 283 showed that half the centered word correction traveled across two permutations. Here each competing forecast uses the same word. Their choice of a donor differs.",
+  "prediction": "For each omitted word, a donor with that word and its pair-mate in the receiving printed order will predict the centered error more accurately than the equally distant donor that matches the other pair. A stable word-specific effect common to the two donors predicts little advantage for choosing a donor by pair order. The equal-donor average could outperform either assignment.",
+  "design": "Use the fourth balanced wave (zero-based index 3) of the Study 282 design. Select both partner tables for every one of the 16 factual pairs, in each order of the records. For every source quartet, create both single-pair swaps from the literal source list. Measure a singleton edit and its complementary three-word edit for each of four words, keeping the factual body and all five questions fixed. Compare with the fully measured original and double-swap donors. Each receiver is one adjacent-pair reversal from each donor. Scan the completed parent's prompt archives for literal overlaps. Freeze the numeric donor-only forecasts and their independently replayed slot assignments for both checkpoints before collecting new receiver scores.",
+  "target": "Let S_k be the singleton gap for changing word k and T_k the triple gap for leaving k unchanged. The receiver target C_k=(T_k+S_k)−mean_j(T_j+S_j) is the centered error of the six-anchor midpoint. The common natural/full term cancels exactly. Correct the five question gaps linearly to obtain two target-minus-off-target margins. Compute the same centered interaction for each historical donor from its own measured singleton and triple gaps.",
+  "forecasts": "Use a fixed factor of 1/2 for every donor word correction. For the first-pair swap, borrow the first two printed words' corrections from the double-swap donor and the last two from the original donor. Reverse this assignment for the last-pair swap. Recenter each four-word splice before scaling. The opposite donor control exchanges the two donors everywhere. Also freeze the equal donor average, the original donor alone, the double-swap donor alone and zero interaction. Both receivers use the same four word identities, group weights and factual inputs.",
+  "matched_control": "Each receiver has two words supplied by each donor in both splices. Across the complementary receivers the matched and opposite forecast arrays exchange places exactly. Thus each method uses identical predicted values, squared sizes and donor frequencies on the pooled panel. The donor average is the pointwise midpoint of matched and opposite. The omitted word's absolute slot and the order of its adjacent pair change together. The experiment measures their combined local-order effect.",
+  "decisions": "Use squared-logit MSE of the centered target. Divide all signed gains by the MSE of the zero-interaction forecast. A local-order advantage requires (L_opposite−L_matched)/L_zero ≥ 0.10 on the pooled fresh rotated tuned panel, positive signs in both receiver layouts and both word families, and positive signs in at least 12 of 16 paired block omissions. Reverse signs for an opposite-order advantage. Grade the value over blending separately: (L_average−L_matched)/L_zero ≥ 0.05 with the same consistency checks favors the matched forecast. Reverse signs for the average. Otherwise mark each comparison unresolved. If L_zero is zero, retain absolute errors and mark the relative decisions unresolved. Report all methods on both checkpoints and record orders, raw and generic-corrected questions, and both complementary receivers. Restrict conclusions to the fixed prompt panel.",
+  "identity": "For F_avg=(F_matched+F_opposite)/2 and delta=(F_matched−F_opposite)/2, L_opposite−L_matched=4 E[(C−F_avg)delta] and (L_matched+L_opposite)/2−L_average=E[delta²]. Delta flips sign across the two receivers, whereas F_avg stays fixed. The pooled difference is also 2 E[(C_first−C_last)delta_first]. Verify these equalities within each factual group.",
+  "denominators": {
+    "pairs": 16,
+    "families": 2,
+    "groups_per_order": 32,
+    "layouts": 2,
+    "assignments": 2,
+    "record_edits": 3,
+    "questions": 5,
+    "words": 4,
+    "header_conditions": 2,
+    "unique_receiver_strings": 30720,
+    "checkpoint_prompt_evaluations": 61440,
+    "quartets_per_model_order": 768,
+    "corrected_margins_per_model_order": 3072,
+    "corrected_margins_per_layout": 1536,
+    "paired_block_omissions": 16,
+    "groups_per_omission": 24
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/0aaf2e10130f052e05e0208c0a44bb7d1f5e3f98/reports/predicting-the-shift-shared-by-four-header-words/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d30d05a46359775c971bb42f113db336f52141d9/reports/following-a-header-word-across-positions/README.md",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://aclanthology.org/2022.acl-long.556/",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ]
+}

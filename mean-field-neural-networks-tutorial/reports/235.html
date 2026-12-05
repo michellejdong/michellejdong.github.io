@@ -1,0 +1,145 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does placing an answer later in the header help it win?">
+<title>Study 235 · Do the words cloud and brick almost never win because they come first in the header, or does their disadvantage persist when the list order changes? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 235 · Word identity and position · Completed</p><h1>Do the words cloud and brick almost never win because they come first in the header, or does their disadvantage persist when the list order changes?</h1>
+<p class="lede">Across 36,864 prompts, a word gained 9.04 percentage points in win rate and 0.901 logit units in margin when listed later. The gain fell below the registered ten points, and the exact one-sided p-value was 2,891/65,536 (0.0441) against a 0.01 cutoff. Cloud and brick won 9.83% and 8.77% of their later appearances, between the two predicted ranges. Rearranging the three other words accounted for 47.63% of margin variance across orders.</p><p><a href="mean-field-results.html#study=235&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>SmolLM2 almost never chose <code>cloud</code> or <code>brick</code> in the printed-answer study. They won zero and three times in 12,288 appearances apiece. They were also the first words in their respective lists on every prompt. I want to know whether moving the same word down the list changes its chance of winning when the records and the question stay exactly as written. <a href="reports/234.html">Prior measurements and controls</a></p>
+<p>I will present all 24 orders of the four header words for each of 1,536 fixed prompt bodies. For example, I can put <code>cloud</code> before <code>book, glass, shell</code>, after them, or into either gap between them. The other three words keep the same relative order in each comparison. Each word gets the same comparison under all six orders of its neighbors. This design uses two query layouts, both orders of the record sentences, eight blocks and twelve balanced word assignments per block. <a href="protocols/235-protocol.json">Frozen design, predictions and denominators</a></p>
+<p>I predict that putting a word first lowers its win rate by at least ten percentage points and its margin over the other three words by at least 0.20 logit units. I will also test whether <code>cloud</code> and <code>brick</code> individually rise by ten points when moved later or still win at most 5% of those cases. The exact randomization control compares all 65,536 reassignments of the designated header position across the eight blocks. Related work found sensitivity to answer-option order in multiple-choice benchmarks and to answer-label preferences in few-shot prompts. <a href="https://aclanthology.org/2024.findings-naacl.130/">Option-order experiments</a> · <a href="https://proceedings.mlr.press/v139/zhao21c.html">Label-bias experiments</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Pinned SmolLM2 checkpoint</a></p>
+<h2>Balanced inputs and the first changed headers</h2>
+<p>Each word appears first in six of the 24 orders and later in the other 18. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> be the fraction of prompts on which the first-listed word wins. Across the balanced design the average later-minus-first win difference is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>f</mi><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn><mo>−</mo><mi>f</mi></mrow></math></span>. A ten-point difference therefore corresponds to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> at or below 17.5%. Every body contributes its complete set of orders to this calculation.</p>
+<p>I matched all 1,536 original-header scores to their rows in the previous archive. Each original body has 23 new headers. The 36,864 full prompt strings are distinct, have the same token counts and multisets as their own source, and preserve the logical answer word. A separate tokenizer verified all 147,456 one-token answer continuations. I also recovered the selected assignment rows from their permutation cycles. <a href="mean-field-results.html#study=235&amp;view=runs&amp;file=2bb7a4bdc9120b295d9138bf358d9112575d68c5">Input census and checksums</a> · <a href="mean-field-results.html#study=235&amp;view=runs&amp;prefix=data%2Flanguage%2Fposition-of-the-first-listed-word%2Finputs%2F">All prompts and token IDs</a> · <a href="mean-field-results.html#study=235&amp;view=runs&amp;file=6ec5554e937b0ac356bca3b1edc862435ddc1b25">Selected bodies</a> · <a href="mean-field-results.html#study=235&amp;view=runs&amp;file=e510aaa234880c22a6590c1d7c51c40df2274bb8">Reused identity scores</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/97f9b95d46120db4453af11dbafb9b3cba02da9e/scripts/language/verify_header_word_position.py">Independent reconstruction (private repository)</a></p>
+<p>The first two changed headers both moved the formerly first word into second position. On the cloud list it won 0/1,536 times in those two orders. On the brick list it won 1/1,536 times. The other words reacted differently to moving first. For example, exchanging just the first two words lowered <code>book</code> from 402 to 301 wins and raised <code>fox</code> from 254 to 413, each out of 768 matched bodies. <a href="mean-field-results.html#study=235&amp;view=runs&amp;file=58293e426938bce79364cb543cfc481cd8296bc9">Counts by header and list</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Word order using the original list’s positions</th>
+<th style="text-align:right">Cloud list, wins by the displayed first word</th>
+<th style="text-align:right">Brick list, wins by the displayed first word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2, 3, 4</td>
+<td style="text-align:right">cloud 0/768</td>
+<td style="text-align:right">brick 0/768</td>
+</tr>
+<tr>
+<td>2, 1, 3, 4</td>
+<td style="text-align:right">book 301/768</td>
+<td style="text-align:right">fox 413/768</td>
+</tr>
+<tr>
+<td>3, 1, 2, 4</td>
+<td style="text-align:right">glass 24/768</td>
+<td style="text-align:right">bean 28/768</td>
+</tr>
+</tbody>
+</table></div>
+<p>These two changed orders cover 3,072 new prompts. All 96 single-prompt replays recovered the four-way and unrestricted winners. The largest difference across 384 replayed candidate logits was 0.00002289. The registered first-position test requires the balanced set of all 24 orders. <a href="mean-field-results.html#study=235&amp;view=runs&amp;prefix=data%2Flanguage%2Fposition-of-the-first-listed-word%2Fcaptures%2F">New measurements and single-prompt replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/97f9b95d46120db4453af11dbafb9b3cba02da9e/scripts/language/capture_header_word_position.py">Resumable capture code (private repository)</a></p>
+<h2>What changed across all 24 header orders</h2>
+<p>The first-listed word won 6,718 of 36,864 prompts (18.22%). For the same words, the average win rate in the three later positions was 27.26%, a gain of 9.04 percentage points. The mean margin over the other three words rose by 0.901 logit units. The direction held on both lists and in both layouts. The win-rate gain fell short of ten points, and 2,891 of the 65,536 blockwise position reassignments produced an equally large or larger contrast (exact one-sided <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>=</mo><mn>0.0441</mn></mrow></math></span>). The registered rule required <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> at or below 0.01. The first-position prediction failed. <a href="mean-field-results.html#study=235&amp;view=runs&amp;file=c2ce3f998e0a44cbe54c9c040d2f0274a49efe4a">All groups, margins, wins and decision rules</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align:right">Prompt conditions</th>
+<th style="text-align:right">First-position wins</th>
+<th style="text-align:right">Later-minus-first win rate</th>
+<th style="text-align:right">Later-minus-first margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud list</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">3,352</td>
+<td style="text-align:right">+9.09 points</td>
+<td style="text-align:right">+0.892</td>
+</tr>
+<tr>
+<td>Brick list</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">3,366</td>
+<td style="text-align:right">+8.98 points</td>
+<td style="text-align:right">+0.910</td>
+</tr>
+<tr>
+<td>Original record order</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">3,317</td>
+<td style="text-align:right">+9.34 points</td>
+<td style="text-align:right">+0.957</td>
+</tr>
+<tr>
+<td>Rotated record order</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">3,401</td>
+<td style="text-align:right">+8.73 points</td>
+<td style="text-align:right">+0.845</td>
+</tr>
+<tr>
+<td>All prompts</td>
+<td style="text-align:right">36,864</td>
+<td style="text-align:right">6,718</td>
+<td style="text-align:right">+9.04 points</td>
+<td style="text-align:right">+0.901</td>
+</tr>
+</tbody>
+</table></div>
+<p>Second position won least often (4,389/36,864, or 11.91%). Fourth position won most often (15,225/36,864, or 41.30%). The original early swaps had moved <code>cloud</code> and <code>brick</code> to second position. Those swaps missed the larger recovery farther down the list.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Focal word</th>
+<th style="text-align:right">First</th>
+<th style="text-align:right">Second</th>
+<th style="text-align:right">Third</th>
+<th style="text-align:right">Fourth</th>
+<th style="text-align:right">Wins in the three later positions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cloud</td>
+<td style="text-align:right">0/4,608</td>
+<td style="text-align:right">0/4,608</td>
+<td style="text-align:right">86/4,608</td>
+<td style="text-align:right">1,273/4,608</td>
+<td style="text-align:right">1,359/13,824 (9.83%)</td>
+</tr>
+<tr>
+<td>brick</td>
+<td style="text-align:right">0/4,608</td>
+<td style="text-align:right">1/4,608</td>
+<td style="text-align:right">606/4,608</td>
+<td style="text-align:right">606/4,608</td>
+<td style="text-align:right">1,213/13,824 (8.77%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both later-position rates exceeded the registered ceiling of 5% for persistent suppression. Since both words started at zero, their gains also fell below the ten-point recovery criterion. The complete experiment landed between those two predictions. The word <code>fox</code> went in the other direction, winning 8.97 points more often in first position than later. <a href="mean-field-results.html#study=235&amp;view=runs&amp;file=76a4e582f7dd3641faf86ed7eb321cabe36862da">Per-body choices, position counts and exact null distribution</a></p>
+<p><figure><img alt="Win rates for each word and the fraction of choices at each header position" loading="lazy" src="figures/de775ed5a1b117e8309818eb9f652af0f9cd9155.webp"/><figcaption><a href="mean-field-results.html#study=235&amp;view=figures&amp;figure=0">Win rates for each word and the fraction of choices at each header position</a></figcaption></figure></p>
+<p>The reference line on the right is 25%. A model with a fixed word preference in each body would put one quarter of its choices in each position because every word occupies every position equally often. Actual four-way accuracy was 9,193/36,864 (24.94%). The mean over the three wrong query targets was 27,671/110,592 (25.02%). Reordering the header changed many word scores while leaving pooled accuracy near one in four.</p>
+<p>Even with the body, candidate word and its header position fixed, rearranging the other three words gave an RMS spread of 1.007 logit units in the candidate’s margin. This within-position variation accounted for 47.63% of the total margin variance across header orders, averaged before taking the ratio over bodies and candidate words. A word’s margin can change when a different candidate’s score changes. The next comparison asks how much of this variation can be predicted from each competitor’s own position, and what is gained by tracking where all four words sit.</p>
+<p>I reused 1,536 original-header outputs and measured 35,328 new prompts. All 1,104 single-prompt replays recovered the batched four-way and unrestricted winners. The largest discrepancy across 4,416 replayed candidate logits was 0.00002670. A separate calculation read the actual header words, reconstructed each margin directly and combined the eight blocks’ counts to recover the full exact null distribution. On a synthetic fixed-word model the win contrast was zero. Penalizing the first word by two logit units gave the expected one-third win contrast and an exact value of 1/65,536. <a href="mean-field-results.html#study=235&amp;view=runs&amp;prefix=data%2Flanguage%2Fposition-of-the-first-listed-word%2Fcaptures%2F">All candidate scores and direct replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/97f9b95d46120db4453af11dbafb9b3cba02da9e/scripts/language/score_header_word_position.py">Matched analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/97f9b95d46120db4453af11dbafb9b3cba02da9e/scripts/language/verify_header_position_contrasts.py">Independent reconstruction (private repository)</a></p>
+<h2>Reproduction</h2>
+<p><code>STUDY234</code> points to the parent data directory, and <code>WEIGHTS_ROOT</code> contains the pinned SmolLM2 model and tokenizer. Order zero reuses the parent scores. The capture resumes from checked batches.</p>
+<pre><code class="language-sh">set -- --study-234 "$STUDY234" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/header_word_position.py prepare "$@"
+python scripts/language/verify_header_word_position.py inputs "$@"
+python scripts/language/capture_header_word_position.py capture "$@"
+python scripts/language/capture_header_word_position.py verify "$@"
+for order in 0 6 12
+do
+    python scripts/language/verify_header_word_position.py counts --header-order "$order" "$@"
+done
+python scripts/language/score_header_word_position.py synthetic
+python scripts/language/score_header_word_position.py measure
+python scripts/language/verify_header_position_contrasts.py
+python scripts/language/plot_header_word_position.py
+</code></pre>
+</article><footer><p>Archived at <code>97f9b95d46120db4453af11dbafb9b3cba02da9e</code> · <code>reports/position-of-the-first-listed-word/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

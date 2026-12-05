@@ -1,0 +1,126 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does an address advantage survive a swap with constant word counts?">
+<title>Study 259 · When two filler words trade places, does the query favor the word on its addressed record? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 259 · Address-specific effects and calibration · Completed</p><h1>When two filler words trade places, does the query favor the word on its addressed record?</h1>
+<p class="lede">With the word counts fixed, the addressed advantage was 0.016 logit on base and 0.065 on tuned, below 0.10. Single-record forecasts reduced centered query error by 48.0% and 68.2%. All 2,048 restored scores matched.</p><p><a href="mean-field-results.html#study=259&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>With both filler words present once, exchanging their records gave the word on the queried record an average advantage of 0.016 logit on base and 0.065 logit on tuned.</strong> Both fell below the registered 0.10 threshold on the four fresh pair types. Single-record edits nevertheless predicted the differences among the four queries, reducing centered squared error by 48.0% and 68.2%, respectively. <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=99275c96c6337af47a28d62ab764460b8be4e770">Fresh results</a></p>
+<p><figure><img alt="Addressed and other-query changes in relative word score, beside the reduction in squared error on archived and new exchanges." loading="lazy" src="figures/1174cdb77ad45990e04830de3caffae920686307.webp"/><figcaption><a href="mean-field-results.html#study=259&amp;view=figures&amp;figure=0">Addressed and other-query changes in relative word score, beside the reduction in squared error on archived and new exchanges.</a></figcaption></figure></p>
+<p>On 32 held-out factual tables, changing a filler shifted its log odds by 9.580 logits on base and 10.079 on the tuned checkpoint even when a different record was queried. Asking about the edited record added only 0.008 and 0.030 logits, below the registered 0.10. One explanation is that a single unusual word gets copied wherever it occurs. Another is that the query selects the correct record once two plausible words compete. I can distinguish these accounts by holding the words and their counts fixed. <a href="reports/258.html">Single-record results</a></p>
+<p>I choose two records from the same factual table. In one version they contain their original filler words <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span>. In a second version those two words exchange places. All other records, the header and the wording of each query stay the same. For example, on the cloud list the first two records under this indexing are the ones that ordinarily carry cloud and book. Their fillers are brick and fox. Both brick and fox occur once in each version. I use the same 32 tables and both SmolLM2 checkpoints from the preceding study. <a href="reports/252.html">Table panel and word lists</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a></p>
+<p>For each of the four queries I take the log odds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> against <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> and calculate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>L</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>L</mi><mrow><mi>b</mi><mi>a</mi></mrow></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math></span>. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>j</mi></msub><mo>,</mo><msub><mi>q</mi><mi>k</mi></msub></mrow></math></span> for the queries addressing the first and second edited records. My address-selection measure is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mi>D</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>D</mi><mo stretchy="false">(</mo><msub><mi>q</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>A query-independent preference for an earlier word or a particular word position cancels. My matched control <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> uses half the absolute difference between the other two queries on the same table, header and word pair. I predict <strong><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> of at least 0.10 logit and a <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>−</mo><mi>W</mi></mrow></math></span> margin of at least 0.05 logit</strong> on the four new pair types, separately on base and tuned. The gain must be positive on each printed list and in at least six of the eight template blocks.</p>
+<p>I also freeze a numerical forecast for the response across the four queries. In earlier one-filler prompts I can change <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> on the first record alone and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> on the second alone. I add these original-minus-edited log-odds changes with the same orientation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>/</mo><mi>b</mi></mrow></math></span> throughout. I subtract their four-query mean and compare with the likewise centered two-record outcome. A reduction of at least 15% in mean squared error against zero, with the registered group and sign controls, would support transferring the single-record effects to this context. The two tests have separate decisions. <a href="protocols/259-protocol.json">Protocol, thresholds and exact denominators</a></p>
+<p>Two opposite pairs of the four words were already exchanged by the archived half-turn. I score them separately after freezing the single-edit forecasts. The primary test uses the four remaining pairs, for which the exchanges require new captures. Each printed word appears in two of these four pairs. This yields 2,048 new swap comparisons per checkpoint, grouped into 32 equally weighted tables. Thirty-two restored probes per checkpoint and header check the runtime against known outputs. <a href="reports/255.html">Half-turn archive</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 report</a></p>
+<h2>Frozen single-record predictions</h2>
+<p>Across the four new pair types, adding the two isolated edits predicts a mean address gain of <strong>0.0064 logit on base and 0.0384 on tuned</strong>. For the two archived pair types it predicts 0.0186 and 0.0271. All four numerical forecasts fall below the 0.10 address criterion. The centered four-query forecasts still give a test of whether the pattern across questions transfers. Reconstructing the two source edits from their literal record text reproduced every frozen value. Across twelve earlier input panels, zero of the 2,048 new exchanged prompts had an exact text match at any of the four header orders. Both tokenizers agreed on every input. Two token positions differ in each exchange, and sorting the token IDs gives the same sequence before and after. <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=546067ea663ffc3c7a45a79590d6bf029c6ec122">Frozen predictions</a> · <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=11ede4422e38b64ce2140d5c1fcde6f04952c748">Predictions and single-edit components</a> · <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=f94b59d697db38bb7a3135236a0c1bca9c17f855">Prompt overlap by source and header</a></p>
+<h2>Two previously measured swap types</h2>
+<p>The two opposite pairs give 1,024 paired queries per checkpoint on 32 tables. Their average addressed advantage is small on both checkpoints. The other two queries differ by considerably more than this directed advantage. Nevertheless, adding the isolated edits forecasts a substantial part of the variation across the four queries.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Address gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span></th>
+<th style="text-align:right">Other-query magnitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span></th>
+<th style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>−</mo><mi>W</mi></mrow></math></span></th>
+<th style="text-align:right">Centered zero MSE</th>
+<th style="text-align:right">Single-edit MSE</th>
+<th style="text-align:right">Sign-reversed MSE</th>
+<th style="text-align:right">MSE reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.0197</td>
+<td style="text-align:right">0.2079</td>
+<td style="text-align:right">−0.1882</td>
+<td style="text-align:right">0.12459</td>
+<td style="text-align:right">0.05605</td>
+<td style="text-align:right">0.37252</td>
+<td style="text-align:right">55.0%</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">0.0421</td>
+<td style="text-align:right">0.2892</td>
+<td style="text-align:right">−0.2471</td>
+<td style="text-align:right">0.26928</td>
+<td style="text-align:right">0.09844</td>
+<td style="text-align:right">0.79249</td>
+<td style="text-align:right">63.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Omitting one table at a time puts the base gain between 0.0061 and 0.0338 logit and the tuned gain between 0.0175 and 0.0563. The forecast reduces error on both printed lists and all eight template blocks on each checkpoint. An independent calculation located both addressed records in the literal text and recovered each observed contrast by subtracting conditions separately for the two output words. It also reproduced the centered squared errors from the six pairwise differences among queries. <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=1a72e4ad64dcbf7bec077aa72f98ba4b04f617e3">Archival results</a> · <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=a5e7b939667cc4f99e8c026f98cf8ec2d25dd40e">Paired archival measurements</a></p>
+<h2>Four newly measured swap types</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Address gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span></th>
+<th style="text-align:right">Other-query magnitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span></th>
+<th style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>−</mo><mi>W</mi></mrow></math></span></th>
+<th style="text-align:right">Centered zero MSE</th>
+<th style="text-align:right">Single-edit MSE</th>
+<th style="text-align:right">Sign-reversed MSE</th>
+<th style="text-align:right">MSE reduction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.0159</td>
+<td style="text-align:right">0.2222</td>
+<td style="text-align:right">−0.2063</td>
+<td style="text-align:right">0.08315</td>
+<td style="text-align:right">0.04327</td>
+<td style="text-align:right">0.24105</td>
+<td style="text-align:right">48.0%</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">0.0653</td>
+<td style="text-align:right">0.3323</td>
+<td style="text-align:right">−0.2670</td>
+<td style="text-align:right">0.17893</td>
+<td style="text-align:right">0.05689</td>
+<td style="text-align:right">0.53158</td>
+<td style="text-align:right">68.2%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row averages 2,048 paired queries over 32 tables. Asking about the addressed record had a small positive mean advantage on both printed lists. The base gains by list were 0.0309 and 0.0009 logit, and the tuned gains were 0.0796 and 0.0509. Seven of eight base blocks and all eight tuned blocks had positive gains. Across all single-table omissions, the mean ranged from 0.0084 to 0.0216 on base and 0.0558 to 0.0740 on tuned. Every omission stayed below the 0.10 address criterion. The unsigned difference on the untouched queries also exceeded the addressed advantage on both checkpoints. <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=99275c96c6337af47a28d62ab764460b8be4e770">Results by list, block and table</a> · <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=a301c25d5c0778403b11864b57d353dab85253e1">All paired margins, forecasts and observed query contrasts</a></p>
+<p>The secondary forecast passed on both checkpoints. Adding the two single-record effects predicted the centered four-query response better than zero and better than reversing the forecast. Error fell on each printed list and in all eight blocks. A forecast can follow query-to-query variation even when those variations have little consistent alignment with the record that the question asks about. One remaining possibility is that the forecast learns a response shared by tables with the same query wording. Comparing each table with a different table that asks the same four questions can distinguish that account from dependence on the particular facts. The present comparisons use 32 factual tables, two word lists, and two related 135M-parameter checkpoints. <a href="mean-field-results.html#study=259&amp;view=runs&amp;file=11ede4422e38b64ce2140d5c1fcde6f04952c748">Frozen numerical forecasts</a></p>
+<p>All eight checkpoint and header batches completed, yielding 34,816 candidate-word scores on 4,352 prompt evaluations. The 2,048 restored word scores agreed exactly with the earlier captures. Replaying 136 prompts individually yielded 1,088 word scores, with maximum absolute discrepancy 0.00002098 logit. Every replay preserved the four-way and unrestricted winner. The literal-text reconstruction reproduced both primary and secondary measurements. <a href="mean-field-results.html#study=259&amp;view=runs&amp;prefix=data%2Flanguage%2Fswapping-two-fillers-between-records%2Fswapped%2Fbase%2Fcaptures%2F">Raw base captures</a> · <a href="mean-field-results.html#study=259&amp;view=runs&amp;prefix=data%2Flanguage%2Fswapping-two-fillers-between-records%2Fswapped%2Finstruct%2Fcaptures%2F">Raw tuned captures</a> · <a href="mean-field-results.html#study=259&amp;view=runs&amp;prefix=data%2Flanguage%2Fswapping-two-fillers-between-records%2Fcontrols%2F">Replay ledgers</a></p>
+<h2>Reproduction</h2>
+<p>Use a full checkout of this review branch with the source commits and the two pinned model directories available locally. The verified environment uses Python 3.12.7. The protocol records the checkpoint revisions, row seed, header orders, and denominators. The capture verifies the model files against the digests in the parent studies. If the five parent archives live in separate checkouts, pass their data directories using <code>--study-248</code>, <code>--study-249</code>, <code>--study-252</code>, <code>--study-255</code>, and <code>--study-258</code> on each command. Set <code>weights</code> below to the parent directory of the two model folders.</p>
+<pre><code class="language-sh">weights=weights
+script=scripts/language/two_record_filler_swap.py
+verify=scripts/language/verify_two_record_filler_swap.py
+native=scripts/language/capture_two_record_filler_swap.py
+python "$script" prepare --weights-root "$weights"
+python "$verify" inputs --weights-root "$weights"
+python "$verify" overlap --weights-root "$weights"
+python "$script" freeze --weights-root "$weights"
+python "$verify" forecasts --weights-root "$weights"
+python "$verify" limits --weights-root "$weights"
+python "$script" archive --weights-root "$weights"
+python "$verify" archive --weights-root "$weights"
+python "$native" capture --weights-root "$weights"
+python "$native" verify --weights-root "$weights"
+for h in 12 20 3 11
+do
+    python "$verify" controls --header-order "$h" --weights-root "$weights"
+done
+python "$script" score --weights-root "$weights"
+python "$verify" results --weights-root "$weights"
+python scripts/language/plot_two_record_filler_swap.py
+</code></pre>
+<p>The native command verifies existing raw captures and computes missing batches. To rerun inference from scratch, give every command the same empty directory with <code>--output</code>. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/89854e30b76e40e1473048b232de53e30b1e78cd/scripts/language/two_record_filler_swap.py">Measurement code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/89854e30b76e40e1473048b232de53e30b1e78cd/scripts/language/verify_two_record_filler_swap.py">Independent reconstruction (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/89854e30b76e40e1473048b232de53e30b1e78cd/scripts/language/capture_two_record_filler_swap.py">Native capture and replay (private repository)</a></p>
+</article><footer><p>Archived at <code>89854e30b76e40e1473048b232de53e30b1e78cd</code> · <code>reports/swapping-two-fillers-between-records/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

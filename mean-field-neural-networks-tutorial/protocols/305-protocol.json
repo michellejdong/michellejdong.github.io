@@ -1,0 +1,36 @@
+{
+  "study": 305,
+  "question": "Does the amplification at block 24 depend on the part of the attention write that has zero direct projection onto both word gaps?",
+  "prediction": "I predict that on tuned edits to records outside the question, at least three quarters of the native gain above one comes from the component of the write orthogonal to both direct word readouts. These source features could be converted into a word response by the downstream computation. A competing explanation is that the downstream computation would amplify the same direct projections for many update directions. Keeping both projections and the total update length fixed while reflecting only the orthogonal component distinguishes these possibilities.",
+  "experiment": "For each Study 304 rectangle, use the signed mean native block-24 attention output m at the last token and both gain-weighted physical word differences. Let V be the row span of the two fixed final linear word readouts. Using the Euclidean metric of the intervention coordinates, project m to p in V, and write c=m-p. The matched control m'=p-c has the same norm and both direct word projections as m. From the native model measure the mean full gradient H_w across the sixteen final-word-gap rows, holding their native mean inverse RMS and the learned gain fixed. J=H_w dot m, R=H_w dot m', L=H_w dot p, O=H_w dot c. For each scored word D is its common direct final projection. Divide all measures by the physical word-difference norm before combining cases. J=L+O and R=L-O. The reciprocal-even sham tangent from the source study, the queried-edit arm, the unedited word, the four vocabulary panels and the base checkpoint are additional matched comparisons.",
+  "statistics": "For any response X let k_X=sum(D*X)/sum(D^2). The share of observed excess gain from the component orthogonal to the readouts is f=sum(D*O)/sum(D*(J-D))=(k_J-k_R)/(2*(k_J-1)). The complementary share is 1-f. Keep signed values, including fractions below zero and above one. Report both regression denominators, k_J,k_R,k_L,k_O, the RMS of O relative to the excess response, and the fraction of update energy in the readout plane. As an isotropic reference, rotate the orthogonal component uniformly within the complement while fixing its length. Its conditional mean response is L and per-case conditional variance is ||c||^2 ||H_perp||^2/(width-rank). Report observed RMS(O) versus the square root of the average conditional variance, in the same word units. This is a geometric baseline with no independence assumption across rows or cases.",
+  "decision": "The primary cell is the tuned other-record edit in its edited-word direction. A zero native or direct denominator is undefined. With pooled RMS(D)/RMS(native)<0.10 mark weak direct reference. With pooled RMS(sham tangent)/RMS(D)>0.25 mark a sizable sham. Require k_J>=1.25 pooled for an amplified reference and positive excess denominators for every contributing split. Call orthogonal-component dominance when pooled f>=0.75 and f>0.50 on all eight query/family/header/fact halves and at least 12/16 paired source-block omissions. Call readout-plane dominance when pooled f<=0.25 and f<0.50 on those checks. Call shared positive contributions when 0.25<f<0.75 pooled and 0<f<1 on those checks. Other patterns are unresolved. Apply the same rules descriptively to base, queried edits and the other word. Keep the primary interpretation open if the independent finite-difference check misses its bounds.",
+  "design": "Same 512 rectangles and 7,040 distinct prompt sequences per checkpoint as Study 304, 256 cases per edit arm. The tuned pilot uses the first layout group across all four word panels, giving 32 rectangles and 16 cases per arm. The full result counts those cases once. The complete-model finite-difference check uses the eight previously frozen seed-303 tuples (two per vocabulary and one per source block) and its separate pilot tuple. Its 224 full-check token sequences are disjoint from the pilot and from Study 304's seed-302 full-check inputs. This selection used prompt identities only.",
+  "verification": "Use singular value decomposition to construct the primary projection and measure the complete gradient, the reflected response and the isotropic variance. Compare native tangents, native readouts and direct projections against immutable Study 304 outcomes. Verify both direct word gaps and perturbation length match before any model calculation with the reflected control. Independently retokenize the check prompts, derive the word plane from the actual vocabulary head using a two-vector least-squares solve, run the complete network at positive and negative 1/8 and 1/16 along both the native and reflected writes, and read the four word scores from all vocabulary logits. Record the smaller-step maximum absolute derivative error in logits and its RMS relative to direct RMS per arm and word. Require errors <=0.002 logits and <=2% of direct RMS for both directions at 1/16 and the two projections to agree within 0.0008 logits. Report coarse and fine errors separately. Recover L and O independently as the half-sum and half-difference of the two numerical derivatives.",
+  "direct_seed": 303,
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "geometry_tolerance": 1e-10,
+  "logit_tolerance": 0.0008,
+  "state_tolerance": 0.0001,
+  "numerical_derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "primary_sources": [
+    "https://proceedings.mlr.press/v235/park24c.html",
+    "https://arxiv.org/abs/2403.00745",
+    "https://transformer-circuits.pub/2021/framework/index.html",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "43a4b6e0a6b9151df7b210334f171812cb13bd43",
+  "source_panel": "data/language/local-sensitivity-of-the-block-24-attention-write",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

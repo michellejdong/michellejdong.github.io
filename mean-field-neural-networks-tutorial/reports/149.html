@@ -1,0 +1,139 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does changing the final normalization gain explain historical reversals?">
+<title>Study 149 · How much of the native midpoint reversal comes from the learned gain of the final LayerNorm, and how much is already present in the standardized residual? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 149 · Training history and cue binding · Completed</p><h1>How much of the native midpoint reversal comes from the learned gain of the final LayerNorm, and how much is already present in the standardized residual?</h1>
+<p class="lede">With the final LayerNorm gain fixed at each window&#x27;s midpoint, 206 of 209 held-out native reversals kept their three signs. Three disappeared and three new ones appeared. Individual replays confirmed all six changes. The standardized residual made the largest contribution on 211–247 of 256 configurations per group. All six groups met the 90% retention criterion and all six missed the word-pair threshold against shuffled gains.</p><p><a href="mean-field-results.html#study=149&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On four held-out container contexts, <strong>206 of 209 native midpoint reversals kept all three signs when we fixed the final LayerNorm gain</strong> at the middle checkpoint. The intervention removed three reversals and created three others, leaving the total count at 209 with different membership. The standardized residual made the largest contribution in 211–247 of 256 configurations in each model and window. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=05e26e437e59b73fdd6c21bc84f9f56e2a8c4186">Held-out results and case IDs</a></p>
+<p><figure><img alt="Held-out contributions from the standardized residual, gain and readout, with word-pair ranks against shuffled gains in three Pythia training windows" loading="lazy" src="figures/4f50806ecacdc7b6e30f264069b3d52bc975f6a6.webp"/><figcaption><a href="mean-field-results.html#study=149&amp;view=figures&amp;figure=1">Held-out contributions from the standardized residual, gain and readout, with word-pair ranks against shuffled gains in three Pythia training windows</a></figcaption></figure></p>
+<h2>Held-out checkpoint comparisons</h2>
+<p>For each model, we used the same 16 word pairs with two fact assignments and two orders in each of four containers. Each row covers 256 configurations, or 512 questions per checkpoint. The fixed-gain intervention keeps both the standardized residual and the output weights at their own training dates and replaces only the final gain. The middle measurement therefore agrees by construction. The endpoint responses determine whether the original reversal survives. <a href="protocols/149-protocol.json">Registered thresholds and controls</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Training steps (thousands)</th>
+<th style="text-align:right">Residual largest / 256</th>
+<th style="text-align:right">Native reversals preserved</th>
+<th style="text-align:right">Additional reversals under fixed gain</th>
+<th style="text-align:right">Trained gain exceeded ≥24 of 32 shuffles / 16 word pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>70M</td>
+<td>4, 8, 12</td>
+<td style="text-align:right">211</td>
+<td style="text-align:right">17/17</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>70M</td>
+<td>64, 80, 96</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">29/31</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>70M</td>
+<td>96, 112, 128</td>
+<td style="text-align:right">232</td>
+<td style="text-align:right">40/40</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>160M</td>
+<td>4, 8, 12</td>
+<td style="text-align:right">227</td>
+<td style="text-align:right">39/40</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>160M</td>
+<td>64, 80, 96</td>
+<td style="text-align:right">230</td>
+<td style="text-align:right">27/27</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>160M</td>
+<td>96, 112, 128</td>
+<td style="text-align:right">247</td>
+<td style="text-align:right">54/54</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every row met the registered thresholds of 75% for residual dominance and 90% for preservation of signed reversals. All six missed the 12-pair threshold against the shuffled controls. For 70M in the 64k–96k window, the median absolute gain and readout contributions were nearly equal at 0.02090 and 0.02064 logits, while the residual contributed 0.12059. A small median can still matter for particular cases. In the <em>door</em> and <em>wheel</em> box configuration, fixing the gain changed the 64k endpoint from +0.01301 to −0.00390, removing a reversal. With <em>road</em> and <em>milk</em> on jars, the same intervention moved the endpoint from −0.01567 to +0.00623, creating one. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=60dc33c0521e840a822429f8c981966bef8c84b4">Individual 70M paths and contributions</a></p>
+<p>Six individual replays confirmed all three lost and all three newly induced reversals. Four cases were already in the registered replay subset. For the other two, we reran both questions at every relevant checkpoint, captured the residual before LayerNorm and applied the native and fixed gains directly. At 160M the <em>table</em> and <em>stone</em> case lost its reversal and the <em>mirror</em> and <em>carpet</em> case gained one. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=a342ae57e0d3ccda51d8d08d1553bd47afaf986b">All six independent paths</a> · <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=6dfcd468abbe9dc9e4e75a8918185cc937af2035">Additional 160M raw residuals</a></p>
+<p>Separate individual forwards on the registered subset agreed on every residual-dominance and native reversal classification. Twenty of 11,097 signs across all three-factor combinations changed on replay, all at 70M. In a second calculation, we captured the residual entering LayerNorm and recomputed all 162 crossed scores for one case per model and window. All 162 signs agreed and the largest score difference was below 0.00000137 logits. Applying inverse shuffles to the residual-readout products reproduced all 6,336 held-out root mean square control and observed scores within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> logits and all control ranks exactly. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8e8144f24b8b01dbf087a3dd3827f0d76a64ae/scripts/language/verify_pythia_layernorm_controls.py">Independent permutation check (private repository)</a></p>
+<h2>Bin pilot</h2>
+<p>All 15 native pilot reversals kept their original signs when we fixed the gain at its 48,000-step value. Changes in the standardized residual gave the largest contribution on 56/64 Pythia-70M configurations and 61/64 Pythia-160M configurations. The gain's median contribution was small in both models, about 0.003 logits. These results cover three training checkpoints and the red/blue bin prompts. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=d275669ad3cd7966bd1186aae238ad4f4f8a553b">Pilot data and denominators</a></p>
+<p><figure><img alt="Median contributions of the standardized residual, final gain and output readout, with the number of matched shuffled controls each word pair exceeded" loading="lazy" src="figures/7b29f37caaadbb284487ebc99569defce65e8fac.webp"/><figcaption><a href="mean-field-results.html#study=149&amp;view=figures&amp;figure=0">Median contributions of the standardized residual, final gain and output readout, with the number of matched shuffled controls each word pair exceeded</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pilot measurement</th>
+<th style="text-align:right">Pythia-70M</th>
+<th style="text-align:right">Pythia-160M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configurations where the standardized residual made the largest absolute contribution</td>
+<td style="text-align:right">56/64</td>
+<td style="text-align:right">61/64</td>
+</tr>
+<tr>
+<td>Median absolute residual / gain / readout contribution, in logits</td>
+<td style="text-align:right">0.1410 / 0.0031 / 0.0329</td>
+<td style="text-align:right">0.1271 / 0.0033 / 0.0128</td>
+</tr>
+<tr>
+<td>Native reversals with all three signs preserved under the fixed gain</td>
+<td style="text-align:right">7/7</td>
+<td style="text-align:right">8/8</td>
+</tr>
+<tr>
+<td>Additional reversals under the fixed gain</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Word pairs whose trained gain change exceeded at least 24 of 32 matched shuffles</td>
+<td style="text-align:right">6/16</td>
+<td style="text-align:right">9/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both models met the registered thresholds for residual dominance and retention of reversals. Both fell short of the 12-pair shuffled-control threshold. A gain change can affect the logits even when freezing it leaves the reversal intact. The left panel shows the size of each contribution. The right panel shows how often rearranging the <em>same</em> gain changes across channels produced a smaller effect for that pair. The dashed line marks 24 shuffled controls. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=d52fe48d9a6a3582df143baf7e9332bbce383b05">70M per-case measurements and all control ranks</a> · <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=dcd388e76dfa702886b45ea54af4fc1208f5f054">160M measurements</a></p>
+<h2>What the gain swap measures</h2>
+<p>At each training checkpoint, the transformer standardizes the last token's residual separately for each question. It then applies a learned gain and bias to each coordinate. Write the resulting state as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>g</mi><mi>i</mi></msub><mo>⊙</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>i</mi></msub></mrow></math></span> is the standardized residual. For this study, a configuration supplies two facts and two questions, one for word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and the other for word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span>. Subtracting the states for those questions cancels the common bias. With <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mi>a</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>z</mi><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>q</mi><mi>b</mi></msub><mo stretchy="false">)</mo></mrow></math></span> and the output-row difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mi>k</mi></msub><mo>=</mo><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">[</mo><mi>a</mi><mo stretchy="false">]</mo><mo>−</mo><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">[</mo><mi>b</mi><mo stretchy="false">]</mo></mrow></math></span>, we can choose a different checkpoint for each of the three factors,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mi>c</mi></munder><msub><mi>d</mi><mrow><mi>i</mi><mo>,</mo><mi>c</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>g</mi><mrow><mi>j</mi><mo>,</mo><mi>c</mi></mrow></msub><mspace width="0.167em"></mspace><msub><mi>u</mi><mrow><mi>k</mi><mo>,</mo><mi>c</mi></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>This tests one specific alternative explanation for the earlier result. A large effect assigned to the transformer body could arise from a learned final gain that changes how strongly the same standardized coordinates contribute to the output. The residual term includes all upstream transformer operations and the standardization of each question. The measurements resolve these two sources at the specified checkpoints. <a href="reports/148.html">Previous body and readout study</a> · <a href="https://arxiv.org/abs/1607.06450">Layer normalization</a> · <a href="https://proceedings.mlr.press/v202/biderman23a.html">Pythia checkpoint suite</a></p>
+<p>For each endpoint <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span> and the middle step <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span>, we replace the endpoint's three factors with their midpoint values, one at a time. We average each factor's marginal change over all six replacement orders and then over the two endpoints. The contributions sum to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mrow><mi>M</mi><mi>M</mi><mi>M</mi></mrow></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>F</mi><mrow><mi>L</mi><mi>L</mi><mi>L</mi></mrow></msub><mo>+</mo><msub><mi>F</mi><mrow><mi>R</mi><mi>R</mi><mi>R</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The pilot uses all 64 configurations in a single red/blue bin context, comprising 16 word pairs, both assignments and both fact orders. The two complementary questions give 128 prompts per size. The three dates yield 27 crossings per configuration.</p>
+<p>Two controls test distinct claims. First, we keep the midpoint gain at all three steps and count whether each originally reversing triplet retains its exact signs. An absolute response of 0.001 logits or less counts as a tie. Second, we shuffle the coordinates of each endpoint's gain change relative to the midpoint. Using the same permutation at both endpoints preserves each change's length and values and their pairing over time. For each word pair we compare the root mean square trained effect across both endpoints and configurations with 32 shuffled effects. The registered criterion is to exceed at least 24 controls on at least 12 of 16 pairs. <a href="protocols/149-protocol.json">Registration and decision thresholds</a></p>
+<h2>Verification and reproduction</h2>
+<p>The smallest absolute learned gain across the six pilot checkpoints was 0.7559. We could therefore recover the standardized question contrast by dividing the archived post-affine contrast by the gain. Substituting the original gain reproduced the nine parent body/readout combinations to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.6</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math></span> logits. An independent calculation integrates each factor's marginal change along a straight line between the endpoint and midpoint. For a trilinear product this gives exactly the six-order allocation. In the pilot, the largest discrepancy was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> logits. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8e8144f24b8b01dbf087a3dd3827f0d76a64ae/scripts/language/measure_pythia_layernorm_gain.py">Three-factor calculation (private repository)</a></p>
+<p>A second check read the residual <em>entering</em> the final LayerNorm in fresh, individual decoder forwards for both questions of the first case at all six snapshots. Standardizing those residuals directly and summing the coordinate products reproduced all 54 crossed scores within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span> logits and agreed on every sign. Separately, individual forwards on 17 configurations at 70M and 16 at 160M reproduced all 891 crossed sign classifications, all decisions about which component dominated and every native reversal classification. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=46095bdb97a7219fe0645d35321807a18ff637e3">Raw checkpoint inputs to normalization</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8e8144f24b8b01dbf087a3dd3827f0d76a64ae/scripts/language/capture_pythia_layernorm.py">Capture and source hashes (private repository)</a></p>
+<p>From the repository root, the first two commands rebuild the measurements and figure from the archived data using NumPy and Matplotlib. The last command verifies the six saved captures. To reconstruct them from the pinned public checkpoints, give all three commands the same new <code>--directory</code> and run the capture command first. PyTorch and Transformers are needed for new decoder forwards. Every capture records the package versions, model revision and source byte ranges. The pilot uses NumPy PCG64 seeds 197512 and 197768 for its channel permutations. <a href="mean-field-results.html#study=149&amp;view=runs&amp;file=fab162d9c428bec32f1c8e244a58fc1c8af02686">Example checkpoint manifest</a></p>
+<pre><code class="language-sh">python scripts/language/measure_pythia_layernorm_gain.py --split pilot
+python scripts/language/plot_pythia_layernorm_gain.py --split pilot
+python scripts/language/capture_pythia_layernorm.py --split pilot
+</code></pre>
+<p>For the four-context results, replace <code>pilot</code> with <code>reserved</code>. The two commands below verify the permutation rankings and individually replay every reversal that the fixed gain removed or created.</p>
+<pre><code class="language-sh">python scripts/language/verify_pythia_layernorm_controls.py --split reserved
+python scripts/language/replay_pythia_gain_exceptions.py --split reserved
+</code></pre>
+<p>The next question is whether a native reversal follows the association between a word and its printed color when the two colors exchange places. Changing each fact independently also tests whether the later printed fact has more influence than the earlier one.</p>
+</article><footer><p>Archived at <code>1d8e8144f24b8b01dbf087a3dd3827f0d76a64ae</code> · <code>reports/pythia-layernorm-gain/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

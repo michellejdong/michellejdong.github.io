@@ -1,0 +1,91 @@
+{
+  "study": 154,
+  "question": "Does matching the order of two lookup fields to their printed order improve exact retrieval of a label that depends on both fields?",
+  "parent": {
+    "study": 153,
+    "pilot_commit": "186ac29d3a290e35cf0e77fd4275154d564a582e",
+    "protocol_sha256": "e44529bf53b2dc222e7cc98a809f6f67edeb81c0e464882945fb8eaecda398ad",
+    "binding_protocol_sha256": "4669f594e8e0b3b263349c7d32f7c9b115b7eed72305378b0478874e523ec1b5"
+  },
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "width": 896,
+      "model_type": "qwen2",
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      }
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "model_type": "qwen2",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+      }
+    }
+  },
+  "splits": {
+    "pilot": {
+      "pairs": [
+        0,
+        15
+      ],
+      "contexts": "pilot"
+    },
+    "reserved": {
+      "pairs": [
+        1,
+        2,
+        6,
+        9,
+        12,
+        14
+      ],
+      "contexts": "reserved"
+    }
+  },
+  "names": "Word pairs and contexts refer to the frozen study 152 protocol. Both models receive the same plain-text completion without a chat template. No sampling, fitting or training.",
+  "formats": [
+    [
+      "color",
+      "color"
+    ],
+    [
+      "color",
+      "container"
+    ],
+    [
+      "container",
+      "color"
+    ],
+    [
+      "container",
+      "container"
+    ]
+  ],
+  "format_definition": "Each format lists the first field in the printed records followed by the first field in the lookup. A fact is 'Record | color red | container bin | label garden.' and a query is 'Lookup | color red | container bin | label'. Reversing either field order moves the entire ' | color red' and ' | container bin' spans. All six balanced label assignments, two candidates, four separate questions and cell identities are shared across formats. Verify identical token multisets, candidate positions and final answer markers on the actual text. The matched formats repeat the exact ordered field sequence in the relevant record and the lookup. A match effect remains compatible with several mechanisms.",
+  "fact_orders": "Use all twelve even permutations of the four cells in container-major order. Each cell occurs three times at each absolute printed position and every pair of cells takes each of the six position pairs twice. This halves the full grid while retaining positional balance under each of the three labeling rules.",
+  "competing_explanations": "If retrieval benefits from a repeated ordered field sequence, matching record and lookup should improve exact recovery even after averaging over which field comes last. If one feature dominates because of its proximity to the answer, moving that feature nearer the answer should selectively strengthen the corresponding single-cue control.",
+  "predictions": {
+    "H1": "In each checkpoint, the matched formats will exceed the mismatched formats by at least 0.10 in the fraction of paired joint lists with all eight ranked choices correct. Pool the two matches and the two mismatches separately over the same groups and orders. A smaller or negative difference misses this prediction. Also report uncentered independent exact pairs and single-cue control rates.",
+    "H2": "For at least two-thirds of the word-pair/context groups in each checkpoint, moving an attribute to the last query field will shift the relative color versus container coefficient in its favor by more than 0.001 logits. Compute B = [(K_color - K_container) with color last minus (K_color - K_container) with container last]/2, averaging each coefficient over both fact-field orders and all 12 printed orders. Report positive, tied and negative groups and the full per-group values."
+  },
+  "measurements": "For each rule, D is half the difference in the first-minus-second candidate logit across original and reversed assignments. K is the average of D times the correct first-assignment sign over all four queries and printed orders. Ranked decoding knows the two-copy count and assigns the first label to its top two margins. A middle gap at or below 0.002 is undecided. An independent choice requires its correct margin to exceed 0.001. Failed or undecided lists stay in the denominator. Matched minus mismatched is a within-checkpoint contrast and does not isolate a specific attention head.",
+  "checks": [
+    "Run native full-vocabulary checks on six rows (all rule/assignment combinations, first printed order and first queried container) in every format and checkpoint. Independently forward every rule and queried cell for the first word pair in each context on identity and reversed fact orders. Record all decision disagreements from precision changes and individual replays.",
+    "Parse the two fields and label in each printed fact and both fields in every query. Verify parsed answers and token controls across formats. Independently enumerate all six legal assignments on the captured logits and reconstruct the direction and order contrasts from the printed keys."
+  ],
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/186ac29d3a290e35cf0e77fd4275154d564a582e/reports/balanced-label-decoding/README.md",
+    "https://arxiv.org/abs/2209.11895",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "study": 203,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "8a504f6d54a5828b2320181d298e7df972e3a74b",
+  "question": "Does the joint response to the two printed coordinate values follow the record words when the words move to the opposite Zone within each Set?",
+  "alternatives": "Independent contributions from the printed Set and Zone can account for both positive axis effects. A word-specific response to the four question wordings can also create a nonzero mixed difference even without reference to that word's current record. A response aligned to the joint printed address predicts a positive parity contrast under both word placements. A response aligned to the intended address under one negation predicts a negative parity contrast.",
+  "design": "Reuse study 202's four printed questions on each table in its original and whole-line-exchanged layouts. Within each layout swap the words printed at Zone X and Zone Y within Set A, and do the same within Set B. Four record-label tokens change. The roster, note, question, record order, address prefixes and token count stay fixed. Use this one global Zone flip because its generated texts are distinct from the parent questions and their matched control families. The control and edited tables contain the same four words. Use all four clause-order and polarity conditions, four questions, two layouts and both word placements per exchange. Track source exchange IDs. In each table the contrast uses the words' current physical addresses.",
+  "scoring": "Let L[q,k] be the full-vocabulary log probability of the word physically at k when the question prints q. Number AX, AY, BX, BY as 0,1,2,3. Let h=(+1,-1,-1,+1). Define D=h^T L h/8, the mean of the eight parity-matched log probabilities minus the mean of the eight parity-mismatched ones. Adding an arbitrary word prior, separate Set and Zone effects per word, or a row normalizer gives zero contribution. With fixed lexical interaction and no response to label reassignment the physical D changes sign under the Zone flip. The matched and mismatched word classes each have two members. D cannot distinguish the printed word from its diagonally opposite word.",
+  "predictions": {
+    "physical_interaction": "When the affirmative clue comes first, predict D > 0.10 natural-log units in both word placements at both physical line layouts in at least 60% of held-out exchanges and a strict majority in at least five of six groups for each of Set-first and Zone-first. Report the same counts for both negation-first conditions and for D < -0.10 across all four tables. Report sign reversals, near-zero contrasts and paired magnitudes for the two placements. Equality with a cutoff does not count.",
+    "completion": "Hold out each question in turn. Predict its four word scores up to a common constant by adding the log scores for the two adjacent questions and subtracting the opposite question. The matched control averages the same three log-score vectors. Neither uses the measured fourth vector. Predict that additive completion recovers the measured four-record winner at least ten percentage points more often than the mean control in each of the four clause conditions, with a strictly positive advantage in at least five groups per condition. Pool all sixteen winner comparisons per exchange (four cells, two layouts, two word placements) with equal weight. A tied target or tied forecast is an unsuccessful recovery. The threshold for a unique winner is 1e-7 log units. Report accuracy for each placement and layout, disagreement counts, and the rate of actual printed and intended row winners."
+  },
+  "verification": "Reconstruct the physical word maps and inputs from the literal prompts. Check D by enumerating all four parity-preserving and four parity-reversing bijections, and by alternating the four queries' log odds for their two word classes. Independently fit an intercept and the two coordinate main effects on exactly three rows to predict the fourth. Use planted additive, printed-match, meaning-match, fixed-word and row-offset controls. Replay all four questions for every twelfth exchange within each source group to check the numerical contrast as well as the winners and ranks.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 1536,
+      "rows_per_arm": 192,
+      "new_individual_replays": 128
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 9216,
+      "rows_per_arm": 1152,
+      "new_individual_replays": 768
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8a504f6d54a5828b2320181d298e7df972e3a74b/reports/single-axis-record-lookup/README.md",
+    "https://aclanthology.org/W18-5423/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

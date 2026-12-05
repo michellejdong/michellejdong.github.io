@@ -1,0 +1,99 @@
+{
+  "study": 205,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "b1430e6219abe7637f71b9abc97511696ebe0503",
+  "original_measurements_sha256": {
+    "pilot": "d5914e511d319d4e37b30f2befcaf441661c3ddbea63b632d28b0ae079cb08dc",
+    "reserved": "c93765015072a42d86b07cd045223eddf97dc054c831fed0772f825568479bb4"
+  },
+  "question": "Does a near-zero gain for transferring the same word hide opposite, repeatable effects in the Set, Zone and diagonal components of its four-word score pattern?",
+  "design": "Fit only the 48 first-layout pilot exchange IDs archived in study 204. The new input starts from study 203’s foil-line-exchanged layout. Exchange the two Zone words within each Set between donor and target, and put every complete target record on the line previously occupied by the opposite Set in its Zone. Keep vocabulary, printed addresses, questions and token counts matched between layouts. Verify all new questions are distinct from the prior panels and the other split. The 288 reserved exchange IDs are disjoint from the pilot and recur across both held layouts. Study 204’s first-layout aggregate outcomes were known at registration. The second-layout outcomes are prospective.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 1536,
+      "queries_per_arm": 192,
+      "single_replays": 128
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 9216,
+      "queries_per_arm": 1152,
+      "single_replays": 768
+    }
+  },
+  "order": [
+    "set_first_set",
+    "set_first_zone",
+    "zone_first_set",
+    "zone_first_zone"
+  ],
+  "bindings": [
+    "original_words",
+    "exchanged_words"
+  ],
+  "components": [
+    "Set",
+    "Zone",
+    "diagonal"
+  ],
+  "walsh_rows": [
+    [
+      1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      1,
+      -1,
+      1,
+      -1
+    ],
+    [
+      1,
+      -1,
+      -1,
+      1
+    ]
+  ],
+  "derivation": "Index address columns A,X; A,Y; B,X; B,Y. Compute the centered word interaction r as in study 204, using the mixed contrast across four printed questions. Align the opposite-binding donor by word identity. Project donor and target word vectors onto the three stated orthogonal rows divided by two to obtain x and y. Their constant components vanish. The vector error is exactly the sum of component squared errors. To predict a withheld score row, add four times its question parity times the inverse-transformed prediction to the additive completion of the other three rows.",
+  "calibration": "For each wording and mode, fit the origin-constrained slope on the original 48-case pilot, pooling the two directions. Compute sum(x*y)/sum(x*x); set to zero when donor energy is zero. Clip predictive slopes to [-1,1]. Publish the coefficients, numerator, energy, input hashes and registered decision rules before any second-layout model inference. Use the signed raw slope for the sign test. Both layouts use the same coefficients throughout.",
+  "controls": [
+    "zero correction",
+    "one common signed slope",
+    "four wording-only signed slopes",
+    "three component-only signed slopes",
+    "same twelve coefficients clipped to [0,1]",
+    "same twelve signed coefficients rotated by one component within wording",
+    "same twelve signed coefficients rotated by two components within wording"
+  ],
+  "predictions": {
+    "cancellation": "Choose the maximum and minimum raw pilot slope separately for each wording. Ties go to the first in Set, Zone, diagonal order. A wording qualifies on the pilot if those extrema are at least +0.10 and at most -0.10 and both donor energies are positive. Require at least two of the same pilot-qualified wordings to attain those magnitude thresholds for those exact modes on each of the two held layouts. For each qualifying wording require both selected signs together in at least five of six groups on each layout. Fail a relevant comparison for zero selected energy.",
+    "predictive_utility": "For each held layout, sum across all four wordings and both directions. The signed wording-by-component correction must lower squared error by at least 5% of the additive-only loss against the lowest-loss option among zero, common, wording-only and component-only gains. It must also beat all three matched alternatives strictly, including the nonnegative fit and the two cyclic reassignments. In at least five of six groups on each layout, beat both the best simpler model and all three matched alternatives strictly within the same group. A zero baseline fails the gate. Both layouts must pass."
+  },
+  "reporting": "Archive fitted and diagnostic raw slopes, donor energies, cross-products, and all squared errors and four-record winner counts by wording, direction, group and layout. Include gains/losses in winner recovery relative to additive completion. Apply the inherited 1e-7 winner gap and treat ties as misses. Count the 288 repeated source exchanges and report group results. The fresh-layout pilot is an out-of-layout diagnostic on training IDs. We do not refit.",
+  "verification": "Use direct pairwise contrasts and scalar least squares on the pilot. Recover centered withheld-row errors independently from raw scores and confirm the factor of 64, ranks and unrestricted winners on replayed questions. Check known opposite-signed components and exact additive scores, origin ties, clipping and zero donor energy. Regenerate the archive without checkpoint weights.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/reports/record-interaction-frames/README.md",
+    "https://arxiv.org/abs/2105.10386",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

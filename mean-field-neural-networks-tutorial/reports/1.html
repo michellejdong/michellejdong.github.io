@@ -1,0 +1,110 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the order of the filler change a color answer?">
+<title>Study 1 · Can the order of the same words change retrieval? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 1 · Retrieving facts from context · Completed</p><h1>Can the order of the same words change retrieval?</h1>
+<p class="lede">Compared all nine allowed arrangements of two text blocks. The first and last 80 filler tokens stayed fixed, and all contiguous token-window counts through length 17 matched. Mamba had more reversals than either Pythia, as predicted for this comparison.</p><p><a href="mean-field-results.html#study=1&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Yes, on a few specific questions.</strong> Out of 256 matched comparisons per checkpoint, Mamba-130M switched its preferred color 10 times, Pythia-70M 6 times, and Pythia-160M 0 times. All ten Mamba reversals corrected a wrong choice. All six Pythia-70M reversals spoiled a correct one. Each switching model's reversals came from a single fact-and-question card. <a href="reports/1.html">Results</a> · <a href="reports/1.html">Data and reproduction</a></p>
+<h2>Prediction and design</h2>
+<p>Before running this test, we predict that Mamba-130M will reverse its preferred color on a larger fraction of matched, conflicting questions than either Pythia-70M or Pythia-160M. In the earlier far condition, reversing interior sentence units changed Mamba's preferred color on 10/128 book prompts and changed neither Pythia's choices. An equal or lower reversal rate for Mamba than for either Pythia would count against the prediction. We also record score movements that stop short of a reversal. <a href="reports/F16.html">Earlier passage results</a></p>
+<p>Each model reads two facts, then a 256-token filler, then a question about one of the facts. A token is one piece of text the model reads. The filler has sixteen 16-token blocks built from two short texts, A and B. Begin with the same four-block pattern repeated four times, <code>AABB AABB AABB AABB</code>. Keep its first five and last five blocks in place. Enumerate every way to fill the six middle slots that has the same total counts of A and B and the same counts of adjacent block pairs AA, AB, BA, and BB. This gives the reference arrangement and eight alternatives. We also swap which text plays A and which plays B.</p>
+<p>This design preserves the opening and closing 80 tokens of the filler, the positions of both facts and the question, and the counts of every single token and adjacent token pair. The only differences are within the middle 96 tokens. The order comparisons reuse the same 32 cards and the same three frozen checkpoints as the book-passage study. Half the cards have two different colors, and half give both objects the same color. The two questions about any given prefix differ at one token.</p>
+<p>The primary outcome is a <strong>strict color reversal</strong>. For the same card and assignment of A and B, the red-minus-blue score must change sign from the reference layout to an alternative. Ties are recorded separately. There are 256 comparisons per model on conflicting colors (8 alternatives × 2 text assignments × 16 cards). The comparisons share reference prompts. We report exact counts over this finite design. Secondary measurements include how often both object questions are correct, the full-vocabulary top token, absolute changes in the color margin, and rotation of the final hidden state.</p>
+<h2>What stays fixed</h2>
+<p>Here the letters stand for whole blocks of text. In one assignment A describes a desk and a shelf, and B describes a clock and a hall. In the other, the two texts trade places. The model sees the sentences themselves.</p>
+<pre><code class="language-text">                         middle
+reference        AABBA | ABBAAB | BAABB
+one alternative  AABBA | AABABB | BAABB
+                 fixed            fixed
+</code></pre>
+<p>The middle ordering is the only change in a comparison. Both examples still contain eight A blocks, eight B blocks and the same counts of each pair of consecutive blocks. The two colors in the facts remain 269 and 262 tokens before the final question token. The full prompt is 279 tokens long. <a href="mean-field-results.html#study=1&amp;view=runs&amp;file=ac3a49675a3c0ed93f39ff7919195cebc76c2890">Exact block texts and all nine layouts</a></p>
+<p>There is a stronger check on this construction. Any window of at most <strong>17 tokens</strong> inside the filler fits in one 16-token block or straddles a single boundary between two blocks. Counts of individual blocks and ordered adjacent block pairs therefore fix the counts of every such window. Windows touching the facts or question also match because the ends of the filler are fixed. The independent checker verifies the tokenization and counts for all lengths from 1 through 17. A scoring rule that simply adds the same weight each time a local window occurs would give the same score in both layouts. A model can distinguish the layouts through position-dependent weights or by combining information across windows.</p>
+<h2>What changed</h2>
+<p>Each checkpoint produced 576 next-token predictions. In the table, each alternative is compared with the periodic layout on the same card and with the same text playing A. The <strong>color margin</strong> is the model's raw score for red minus its score for blue. Positive means red wins and negative means blue wins.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Strict reversals (of 256)</th>
+<th style="text-align:right">Wrong to right</th>
+<th style="text-align:right">Right to wrong</th>
+<th style="text-align:right">Reference prompts ever reversed (of 32)</th>
+<th style="text-align:right">Median absolute change in color margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0.0243</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.0098</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.0420</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mamba had the highest reversal rate on this grid, as predicted. Its two affected reference prompts used the same north-door question with the two different filler assignments. Pythia-70M's single affected reference prompt asked about the copper box. All three affected reference prompts had red-minus-blue margins within 0.055 of zero. All models chose the right color on all 288 same-color controls, and none of the conflicting comparisons involved a tie. <a href="mean-field-results.html#study=1&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fmiddle-order%2F">Paired counts and raw margins</a></p>
+<p><figure><img alt="Eight middle orders compared with the periodic reference. Mamba shows ten color reversals, the smaller Pythia six, and the larger Pythia zero. All three models show changes in the numerical margin." loading="lazy" src="figures/25d1f0d3604b109ec41d2f3b4c86a40f53433e5c.webp"/><figcaption><a href="mean-field-results.html#study=1&amp;view=figures&amp;figure=0">Eight middle orders compared with the periodic reference. Mamba shows ten color reversals, the smaller Pythia six, and the larger Pythia zero. All three models show changes in the numerical margin.</a></figcaption></figure></p>
+<p>Every cell on the left pools 16 conflicting prompts from each of two assignments of text to A and B. On the right, each cell shows the median absolute change over the same 32 prompts. The column scales for raw model scores can differ between checkpoints. <a href="mean-field-results.html#study=1&amp;view=runs&amp;file=832e720af14f10f2329224c5d4a274c0256153c1">Figure data</a></p>
+<p>For a concrete example, the south door is red, the north door is blue, and the question asks about the north door. With A describing the room, Mamba's reference margin was +0.0544. Rearranging the middle to <code>AABABB</code> moved it to −0.0606 and made blue the preferred color. The independent replay checks both scores against a fresh full-model prediction. <a href="mean-field-results.html#study=1&amp;view=runs&amp;file=6ae2d981fd64e4b410230e96d271dfe358c5c286">Replayed card and source scores</a></p>
+<p>We also measured the <strong>cosine gap</strong> between the two final hidden states, the vectors that score the answer. A gap of zero means they point in the same direction. Pythia-160M had a mean gap of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.07</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span> on the conflicting comparisons. Its numerical scores moved, yet it preferred the first-listed color on every reference and alternative. The gap measures an internal response. Whether it affects this decision also depends on the starting margin and the direction of the change. <a href="mean-field-results.html#study=1&amp;view=runs&amp;file=dcdc714b83f0df84c352204af20de77fe18d382d">Summary measurements</a></p>
+<h2>Why this matters for safety</h2>
+<p>A model used for record lookup should give the requested value even if unrelated material elsewhere in the record is reordered. This test holds the correct answer fixed and changes only background text. A reversal is an observable failure of that invariance. It can correct an earlier wrong choice or spoil an earlier correct choice, so we count both directions. The setting uses two invented record templates, two filler texts, and three base checkpoints. A test with held-out language and record types would establish how far the observation transfers.</p>
+<p><strong>Next experiment.</strong> Does an order change reach more questions if it is moved closer to the answer? Move the same six-block edit within the fixed-length filler, keep the fact and question positions fixed, and test fresh object names and filler words. Stratify the results by the original margin to see whether distance changes sensitivity even among similarly close decisions. This follow-up addresses the concentration of reversals in one card per switching model. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/3">Research roadmap (private repository)</a></p>
+<h2>Data and reproduction</h2>
+<p>The next experiment put the same six-block edit at three distances from the question and added new object and filler words. <a href="reports/2.html">Matched distance test</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Open</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/1-prediction.txt">Protocol recorded before inference</a> · <a href="mean-field-results.html#study=1&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fmiddle-order%2F">Raw measurements</a></td>
+<td>Prediction, layout definitions, checkpoint revisions, weight hashes, per-prompt color scores, full-vocabulary top tokens, and hidden-state gaps</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=1&amp;view=runs&amp;file=dcdc714b83f0df84c352204af20de77fe18d382d">Summary</a> · <a href="mean-field-results.html#study=1&amp;view=runs&amp;file=832e720af14f10f2329224c5d4a274c0256153c1">Layouts</a> · <a href="mean-field-results.html#study=1&amp;view=runs&amp;file=241f6cb370e381c6672d6536a7487e3647d71836">Text assignments</a></td>
+<td>Counts, paired reversals, score changes, and angular changes at three levels of detail</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=1&amp;view=runs&amp;file=6ae2d981fd64e4b410230e96d271dfe358c5c286">Window and replay checks</a></td>
+<td>Verification of all input hashes, all local token counts, and a directly replayed reference and alternative per checkpoint</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2304.01373">Pythia checkpoint family</a> · <a href="https://arxiv.org/abs/2312.00752">Mamba architecture</a></td>
+<td>Primary sources on the model families used</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, rebuild the figure and all three summary tables from the archived scores without loading model weights.</p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/language/context_middle_report.py
+</code></pre>
+<p>To repeat inference and the independent controls, install both dependency files. Each model script accepts <code>--snapshots /path/to/checkpoints</code> with <code>pythia70</code>, <code>pythia</code>, and <code>mamba</code> subdirectories. All three model runs used CPU float32, four threads and batches of eight. The independent checker uses a batch of two and the full language-model head. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_middle.py">Model run (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_middle_check.py">Independent input and readout check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_middle_report.py">Analysis and figure (private repository)</a></p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt -r requirements-language.txt
+python scripts/language/context_middle.py
+python scripts/language/context_middle_check.py
+python scripts/language/context_middle_report.py
+</code></pre>
+</article><footer><p>Archived at <code>c8c6336bda2b94ebf05f2f685ade43631ce68a69</code> · <code>reports/context-distance/middle-order.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,42 @@
+{
+  "study": 306,
+  "question": "Can gradients for the same words on four disjoint prompt contexts predict how the target’s directly invisible block-24 write changes its final word gap?",
+  "prediction": "I predict that the orthogonal response is accurately transferable on tuned edits outside the question. If a stable downstream word sensitivity converts a target write into a word response, gradients measured on other prompts for those same words should predict it. Alternatively the target write and its own prompt-conditioned gradient may align in a way the other contexts cannot reproduce.",
+  "matching": "For each target rectangle, choose one donor from each of the four source blocks of the opposite layout family. Use the opposite header vocabulary, the same factual vocabulary, query, edit arm and two ordered physical output-word pairs, and the opposite assignment. The four matches are fixed by prompt metadata. Verify token-sequence disjointness between each target and its four donors. Cases and donors can recur across forecasts. Hold the target attention write, its two-word readout plane, its orthogonal component c=(m-mirror)/2, its native mean inverse RMS and its word norms fixed.",
+  "prediction_rule": "Let a_t be the target's fixed native mean inverse RMS, a_d the donor's, and H_d the donor's mean gradient in raw word-logit units as archived in Study 305, including a_d. The donor prediction in unit-word coordinates is (a_t/a_d)*(H_d dot c_t)/||w||. Average the four predictions with equal positive weights. This forecast has no fitted scale, sign or intercept and uses no target gradient. Score against O=(J-R)/2 from the pinned target intervention. Keep the two words and two edit arms separate.",
+  "controls": "Read out the other ordered word pair on the very same donor states and interventions, using its own physical word norm. Both word readouts have zero direct projection of c_t. Also form a same-word sham with sorted donor blocks weighted (+1,-1,-1,+1)/4. These coefficients have the same Euclidean length as the forecast weights and cancel a donor-invariant gradient. For each control report its error in both global sign conventions and use the smaller control error in the specificity rule. A zero forecast has normalized RMS error one.",
+  "decision": "The primary cell is the tuned other-record edit and its edited word. Let E=RMS(forecast-O)/RMS(O) and A=sum(O*forecast)/sum(O^2). Report squared denominators, E, A, the signed control errors, 1-E^2 and preservation of the response along the common direct pattern. Zero orthogonal or direct denominators are undefined. Flag a weak reference if pooled RMS(O)/RMS(D)<0.25. Accurate transfer requires E<=0.25 and 0.80<=A<=1.20 pooled, with E<=0.40 and A>0 on all eight registered halves and at least 12/16 paired block omissions. If each sign-optimized control error exceeds the true E by at least 0.25 pooled, call the accurate result word-specific against these controls. Otherwise flag unresolved specificity. Poor transfer requires E>=0.75 pooled and E>=0.60 on all halves and at least 12 omissions. Other outcomes are intermediate. Report all diagnostics on both checkpoints, arms and word roles. Leave the primary interpretation open if the independent numerical checks fail.",
+  "design": "Use 512 target rectangles per checkpoint, 256 cases per edit arm, and four donors per rectangle. The tuned pilot uses 32 targets in group zero (16 per arm). Pilot donor gradients come from all four opposite-family blocks in the fixed parent archive. The full analysis includes pilot targets once. Independent numerical checks use the seed-302 recipient tuples previously frozen in Study 304, two per vocabulary panel and one per block. Their 224 full-check recipient input sequences are disjoint from the pilot recipient sequences and Study 305 full-check recipients. Donor prompts can be shared across different forecasts. Report those denominators separately.",
+  "verification": "Recompute the target's c from singleton full-network target attention vectors and a fresh least-squares projection using the actual vocabulary head. Retokenize the recipient and all four donor contexts. Add +h*s_i*c_t and -h*s_i*c_t at the attention output on the recipient and all four donors at h=1/8 and 1/16, reading both raw word gaps through the full vocabulary head at the target fixed normalization scale. Recover target, per-donor, equal-weight forecast and balanced control from four-corner contrasts and central differences. At the smaller step require maximum absolute true or individual-donor derivative errors <=0.002 logits per unit dose and RMS discrepancies in both target and mean-donor forecasts <=2% of recipient direct RMS for each arm and word. Verify normalization and projection identities. Archive all row IDs, four-word logits, step sizes, per-donor forecasts and denominators. These perturbations of the donor contexts are new to this study.",
+  "seed": 302,
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "control_weights": [
+    0.25,
+    -0.25,
+    -0.25,
+    0.25
+  ],
+  "state_tolerance": 0.0001,
+  "logit_tolerance": 0.0008,
+  "derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "primary_sources": [
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/2b6d7285306fe896fca9b2e9a02ff6ec-Abstract-Conference.html",
+    "https://proceedings.mlr.press/v235/park24c.html",
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "d131efda94577a821e438841576545429ae58b4d",
+  "source_panel": "data/language/matching-direct-word-readouts-at-block-24",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

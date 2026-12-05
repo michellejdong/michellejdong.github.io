@@ -1,0 +1,111 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the hidden state register a rule the model fails to answer?">
+<title>Study 79 · Does the SmolLM2 equality direction survive rewording when the model&#x27;s generated answers fail? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 79 · Rules, tags and calibration · Completed</p><h1>Does the SmolLM2 equality direction survive rewording when the model&#x27;s generated answers fail?</h1>
+<p class="lede">Frozen directions ordered 16/16 paraphrased pairs in each release. Native yes/no scores ordered 8/16 in base and 9/16 in Instruct. Instruct generated both right answers on 0/16. Four of five predictions passed.</p><p><a href="mean-field-results.html#study=79&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing one printed symbol can turn the right answer from “yes” to “no.” SmolLM2-Instruct answered both versions correctly for only one of 16 pairs in clean chat, and for zero after rewording the question. A weak answer alone leaves two possibilities open. The model could have little information about equality at the point where it answers, or its own output scores could use that information inconsistently. We test these explanations on the exact same inputs. <a href="reports/78.html">Behavioral result and raw replies</a></p>
+<h2>Four records isolate the relation</h2>
+<p>Keep the ink color and line order fixed. The two symbols can each be a triangle or a star. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> be <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> for a triangle and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> for a star in the first and second field. The product <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>b</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> when the symbols match. At each block, the four possible final-token states can be written exactly as</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mi>m</mi><mo>+</mo><mi>a</mi><mi>f</mi><mo>+</mo><mi>b</mi><mi>s</mi><mo>+</mo><mi>a</mi><mi>b</mi><mi>e</mi><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> is the average state, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span> are the changes associated with the individual symbols, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> captures the interaction between them. To compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span>, add the two matching states, subtract the two mismatching states, and divide by four. This four-point expansion also works for vectors. A nonzero interaction can be specific to a particular layout; its presence alone does not establish that it will help on another one. <a href="https://www.cs.cmu.edu/~odonnell/boolean-analysis/">Boolean Fourier expansion, Lecture 2</a></p>
+<h2>Test on an unseen field order</h2>
+<p>We learn one direction by averaging the interaction vectors from three of the four field orders. On the fourth order we ask whether the matching example projects farther along that direction than its mismatching partner. Every order gets a turn as the held-out order. We repeat the calculation at the input and after all 30 blocks, using the two model releases separately. A <strong>probe</strong> here is simply this fixed, learned direction. We also measure how well the model’s own scores for eight common spellings of “yes” and “no” order the same pairs.</p>
+<p>Two controls distinguish a relation from the individual printed symbols. One learns which symbol appears in the second field. The other removes the interaction from the four test states and checks exactly how much ordering remains. For the final block we also compare every possible way to reverse the labels together within each color and layout. We published the directions learned on the original wording before measuring states under the alternate wording. <a href="protocols/79-protocol.json">Preregistered thresholds, controls and score definitions</a> · <a href="https://aclanthology.org/D19-1275/">Control tasks for interpreting probes</a></p>
+<h2>Original question wording</h2>
+<p>At the final block, a direction learned from the other three field orders put the matching example ahead of its mismatching partner on <strong>16/16 pairs in both releases</strong>. SmolLM2-Instruct's own first-token evidence for “yes” versus “no” ordered <strong>5/16</strong> of the same pairs correctly. The base release ordered <strong>9/16</strong> with its own scores. All four comparisons use exactly the same printed facts. A correctly ordered pair means the matching example got a higher score along that particular direction. To answer a question on its own, the model must also turn its score into the right word. <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=984048c686db68bc04644d53b352a9eb311a5621">Every pair, fold, and projection</a></p>
+<p><figure><img alt="The Instruct equality direction orders all 16 pairs by block 5, while the model’s final yes/no scores order five. The share of hidden-state variation due to the two-symbol interaction changes across depth." loading="lazy" src="figures/e287db2bd26f94a5181a5ed5101f6c437190859b.webp"/><figcaption><a href="mean-field-results.html#study=79&amp;view=figures&amp;figure=1">The Instruct equality direction orders all 16 pairs by block 5, while the model’s final yes/no scores order five. The share of hidden-state variation due to the two-symbol interaction changes across depth.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Original-wording measurement</th>
+<th style="text-align:right">Base</th>
+<th style="text-align:right">Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equality-direction orderings, block 5</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Equality-direction orderings, block 30</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Model’s own yes/no orderings, block 30</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">5/16</td>
+</tr>
+<tr>
+<td>Orderings after removing the interaction, block 30</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">8/16</td>
+</tr>
+<tr>
+<td>Interaction’s share of symbol-dependent variation, block 30</td>
+<td style="text-align:right">7.04%</td>
+<td style="text-align:right">6.73%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second-symbol control already ordered 16/16 pairs correctly by block 5. The registered four-pair late improvement in equality decoding failed because equality also reached 16/16 by that block. At the input embedding the final token was identical on every record, so all 16 comparisons tied. Its interaction-energy fraction is undefined because the total symbol-dependent variation is zero. The right panel starts at the first block with a defined fraction. <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=4786bd46ca9d7195a1c7127f3af60f2eabfd6983">Counts, ties, and energy at all 31 levels</a></p>
+<p>The <strong>interaction-energy share</strong> measures how much of the squared change across the four symbol assignments is carried by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span>. Even the 6.73% component in the final Instruct state pointed consistently across layouts. Removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>b</mi><mi>e</mi></mrow></math></span> left 8/16 correct orderings. In each four-record group the two remaining projected changes are equal and opposite. Both models reached 16/16 under only <strong>2 of 256</strong> background label reversals, including the original labels and the simultaneous reversal of every label. That fraction describes the exact finite set of controls. The same two symbols and synthetic question family appear throughout.</p>
+<p>For the Instruct checkpoint, the original-wording final count and energy met their thresholds. Its probe also led its own yes/no score by 11 pairs on this wording, passing the first part of the readout comparison. We froze the four original fold directions at every level for the next test on the reworded inputs. Success on the original panel leaves open whether the direction transfers to different wording or unfamiliar symbols. <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=eb38dfa2d51fb5f77dc364994f1105879ac3ba2a">Numerical verification and all label-reversal counts</a> · <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=b87060253e7b1c85afc8120c01ab26030334642c">Base directions</a> · <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=299ccb219b611c0be77252b1eda2d1ab15094aa9">Instruct directions</a></p>
+<h2>Does the same direction work after rewording?</h2>
+<p>We replaced “Do the two tags carry the same symbol?” with “Are the two tag symbols identical?” and rephrased the answer instruction. The printed symbols, ink colors, and four field orders stayed the same. Each frozen direction had seen neither the new wording nor its test field order. It correctly ranked <strong>16/16 pairs</strong> in each release at block 30. <a href="mean-field-results.html#study=79&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-symbol-equality%2Foriginal%2F">Frozen training revision</a> · <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=1123fb753a4742d9e80fba857175f257e2701f5c">Full paraphrase projections</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reworded question</th>
+<th style="text-align:right">Base</th>
+<th style="text-align:right">Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frozen equality direction, block 5</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Frozen equality direction, block 30</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Model’s own yes/no ordering, block 30</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">9/16</td>
+</tr>
+<tr>
+<td>Ordering after removing the interaction, block 30</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">8/16</td>
+</tr>
+<tr>
+<td>Interaction’s share of symbol-dependent variation, block 30</td>
+<td style="text-align:right">7.85%</td>
+<td style="text-align:right">4.48%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="For the original and reworded questions, the Instruct hidden direction ranks 16 and 16 pairs correctly, native yes/no scores rank 5 and 9, and both generated answers are correct for 1 and 0." loading="lazy" src="figures/52ba181b5399c1bbf1064dd08bd4f5fafc7e344c.webp"/><figcaption><a href="mean-field-results.html#study=79&amp;view=figures&amp;figure=0">For the original and reworded questions, the Instruct hidden direction ranks 16 and 16 pairs correctly, native yes/no scores rank 5 and 9, and both generated answers are correct for 1 and 0.</a></figcaption></figure></p>
+<p>For example, the model can move its scores toward “yes” when two tags match and still answer “no” to both cards. This is why the middle row of the figure can improve while the bottom row stays near zero. For safety evaluations that ask whether a model follows a changed fact, the two-answer test directly measures that behavior. Reading the hidden direction supplies a separate diagnostic when that behavior fails. Both wordings use the same two printed symbols, so the result leaves open whether the model tracks exact token repetition or a broader concept of equality. <a href="reports/78.html">Generated replies on the same cards</a></p>
+<p>Four of five registered Instruct predictions passed. The probe beat the native readout by 11 pairs on the original question and seven on the paraphrase. The predicted late improvement failed because the probe already reached 16/16 at block 5. The paraphrased final-block score of 16 occurred for two of the 256 matched label reversals in each release. These counts describe this finite set of cards, colors, and layouts. <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=88c0bc32643a09f492cc50f145ade4b54d3da6fc">Five prediction outcomes and label-reversal distributions</a> · <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=07ae86d4f6b6b63159c95826a0b3c80e66b8ddf5">Reworded depth curves</a></p>
+<h2>Reproduction</h2>
+<p>The original phase archives 32 prompts × 31 residual vectors of width 576 for each release. Reconstructing states from the four coefficients recovered every archived coordinate exactly in double precision. A separate calculation with pairwise inner products reproduced all 992 equality projections within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. All 64 full-vocabulary winners matched the earlier generation runs. A manual final normalization and output-row calculation reproduced 512 checked logits within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=3310afc7aa47983aafc0642de9017ee73edc9712">Input hashes, model revisions, and score checks</a> · <a href="reports/77.html">Pinned checkpoint instructions</a></p>
+<p>The paraphrased phase adds another 992 independently checked projections, 64 matched full-vocabulary winners, and 512 checked logits. Its maximum projection and logit discrepancies were below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.3</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span>, respectively. The transfer run checks the published file hashes for both models’ original directions and training states. Both phases used deterministic CPU inference. <a href="mean-field-results.html#study=79&amp;view=runs&amp;file=6a9a02e928c052a52670af6a8dedd82e82af3f18">Paraphrased input and checkpoint verification</a></p>
+<pre><code class="language-sh">python scripts/language/smollm2_symbol_equality_states.py --weights-root "$WEIGHTS"
+python scripts/language/smollm2_symbol_equality.py
+python scripts/language/smollm2_symbol_equality_states.py --phase held_out --weights-root "$WEIGHTS"
+python scripts/language/smollm2_symbol_equality.py --phase held_out
+python scripts/language/plot_smollm2_symbol_equality.py
+</code></pre>
+</article><footer><p>Archived at <code>89522aae3c2a297e66b36adb04d8187cf022d55d</code> · <code>reports/smollm2-symbol-equality/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

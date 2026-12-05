@@ -1,0 +1,96 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the first quarter of an edit forecast the complete interaction?">
+<title>Study 132 · Can one quarter of a two-word embedding change predict the full interaction? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 132 · Punctuation and word retrieval · Completed</p><h1>Can one quarter of a two-word embedding change predict the full interaction?</h1>
+<p class="lede">On five held-out word combinations, multiplying the first quarter by four gave total absolute error 1.451 times the full interaction magnitude in Qwen Instruct and 1.874 times in base. The predicted maximum was 0.50. The two models received 3,840 new fractional inputs across both splits. All 432 replayed preferences agreed.</p><p><a href="mean-field-results.html#study=132&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>A quarter of the input change was a poor guide to the full two-word interaction.</strong> On five held-out combinations of word pairs, multiplying the first quarter’s interaction by four produced a total absolute error <strong>1.45 times the full interaction size in Qwen2.5-0.5B Instruct and 1.87 times in base</strong>. We had predicted at most 0.50. Opposing effects in different parts of the grid canceled 44% of the local interaction magnitude in Instruct and 54% in base. <a href="protocols/132-protocol.json">Registered design</a> · <a href="reports/131.html">The discrete-word comparison that motivated this test</a></p>
+<h2>Moving two words independently</h2>
+<p>An <strong>embedding</strong> is the vector of numbers the model receives for a token. Consider records whose two printed labels can change from <em>shore</em> and <em>clip</em> to <em>yard</em> and <em>rust</em>. For the first label, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow></math></span> supplies the ordinary embedding for <em>shore</em> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow></math></span> supplies the embedding for <em>yard</em>. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math></span> we give the model their vector average. A second coordinate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> independently moves <em>clip</em> toward <em>rust</em>. The four corners are ordinary tokenized prompts. At the other five positions, the network processes continuous mixtures at the two specified input positions. The facts, questions, token positions and output words stay fixed.</p>
+<p>At each location we ask about green and gray, two colors absent from the record. The <strong>word preference</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> is the next-token score for <em>yard</em> minus the score for <em>rust</em>, averaged over the two questions. These scores before conversion to probabilities are called <strong>logits</strong>. We also score <em>shore</em> versus <em>clip</em> on the same physical inputs and reverse both coordinates so the starting corner always denotes the replacement words. Qwen base and Instruct are released checkpoints of the same transformer size. The experiment changes the inputs while keeping their weights fixed. <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 report</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Base checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Instruct checkpoint</a></p>
+<p><figure><img alt="Nine word preferences and four local interactions for one Qwen Instruct record. The largest cell is plus 1.92 logits, while the smallest is plus 0.01." loading="lazy" src="figures/5bbf036b95c5a86975b37659907782c547e42e9b.webp"/><figcaption><a href="mean-field-results.html#study=132&amp;view=figures&amp;figure=0">Nine word preferences and four local interactions for one Qwen Instruct record. The largest cell is plus 1.92 logits, while the smallest is plus 0.01.</a></figcaption></figure></p>
+<h2>Reading the four quarters</h2>
+<p>An <strong>interaction</strong> measures how much the effect of changing the first word depends on the second word. For a rectangle with horizontal bounds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><msub><mi>s</mi><mn>1</mn></msub></mrow></math></span> and vertical bounds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub></mrow></math></span>, compute the change along the top edge and subtract the change along the bottom edge.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><mo maxsize="1.2em" minsize="1.2em">[</mo><mi>a</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mi>a</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>−</mo><mo maxsize="1.2em" minsize="1.2em">[</mo><mi>a</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>−</mo><mi>a</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mn>0</mn></msub><mo>,</mo><msub><mi>t</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>In the lower-left quarter of the example, moving the first word halfway changes the preference by about <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.85</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1.97</mn><mo stretchy="false">)</mo><mo>=</mo><mn>3.82</mn></mrow></math></span> logits along the top edge and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.09</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1.26</mn><mo stretchy="false">)</mo><mo>=</mo><mn>3.35</mn></mrow></math></span> along the bottom. The interaction is therefore about <strong>+0.47 logits</strong>. The four quarters contribute +0.47, +1.92, +0.04 and +0.01. Using the unrounded values, they sum to the full-grid interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><mo>+</mo><mn>2.438</mn></mrow></math></span>. This identity holds for every record because the interior edges cancel in the sum. <a href="mean-field-results.html#study=132&amp;view=runs&amp;prefix=data%2Flanguage%2Ftwo-word-embedding-surface%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Pilot grid and raw scores</a></p>
+<p>If the two words contributed through arbitrary separate functions and a single product term, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>+</mo><mi>c</mi><mi>s</mi><mi>t</mi></mrow></math></span>, each quarter would contribute exactly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>/</mo><mn>4</mn></mrow></math></span>. The subtraction removes any changes confined to one word, even when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> bends sharply. For a smooth response, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span> is the integral of the mixed derivative <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mo>∂</mo><mn>2</mn></msup><mi>a</mi><mo>/</mo><mo>∂</mo><mi>s</mi><mspace width="0.167em"></mspace><mo>∂</mo><mi>t</mi></mrow></math></span> over the rectangle. A large <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span> means the influence of one embedding changes as the other embedding moves. The grid measures those integrals directly. For related work on feature interactions using mixed derivatives, see the <a href="https://www.jmlr.org/papers/v22/20-1223.html">original Integrated Hessians paper</a>.</p>
+<h2>What happened on the five held-out combinations?</h2>
+<p>Each checkpoint used 80 held-out <strong>physical grids</strong> across five combinations and 16 templates per combination. Each grid was scored on two word pairs, giving 160 directed records per opening marker. Those 160 readouts share 80 sets of model inputs. One additional combination served as the pilot. Some individual words recur across combinations. <a href="mean-field-results.html#study=132&amp;view=runs&amp;file=e808d57e946ef15bf8fa0bb67fe5db62ca2ed30b">Split, word list and denominators</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opening-quote measure</th>
+<th>Definition</th>
+<th style="text-align:right">Predicted maximum</th>
+<th style="text-align:right">Instruct</th>
+<th style="text-align:right">Base</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unevenness <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></td>
+<td>Total absolute deviation of the four quarters from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>/</mo><mn>4</mn></mrow></math></span>, divided by total absolute quarter magnitude</td>
+<td style="text-align:right">0.35</td>
+<td style="text-align:right">238.27 / 278.07 = <strong>0.857</strong></td>
+<td style="text-align:right">179.69 / 206.82 = <strong>0.869</strong></td>
+</tr>
+<tr>
+<td>Extrapolation error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span></td>
+<td>Total absolute error from predicting <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><msub><mi>J</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>, divided by total absolute full interaction</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">225.66 / 155.52 = <strong>1.451</strong></td>
+<td style="text-align:right">176.95 / 94.45 = <strong>1.874</strong></td>
+</tr>
+<tr>
+<td>Cancellation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span></td>
+<td>Fraction of the absolute local interaction magnitude lost when signed quarters are added within each record</td>
+<td style="text-align:right">Descriptive</td>
+<td style="text-align:right"><strong>44.1%</strong></td>
+<td style="text-align:right"><strong>54.3%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Both predictions missed in both checkpoints. For example, in the Instruct checkpoint the quarter interactions had a combined absolute magnitude of 278.07 logits. Adding the signed quarters within each record left only 155.52 logits of absolute full interactions. The difference, 122.55 logits, measures cancellation. At an opening parenthesis, unevenness was 0.929 in Instruct and 0.901 in base. The respective extrapolation errors were 2.415 and 2.329. The opening quote was specified in advance as the decision marker. <a href="mean-field-results.html#study=132&amp;view=runs&amp;file=2dd98b708ad1a340f7ded6e82c637045b5af54d4">Instruct breakdown</a> · <a href="mean-field-results.html#study=132&amp;view=runs&amp;file=310fbf45690cfd345faca59f66c47f755ec4fed1">Base breakdown</a></p>
+<p><figure><img alt="Held-out error ratios by word combination and checkpoint. Every held-out combination exceeds the predicted maxima for unevenness and first-quarter extrapolation error." loading="lazy" src="figures/3e8d5e52ea5d0aa5a3b39d096b8ef4f985650240.webp"/><figcaption><a href="mean-field-results.html#study=132&amp;view=figures&amp;figure=1">Held-out error ratios by word combination and checkpoint. Every held-out combination exceeds the predicted maxima for unevenness and first-quarter extrapolation error.</a></figcaption></figure></p>
+<p>The result concerns these straight paths through the two input embeddings. Averaging two vectors changes their direction and can shorten them. Repeating the grid with midpoint length restored would distinguish a length effect from variation that persists when the midpoint has its expected length.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=132&amp;view=runs&amp;file=e808d57e946ef15bf8fa0bb67fe5db62ca2ed30b">Protocol</a></td>
+<td>Registered predictions, matched controls, model revisions, word combinations and numerical tolerances</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=132&amp;view=runs&amp;prefix=data%2Flanguage%2Ftwo-word-embedding-surface%2Fqwen2.5-0.5b-instruct%2F">Instruct raw grids</a> and <a href="mean-field-results.html#study=132&amp;view=runs&amp;prefix=data%2Flanguage%2Ftwo-word-embedding-surface%2Fqwen2.5-0.5b%2F">base raw grids</a></td>
+<td>All nine sites’ four candidate logits, exact source and target IDs, edited positions, prompt texts, model-file hashes and full-vocabulary replays</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=132&amp;view=runs&amp;prefix=data%2Flanguage%2Ftwo-word-embedding-surface%2Fpilot%2F">Pilot</a> and <a href="mean-field-results.html#study=132&amp;view=runs&amp;prefix=data%2Flanguage%2Ftwo-word-embedding-surface%2Freserved%2F">held-out analyses</a></td>
+<td>Per-record quarter interactions, separate denominators, both readout orientations and independent checks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2d48ae3991756d00d58440ddedfc45af660ce6c1/scripts/language/capture_two_word_embedding_surface.py">Capture (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2d48ae3991756d00d58440ddedfc45af660ce6c1/scripts/language/two_word_embedding_surface.py">analysis (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2d48ae3991756d00d58440ddedfc45af660ce6c1/scripts/language/check_two_word_embedding_surface.py">scalar verification (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2d48ae3991756d00d58440ddedfc45af660ce6c1/scripts/language/plot_two_word_embedding_surface.py">figures (private repository)</a></td>
+<td>Executable study</td>
+</tr>
+</tbody>
+</table></div>
+<p>Including the pilot, the two checkpoints processed <strong>3,840 new fractional inputs</strong>. The scalar check independently summed signed candidate logits and reconstructed 3,072 quarter interactions. A separate single-sequence run used token IDs at native corners and an independently computed convex combination at intermediate sites. Across both models and splits, all 432 replayed word-pair preferences agreed, with maximum absolute margin error below 0.000031 logits. The deterministic captures used CPU float32 with three inference threads. The downstream arithmetic used float64. <a href="mean-field-results.html#study=132&amp;view=runs&amp;file=45b1ba28b2182938825a1ce4f4ba072f4979ea9f">Held-out Instruct verification</a> · <a href="mean-field-results.html#study=132&amp;view=runs&amp;file=6587049f18ba685480f4f0a70c05b3501b38847c">Held-out base verification</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/capture_two_word_embedding_surface.py --split "$split" --weights-dir "$WEIGHTS_DIR"
+  python scripts/language/two_word_embedding_surface.py --split "$split"
+  python scripts/language/check_two_word_embedding_surface.py --split "$split"
+  python scripts/language/plot_two_word_embedding_surface.py --split "$split"
+done
+</code></pre>
+</article><footer><p>Archived at <code>2d48ae3991756d00d58440ddedfc45af660ce6c1</code> · <code>reports/two-word-embedding-surface/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

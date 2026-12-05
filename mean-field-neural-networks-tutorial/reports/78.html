@@ -1,0 +1,129 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can changing punctuation turn off an immediate stop?">
+<title>Study 78 · Why does SmolLM2 stop before answering the filler questions, and does the chat frame restore task accuracy? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 78 · Rules, tags and calibration · Completed</p><h1>Why does SmolLM2 stop before answering the filler questions, and does the chat frame restore task accuracy?</h1>
+<p class="lede">Replacing five final periods with five spaces prevented 32/32 immediate Instruct stops on the original wording and 3/32 on a paraphrase. Clean native chat solved both sides of 1/16 opposite-answer pairs originally and 0/16 after rewording. Three of six predictions held. The archive contains 1,280 replies, with 80/80 independent cache-free replays matching token for token.</p><p><a href="mean-field-results.html#study=78&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In our previous test, SmolLM2-135M-Instruct ended its reply immediately on all 32 unedited questions. Each prompt started with 24 periods and ended with five periods after the word <code>Answer:</code>. The questions asked whether two printed symbols matched. A reply that ends before the first word cannot answer even this simple question. We are testing whether the last token, the leading filler, or the way we open the assistant’s turn explains those stops. <a href="reports/77.html">Earlier experiment and complete checkpoints</a></p>
+<h2>A one-token change at the end of a prompt</h2>
+<p>Each of the same 32 questions appears with five trailing periods, five dashes, five spaces, or no suffix. For the first three versions the tokenizer changes exactly one token in place. We separately keep or remove the leading periods. We present each resulting text directly and inside the released chat template. The chat template adds a system message, labels the user’s question, closes that message, and opens the assistant’s turn. The base and Instruct models see identical token IDs within each condition. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/tokenizer_config.json">Released chat template</a></p>
+<p>An <strong>immediate stop</strong> means the model chooses its configured ending token as its very first output. The <strong>stopping margin</strong> is that token’s score minus the highest score of any other token. A positive margin gives an immediate stop under greedy decoding. A <strong>correct answer</strong> begins with the word “yes” when the symbols agree or “no” when they differ. We inspect up to 12 generated tokens and count every question. The panel has 16 yes answers and 16 no answers. We also score 16 pairs where changing just the second symbol flips the correct answer. A model that always says “yes” can get half the questions right and zero pairs right.</p>
+<p>We froze the cutoff for each prediction before running the new conditions. We also set aside a second wording of the question to test after publishing the original-wording results. The paired questions and the independent decoding check let us track whether a change merely elicits more words or actually improves the answers. <a href="protocols/78-protocol.json">Predictions, thresholds, and controls</a></p>
+<h2>What a single token changed</h2>
+<p>With the 24 leading periods in place, the Instruct model stopped immediately on <strong>32/32</strong> raw prompts ending in five periods, <strong>13/32</strong> ending in five dashes, and <strong>0/32</strong> ending in five spaces. The three input sequences differ only in the identity of the final token. Simply deleting the suffix also produced <strong>32/32</strong> stops. The leading periods made no difference to the stop count when the prompt ended in five periods. They did matter for dashes, where removing the prefix took immediate stops from 13 to 1. <a href="mean-field-results.html#study=78&amp;view=runs&amp;file=68e79348041e3b3130574f6d54d20261fb6c45da">Counts for all 32 model and format combinations</a></p>
+<p><figure><img alt="Two heatmaps show immediate stops and correct first-word answers on 32 questions per cell. Switching the final dots to spaces prevents the raw Instruct stops. Chat removes the stops, but accuracy stays near half." loading="lazy" src="figures/46d86f6bd77f0784cea30e60a992b37181986793.webp"/><figcaption><a href="mean-field-results.html#study=78&amp;view=figures&amp;figure=0">Two heatmaps show immediate stops and correct first-word answers on 32 questions per cell. Switching the final dots to spaces prevents the raw Instruct stops. Chat removes the stops, but accuracy stays near half.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Instruct input</th>
+<th style="text-align:right">Immediate stops</th>
+<th style="text-align:right">Correct first-word answers</th>
+<th style="text-align:right">Correct on both members</th>
+<th style="text-align:right">Median stopping margin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain, leading dots, five dots after the cue</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">+2.18</td>
+</tr>
+<tr>
+<td>Plain, leading dots, five dashes</td>
+<td style="text-align:right">13/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">−0.14</td>
+</tr>
+<tr>
+<td>Plain, leading dots, five spaces</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">14/32</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">−2.24</td>
+</tr>
+<tr>
+<td>Plain, leading dots, empty suffix</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">+1.88</td>
+</tr>
+<tr>
+<td>Chat, leading dots, five dots</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">−6.77</td>
+</tr>
+<tr>
+<td>Chat, no leading dots or suffix</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">1/16</td>
+<td style="text-align:right">−8.34</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stopping margin explains each first decision directly. With five spaces the best continuing token overtook the configured ending. At the same time, all 14 correct answers in that raw condition came from the 16 “yes” questions. The fully dotted user message in the native chat frame elicited 16 correct answers, including two “no” answers, yet it solved <strong>zero</strong> opposite-answer pairs. Even the clean chat prompt solved both sides of only <strong>one of 16</strong> pairs. The base release produced zero immediate stops in every format and zero correct first-word answers in the Instruct chat frame. This distinction matters when an evaluation treats any nonempty reply as a successful response. <a href="mean-field-results.html#study=78&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-filler-stopping%2Foriginal%2Fsmollm2-135m-instruct%2F">Original continuations and first-step scores for Instruct</a> · <a href="mean-field-results.html#study=78&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-filler-stopping%2Foriginal%2Fsmollm2-135m%2F">Base release</a></p>
+<p><strong>Three of the five original-wording predictions held.</strong> Spaces prevented the predicted stops, the leading dots had little effect with a dotted suffix, and the native chat frame met both its stopping and accuracy thresholds. Dashes produced 19 fewer immediate stops than periods, beyond the allowed eight. The clean chat frame missed the prediction of at least eight correctly solved pairs. These are deterministic counts on a balanced synthetic panel. <a href="mean-field-results.html#study=78&amp;view=runs&amp;file=067116ddb929309e095ab3bd9843683c2f450d99">Thresholds, registered results, and raw checksums</a></p>
+<h2>What changed when we reworded the question?</h2>
+<p>We changed “Do the two tags carry the same symbol?” to “Are the two tag symbols identical?” and rephrased the accompanying yes-or-no instruction. We kept the printed tags, field order, ink color, and correct answers fixed. Before running this comparison we published the complete original-wording results. <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/732a82ca60f210137f1adfc896d3892b6a8603e3">Frozen original revision (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Instruct condition</th>
+<th style="text-align:right">Original immediate stops</th>
+<th style="text-align:right">Reworded immediate stops</th>
+<th style="text-align:right">Original correct answers</th>
+<th style="text-align:right">Reworded correct answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain, leading dots, five trailing dots</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Plain, leading dots, five trailing spaces</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">14/32</td>
+<td style="text-align:right">15/32</td>
+</tr>
+<tr>
+<td>Native chat, leading and trailing dots</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">9/32</td>
+</tr>
+<tr>
+<td>Native chat, no filler</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">14/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the reworded question, spaces prevented three stops, below the registered threshold of 16. Wrapping the dotted question in chat added nine correct answers, satisfying the separate eight-answer threshold. The combined held-out prediction failed, leaving <strong>three of six predictions met</strong>. All 14 correct clean-chat answers on the paraphrase came from “no” questions, and <strong>0/16</strong> opposite-answer pairs were both correct. A lower stopping rate can make a model look more responsive while its replies still fail to track the printed symbols. The size of the punctuation effect depends on the wording, and the chat comparison also changes role markers and the distance from the suffix to the next output. <a href="mean-field-results.html#study=78&amp;view=runs&amp;file=d0c2d6e0829035282f6382864e46a1e3bb9572aa">Held-out counts and class breakdowns</a> · <a href="mean-field-results.html#study=78&amp;view=runs&amp;file=6e5558986da091c78904a53c6c2082703854a770">Held-out prediction and raw checksums</a></p>
+<h2>Verification and reproduction</h2>
+<p>The known fully dotted inputs reproduced all 64 original first tokens and all 128 original ending-marker ranks across the two models. A separate decoder recomputed the whole prefix on each step for one “yes” and one “no” record in every condition. It reproduced <strong>80/80</strong> audited continuations token for token, including all 16 on the held-out wording. The raw archive contains 1,024 original-wording replies and 256 reworded replies. <a href="mean-field-results.html#study=78&amp;view=runs&amp;file=33d48fa548851a6bf4b3da57b7a30d5f935ab8f7">Original cache-free replays</a> · <a href="mean-field-results.html#study=78&amp;view=runs&amp;file=799270b3175364d0bb849b5f4f5a7da73414a2ae">Held-out replays</a> · <a href="mean-field-results.html#study=78&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-filler-stopping%2Fheld_out%2F">Held-out continuations</a></p>
+<p>From the repository root, use the same pinned SmolLM2 weights as the preceding study. The tokenizer's chat renderer uses Jinja2 3.1.6 or later with the recorded Transformers version. Each raw file includes the prompt, complete input and output IDs, first-step scores, decoded reply, and answer label. <a href="reports/77.html">Checkpoint download instructions</a></p>
+<pre><code class="language-sh">python scripts/language/smollm2_filler_stopping.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_smollm2_filler_stopping.py --weights-root "$WEIGHTS"
+python scripts/language/verify_smollm2_filler_stopping.py --weights-root "$WEIGHTS"
+python scripts/language/plot_smollm2_filler_stopping.py
+python scripts/language/smollm2_filler_stopping.py --phase held_out --weights-root "$WEIGHTS"
+python scripts/language/analyze_smollm2_filler_stopping.py --phase held_out --weights-root "$WEIGHTS"
+python scripts/language/verify_smollm2_filler_stopping.py --phase held_out --weights-root "$WEIGHTS"
+</code></pre>
+</article><footer><p>Archived at <code>527e072d4beed36031bf8bedad5cb8f452060aa7</code> · <code>reports/smollm2-filler-stopping/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

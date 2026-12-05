@@ -1,0 +1,88 @@
+{
+  "study": 226,
+  "question": "Does a mean clause-order change learned on one printed table predict log-odds shifts of previously unscored tokens on the other table?",
+  "motivation_revision": "b1fe5a71e0c36c4c4350f885faa5ce461bb15631",
+  "hidden_revision": "c77f4213861c5d07d912f78dd4eead53f6a2198c",
+  "protocol_224": "cfabbc187c81af958945a77a980596af738c677b5d53311b3349a2ca65d164cc",
+  "protocol_225": "28210d21651af86fa67c4cfdb4cc940ff495ce87dd15ea9dda9754929f7ec1c4",
+  "model_revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "weight_sha256": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+  "original_selection_sha256": "3a45767ff17491519b374db4f085281df782a55082a41c0d6995818f81197186",
+  "original_contexts": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "fold_context_indices": [
+    [
+      0,
+      3,
+      4,
+      7
+    ],
+    [
+      1,
+      2,
+      5,
+      6
+    ]
+  ],
+  "seeds": {
+    "original_questions": 224,
+    "vocabulary": 226
+  },
+  "vocabulary": "Before reading hidden-state outcomes, enumerate IDs in the pinned tokenizer. Decode a single ID without skipping special tokens. Keep exactly a leading space followed by 2 to 12 lowercase ASCII letters and require that encoding the decoded string returns exactly the same single ID. Exclude every case-folded alphabetic word appearing in the study's original prompts (also exclude coin), every ID occurring in the original tokenized prompts, and the eight previously scored roster IDs. Sort eligible IDs and divide them into four equal-count bins using NumPy array_split. Select 256 IDs per bin without replacement with PCG64(226), then sort the 1,024 chosen IDs. Tokenizer order is a sampling stratum. Some selected pieces are stems. All selected tokens receive equal weight.",
+  "estimand": "For each matched question construct the hidden interaction from the two-note factorial FF-AF-FB+AB under Set negation minus the same under Zone negation. Compute Dh = h_Zone-first - h_Set-first. Multiply by the same 1,024 tied output-weight rows, and center over selected tokens. Every unordered token-pair difference is a change in log odds. The primary response averages Dh across the eight fixed assignments of a block before scoring. Secondary losses use individual assignments. For 1,024 centered scores, the squared error averaged over all 523,776 unordered token pairs equals 2 times the sum of squared centered errors divided by 1,023. Do not count these dependent margins as independent experiments.",
+  "calibration": "In each of two reciprocal folds use only dog/cat questions from four original rotation/address pairs, eight assignments per block and two fact orders. Learn the raw mean Dh separately within each printed table on 64 questions. Freeze both estimates before any held comparison. Predict each held block with the mean from the other printed table, the mean from the same printed table, the equal-weight pooled mean, or zero. For both dog/cat and dog/coin validation use the dog/cat training fold disjoint in context from every test row. Each table and panel has 16 held blocks across the two folds. The two panels have matching question identities but distinct late nouns.",
+  "controls": "Apply each of the 1,023 nonzero circular shifts in the sorted list of predicted token names, preserving prediction energy. Report the exact mean wrong-name MSE. Also compare the expected MSE for independent random signs on the 64 training question shifts, keeping the same table and fold as the other-table forecast. The expected cross term is zero and the expected forecast energy is the sum of the 64 single-shift energies divided by 64 squared.",
+  "prediction": "I predict that the mean direction is partly shared across printed tables. The other-table forecast must reduce pooled block-mean margin MSE by at least 10% relative to zero and beat zero, wrong token names and the random-sign expectation on each table. A separate rule tests whether the printed roster adds predictive information: the same-table forecast must further reduce MSE by at least five percentage points of pooled zero error and beat the other-table forecast on both tables. These rules can both pass. A general claim requires replication on both noun panels. Retain failures or undefined ratios. Always report the individual-question gains alongside the prespecified block-mean comparison.",
+  "fresh": "Reuse all 4,096 hashed original dog/cat hidden states. For original dog/coin reuse the eight byte-identical FF and AF layouts. Obtain 2,048 normalized final states on the eight FB and AB layouts across both wordings. Four Zone-first token packs and their eight-word readouts were captured in study 225. Construct the four Set-first packs by the same audited single-token late-note substitution. Check the eight roster logits from projected weights and compare new broad projected logits with direct vocabulary logits on 32 unbatched questions per fresh layout. Keep the source row IDs and distinct-prompt counts.",
+  "counts": {
+    "scored_token_ids": 1024,
+    "word_pairs_per_response": 523776,
+    "training_questions_per_printed_roster_fold": 64,
+    "held_blocks_per_panel": 32,
+    "held_questions_per_panel": 256,
+    "assignments_per_block": 8,
+    "reused_cat_hidden_states": 4096,
+    "new_coin_hidden_states": 2048,
+    "new_coin_prompt_strings": 1024,
+    "fresh_single_replays": 256
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/b1fe5a71e0c36c4c4350f885faa5ce461bb15631/reports/wording-centroid-transfer/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/c77f4213861c5d07d912f78dd4eead53f6a2198c/reports/readout-subspace-transfer/README.md",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://proceedings.mlr.press/v235/park24c.html",
+    "https://aclanthology.org/2022.emnlp-main.3/"
+  ]
+}

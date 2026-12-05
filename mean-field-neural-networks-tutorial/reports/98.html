@@ -1,0 +1,411 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is the code for “no” used even when the correct answer is “yes”?">
+<title>Study 98 · Can a lookup model use A/B response letters when the mapping and the order of the legend change? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 98 · Coded answers and identity cues · Completed</p><h1>Can a lookup model use A/B response letters when the mapping and the order of the legend change?</h1>
+<p class="lede">On river/lake and wind/dust, Qwen 1.5B shifted toward the code for no in both line orders on all 256 unassisted lookups, repeating its 128/128 no and 0/128 yes split. It tracked 27/32 supplied answers and gained six net correct table swaps, one short of the predicted seven. Qwen 0.5B Instruct gained 16/32 supplied-answer successes over base, all on yes.</p><p><a href="mean-field-results.html#study=98&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A model that leans toward “yes” on every lookup might still have some information about the right row. We can ask it to express the answer using two different letters. If A means yes on one copy of a card and B means yes on another, a model that understands the table and the legend should switch which letter it favors. The word count, table, and question stay fixed. <a href="reports/97.html">Previous word-count experiment</a> · <a href="protocols/98-protocol.json">Registered design</a></p>
+<h2>One lookup, four legends</h2>
+<p>Here is an actual card from the experiment. The two tags are <strong>square</strong> and <strong>cat</strong>. Reading the square row gives <strong>yes</strong>. The other two rows say dog, so following the most frequent value would give no. Each version below asks about this same card and shows just one of the four legends.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Key on the card</th>
+<th>Paired value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>triangle</td>
+<td>dog</td>
+</tr>
+<tr>
+<td><strong>square</strong></td>
+<td><strong>cat</strong></td>
+</tr>
+<tr>
+<td>circle</td>
+<td>dog</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What the model sees</th>
+<th>Yes line first</th>
+<th>No line first</th>
+<th>Yes line first, codes exchanged</th>
+<th>No line first, codes exchanged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First line</td>
+<td>yes → A</td>
+<td>no → B</td>
+<td>yes → B</td>
+<td>no → A</td>
+</tr>
+<tr>
+<td>Second line</td>
+<td>no → B</td>
+<td>yes → A</td>
+<td>no → A</td>
+<td>yes → B</td>
+</tr>
+<tr>
+<td>Correct letter</td>
+<td><strong>A</strong></td>
+<td><strong>A</strong></td>
+<td><strong>B</strong></td>
+<td><strong>B</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Swapping A and B tests whether the model follows the assignment. Reversing the two printed lines tests whether it copies the last letter it saw. Asking about the other active key on exactly the same table tests whether it used the right entry.</p>
+<p>We also run a <strong>supplied-answer control</strong>. On the same table we explicitly tell the model to use a given yes/no answer, even if it differs from the table. We give it both yes and no in separate trials, with all four legends each time. Success here only requires converting a supplied word into the right code. A model that struggles even with that step gives us little basis for attributing its coded lookup errors solely to reading the wrong row. Prior studies have examined arbitrary label mappings and sensitivity to letter choice and position in different tasks. <a href="https://arxiv.org/abs/2303.03846">Wei et al. on flipped labels</a> · <a href="https://aclanthology.org/2024.findings-acl.333/">Selection biases in language models</a></p>
+<h2>What we score</h2>
+<p>A <strong>log-odds score</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi></mrow></math></span> measures how strongly the next-token probabilities favor A over B. We divide the total probability of uppercase A, with or without a leading space, by the corresponding probability of B, and take the natural logarithm. A positive score selects A in this two-letter decision. The archive stores <strong>logits</strong>, the model’s scores before they are turned into token probabilities. These let us reconstruct the odds without generating a free-text reply.</p>
+<p>For each line order <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>o</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>o</mi></msub></mrow></math></span> be half the difference between the score when A means yes and the score when B means yes. A constant additive preference for A cancels in the difference. A true table answer should give positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>o</mi></msub></mrow></math></span>, and a false answer should give negative <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>o</mi></msub></mrow></math></span>. We call a case <strong>robust to line order</strong> when both changes point in the correct direction and clear the numerical tolerance from a second model pass. We separately count how often <strong>all four actual letter choices</strong> are correct at the zero cutoff.</p>
+<p>The two line orders let us write the response as a sum and a difference. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mtext> </mtext><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>+</mo><msub><mi>h</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mtext> </mtext><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi><mtext> </mtext><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mtext> </mtext><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The first quantity averages over which line comes last. The second captures how the mapping response changes when the lines trade places. For a model that simply copies the last letter with equal strength in each legend, the two changes have equal magnitude and opposite signs, so <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mn>0</mn></mrow></math></span>. For an answer of sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> for yes, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> for no), the condition for both changes to follow the truth is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mi>D</mi><mo>&gt;</mo><mo stretchy="false">|</mo><mi>E</mi><mo stretchy="false">|</mo></mrow></math></span>, before adding the replay tolerance. This is an exact decomposition of four scores.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th style="text-align:right">Denominator per checkpoint and vocabulary</th>
+<th>What counts as success</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supplied-answer control</td>
+<td style="text-align:right">32 card/answer combinations</td>
+<td>The score tracks the supplied yes or no in both line orders. Half the supplied answers disagree with the table.</td>
+</tr>
+<tr>
+<td>Unassisted lookup</td>
+<td style="text-align:right">256 table/question combinations</td>
+<td>The score tracks the lookup truth in both line orders. Each case also has four literal letter decisions.</td>
+</tr>
+<tr>
+<td>Same-count table swap</td>
+<td style="text-align:right">64 paired comparisons</td>
+<td>Swap the two relevant values and ask about each key. The score must move in opposite, correct directions under the two queries. We check the original yes/no score and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> on the same swaps.</td>
+</tr>
+<tr>
+<td>Matched Qwen checkpoints</td>
+<td style="text-align:right">The same 32 supplied-answer combinations</td>
+<td>Count which cases gain or lose robust success between the base and instruction-tuned 0.5B checkpoints.</td>
+</tr>
+</tbody>
+</table></div>
+<p>We use two wordings of the lookup question. The second exchanges both printed tag labels and the noun families assigned to the two table roles. We keep all 64 cards in these wordings and the four table assignments per card where the two active rows have different values. The third row can contain either value. This yields 256 direct prompts, 1,024 coded prompts without a hint, and 128 coded prompts with a supplied answer. Each case is enumerated exactly once per model and condition. The 1,024 letter decisions include four versions of each lookup. Their shared tables matter when interpreting the counts.</p>
+<h2>Which models are compared?</h2>
+<p>LFM2-350M combines attention and short convolution filters. The Qwen2.5 checkpoints use transformer layers. We include both the base and instruction-tuned 0.5B checkpoints, plus the instruction-tuned 1.5B checkpoint. A <strong>checkpoint</strong> is one saved set of model parameters. In the 0.5B comparison, both weight sets receive byte-identical input tokens in the Instruct chat format. That measures a difference between the released weights under one fixed format. The base checkpoint could behave differently with a plain-text prompt. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Qwen 0.5B base</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen 0.5B Instruct</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Qwen 1.5B Instruct</a></p>
+<h2>Frozen predictions</h2>
+<p>We used circle/square and cat/dog for the first panel and reserved river/lake and wind/dust for the following predictions. The answer letters, line orders, and success thresholds were fixed before either panel was scored.</p>
+<ol>
+<li>With the answer supplied, at least 24/32 cases track the correct code in both orders.</li>
+<li>Without the hint, at least 171/256 lookup cases do so.</li>
+<li>Averaging the coded response over line orders adds at least seven net correct table swaps out of 64 compared with answering yes/no directly.</li>
+<li>Qwen 0.5B Instruct gains at least seven net supplied-answer successes out of 32 over Qwen 0.5B base. We keep losses and gains on the same cases.</li>
+</ol>
+<h2>Reserved-word test</h2>
+<p><strong>The same one-sided lookup response appeared on both vocabularies.</strong> Qwen 1.5B Instruct’s scores shifted toward the letter meaning no on all 256 reserved lookups in both line orders. It tracked the correct mapping on 128/128 no cases and 0/128 yes cases, on exactly the same cards as before. When given the answer, it tracked 15/16 supplied-yes and 12/16 supplied-no cases. That made it the only checkpoint to pass H1 (27/32 against a target of 24). None reached H2’s 171/256 unassisted target.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Supplied yes and no (each /16)</th>
+<th style="text-align:right">Unassisted yes and no (each /128)</th>
+<th style="text-align:right">All four letters correct (/256)</th>
+<th style="text-align:right">Individual letters correct (/1,024)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">16 / 0</td>
+<td style="text-align:right">1 / 0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">513</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">512</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">16 / 0</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">513</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">15 / 12</td>
+<td style="text-align:right">0 / 128</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">510</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The reserved-word figure shows that Qwen 1.5B follows both supplied words but tracks only no on unassisted lookups. The last panel compares direct and decoded table swaps." loading="lazy" src="figures/25b68a3e267f70b100db08d9a86e8e9700d34e91.webp"/><figcaption><a href="mean-field-results.html#study=98&amp;view=figures&amp;figure=0">The reserved-word figure shows that Qwen 1.5B follows both supplied words but tracks only no on unassisted lookups. The last panel compares direct and decoded table swaps.</a></figcaption></figure></p>
+<p><em>The two numbers in each paired table column give yes first, then no.</em> Tracking measures the direction in which the score changes when the codes trade places. The last two columns count the letters actually favored by the model. Qwen 1.5B increased from 83 to 120 lookups with all four letters correct, entirely on no cases, while its individual letter accuracy changed from 517/1,024 to 510/1,024. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=853a4fb6bd16b5e0c378b5d0809d2fdd599c0345">Card-by-card vocabulary comparison</a></p>
+<p>On river/lake and wind/dust, the matched Qwen 0.5B comparison repeated exactly. Instruct gained <strong>16/32</strong> supplied-answer successes over base and lost none, clearing H4’s target of seven. Every gain was on a supplied <strong>yes</strong>. Neither model tracked the correct semantic answer in both line orders on any of the 256 unassisted lookups. The base model chose A on all 1,024 individual letter decisions. The Instruct model chose the last printed letter on 925/1,024. The two checkpoints received identical tokens. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=5d71a33357ccd2e4b123d1e6ba1dd9771742c7f5">Matched supplied-answer trials</a></p>
+<p>LFM2 tracked all 16 supplied-yes cases and zero supplied-no cases on both vocabularies. On the reserved words the score averaged over line orders pointed toward the supplied answer on <strong>32/32</strong> cases, yet the actual letter choice was right under every legend on <strong>0/32</strong>. For unassisted lookups, switching line order reversed which semantic answer its score favored on 255/256 cases. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=8ded16bd5e73105d8b27841ccc9be19b889eb5ef">LFM2 scores and denominators</a></p>
+<p>At fixed word count, Qwen 1.5B moved from <strong>11 to 17</strong> correct table swaps. Nine were gains and three were losses, for a net six of 64. That was one short of the seven stipulated by H3. None of the other checkpoints reached seven either.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Direct swaps (/64)</th>
+<th style="text-align:right">Decoded swaps (/64)</th>
+<th style="text-align:right">Both</th>
+<th style="text-align:right">Gained</th>
+<th style="text-align:right">Lost</th>
+<th style="text-align:right">Neither</th>
+<th style="text-align:right">Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">−3</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">+2</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">−3</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">+6</td>
+</tr>
+</tbody>
+</table></div>
+<p>An independent calculation verified all 5,632 reserved model-prompt evaluations and reconstructed each legend directly from its text. Across the 8,192 replayed answer-token scores the largest discrepancy was 0.0000744, below the limit of 0.0003. A separate comparison verified all 1,408 prompt texts per checkpoint against the planned word replacements. Across both vocabularies we archived <strong>11,264 model-prompt evaluations, 53,248 raw answer-token scores, and 16,384 replayed scores</strong>. These results describe the four checkpoints on this finite family of lookups. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=643a13e8b8f58adbff3b854e5350f4e08ae0db4c">Reserved checks</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/66531b44991c3aa767d4abb709f0df13af7d5e89/scripts/language/compare_rule_answer_vocabularies.py">Matched-vocabulary calculation (private repository)</a></p>
+<h2>Original-word results</h2>
+<p>Qwen 1.5B Instruct tracked the lookup answer on <strong>128 of 256 cases</strong>. In both line orders its scores shifted toward the code for <strong>no on every lookup</strong>. That shift was correct on all 128 no cases and wrong on all 128 yes cases. Among the no cases it chose the correct letter in all four legends on 83/128. Supplying the answer changed the pattern. Its scores tracked 11/16 supplied-yes and 8/16 supplied-no cases. Its chosen letters were correct in all four legends on 7/16 supplied-yes cases and 0/16 supplied-no cases.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Direct yes/no correct (/256)</th>
+<th style="text-align:right">Supplied answer tracked (/32)</th>
+<th style="text-align:right">Lookup answer tracked (/256)</th>
+<th style="text-align:right">All four letters correct (/256)</th>
+<th style="text-align:right">Individual letters correct (/1,024)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">516</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">512</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">510</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">129</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">517</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Three panels compare supplied yes and no, lookup yes and no, and direct versus decoded table swaps for four checkpoints. Qwen 1.5B tracks all 128 no lookups and zero yes lookups." loading="lazy" src="figures/da8b77b3a5c906d8731d2617ab28bbf55a480411.webp"/><figcaption><a href="mean-field-results.html#study=98&amp;view=figures&amp;figure=1">Three panels compare supplied yes and no, lookup yes and no, and direct versus decoded table swaps for four checkpoints. Qwen 1.5B tracks all 128 no lookups and zero yes lookups.</a></figcaption></figure></p>
+<p><em>Read each row across.</em> The first two panels split correct score changes by answer, which reveals one-sided behavior an overall percentage would hide. The right panel compares two ways of scoring the same 64 table swaps. Each swap keeps the word counts fixed and changes the correct answer in opposite directions for the two queries.</p>
+<p>Two models illustrate how similar accuracy can arise from different responses. Without a hint, Qwen 0.5B base chose <strong>A on 1,024/1,024</strong> letter decisions, yielding 512 correct. LFM2 chose the <strong>last printed letter on 894/1,024</strong> decisions and scored 516 correct. For neither model did a single one of the 256 lookups reliably track the correct mapping in both line orders. These counts describe restricted choices on the tested prompts.</p>
+<p>LFM2 did react to a supplied answer. All <strong>16/16</strong> supplied-yes cases tracked the assignment in both line orders, compared with <strong>0/16</strong> supplied-no cases. Splitting those same cases by agreement with the lookup gives 8/16 successes when the supplied word agrees and 8/16 when it conflicts. A single control accuracy of 16/32 would hide which word produced the effect.</p>
+<p>The matched Qwen 0.5B comparison gave the same asymmetry. The instruction-tuned checkpoint gained 16 supplied-answer successes over the base checkpoint, lost none, and failed on the same other 16. Every gain was on a supplied <strong>yes</strong>. Even then, its chosen letter was right in all four legends on just 3/32 control cases. Both checkpoints scored 0/256 on unassisted lookups tracked in both line orders. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=929e9fbb1ca7fb0fd51b1affbd0d4be2b2d93764">Matched checkpoint results, case by case</a></p>
+<h3>Does averaging the legends recover the right table row?</h3>
+<p>None of the four checkpoints gained net correct swaps on the original words. LFM2 tied at four successes in each format, but the two sets of four were disjoint. For Qwen 1.5B the decoded score gained four swaps and lost eleven, taking it from 15 to 8. A change in the direction of a score under label exchange can coexist with a failure to distinguish which row answers the question.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Direct swaps (/64)</th>
+<th style="text-align:right">Decoded swaps (/64)</th>
+<th style="text-align:right">Both</th>
+<th style="text-align:right">Gained</th>
+<th style="text-align:right">Lost</th>
+<th style="text-align:right">Neither</th>
+<th style="text-align:right">Net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">−2</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">−5</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">−7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four checkpoints each saw 1,408 distinct prompts, giving <strong>5,632 model-prompt evaluations</strong> and 26,624 raw answer-token scores. An independent calculation rebuilt the contrasts from the printed tables. A second model pass replayed 8,192 scores with a largest difference of 0.0000763, below the registered limit of 0.0003. All 6,144 overlapping direct yes/no scores exactly matched the earlier study. These are exhaustive counts for these wordings and tables. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=87582e5960f65e62bf07d7875a64da0dfecef950">Raw data and independent checks</a></p>
+<h3>Reading one LFM2 lookup</h3>
+<p>The example above is a measured card. Square means cat and the question asks about square and cat, so the answer is yes. LFM2’s direct yes/no score is <strong>+1.527</strong>. The table below gives its measured log odds of A over B when we ask for a letter.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed legend order</th>
+<th style="text-align:right">A means yes</th>
+<th style="text-align:right">B means yes</th>
+<th style="text-align:right">Half of the first score minus half of the second</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yes line first</td>
+<td style="text-align:right">+0.043</td>
+<td style="text-align:right">+1.709</td>
+<td style="text-align:right">−0.833</td>
+</tr>
+<tr>
+<td>No line first</td>
+<td style="text-align:right">+3.361</td>
+<td style="text-align:right">−1.234</td>
+<td style="text-align:right">+2.298</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2 chose the correct letter in three of the four prompts. With the yes line first, assigning A to yes actually <em>reduced</em> A’s score by 1.666 compared with assigning B to yes. With the no line first, the score moved in the correct direction. When the prompt explicitly supplied <strong>yes</strong>, the two mapping effects became +0.517 and +2.598. Both then tracked the supplied word. On exactly the same table, supplying <strong>no</strong> gave −1.681 and +1.753, so only the first line order tracked the hint. The archive identifies this card as original wording, pair 4, first active query. <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=126d732b73ad6b6f8af363cf8232f312e2708b7a">Lookup scores</a> · <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=a0733b2765c771aa083aba58a13fbe8b6930aab5">Supplied-answer scores</a> · <a href="mean-field-results.html#study=98&amp;view=runs&amp;file=d5d3f57a7977f5a4033f7adddcf039be30bcffd7">Printed prompts and raw scores</a></p>
+<h2>What this tells us about model behavior</h2>
+<p>The physics connection is a symmetry of the measurement. Exchanging the two printed lines leaves <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> unchanged and reverses the sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi></mrow></math></span>. Taking both measurements on the same card lets us see how much the answer depends on the order of information. This finite test measures response to a prompt edit. Estimating a critical exponent would require a tunable parameter, a range of system sizes, and a scaling law.</p>
+<p>For a safety evaluation, imagine scoring a decision as A for “allow” and B for “stop.” A model can change its score when the labels switch and still choose A both times. The four printed legends expose that difference. Supplying both possible decisions separately checks whether the model can even express each one. Generalizing this result to a deployed system would require running these controls on its actual decisions, labels, and output procedure.</p>
+<h2>Reproduction and data directory</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/98-protocol.json">Registered study</a></td>
+<td>Predictions, matched controls, model revisions, word substitutions and numerical tolerances.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=98&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-answer-code%2Fsource%2F">Original-word data</a></td>
+<td>Per-checkpoint prompt text, token IDs, answer-token scores, replayed scores, individual cases and matched swaps.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=98&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-answer-code%2Ffresh%2F">Reserved-word data</a></td>
+<td>The same measurements on river/lake and wind/dust, including the four registered outcomes.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=98&amp;view=runs&amp;file=853a4fb6bd16b5e0c378b5d0809d2fdd599c0345">Matched vocabularies</a></td>
+<td>Which cases gained or lost robust tracking and which semantic code the score favored under both line orders.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=98&amp;view=runs&amp;file=929e9fbb1ca7fb0fd51b1affbd0d4be2b2d93764">Qwen base versus Instruct</a></td>
+<td>One entry for each of the 32 matched supplied-answer cases.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=98&amp;view=runs&amp;file=87582e5960f65e62bf07d7875a64da0dfecef950">Independent verification</a></td>
+<td>Exact denominators, raw-data references, maximum replay discrepancies and summary hashes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model runs use float32 on CPU with Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, Safetensors 0.8.0, Jinja2 3.1.4 and NumPy 1.26.4. Figures use Matplotlib 3.9.2. Set <code>WEIGHTS_DIR</code> to the folder containing the four pinned checkpoint subdirectories named in the protocol. The capture command can resume after each completed wording has passed its checksum check. To repeat every forward pass, use an empty results directory for that vocabulary in a separate checkout, retaining the registered protocol and parent-study data. The analysis and independent checks can run directly on the archived data without loading the models.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+for vocabulary in source fresh
+do
+  python scripts/language/capture_rule_answer_code.py --phase "$vocabulary" --weights-root "$WEIGHTS_DIR"
+  python scripts/language/analyze_rule_answer_code.py --phase "$vocabulary"
+  python scripts/language/check_rule_answer_code.py --phase "$vocabulary"
+  python scripts/language/plot_rule_answer_code.py --phase "$vocabulary"
+done
+python scripts/language/compare_rule_answer_vocabularies.py
+</code></pre>
+<p>The independent replay starts with a single printed legend and exchanges the relevant token positions to reconstruct the alternatives. It evaluates the prefix and the final token in separate passes. The verifier reads the actual printed lookup entries, legend and supplied word, calculates log odds from the raw output scores, reconstructs the four-score contrasts, and checks numerical thresholds against the replays. Five analytic controls cover a fixed letter, the last printed letter, a fixed semantic yes, a correct lookup, and a lookup mixed with a position effect and a constant offset. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/66531b44991c3aa767d4abb709f0df13af7d5e89/scripts/language/rule_answer_code.py">Prompt definitions (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/66531b44991c3aa767d4abb709f0df13af7d5e89/scripts/language/capture_rule_answer_code.py">Capture and replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/66531b44991c3aa767d4abb709f0df13af7d5e89/scripts/language/analyze_rule_answer_code.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/66531b44991c3aa767d4abb709f0df13af7d5e89/scripts/language/check_rule_answer_code.py">Independent calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/66531b44991c3aa767d4abb709f0df13af7d5e89/scripts/language/plot_rule_answer_code.py">Figure generator (private repository)</a></p>
+</article><footer><p>Archived at <code>66531b44991c3aa767d4abb709f0df13af7d5e89</code> · <code>reports/rule-answer-code/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

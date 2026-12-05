@@ -1,0 +1,83 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does it matter which entry contains the queried tag?">
+<title>Study 82 · Does the queried entry’s position explain the mixed response to a changed key? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 82 · Rules, tags and calibration · Completed</p><h1>Does the queried entry’s position explain the mixed response to a changed key?</h1>
+<p class="lede">On both the original and the separately frozen new vocabulary, Qwen ordered 32/32 rule changes correctly when the queried tag was in the first entry and 0/32 in the second. SmolLM2’s 24/32 versus 10/32 became 16/32 versus 18/32. Qwen preferred the correct answer under both keys on only 9/64 new-word pairs.</p><p><a href="mean-field-results.html#study=82&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Qwen ordered 32 of 64 changes correctly when a two-line key defined which tags matched. It got 16/32 in each printed line order. A model that consults only the first listed entry could still produce those totals. It would match the intended rule whenever the queried tag names the first entry and reverse it when the queried tag names the second. We test this possibility against a competing explanation that the model always consults the entry for a particular word, such as “circle.” <a href="reports/81.html">Counterfactual key results</a></p>
+<p>For each card we record <strong>where the queried first tag appears in the key</strong> as well as <strong>which word it is</strong>. Switching the line order changes the former while holding the latter fixed. We count how often reversing the key moves the yes/no score in the correct direction in each of the four combinations. The position gap compares first-listed and second-listed queries. The word gap compares queries for circle and square across both listing orders. Each side of either gap contains 32 comparisons.</p>
+<p>We first analyze the archived circle/square and cat/dog scores. That analysis freezes the direction of any position preference. A separate test replaces those words with oval/diamond and sun/moon, leaving all token positions unchanged. Its outcome tests whether the original position preference survives a complete change of vocabulary. <a href="protocols/82-protocol.json">Predictions, numerical controls, and score definitions</a></p>
+<h2>What the aggregate score concealed</h2>
+<p>On the original words, Qwen moved its answer score in the correct direction on <strong>32/32 comparisons when the queried tag was listed first</strong> and <strong>0/32 when it was listed second</strong>. The count was 16/32 for circle and 16/32 for square. Reversing the key moved the answer score the wrong way on all 32 second-entry queries. These are rankings of matched score changes. Qwen’s native preference was correct under both keys on 22 of the 32 first-entry queries. <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=08ef492aebd5e637741cd4ca6d42df1ea43b9ece">Every printed word and entry position</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Correct rule-flip rankings, original words</th>
+<th style="text-align:right">Queried entry first</th>
+<th style="text-align:right">Queried entry second</th>
+<th style="text-align:right">Query for circle</th>
+<th style="text-align:right">Query for square</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">24/32</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">20/32</td>
+<td style="text-align:right">14/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>The scores also distinguish the two explanations by size. In Qwen, the coefficient for following the first listed partner was 0.13652 natural-log units. The coefficient for following the partner of the fixed word circle was 0.00589, and the one for following the queried tag was 0.00184. We obtain each coefficient by averaging the score over all 16 combinations of tag identities, key order, and rule with the appropriate signs. We recovered each coefficient independently from paired score changes. Idealized scores from a perfect rule follower, a first-entry follower, a fixed-word follower, and a constant answer gave their expected coefficients exactly. <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=c7c5b3d77d09126dff1192411b0fed1c9b834858">All eight rule-sensitive coefficients for each background</a> · <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=b28b1078dab3bd1d39345bd6cf6a3f0066ff2d7b">Thresholds and idealized controls</a></p>
+<p>The source result favors the first entry. This is a registered reanalysis of previously collected scores. For the independent test, we froze <strong>first</strong> as the predicted position, together with the renamed prompts for both checkpoints. Each renamed card has exactly six changed tokens from its original. Reversing its lookup key still changes exactly two. <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=668e5e85dfd9c5549397f1f66550784696cbce70">Frozen transfer inputs</a></p>
+<h2>Independent test on oval, diamond, sun, and moon</h2>
+<p>Qwen again ordered <strong>32/32</strong> changes correctly when the queried tag named the first printed entry, and <strong>0/32</strong> when it named the second. Queries for oval and diamond each scored 16/32. The frozen first-entry prediction transferred to all 64 new comparisons. In SmolLM2 the original 24/32 versus 10/32 split became 16/32 versus 18/32. The same prompt manipulation produced a reproducible position effect in one checkpoint and a vocabulary-sensitive result in the other. <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=bdb0bd4d9f2fe17e4a94a5f36e266b18596b72d0">New-word counts for all four position/word combinations</a></p>
+<p><figure><img alt="On both vocabularies, Qwen ranks all 32 first-entry changes and zero second-entry changes correctly. SmolLM2’s first- and second-entry counts move from 24 and 10 to 16 and 18." loading="lazy" src="figures/5dc3ec730b798f5aef1cafdf87542061c3024667.webp"/><figcaption><a href="mean-field-results.html#study=82&amp;view=figures&amp;figure=0">On both vocabularies, Qwen ranks all 32 first-entry changes and zero second-entry changes correctly. SmolLM2’s first- and second-entry counts move from 24 and 10 to 16 and 18.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen score component</th>
+<th style="text-align:right">Original words</th>
+<th style="text-align:right">New words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follows the first listed entry</td>
+<td style="text-align:right">0.13652</td>
+<td style="text-align:right">0.09636</td>
+</tr>
+<tr>
+<td>Follows the fixed first-tag word, circle or oval</td>
+<td style="text-align:right">0.00589</td>
+<td style="text-align:right">0.03202</td>
+</tr>
+<tr>
+<td>Follows the entry named by the query</td>
+<td style="text-align:right">0.00184</td>
+<td style="text-align:right">−0.00480</td>
+</tr>
+</tbody>
+</table></div>
+<p>These coefficients use natural-log score units. The first-entry coefficient retained its sign and exceeded both alternatives in each panel. All three registered Qwen predictions passed. The behavioral distinction still matters. On the new words Qwen preferred the correct answer under both keys on only <strong>9/64</strong> pairs, all with the queried entry listed first. A score can move toward the correct answer without moving far enough to change the preferred word. <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=89232a7364a8360fecddcdf501fbcf473d7efa41">Individual score changes</a> · <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=f148227914d6fdba9c436bce0cf1bba8b449466e">Registered transfer outcomes and control checks</a></p>
+<p>For a safety evaluation, randomizing the line order while scoring results only in aggregate would give Qwen 32/64 in each vocabulary. Recording the queried item's position exposed a systematic reversal that survived renaming every tag. The evidence is specific to this two-entry task, two vocabularies, and these checkpoints. The next test can put an unqueried entry first and ask whether Qwen follows the first physical line or the first entry that could answer one of the test cards. <a href="mean-field-results.html#study=82&amp;view=runs&amp;prefix=data%2Flanguage%2Fkey-entry-binding%2F">Frozen source predictions and transfer inputs</a></p>
+<h2>Reproduction</h2>
+<pre><code class="language-sh">python scripts/language/key_entry_binding.py --phase source
+python scripts/language/key_entry_binding_inputs.py --weights-root "$WEIGHTS"
+python scripts/language/key_entry_binding_states.py --model smollm2-135m-instruct --weights-root "$WEIGHTS"
+python scripts/language/key_entry_binding_states.py --model qwen2.5-0.5b-instruct --weights-root "$WEIGHTS"
+python scripts/language/key_entry_binding.py --phase transfer
+python scripts/language/plot_key_entry_binding.py
+</code></pre>
+<p>The new phase contains 128 prompts per model. All 2,048 selected token logits across the two models agreed with direct output-layer calculations within 0.000047. As an independent count check, we parsed the key and tags from the printed prompts and reconstructed the paired rankings from the archived logits. This recovered all eight position counts across the two models and the two vocabularies. <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=d56805d80c4f9bcb315de8b4645000e953bde321">SmolLM2 numerical checks</a> · <a href="mean-field-results.html#study=82&amp;view=runs&amp;file=a4e8485074aed104d9ffe162ea2da35c95a45a8f">Qwen numerical checks</a></p>
+</article><footer><p>Archived at <code>ef32c8469dbc09faf2ca152355644695181abeab</code> · <code>reports/key-entry-binding/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

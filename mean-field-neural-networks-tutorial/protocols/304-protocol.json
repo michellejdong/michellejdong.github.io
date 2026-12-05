@@ -1,0 +1,36 @@
+{
+  "study": 304,
+  "question": "Does the native derivative along the block-24 attention write explain the amplified loss from deleting the whole write?",
+  "prediction": "I predict that the native derivative already amplifies the direct edited-word pattern on the instruction-tuned model when the edit changes records outside the question. I also predict it approximates the full deletion case by case. A competing explanation is that the amplification emerges only as a finite deletion moves the later layers away from their native state.",
+  "estimand": "For each of the same 16-row rectangles let m=C(A24) and s_i be its factorial signs. Let Y(b) be the signed word gap after adding b*s_i*m to the last-token block-24 attention output on row i. Keep the native rectangle-mean inverse RMS and the physical word differences fixed. Let D be the direct fixed-readout projection, T=Y(0)-Y(-1), P=Y(+1)-Y(0), J=Y'(0), C=(P+T)/2 and E=(P-T)/2. Divide every word gap by the same physical word-difference norm before comparison. Differentiate with m and the scaling factor fixed. Rows are conditionally independent in the model forward. J is the mean over the sixteen row derivatives in direction m. For the equally long reciprocal-even sham, weight those same derivatives by s_i*t_i instead. Compute P and T from the signed bidirectional source lanes archived in Study 303. Each row received both displacements under its two sham lanes, since t_i equals either s_i or -s_i. Compare the reconstructed deletion with the dedicated true-deletion lane on every row.",
+  "controls": "The final-only readout has an exactly linear derivative D and zero reciprocal-even sham derivative. Compare local and finite responses on the identical base checkpoint panel, queried edits, unedited word, four vocabulary panels, eight halves and sixteen paired block omissions. Report both directions on both arms. The primary cell is the instruction-tuned other-record edit and its edited word.",
+  "decision": "For each response X report k_X=sum(D*X)/sum(D^2), with RMS errors scaled by RMS(D). Undefined denominators or RMS(D)/RMS(Y(0)) below 0.10 preclude interpretation. Flag a sizable local sham if its RMS exceeds 0.25 times RMS(D) in the pooled cell. Call native and finite amplification when pooled k_J and k_T are both at least 1.25, both exceed 1 on all eight halves and at least twelve of sixteen paired block omissions. Within this outcome call the derivative quantitatively close to deletion when RMS(J-T)/RMS(D) is at most 0.20 pooled, at most 0.30 on every half, and at most 0.25 on at least twelve omissions. Otherwise record amplification with a finite-dose discrepancy. Call amplification confined to the finite deletion when pooled k_T>=1.25 and k_J<=1.10 and the pair satisfies k_T>1 and k_J<=1.15 on every half and at least twelve omissions. All other patterns are unresolved. Compute k_P, k_C, k_E, RMS(E)/RMS(D) and RMS(J-C)/RMS(D) as secondary measures.",
+  "design": "Each checkpoint has 512 rectangles, 256 cases per edit arm, 7,040 distinct input sequences and 16 layouts across four vocabulary panels. The tuned pilot uses the first layout group (32 rectangles, 16 cases per arm, 448 unique inputs). The full result includes those cases once. Use Study 302's previously frozen seed-302 pilot and eight validation tuples for the independent finite-difference calculation. Its eight validation tuples cover two per vocabulary panel and one per source block and exclude pilot inputs. These previously evaluated native inputs are held out from pilot and parameter choices for this derivative test. No random training or resampling.",
+  "verification": "Reconstruct both signed full doses using the row scores in the two sham lanes, verify that the negative lane agrees with the dedicated source deletion, verify the direct native derivative against the final-only projection, and compare clean suffix scores and attention directions with the parent. Independently retokenize the registered texts and run the complete model with the four word logits read from the full vocabulary head. Add signed displacements at the output linear projection for doses +1, -1, +1/8, -1/8, +1/16, -1/16 and both sham signs at 1/16. Compare both full-dose signed gaps with the archive within 0.0008 logits. Report finite-difference errors at both small step sizes and for the matched sham. Flag numerical disagreement if the smaller-step tangent or sham exceeds 0.002 logits in maximum absolute signed-gap error or 2% of the direct RMS for either word on either arm. Report disagreement and keep the inference open if it occurs.",
+  "direct_seed": 302,
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "state_tolerance": 0.0001,
+  "logit_tolerance": 0.0008,
+  "numerical_derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "primary_sources": [
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2202.05262",
+    "https://transformer-circuits.pub/2021/framework/index.html",
+    "https://arxiv.org/abs/2502.02737",
+    "https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad.html"
+  ],
+  "parent": "14ae123bd788ace93c26d64f4b6d754c4b561cb8",
+  "source_panel": "data/language/removing-the-block-24-attention-update",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

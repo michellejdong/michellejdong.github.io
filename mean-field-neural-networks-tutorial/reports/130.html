@@ -1,0 +1,123 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does tuning make a two-word correction substantially more costly?">
+<title>Study 130 · Does instruction tuning make an additive estimate of a two-word correction costlier in matched SmolLM2 and Qwen checkpoints? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 130 · Punctuation and word retrieval · Completed</p><h1>Does instruction tuning make an additive estimate of a two-word correction costlier in matched SmolLM2 and Qwen checkpoints?</h1>
+<p class="lede">At the opening quote, the net cost rose by two of 64 records in SmolLM2-135M and five in Qwen2.5-0.5B, below the predicted eight in each. Among the 29 Qwen records both checkpoints solved with the measured correction, Qwen Instruct retained 27 with the additive correction and Qwen base retained 20. All 288 new replay preferences agreed.</p><p><a href="mean-field-results.html#study=130&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The predicted increase missed in both model families.</strong> On 64 identical records, instruction tuning increased the net cost of adding the single-word corrections by two records in SmolLM2-135M and five in Qwen2.5-0.5B. We had predicted at least eight. Among records where both versions answered correctly with the measured correction, the additive estimate worked on seven <em>more</em> records in Qwen Instruct than in Qwen base. <a href="protocols/130-protocol.json">Frozen predictions</a> · <a href="reports/129.html">Why replacement words matter</a></p>
+<p><figure><img alt="Full-panel and shared-record counts for the base and instruction-tuned versions of SmolLM2 and Qwen. Qwen Instruct preserves both answers under the additive estimate on 27 of 29 shared records, compared with 20 for Qwen base." loading="lazy" src="figures/0a462ccf3419797d221e07a5624a73b8309fd6fb.webp"/><figcaption><a href="mean-field-results.html#study=130&amp;view=figures&amp;figure=0">Full-panel and shared-record counts for the base and instruction-tuned versions of SmolLM2 and Qwen. Qwen Instruct preserves both answers under the additive estimate on 27 of 29 shared records, compared with 20 for Qwen base.</a></figcaption></figure></p>
+<h2>What the two checkpoints have in common</h2>
+<p>A <strong>checkpoint</strong> is one saved set of model weights. A <strong>base</strong> model learns from predicting text. Its <strong>instruction-tuned</strong> counterpart receives additional training to respond to instructions. Here both versions get the same plain-text completion. Within each family, the model size, tokenizer file, printed facts, token IDs, candidate answers and opening marker match exactly. SmolLM2 uses 30 transformer blocks with 576 features per token. These Qwen checkpoints use 24 blocks with 896 features. This is a comparison of released checkpoints, whose training histories can differ in several ways. <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 model report</a></p>
+<p>Each record contains two colored objects with printed labels. A <strong>paired success</strong> means selecting both correct labels when asked about their respective colors. To estimate how strongly the model already favors one word, we also ask about two absent colors. We can measure that preference with both target words printed or approximate it from prompts that restore each word separately. A record contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> to the <strong>net cost</strong> if only the measured correction solves it, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> if only the additive correction solves it, and zero otherwise. <a href="reports/128.html">Four prompts and a numerical example</a></p>
+<h2>Full-panel comparison at an opening quote</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both answers correct with measured correction</th>
+<th style="text-align:right">Both correct with additive correction</th>
+<th style="text-align:right">Net cost of the approximation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">51/64</td>
+<td style="text-align:right">28/64</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">61/64</td>
+<td style="text-align:right">36/64</td>
+<td style="text-align:right">25</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">29/64</td>
+<td style="text-align:right">25/64</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">39/64</td>
+<td style="text-align:right">9</td>
+</tr>
+</tbody>
+</table></div>
+<p>The large cost in SmolLM2 Instruct was already present in its base counterpart. With Qwen, both correction methods solved more records after instruction tuning. The measured correction gained 19, while the additive correction gained 14. Subtracting those gains gives the five-record increase in net cost. Neither family reached the registered eight-record threshold. <a href="mean-field-results.html#study=130&amp;view=runs&amp;file=73f2c590704f00ba3ee26bbce7d571d48249a2a9">SmolLM2 counts</a> · <a href="mean-field-results.html#study=130&amp;view=runs&amp;file=5b56069374e58e67988c71ef7ae37751474c1c2e">Qwen counts</a></p>
+<h2>What changes on records both checkpoints can solve?</h2>
+<p>A <strong>shared success</strong> is a record where both checkpoints answer both genuine questions correctly with the measured correction. On this subset, an error from the additive approximation always costs an otherwise correct record. We predicted that the instruction-tuned checkpoint would lose at least 10 percentage points more of these records.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opening-quote comparison</th>
+<th style="text-align:right">Shared records</th>
+<th style="text-align:right">Base additive successes</th>
+<th style="text-align:right">Instruct additive successes</th>
+<th style="text-align:right">Extra failures in Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">50/64</td>
+<td style="text-align:right">28/50</td>
+<td style="text-align:right">29/50</td>
+<td style="text-align:right">−1/50 (−2.0 points)</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">29/64</td>
+<td style="text-align:right">20/29</td>
+<td style="text-align:right">27/29</td>
+<td style="text-align:right">−7/29 (−24.1 points)</td>
+</tr>
+</tbody>
+</table></div>
+<p>In Qwen, 20 of the 29 shared records succeeded with either additive correction, seven succeeded only in Instruct and two failed in both. Zero succeeded only in base. The tuned model can therefore have a larger net cost across all 64 records and fewer approximation failures on the common subset. The two counts answer different questions because the measured correction also changes which records qualify. The result covers one fixed assignment of replacement words on four target pairs.</p>
+<p>At an opening parenthesis, the full-panel net-cost difference was +11 records in SmolLM2 and +5 in Qwen. Only four SmolLM2 records and one Qwen record were shared successes at that marker. Those denominators are too small for the registered shared-record comparison. The opening quote was the prespecified primary marker. <a href="mean-field-results.html#study=130&amp;view=runs&amp;file=dc123dd11ee0a11779e2a1b7dc6a6edc61a248d7">SmolLM2 paired decisions</a> · <a href="mean-field-results.html#study=130&amp;view=runs&amp;file=ac90c12cd30ec4f94c6565c47ec55a5ab64fe644">Qwen paired decisions</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=130&amp;view=runs&amp;file=763e0d7839cb31d90232607d40451d302232d074">Study protocol</a></td>
+<td>Preregistered comparison, checkpoints, paired control, thresholds and sources</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=130&amp;view=runs&amp;prefix=data%2Flanguage%2Ftuning-and-label-interactions%2Fforward%2F">New checkpoint measurements</a></td>
+<td>Prompts, token IDs, states, output weights, per-record scalar offsets, file hashes and native replays for SmolLM2 base and both Qwen variants</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=130&amp;view=runs&amp;prefix=data%2Flanguage%2Fsingle-label-interaction%2Freserved%2Fsmollm2-135m-instruct%2F">Previously measured SmolLM2 Instruct control</a></td>
+<td>Same forward assignment and both opening markers</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=130&amp;view=runs&amp;prefix=data%2Flanguage%2Ftuning-and-label-interactions%2Fsmollm2%2F">SmolLM2 comparison</a> and <a href="mean-field-results.html#study=130&amp;view=runs&amp;prefix=data%2Flanguage%2Ftuning-and-label-interactions%2Fqwen2_5%2F">Qwen comparison</a></td>
+<td>Paired outcomes, complete transition counts and separate verification</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c3cb6bb635df72717cbca54c754307b397d1f4ce/scripts/language/capture_tuning_label_interactions.py">Capture (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c3cb6bb635df72717cbca54c754307b397d1f4ce/scripts/language/tuning_label_interactions.py">paired analysis and independent check (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c3cb6bb635df72717cbca54c754307b397d1f4ce/scripts/language/plot_tuning_label_interactions.py">figure (private repository)</a></td>
+<td>Runnable code</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three new checkpoints each contributed 512 model inputs, 1,536 in total. Independent scalar calculations verified 3,072 offsets across the three checkpoints. All 288 new full-vocabulary replay preferences agreed, with maximum absolute margin error below 0.000023 logits. The family-level checker independently reconstructed 1,024 strict success decisions across both markers. All inputs were deterministic, and capture used pinned model files on CPU. <a href="mean-field-results.html#study=130&amp;view=runs&amp;file=0484d5c14eec8df2dcb0f7a37b9b24d0e0848ab5">SmolLM2 check</a> · <a href="mean-field-results.html#study=130&amp;view=runs&amp;file=a5b3c687dab58dac60846a39882212bb0d141132">Qwen check</a></p>
+<pre><code class="language-sh">for family in smollm2 qwen2_5
+do
+  python scripts/language/capture_tuning_label_interactions.py --family "$family" --weights-dir "$WEIGHTS_DIR"
+  python scripts/language/tuning_label_interactions.py analyze --family "$family"
+  python scripts/language/tuning_label_interactions.py verify --family "$family"
+done
+python scripts/language/plot_tuning_label_interactions.py
+</code></pre>
+</article><footer><p>Archived at <code>c3cb6bb635df72717cbca54c754307b397d1f4ce</code> · <code>reports/tuning-and-label-interactions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

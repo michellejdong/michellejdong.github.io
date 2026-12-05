@@ -1,0 +1,37 @@
+{
+  "study": 131,
+  "question": "Does Qwen Instruct keep more shared records correct because the measured offset sits more favorably in the correct-answer interval, or because its additive error is more favorable relative to the interval width?",
+  "parent": {
+    "commit": "c3cb6bb635df72717cbca54c754307b397d1f4ce",
+    "registration_sha256": "de9526db370061ddaf385cfc8e443ca58991ec04bb3bbf8b556e3fa84184cdfb",
+    "replacement_design_sha256": "d1318771ce98c061e2c73890ca779aac1c5c9f625a02847a6f3b3e1380b58058"
+  },
+  "models": [
+    "qwen2.5-0.5b",
+    "qwen2.5-0.5b-instruct"
+  ],
+  "revisions": [
+    "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "7ae557604adf67be50417f59c2c2f167def9a775"
+  ],
+  "known": "For the previously measured forward replacement assignment, Qwen base kept 20/29 shared records correct with the additive offset and Instruct kept 27/29 at the opening quote. The two crossed counts, the signed components and Qwen's additional replacement assignments have not been evaluated. The known +7 is a diagnostic anchor.",
+  "matched_control": "Only use the same records where both checkpoints answer both true color questions correctly under the measured offset. Changing donor words changes the additive estimate while preserving both true margins and the measured two-target offset. Use every one of the 64 records when establishing the common set. The same matched subset must recur under all three assignments at a marker.",
+  "definitions": "For each checkpoint let L and U be the genuine second-word and first-word margins, B the measured two-word offset, A the additive offset. On shared successes L < B < U, center C=(L+U)/2, half-width H=(U-L)/2>0, b=(B-C)/H and r=(A-B)/H. A crossed answer succeeds if abs(b_i+r_j)<1, using offset location from checkpoint i and signed relative error from checkpoint j. The dimensionless relative error includes both the raw approximation error and the decision width. Crosses are algebraic counterfactuals on fixed model outputs.",
+  "contrasts": "Let T_ij count crossed successes on the common subset for both input orderings i,j in (base,instruct). phi_error=((T01-T00)+(T11-T10))/2. phi_location=((T10-T00)+(T11-T01))/2. The two contributions add exactly to T11-T00. Each averages the marginal change over both possible swap orders. Positive values are favorable to Instruct.",
+  "phases": {
+    "forward": "Diagnostic using the published forward assignment. Freeze hypothesis before computing cross terms.",
+    "opposite": "Prospective alternative. Requires native mixed measurements for the two missing unordered edges in both Qwen checkpoints.",
+    "backward": "Prospective alternative. Reuse a forward edge with its two mixed conditions exchanged, and score the new target readout. Independently verify exact prompt identities."
+  },
+  "predictions": {
+    "H1": "At the opening quote for forward, the signed relative-error contribution is at least 3.5 of the known seven-record advantage.",
+    "H2": "For each additional assignment separately, Instruct keeps at least three more shared records than base and phi_error is at least half that gain. Either assignment missing either bound reverses the claim of a stable relative-error explanation. Report both contributions even if the advantage vanishes or reverses.",
+    "limits": "If fewer than 16 shared successes exist at a marker, report descriptive counts only. The parenthesis is a descriptive control. Do not use a fractional share for zero or negative native advantage."
+  },
+  "verification": "Reproduce native success flags on all 64 cases from scalar margins, compute the four cells in normalized coordinates, and independently use exact rational arithmetic for the equivalent inequalities after cross multiplying positive widths. Record denominators, per-record inputs and all four indicators, native and crossed counts, and closest approach to a decision boundary.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/130",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/129",
+    "https://arxiv.org/abs/2412.15115"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "study": 198,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "parent_studies": {
+    "isolated_record_swap": "8303e38745a9f0fe0118d595067291eb974e691b",
+    "affirmative_record_swap": "e3c8704d0196c6e89f272f824e34c692f28ea09d"
+  },
+  "question": "When only one clue excludes its printed name, does LFM2 favor the record at the two printed names, whichever clue is negated?",
+  "conditions": {
+    "neither": "Both Set and Zone clauses use the original negated wording.",
+    "set": "Make Set affirmative with ‘located in’ and retain negated Zone.",
+    "zone": "Retain negated Set and make Zone affirmative with ‘located in’.",
+    "both": "Reuse the length-matched ‘located in’ affirmative for both clues."
+  },
+  "design": "Keep the semantic target fixed by complementing the name of each clue made affirmative. Keep record order, question order, header, note, candidate words, checkpoint, token length and every token before the question fixed. Keep the same six held-out groups and all registered row pairs and single-input replays. Record original and swapped states separately. The words at the two unqueried addresses stay put when the two diagonal answer words trade places. Both mixed wordings have one negation and one affirmative. Only their placement and the names they accompany change.",
+  "explanations": "Following the two printed names selects one of the two unqueried records in each mixed form. It predicts reciprocal assignments of those two foil words when the affirmative clue changes. A fixed tendency to reverse the two true answers, or a fixed preference for one foil word, gives no such reciprocal signal. Relying on a single printed feature can still distinguish the two supplied foils. Four-record choices measure whether the model also selects the exact printed address when both features matter.",
+  "predictions": {
+    "reciprocal_foil": "In at least 50% of the 288 held-out exchanges, the higher joint score puts the two foil words at their printed addresses in both mixed wordings, in both the original and swapped record states. Require a strict majority in at least five of six held-out groups. Each source exchange counts once. A tie fails the criterion.",
+    "four_record_advantage": "For each mixed wording independently, selection of the printed address from all four record words exceeds selection of the intended address by at least 10 percentage points pooled, with a strictly positive difference in at least five groups. Both forms must pass. The denominator includes every row in both record states and retains ties."
+  },
+  "scoring": "For the first question's true cell c, order the foil columns by labels at c XOR 1 (Zone flipped) and c XOR 2 (Set flipped). The opposite question has target c XOR 3. Half of (first-row foil logit difference minus second-row foil logit difference) favors the printed address when positive for Set affirmative and negative for Zone affirmative. Compute the same margins in the two unmixed wording controls. Repeating one mixed wording on both sides can never give the required opposite signs. For four-record and unrestricted next-token choices, award only a unique maximum, and classify the physical record relative to the true cell by XOR 0,1,2,3. Keep the header-only word and tokens outside all five labels as separate unrestricted outcomes. Count ties separately. Use absolute logit tolerance 1e-7 throughout. Report all tests even if they fail, with paired states, group counts and full-vocabulary results.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 384,
+      "distinct_new_questions_per_arm": 96,
+      "new_single_replays": 32
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 2304,
+      "distinct_new_questions_per_arm": 576,
+      "new_single_replays": 192
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/197",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/196",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/177",
+    "https://aclanthology.org/2020.acl-main.698/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

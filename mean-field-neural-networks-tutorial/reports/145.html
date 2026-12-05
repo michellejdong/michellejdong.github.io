@@ -1,0 +1,598 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the receiving model&#x27;s computation determine which edit wins?">
+<title>Study 145 · With the word-edit direction fixed, does the winner follow the transformer body or the checkpoint supplying its final readout? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 145 · Tracing word interactions · Completed</p><h1>With the word-edit direction fixed, does the winner follow the transformer body or the checkpoint supplying its final readout?</h1>
+<p class="lede">On five held-out substitutions, both swaps preserved Qwen&#x27;s body-specific winners on 76/86 opposing prompts with base-supplied edits and 70/74 with Instruct-supplied edits. SmolLM2 recorded 30/43 and 20/27, below the 75% target. Changing the body had the larger average effect in all four family and source groups on 123 to 149 of 160 prompts. The projection bound certified 297/621 Qwen and 71/445 SmolLM2 decisive measurements. Independent forwards agreed on 959/960 checks and the float32 categorical replay agreed on 639/640.</p><p><a href="mean-field-results.html#study=145&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word substitutions, both swapped Qwen readouts preserved their transformer bodies' original winners on <strong>76/86 opposing prompts with base-supplied edits and 70/74 with Instruct-supplied edits</strong>. SmolLM2 did so on <strong>30/43 and 20/27</strong>. Qwen cleared the registered 75% target for both edit sources. SmolLM2 fell below it for both. Across all eligible prompts, changing the body had a larger average effect than changing the readout on more than two-thirds of prompts in every family and edit source. <a href="mean-field-results.html#study=145&amp;view=runs&amp;file=61a82ee94a2142fb4b382505728137bbdb904b14">Held-out results and denominators</a></p>
+<p><figure><img alt="Counts of held-out prompt outcomes when base and Instruct output readouts are exchanged at fixed edit source" loading="lazy" src="figures/16fe45d3aa988004aae49c0d8a1e108bf5a93bd8.webp"/><figcaption><a href="mean-field-results.html#study=145&amp;view=figures&amp;figure=1">Counts of held-out prompt outcomes when base and Instruct output readouts are exchanged at fixed edit source</a></figcaption></figure></p>
+<h2>A crossed readout with a fixed edit</h2>
+<p>A prompt assigns two words to colored containers, changes one punctuation mark, and ends at an answer marker. We compare the logits for the two possible label words. Study 144 applied the same four first-block edit vectors in the base and instruction-tuned checkpoints of a family. Here we keep each edited forward pass and ask a narrower question. What would the other checkpoint's output readout say about exactly the same terminal state? Both checkpoints supply edit directions. We analyze each source separately because it uses the same prompts. <a href="reports/144.html">Equal-length checkpoint swaps</a></p>
+<p>The <strong>body</strong> includes input embeddings, the edited first block, and all subsequent transformer blocks. The <strong>readout</strong> consists of the final RMSNorm gain and the two output rows for the candidates. For each base and Instruct body we apply both readouts at the answer marker. The row swap affects only the output computation, even though each checkpoint ties its input and output embeddings. Each family's checkpoints use the same tokenizer and RMSNorm epsilon. <a href="https://arxiv.org/abs/1910.07467">RMS normalization</a> · <a href="https://arxiv.org/abs/1608.05859">Tied input and output embeddings</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methodology</a></p>
+<p>For a terminal residual vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span>, readout gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>h</mi></msub></mrow></math></span>, and candidate row <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>e</mi><mrow><mi>h</mi><mo>,</mo><mi>k</mi></mrow></msub></mrow></math></span>, the normalized state and margin direction are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi></mrow><mrow><msqrt><mrow><mo>‖</mo><mi>x</mi><msup><mo>‖</mo><mn>2</mn></msup><mo>/</mo><mi>d</mi><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msub><mi>u</mi><mi>h</mi></msub><mo>=</mo><msub><mi>g</mi><mi>h</mi></msub><mo>⊙</mo><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>h</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>e</mi><mrow><mi>h</mi><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><msub><mi>ℓ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>ℓ</mi><mn>2</mn></msub><mo>=</mo><msup><mi>z</mi><mo>⊤</mo></msup><msub><mi>u</mi><mi>h</mi></msub><mo>.</mo></mrow></math>
+</div>
+<p>The output logits are measured before softmax. For each edit vector, we measure the absolute margin change when we remove it from the second label word and when we remove it from the following punctuation. We subtract the word-site change from the punctuation-site change. We repeat in the prompt with changed punctuation and take the absolute change in that difference. Finally, we subtract the result for the disjoint words' vector from the result for the prompt's own words. Call this signed advantage <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span>. An advantage above <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>0.001</mn></mrow></math></span> selects the own-word edit. An advantage below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.001</mn></mrow></math></span> selects the disjoint-word edit. The remaining values count as ties.</p>
+<h3>What the registered tests ask</h3>
+<ol>
+<li>Where the two native body and readout pairs have opposite decisive winners, both reciprocal readout swaps should preserve their bodies' original winners on at least 75% of held-out prompts in each family and edit source. Either crossed outcome can tie.</li>
+<li>On at least two-thirds of all eligible held-out prompts per family and edit source, the absolute body effect should exceed the absolute readout effect by more than 0.001. Each effect averages two within-factor changes in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span>. The archive also gives the reverse count, ties, and interaction.</li>
+<li>After matching the swapped margin vector to the length of the body's native margin vector, at least 90% of the body's originally decisive winners should survive within each family, body and edit source. We also score the original-length readout swap. <a href="protocols/145-protocol.json">Protocol registered before the first crossed-head run</a></li>
+</ol>
+<h3>A bound for an individual prompt</h3>
+<p>For one body, define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><msub><mi>z</mi><mrow><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub></mrow></math></span>. There are eight such displacements for a fixed edit source and punctuation comparison, one for each of two contexts, two word vectors and two intervention sites. Each absolute margin change is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><msup><mi>d</mi><mo>⊤</mo></msup><mi>u</mi><mo stretchy="false">|</mo></mrow></math></span>. Every subsequent operation is a difference or an absolute value. Applying the triangle inequality at each step gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>W</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><mi>W</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>≤</mo><munder><mo>∑</mo><mi>d</mi></munder><mo stretchy="false">|</mo><msup><mi>d</mi><mo>⊤</mo></msup><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mi>u</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>≤</mo><mo>‖</mo><mi>v</mi><mo>−</mo><mi>u</mi><mo>‖</mo><munder><mo>∑</mo><mi>d</mi></munder><mo>‖</mo><mi>d</mi><mo>‖</mo><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> is the native margin vector and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> points along the swapped readout with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>v</mi><mo>‖</mo><mo>=</mo><mo>‖</mo><mi>u</mi><mo>‖</mo></mrow></math></span>. If either upper bound is strictly below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>W</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>−</mo><mn>0.001</mn></mrow></math></span>, the native winner must survive the swap. A larger bound leaves that prompt unresolved. Two additional checks follow from the same construction. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo stretchy="false">(</mo><mi>α</mi><mi>u</mi><mo stretchy="false">)</mo><mo>=</mo><mi>α</mi><mi>W</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math></span>, and the equal-length displacement is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>v</mi><mo>−</mo><mi>u</mi><mo>‖</mo><mo>=</mo><mn>2</mn><mo>‖</mo><mi>u</mi><mo>‖</mo><mi>sin</mi><mo stretchy="false">(</mo><mi>θ</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math></span>. Changing readout length alone can move a response across the tie threshold. A change of sign requires a change of direction at fixed body.</p>
+<h2>Five held-out word substitutions</h2>
+<p>The primary condition changes the punctuation immediately after the second label word and ends at an opening quote. Each family contributed 160 eligible matched prompts per edit source, 32 per substitution. The four swap categories count only pairs where the native readouts gave opposite decisive winners. The three factorial-effect columns count all 160 prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Edit source</th>
+<th style="text-align:right">Opposing / eligible</th>
+<th style="text-align:right">Both follow body</th>
+<th style="text-align:right">Both follow readout</th>
+<th style="text-align:right">Mixed</th>
+<th style="text-align:right">Hybrid tie</th>
+<th style="text-align:right">Body effect larger</th>
+<th style="text-align:right">Readout effect larger</th>
+<th style="text-align:right">Effects tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>base</td>
+<td style="text-align:right">86/160</td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Instruct</td>
+<td style="text-align:right">74/160</td>
+<td style="text-align:right">70</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">141</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">10</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>base</td>
+<td style="text-align:right">43/160</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">130</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">29</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Instruct</td>
+<td style="text-align:right">27/160</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">123</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">33</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen kept both winners in 88.4% and 94.6% of opposing pairs. SmolLM2 did so in 69.8% and 74.1%. With Instruct-supplied edits, it needed 21/27 to reach 75% and recorded 20. Across all four groups there were zero opposing pairs in which both swaps followed the readout. There were mixed pairs and ties. The body effect nevertheless exceeded the readout effect by more than 0.001 in at least 123/160 prompts in every group, clearing the separate two-thirds target.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Recipient / donor word pairs</th>
+<th style="text-align:right">Qwen, base edit</th>
+<th style="text-align:right">Qwen, Instruct edit</th>
+<th style="text-align:right">SmolLM2, base edit</th>
+<th style="text-align:right">SmolLM2, Instruct edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shore, clip / fur, loop</td>
+<td style="text-align:right">19/21</td>
+<td style="text-align:right">28/29</td>
+<td style="text-align:right">7/8</td>
+<td style="text-align:right">4/8</td>
+</tr>
+<tr>
+<td>fur, loop / van, wash</td>
+<td style="text-align:right">6/8</td>
+<td style="text-align:right">3/3</td>
+<td style="text-align:right">4/7</td>
+<td style="text-align:right">7/7</td>
+</tr>
+<tr>
+<td>van, wash / yard, rust</td>
+<td style="text-align:right">14/18</td>
+<td style="text-align:right">11/12</td>
+<td style="text-align:right">8/10</td>
+<td style="text-align:right">5/6</td>
+</tr>
+<tr>
+<td>yard, rust / fur, loop</td>
+<td style="text-align:right">24/25</td>
+<td style="text-align:right">19/19</td>
+<td style="text-align:right">7/11</td>
+<td style="text-align:right">1/2</td>
+</tr>
+<tr>
+<td>shore, clip / van, wash</td>
+<td style="text-align:right">13/14</td>
+<td style="text-align:right">9/11</td>
+<td style="text-align:right">4/7</td>
+<td style="text-align:right">3/4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry above gives both swaps following the body divided by the number of opposing native pairs. The denominators vary because changing the vocabulary changes how often the models disagree in the first place.</p>
+<h3>Which winners survive changing the readout direction?</h3>
+<p>The third prediction calls for at least 90% retention in each body and edit source after matching the cross-checkpoint margin vector to the native length. Each row below uses its own native-decisive denominator. The last two columns count cases guaranteed by the projection or length bound.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Edit source</th>
+<th>Body</th>
+<th style="text-align:right">Native decisive</th>
+<th style="text-align:right">Raw swap preserved</th>
+<th style="text-align:right">Matched swap preserved</th>
+<th style="text-align:right">Matched reversed</th>
+<th style="text-align:right">Matched became tied</th>
+<th style="text-align:right">Projection certified</th>
+<th style="text-align:right">Length certified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>base</td>
+<td>base</td>
+<td style="text-align:right">153</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>base</td>
+<td>Instruct</td>
+<td style="text-align:right">159</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">77</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Instruct</td>
+<td>base</td>
+<td style="text-align:right">154</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>base</td>
+<td>base</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>base</td>
+<td>Instruct</td>
+<td style="text-align:right">132</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">110</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">33</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Instruct</td>
+<td>base</td>
+<td style="text-align:right">88</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">131</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four Qwen groups passed the retention target. In SmolLM2 only the Instruct body with Instruct-supplied edits passed (120/131). Across its four groups, 54 of 59 losses of a previously decisive winner became ties, and five reversed. The angular changes were small in both families. The cosines between checkpoint readouts ranged from 0.9960 to 0.9966 for the four Qwen label pairs and from 0.9884 to 0.9934 for SmolLM2. A small angle still matters when the margin advantage is close to the decision threshold.</p>
+<p>Across repeated primary measurements the projection bound certified <strong>297/621</strong> Qwen and <strong>71/445</strong> SmolLM2 winners. The corresponding observed retentions were <strong>592/621</strong> and <strong>386/445</strong>. Every certificate held. Length alone certified zero winners in either family. These are endpoint guarantees. A winner at both endpoints could still pass through a tie during a continuous swap.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Marker and punctuation change</th>
+<th style="text-align:right">Both follow body, base source</th>
+<th style="text-align:right">Both follow body, Instruct source</th>
+<th style="text-align:right">Larger body effect, base source</th>
+<th style="text-align:right">Larger body effect, Instruct source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">46/52</td>
+<td style="text-align:right">50/55</td>
+<td style="text-align:right">143/160</td>
+<td style="text-align:right">149/160</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">62/78</td>
+<td style="text-align:right">64/76</td>
+<td style="text-align:right">144/160</td>
+<td style="text-align:right">138/160</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">63/71</td>
+<td style="text-align:right">63/75</td>
+<td style="text-align:right">144/160</td>
+<td style="text-align:right">147/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">7/11</td>
+<td style="text-align:right">7/17</td>
+<td style="text-align:right">98/160</td>
+<td style="text-align:right">84/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">24/36</td>
+<td style="text-align:right">43/49</td>
+<td style="text-align:right">110/160</td>
+<td style="text-align:right">109/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">20/36</td>
+<td style="text-align:right">7/17</td>
+<td style="text-align:right">78/160</td>
+<td style="text-align:right">90/160</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Numerical checks and threshold crossings</h3>
+<p>The held-out run archived 1,280 body records, 38,400 batched sequences and 1,200 single-sequence full-vocabulary forwards. Repeating the original forward paths reproduced both sets of parent logits exactly. Folding the final gain into the output rows changed native logits by at most 0.00000583. Folded native winners reproduced <strong>5,119/5,120</strong> parent decisions. The exception moved from +0.00100086 to +0.00099992 on Qwen base, template 4, question 0, with an opening parenthesis, earlier punctuation, Instruct-supplied edits and <em>van, wash / yard, rust</em>.</p>
+<p>Independent single-sequence states reproduced <strong>959/960</strong> registered replay decisions. The sole difference concerned a sufficient bound on Qwen base with <em>shore, clip / fur, loop</em>, base-supplied edits, template 15, question 1, earlier punctuation and an opening parenthesis. Its projection certificate crossed the strict threshold by 0.000029 between runs. The winning edit agreed. The alternate full-vocabulary and float32 two-row implementation reproduced <strong>639/640</strong> categorical decisions. On SmolLM2 base with the same substitution, template 0, question 0 and nearby punctuation at a quote, the length-matched swapped advantage moved from +0.00099344 to +0.00102868, changing a tie to an own-word win. The largest batch-to-independent two-row discrepancy was 0.000051 logit. <a href="mean-field-results.html#study=145&amp;view=runs&amp;file=61a82ee94a2142fb4b382505728137bbdb904b14">Per-substitution results, raw denominators and every replay difference</a></p>
+<h2>Pilot results</h2>
+<p>On the <em>yard / rust</em> pilot, swapping only Qwen's final readout preserved the winning edit in both transformer bodies on <strong>12/16 opposing prompts with base-supplied edits and 12/15 with Instruct-supplied edits</strong>. In every remaining opposing pair at least one swapped outcome tied. SmolLM2 also followed the body on its three and one opposing prompts, respectively. Its small denominators leave open whether that pattern generalizes to other words. <a href="mean-field-results.html#study=145&amp;view=runs&amp;file=90dc544e0898193f42918fc6432bbfa167ae535f">Pilot counts and exact denominators</a></p>
+<p><figure><img alt="Body and readout swap counts for each family with the edit source held fixed" loading="lazy" src="figures/c81dcc87decd458898a0f1d52670186712365a52.webp"/><figcaption><a href="mean-field-results.html#study=145&amp;view=figures&amp;figure=0">Body and readout swap counts for each family with the edit source held fixed</a></figcaption></figure></p>
+<p>Each family contributed 32 opening-quote prompts per fixed edit source. In the table, “opposing” means the two native body and readout pairs had opposite decisive winners. The four swap categories use that denominator. The last three columns compare factorial effects across all 32 prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Edit source</th>
+<th style="text-align:right">Opposing / eligible</th>
+<th style="text-align:right">Both follow body</th>
+<th style="text-align:right">Both follow readout</th>
+<th style="text-align:right">Mixed</th>
+<th style="text-align:right">Hybrid tie</th>
+<th style="text-align:right">Body effect larger</th>
+<th style="text-align:right">Readout effect larger</th>
+<th style="text-align:right">Effects tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>base</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Instruct</td>
+<td style="text-align:right">15/32</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>base</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Instruct</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">22</td>
+</tr>
+</tbody>
+</table></div>
+<p>With Qwen, holding the edit source fixed made the difference between transformer bodies easier to see. For base-supplied edits, the median absolute body effect was 0.00849 logit and the median readout effect was 0.00081. With Instruct-supplied edits the medians were 0.00669 and 0.00088. SmolLM2 had only three opposing prompts with the base edit and one with the Instruct edit. Within its 32-prompt panel, the comparison between factor magnitudes fell inside the tie buffer in 12 and 22 prompts respectively. The registered thresholds apply to the five held-out substitutions.</p>
+<p>The first prespecified Qwen replay gives a concrete example. With a fixed base edit, the base body gave advantages of −0.00375 and −0.00312 under the base and Instruct readouts. The Instruct body gave +0.01712 and +0.01800 under those same readouts. Each body kept its winner under both readouts.</p>
+<h3>Which individual winners survive?</h3>
+<p>The first numeric column gives the number of prompts with a decisive native winner. The remaining counts use that denominator. We apply both bounds to the swapped readout after matching its margin-vector length.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Edit source</th>
+<th>Body</th>
+<th style="text-align:right">Native decisive</th>
+<th style="text-align:right">Raw swap preserved</th>
+<th style="text-align:right">Matched swap preserved</th>
+<th style="text-align:right">Matched reversed</th>
+<th style="text-align:right">Matched became tied</th>
+<th style="text-align:right">Projection certified</th>
+<th style="text-align:right">Length certified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>base</td>
+<td>base</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>base</td>
+<td>Instruct</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Instruct</td>
+<td>base</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>base</td>
+<td>base</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>base</td>
+<td>Instruct</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Instruct</td>
+<td>base</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <em>yard / rust</em>, the cosine between the two effective readout directions was 0.99641 in Qwen and 0.99339 in SmolLM2. Matching the Instruct readout to its base counterpart multiplied it by 1.00561 in Qwen and 0.98259 in SmolLM2. The matched readout gave the same retention counts as the raw swap in all eight primary groups. Every loss of a formerly decisive winner became a tie.</p>
+<p>The bounds distinguish actual preservation from cases that can be guaranteed. Taking the base body with base-supplied edits as an example, the projection bound certified 15/26 Qwen winners, and 24/26 actually survived. The median absolute change for this group was 0.00083 logit. The median projection bound was 0.00320, while the length-only bound was 0.197. Across the two sources and two bodies the projection bound certified 58/111 Qwen winner measurements and 1/52 SmolLM2 measurements. The length-only bound certified zero in both families. These totals count related measurements on the same prompts. Every certificate held.</p>
+<h3>Earlier punctuation and the opening parenthesis</h3>
+<p>Each cell in the middle columns gives body-following pairs divided by opposing pairs. The last two columns count prompts with a larger body effect divided by all eligible prompts. Base-source and Instruct-source measurements reuse the same prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Marker and punctuation change</th>
+<th style="text-align:right">Both follow body, base source</th>
+<th style="text-align:right">Both follow body, Instruct source</th>
+<th style="text-align:right">Larger body effect, base source</th>
+<th style="text-align:right">Larger body effect, Instruct source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">6/11</td>
+<td style="text-align:right">10/11</td>
+<td style="text-align:right">25/32</td>
+<td style="text-align:right">27/32</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">13/14</td>
+<td style="text-align:right">27/32</td>
+<td style="text-align:right">29/32</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">5/11</td>
+<td style="text-align:right">8/8</td>
+<td style="text-align:right">23/32</td>
+<td style="text-align:right">26/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">0/0</td>
+<td style="text-align:right">3/4</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">21/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">2/3</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">18/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">1/3</td>
+<td style="text-align:right">4/7</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">13/32</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Independent checks</h3>
+<p>The four checkpoints produced 256 body records, 7,680 batched sequences and 240 individual full-vocabulary forwards. Repeating the original study's forward paths recovered its batched and single-sequence logits exactly. Computing the native logits from the archived pre-normalization states and the combined gain and output rows gave a maximum difference of 0.00000565 logit from study 144. The resulting native winner agreed in <strong>1,023/1,024</strong> prompt, contrast and edit-source comparisons. The one change occurred on SmolLM2 base at template 15, question 1, with earlier punctuation and an opening parenthesis. Its signed advantage moved from −0.00099962 to −0.00100038, crossing the tie boundary. All primary native decisions agreed.</p>
+<p>Independent single-sequence states and full-prompt edit directions reproduced <strong>192/192</strong> checked decisions, including both bounds. A separate float32 implementation using the native full vocabulary and PyTorch normalization followed by the swapped readout reproduced <strong>128/128</strong> categorical decisions on those same replay prompts. The maximum difference between a batched double-precision readout and this independent two-row PyTorch projection was 0.000034 logit. The model runs used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and three CPU threads. The figure used Matplotlib 3.9.2. <a href="mean-field-results.html#study=145&amp;view=runs&amp;file=90dc544e0898193f42918fc6432bbfa167ae535f">Pilot measurements, geometry and replay differences</a></p>
+<h2>Reproduction</h2>
+<p>The data include terminal float32 states for all body, context and intervention combinations, both gains and both pairs of candidate rows, the resulting float64 candidate logits, native checkpoint scores, and independent single-sequence replays. Each archive stores the bitwise differences between the edited states and the original states for lossless compression. The manifest pins the earlier captures, exact matched-vector hash, and software versions. This deterministic experiment uses no random sampling. The independent captures intervene at the next block input and read the native full vocabulary. The crossed readouts are checked separately using PyTorch RMS normalization followed by a linear projection. <a href="mean-field-results.html#study=145&amp;view=runs&amp;prefix=data%2Flanguage%2Fcheckpoint-output-readout%2F">Raw states and measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d6043da82187acdf0584dda8e12ac17d798e9bc/scripts/language/checkpoint_output_readout.py">Capture and independent forward pass (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d6043da82187acdf0584dda8e12ac17d798e9bc/scripts/language/analyze_checkpoint_output_readout.py">Weight-free bounds and analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d6043da82187acdf0584dda8e12ac17d798e9bc/scripts/language/plot_checkpoint_output_readout.py">Figure code (private repository)</a></p>
+<p>From the repository root, reproduce the pilot analysis and plot with the following commands. Substitute <code>--split reserved</code> to reproduce the held-out results. To repeat inference, use the four local model directories named in the protocol. Each original checkpoint is pinned by revision, configuration, tokenizer, and weights hash. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Qwen base</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen Instruct</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2 base</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 Instruct</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_checkpoint_output_readout.py --split pilot
+python scripts/language/plot_checkpoint_output_readout.py --split pilot
+python scripts/language/checkpoint_output_readout.py --split pilot --weights-dir /path/to/weights --output-dir /path/to/fresh-results
+python scripts/language/analyze_checkpoint_output_readout.py --split pilot --output-dir /path/to/fresh-results
+</code></pre>
+<p>The pilot uses the <em>yard / rust</em> candidate pair and a single word substitution. The held-out comparison covers five additional substitutions, with repeated templates, questions and candidate pairs. Counts describe these finite, matched prompt panels. The experiment localizes differences to a complete terminal readout or to the body as a whole. Other vocabulary rows, individual layers within the body, vocabulary-wide decisions and free generation require separate measurements.</p>
+</article><footer><p>Archived at <code>3d6043da82187acdf0584dda8e12ac17d798e9bc</code> · <code>reports/checkpoint-output-readout/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

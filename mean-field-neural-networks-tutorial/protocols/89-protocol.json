@@ -1,0 +1,78 @@
+{
+  "study": 89,
+  "question": "Does Qwen's preference for one lookup-card line survive independent changes to field names and to the nouns assigned to the two table roles?",
+  "parent_commit": "5c9931bb1c257c25a49da8cc42cbc1034aadd902",
+  "parent_summary_sha256": "559d7f93d006731e4d0a9ac64b9b0cedd1d90bd484d09a60a1e4ce68fabd85ab",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "blocks": 24,
+      "split": 12
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "blocks": 28,
+      "split": 14
+    }
+  },
+  "known": "Study 88 found a stable Second-tag preference in 0.5B. At 1.5B the original later-tag result did not replicate on the reserved words. In those cards the printed Second tag was always the proposed partner and used a distinct vocabulary. We have checked only the text transformations and token alignment for the new cards. No new remapped card has been scored.",
+  "population": "Take only the two matched study-88 layouts with ink fixed in the middle. There are eight physical tag-word and ink combinations in each layout and two table orders per combination. Per checkpoint, vocabulary and transformation there are 32 card-and-order units per unused-row placement, 64 matched rule pairs across both placements, and 128 individual prompts. Use both frozen instruction-tuned checkpoints. There is no fitting, generation, or random sampling.",
+  "noun_pairs": {
+    "source": [
+      [
+        "circle",
+        "cat"
+      ],
+      [
+        "square",
+        "dog"
+      ],
+      [
+        "triangle",
+        "fox"
+      ]
+    ],
+    "transfer": [
+      [
+        "oval",
+        "sun"
+      ],
+      [
+        "diamond",
+        "moon"
+      ],
+      [
+        "triangle",
+        "fox"
+      ]
+    ]
+  },
+  "factors": {
+    "labels": "Co-rename the two field headings First tag and Second tag and their two mentions in the question. The question still asks for the directed pair from the lookup word on the left of the table to its proposed partner on the right. Case is preserved. Four token IDs change.",
+    "nouns": "Apply the vocabulary-specific exchanges simultaneously to every table and fact word, including the unused table row. This puts the original partner vocabulary in the lookup role and the original lookup vocabulary in the partner role. Eight token IDs change. Table row order and which answer is correct remain fixed.",
+    "cells": [
+      "original",
+      "labels",
+      "nouns",
+      "both"
+    ],
+    "matching": "The two factors are involutions and commute. All four renderings have 90 tokens, the same cue position, row lengths, answer truth, index of the queried relevant table row, physical order of the two functional roles, and ink color. Between the two rules only two tokens differ at the original partner slots in the lookup table. The unchanged corner is archived in study 88."
+  },
+  "intervention": "Use exactly the halfway cue edit and the native-prefix construction from study 88. Retain eight conditions: ordinary model, cue equalized with native prefix, only the three facts rule-specific, entire prefix equalized, lookup line only, proposed-partner line only, both tag lines, and complete prefix exchange after cue equalization. Every selected whole tag line has five tokens. Average all other prefix keys and values at like positions in all remaining blocks. Use the same eight answer token IDs as the parent.",
+  "endpoint": "Within a card and placement, D is the yes-correct minus no-correct difference in pooled yes versus no log odds. For each card/order/condition use v=(s_bottom D_bottom - s_top D_top)/2 with sign +1 for the first relevant row and -1 for the second. Let v* be the full-facts value for the same transformed card. In each physical role order let E_j=sum |v_j-v*| / sum |v*|. Define A=E_lookup-E_partner: positive favors the proposed partner. Analyze each of the two role orders separately, irrespective of the names now printed on the lines. Ratios are undefined when mean |v*| is below 0.01 natural-log units, and a threshold test needing that ratio is unevaluable.",
+  "predictions": {
+    "H1_label_invariance": "Holding noun assignment and physical role order fixed, the largest absolute change in A after co-renaming labels is at most 0.20, across the two noun settings and both role orders. This criterion quantifies label sensitivity even when the parent categorical result was unresolved.",
+    "H2_noun_invariance": "Holding field naming and physical role order fixed, the largest absolute change in A after exchanging nouns is at most 0.20, across the two label settings and both role orders.",
+    "H3_both_tags": "In each of the four transformation cells, keeping both tag lines gives pooled E_both_tags <= 0.25 across the 32 mirrored units. Require all four."
+  },
+  "secondary": "For every cell report the signed position contrast and recovery error for each condition, denominator, and the existing two-order classification at the +/-0.20 margin. Report native yes-correct/no-correct paired orderings and native pairs with both yes/no margins correct out of 64 pairs per cell. For the equally weighted mean of A over the two orders, report the four exact 2x2 coefficients: the mean and the signed means multiplied by (-1)^labels, (-1)^nouns, and (-1)^(labels+nouns). Reconstruct every cell from the four coefficients. A label intervention also changes the question words. The table role stays aligned with order of mention in the question. These contrasts test the specific printed transformations.",
+  "checks": "Pin the parent summary, saved raw groups, tokenizer and model weights. Reconstruct truth and query order from the printed question and table for both members of every pair. Verify matching token positions, the number of edited IDs and both transformation identities. Reuse the unchanged corner and rerun its eight cached interventions on the lowest-numbered card and key order per layout and placement. For every new prompt replay the ordinary model as a separate full sequence. For the same fixed unit per layout and placement in every cell, independently replay the two isolated tag conditions without a cache, restoring ordinary prefix hidden states in each remaining layer. Require agreement below 0.0003 per logit, tied logits after total erasure, and exchanged outputs after full swap. Independently reconstruct the normalized errors, factor contrasts and all predictions. Omit each matched content triple across layouts, orders and cells to measure sensitivity.",
+  "sequence": "Publish the prediction and matched design before the first score on any remapped prompt. Use hash-checked groups from the parent and resume completed groups. Measure the original circle/square and cat/dog vocabulary first at both model sizes, publish both panels, then evaluate the reserved vocabulary. Keep failed thresholds, unresolved classifications and weak native task performance visible.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/5c9931bb1c257c25a49da8cc42cbc1034aadd902/reports/rule-fact-lines/README.md",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html",
+    "https://arxiv.org/abs/2309.16042",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

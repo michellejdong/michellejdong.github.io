@@ -1,0 +1,74 @@
+{
+  "study": 211,
+  "model": "lfm2-350m",
+  "question": "At fixed record and query positions, does each occupied sentence slot contribute independently to record-word log odds, and do the other three layouts predict the response when both slots contain the same note?",
+  "competition": "The two mixed layouts tested in study 210 contain one note and one ink sentence apiece. Exchanging them identifies a difference of slot effects. A two-slot interaction cancels from this exchange, whatever its size. A failed prediction from one-sentence prompts could therefore reflect a change in the main effects when a second slot is occupied. Alternatively a second note could change a slot’s effect appreciably and make a missing corner difficult to predict.",
+  "design": "N is the registered five-token sentence 'The note mentions WORD.' using the same fifth, unlisted roster word at either slot. F is 'The ink is dry.' After fact lines two and three collect FF and NN and reuse NF and FN from study 210. Four other measurements with one empty slot give N2, F2, N3, F3. All four occupied layouts have identical token length, factual clauses, field values, factual word indices, query tokens and query positions. A horizontal or vertical edge changes three token IDs; each diagonal changes six. FF contains two ink sentences and no note word. Each mixed cell has one of each. NN has two identical note sentences and no ink sentence. The lexicon and sentence frame change together within a substitution.",
+  "units": "Use the complete four rotations, 24 label assignments, four printed addresses, two query wordings and two polarity levels. Rotate the same four facts together. Pilot on one roster in one factual field order. Reserve three other rosters in both factual field orders. Reuse the predetermined single-input replay indices for both new layouts. Assignments are exhaustive; inference is greedy and deterministic under the archived implementation. Synthetic controls use seed 211.",
+  "derivation": "For any log odds write L(x,y)=mu+b2*x+b3*y+g*x*y with x and y equal to +1 for N and −1 for F. Orthogonality on four corners gives C=L_NF−L_FN=2(b2−b3) and I=L_NN+L_FF−L_NF−L_FN=4g. Let a2=L_NF−L_FF, a3=L_FN−L_FF and ei=L_Ni−L_Fi from an isolated slot. C−(e2−e3)=(a2−e2)−(a3−e3). Changing the common background from F to N shifts each slot’s conditional effect by I, leaving their difference unchanged. This accounts for why the earlier exchange is blind to the interaction. Each word pair and each matched question has its own four coefficients. The second diagonal D=L_NN−L_FF=2(b2+b3) also cancels the interaction. Across log-odds gaps the difference between its mean square and the exchange mean square equals 16 times the mean product of b2 and b3. Report their cosine and both diagonal RMS changes as descriptive measurements. The NN error of the mixed midpoint equals b2+b3+2g.",
+  "forecasts": {
+    "schedule": "Capture FF first in each split. Before any NN inference, write estimates and their input hashes to forecasts.npz and forecast.json. Bind the manifest hash in every NN capture certificate. Every formula is fixed before pilot inference, with no fitted parameters. Reconstruct FF from the other three only as a descriptive reverse check; its closure residual has the same sign and value as the forward residual.",
+    "occupied_additive": "Predict NN=NF+FN−FF, equivalent to transferring the slot-two substitution measured with an ink background onto FN. The reverse prediction for FF is NF+FN−NN.",
+    "mixed_midpoint": "Use (NF+FN)/2 at either target. This controls for the tendency of the model to give similar scores at nearby mixed layouts without extrapolating a second increment.",
+    "isolated_additive": "Predict NN=FF+(N2−F2)+(N3−F3) and FF=NN−(N2−F2)−(N3−F3). Both use the same occupied source corner as the factorial forecast.",
+    "carry_source": "Use FF for NN and NN for FF. Evaluate all forecasts on the same set of matched questions."
+  },
+  "scores": "For each query use all six unordered pairs of the four record words. E_k is the mean squared predicted-minus-actual pairwise log-odds error. Normalize forward gains against the midpoint or isolated forecast by E_midpoint. The interaction fraction sums g² over all pairs and queries, divided by the sum of b2²+b3²+g² over the identical comparisons. Report RMS(I) in log units. A denominator ≤1e−12 gives an undefined ratio and disqualifies a claim requiring it. The displayed conditional slot changes are RMS changes on an ink background. The fifth word is assessed separately using its log probability minus the mean log probability of the four record words.",
+  "choices": "A unique record-word winner has a margin above 1e−7 over every other record word. An observed or predicted tie counts as zero correct. Keep every matched forward query in the denominator. For each direction report gains against the mixed midpoint, corrected midpoint errors and spoiled midpoint hits. Also count true FF-to-NN winner switches among the four record words and across the entire vocabulary. Two unique, distinct endpoints are needed for a switch; ties remain in the denominator.",
+  "predictions": {
+    "weak_interaction_and_closure": "Interaction accounts for at most 10% of the nonconstant factorial energy in record-word log odds, and the frozen NN closure forecast reduces error at least 25% relative to the midpoint.",
+    "substantial_interaction": "The competing prediction is an interaction share of at least 25% and RMS(I) of at least 0.50 log units. Intermediate fractions or large changes on only one polarity can leave both predictions unresolved.",
+    "occupied_beats_isolated": "The frozen occupied-slot forecast beats the one-sentence forecast by at least 10% of midpoint error and also has lower error than the midpoint itself.",
+    "winner_transfer": "The frozen occupied-slot forecast improves four-record-word accuracy for NN by at least three percentage points over the mixed midpoint.",
+    "note_saturation": "Let M=(NF+FN)/2 for the fifth word’s log odds against the geometric mean of the four record words. The first substitution M−FF raises those odds by at least 0.25 log units on average, and that gain exceeds the second substitution NN−M by at least 0.25 log units.",
+    "stability": "For each test apply all of its numerical thresholds jointly on both polarities in the pooled held panel, separately under both query wordings, and in at least five of six roster-by-factual-order groups. Keep both positive and negative results and counts. Groups sharing a roster and multiple questions about a table are related. Pilot decisions are descriptive."
+  },
+  "verification": "Verify every text and the complete token array for the four occupied layouts against the literal facts, note and filler spans. Independently reconstruct the six margins from raw vocabulary evidence and literal label assignments, solve the four-equation factorial system, re-evaluate all forecasts in both directions, account for ties, and recompute all registered tests. Compare batched readouts with single-input replays at the same indices. Rebuild the frozen inputs and results from archived files.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "new_questions": 3072,
+      "reused_questions": 9216,
+      "total_questions": 12288,
+      "matched_questions_per_polarity": 768,
+      "new_single_replays": 256,
+      "historical_questions": 25056
+    },
+    "reserved": {
+      "groups": 6,
+      "new_questions": 18432,
+      "reused_questions": 55296,
+      "total_questions": 73728,
+      "matched_questions_per_polarity": 4608,
+      "new_single_replays": 1536,
+      "historical_questions": 150336
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/reports/record-sentence-exchange/README.md",
+    "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_results_sha256": {
+    "pilot": "a20e5f79d7819f43a770443381b5ebe36e65598b29260bea852ad5dc15c567e5",
+    "reserved": "f3473f59163df7c589fbee10670033135ab0354314d586f1c1956d7766987f72"
+  },
+  "source_revision": "cba8fd318fd47497c4417881908eb8ae07656574",
+  "motivation": "In study 210, exchanging these two sentences changed the winning record word on 1,416/4,608 doubly negated held questions. The frozen single-sentence forecast reduced squared error by 1.78% on those trials, almost exactly the 1.78% ceiling obtainable by adjusting its nonnegative multiplier after seeing the answers. This leaves open whether slot effects compose when both sentences are present."
+}

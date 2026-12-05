@@ -1,0 +1,61 @@
+{
+  "study": 236,
+  "question": "When an answer word keeps its header position, can the placements of the other three words predict its change in margin? Does the prediction transfer to fresh word-to-record assignments?",
+  "prior": "In study 235, rearrangements of the other three header words accounted for 47.63% of the across-order variance of a candidate's margin at fixed prompt body and word. Margin variation includes ordinary competition from other candidates' own-position responses. Word identity, interactions and shared position effects are all possible contributors.",
+  "design": "Use the same SmolLM2 checkpoint, both registered layouts and record orders, four queries and eight blocks as study 235. The discovery panel is the 1,536 even factual-assignment bodies already measured under all 24 headers. Fit only the 12 even header permutations. Use the other 12 (odd) headers as a retrospective held-out-order test. Outcomes aggregated across all 24 orders were visible in study 235. No fit for this study uses the 12 diagnostic odd-header scores. They are also used in a separately labeled unrestricted donor lookup for the prospective comparison. For prospective measurement take the complementary 12 odd factual assignments in every original 24-assignment cell and their rotated twins. Reuse 1,536 identity-header baselines from study 234. Score 12 odd header orders on each new body. These 18,432 changed prompts are disjoint from the even-assignment training panel. Freeze all model forecasts and controls before the new measurements.",
+  "model": "For each output word and source body, estimate its raw logit means conditional on every input word and the position occupied, using only even header orders. For the all-placement linear model, the change from identity to permutation p equals 3/4 times the sum over all four input words of their conditional mean at their position in p minus their conditional mean at identity. The own-position model changes each candidate's raw logit only by the difference of its own conditional position means. Recompute each candidate's margin as its logit minus the average of the other three predicted logits, so the own-position control explicitly includes changes of competitors' scores. Use zero change as a second baseline. Tie-break identical logits by the smaller candidate token ID.",
+  "transfer": "For the new odd factual assignments, average the separately fitted raw-logit changes over the 12 even-assignment donors with identical physical record order, layout, block and query. Apply these changes to the new body's archived identity scores with unit gain and no refit. A secondary direct lookup transfers the donors' actual mean change for the same odd header. It has seen that header on the old factual assignments. Archive this additional forecast before measuring the new targets.",
+  "primary": "On the odd headers restrict the primary margin errors to cases where the focal word kept its original header slot. For each word exactly three odd permutations fix it. These exchange two of the other three names. Report squared error relative to the squared change under a zero-change forecast. For the matched wrong-header control assign each of the other two swaps' full-model forecasts to the same focal observation and average their squared errors. The metric for extra performance is the reduction in squared error divided by the zero-change squared error. Also report scores across all candidates, raw-logit errors at fixed focal position, and agreement with the observed four-way answer in both panels.",
+  "prediction": "On the retrospective same-body panel I predict at least 25% reduction in fixed-position margin squared error against zero change, at least five further percentage points against the own-position competition control, and at least five against the two wrong swaps. On the prospective unseen assignments I predict at least 10% reduction against zero change and the same two five-point advantages. For each decision require all three gains positive on each vocabulary list. Report the two layout and record-order subtotals. A successful within-body fit with failed transfer supports a header response specific to which record carries which word. If the own-position and full predictions are comparably accurate and both beat the zero-change baseline, ordinary competition is adequate at this resolution. If both forecasts fail, the explanation stays open. Preserve all unsuccessful comparisons.",
+  "checks": "Compare the conditional-mean derivation with an independent least-squares fit to the raw position-assignment matrices. Validate on synthetic additive and own-position-only fixtures before using archived scores. Independently reconstruct the three swaps per focal word, explicit wrong comparisons, denominators and errors. Rebuild the complementary held bodies and changed headers, tokenize independently and verify single-prompt replays. Check publication of the frozen forecast before acquiring the new targets.",
+  "denominators": {
+    "bodies_per_panel": 1536,
+    "fit_header_orders": 12,
+    "test_header_orders": 12,
+    "held_header_conditions_per_panel": 18432,
+    "candidate_margins_per_panel": 73728,
+    "fixed_position_margins_per_panel": 18432,
+    "wrong_swap_comparisons_per_panel": 36864,
+    "prospective_reused_identity_headers": 1536,
+    "prospective_new_prompts": 18432
+  },
+  "layouts": [
+    "ff_set_first_set_negated",
+    "ab_zone_first_zone_negated"
+  ],
+  "blocks": [
+    0,
+    4,
+    9,
+    13,
+    18,
+    22,
+    27,
+    31
+  ],
+  "orders": [
+    "original",
+    "rotated"
+  ],
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "study_235": {
+    "protocol.json": "aa1cc82f6bc919a71b75dbb95385176865274428534e4d336d36b52e95bece1a",
+    "results.json": "d13aab1ece4a01c86956da143d99e33c11ff59055ce87a66c1133a2bf3662f10",
+    "contrasts.npz": "301041238c918246c8bf095d3e00d6d6b48d3b03a90535efb135bea54f1e7735",
+    "design.npz": "1587357f08a44eec2d76ca417f055a660fe0c8e98687fac5463d87ff23be842c",
+    "inputs.json": "85c7fa8ff1f033982af288adf54bcad536a089616c85eb4754a977502a178450"
+  },
+  "study_234": {
+    "protocol.json": "65a130f6b87de09a84f59fa1c0e177580f538176fba032c7c280dc67e8a88bbb",
+    "results.json": "ccf8531e92a694bfa79944825d4fa575a07b6dd84ea495c760bed2be8e34e84c",
+    "inputs.json": "728581158b3f7b0fdf6787d69c3f3caafcb893392db3af0eb20b44695c7ae92f",
+    "raw-choice-counts.json": "d253ea0ddc48b9709299b43221eb40e0b235d256b2dc500b2242c3fca55facc8"
+  },
+  "base_revision": "97f9b95d46120db4453af11dbafb9b3cba02da9e",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/97f9b95d46120db4453af11dbafb9b3cba02da9e/reports/position-of-the-first-listed-word/README.md",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ]
+}

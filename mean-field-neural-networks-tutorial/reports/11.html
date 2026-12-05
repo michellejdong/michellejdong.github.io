@@ -1,0 +1,159 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can an internal edit move a score without changing the answer?">
+<title>Study 11 · Which layers causally influence object selection? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 11 · Retrieving facts from context · Completed</p><h1>Which layers causally influence object selection?</h1>
+<p class="lede">On 32 held-out questions, replacing Pythia-160M’s layer-4 attention value moved the other object’s color margin by +0.1131 logits on average. Its choice stayed the same on every question. Across the three models, only Pythia-70M gained one donor choice. None reached the two-choice prediction.</p><p><a href="mean-field-results.html#study=11&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>An inventory says the copper box is red and the silver box is blue. We ask first about one box, then the other. The two questions differ by one adjective. If an internal memory state helps select the requested object, replacing it with the corresponding state from the other question could move the next-token prediction toward the other object's color. The same-sized change in an unrelated direction and the same change made earlier in the passage are competing explanations.</p>
+<p>This experiment continues the existing reciprocal-question task. Earlier measurements showed that hidden states can change even when a model keeps favoring the first color. The intervention asks whether a specified memory component is sufficient to move the output under a controlled replacement. <a href="reports/3.html">Earlier reciprocal-question results</a> · <a href="https://arxiv.org/abs/2309.16042">Activation patching methods and metrics</a></p>
+<h2>Inputs, checkpoints, and memory components</h2>
+<p>Use four pairs of objects, both fact orders, both assignments of red and blue to the two objects, and the two existing 16-token room and hall filler passages between the facts and query. Each inventory has two questions, giving 32 inventories and 64 directed replacements. Develop the layer choice on copper/silver boxes and north/south doors. Hold out east/west gates and small/large cups, giving 16 inventories and 32 directed replacements in each split. All prompts have 39 tokens. Prompt positions below are zero-based. The question adjective is at position 36 and the final two tokens, the shared noun and “ is”, agree within each reciprocal pair. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0e1875b2bdef313644a3cea51f4a4d9769e0ead7/scripts/language/context_distance.py">Token-aligned inventory generator (private repository)</a> · <a href="reports/2.html">Objects and matched controls from earlier studies</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Frozen public checkpoint</th>
+<th>Memory to change</th>
+<th>One-based layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42">Pythia-70M</a></td>
+<td>Stored attention <strong>value</strong> at a single token, across all attention heads</td>
+<td>1, 2, 3, 4, 5, 6</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/EleutherAI/pythia-160m/tree/50f5173d932e8e61f858120bcb800b97af589f46">Pythia-160M</a></td>
+<td>Same attention-value intervention</td>
+<td>2, 4, 6, 8, 10, 12</td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/state-spaces/mamba-130m-hf/tree/1e76775f628fbf1350fbe4dbb3d971ba64af25a1">Mamba-130M</a></td>
+<td>Full selective state-space memory of one layer after reading the specified token</td>
+<td>4, 8, 12, 16, 20, 24</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pythia uses attention to combine value vectors from earlier positions. Mamba carries a recurrent state forward in time. A <strong>cache</strong> stores what the network needs to continue after a prefix. In Pythia we replace one value vector, with the original attention keys and all other entries. In Mamba we replace the selected state-space tensor, with the original convolutional buffer and all other layers. These are architecture-specific memory routes with different dimensions. We compare effects within each checkpoint. <a href="https://arxiv.org/abs/2304.01373">Pythia</a> · <a href="https://arxiv.org/abs/2312.00752">Mamba</a></p>
+<h2>Predictions recorded before scoring any interventions</h2>
+<p>Call the original question the <strong>recipient</strong> and its reciprocal question the <strong>donor</strong>. At each layer compute the donor minus recipient state immediately after the query adjective. Test three interventions separately from a fresh copy of the recipient's cache.</p>
+<ol>
+<li><strong>Query replacement.</strong> At position 36, use the donor's value or state directly. Process the two shared suffix tokens and score the recipient prompt.</li>
+<li><strong>Unrelated direction, matched size.</strong> Replace the distinguishing adjective in two auxiliary prefixes with “quiet” and “busy”. Neither adjective occurs in either fact. Take the difference between their memory states, with quiet assigned to object zero and busy to object one. Orient it from recipient to donor and rescale it to the Euclidean norm of the genuine replacement at this model, layer, and prompt. Add it at position 36. This controls for the size of a perturbation and for changing a question word.</li>
+<li><strong>Same direction, earlier location.</strong> Add the genuine displacement at position 28 in the filler, eight tokens before the query adjective. Run all ten remaining recipient tokens again from that modified prefix. This gives an equally large nonzero intervention at a site where the unaltered reciprocal prefixes are identical.</li>
+</ol>
+<p>The <strong>color margin</strong> is the unnormalized score (logit) of “ red” minus that of “ blue”. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> when the donor's correct color is red and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> when it is blue. Our signed effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><msub><mi>M</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><msub><mi>M</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. A positive effect favors the donor's correct color. A binary choice favors the larger logit. A tie counts as neither color. We use every prescribed question, including those on which the unmodified model is wrong or insensitive to changing the requested object.</p>
+<ul>
+<li><strong>Layer selection and transfer.</strong> For each model separately, select the layer with the largest development mean of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mrow><mi mathvariant="normal">q</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>−</mo><msub><mi>E</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow></math></span>, breaking ties in favor of the shallower layer. Freeze it for gates and cups. Predict that at least one of the three selected routes gives a held-out mean query effect above 0.05 logit units, exceeds both control means by more than 0.03, and has a positive query-minus-unrelated difference on each of the two held-out object pairs. Report each criterion for every model, all six layer profiles, and the natural donor-recipient margin difference.</li>
+<li><strong>Does the change reach a decision?</strong> At the same selected layer, predict that at least one model has at least two additional held-out donor-color choices out of 32 after query replacement compared with <em>each</em> control. Report the original denominator, shifts toward and away from the donor, and full reciprocal-pair correctness before replacement. A margin change and a changed choice are distinct outcomes.</li>
+<li><strong>Technical controls.</strong> Compare unmodified cached continuations and complete donor-cache swaps with ordinary full-sequence forwards on all 64 questions. For both candidate logits require maximum absolute discrepancy below 0.002. A complete donor-cache swap uses a suffix shared by both questions, so it should reconstruct the donor output. Record interventions' norms, verify size matching, and replay a held-out reciprocal pair at a different batch size. Verify the pinned weight hashes, prompts, logits, layers, and denominators. The 64 questions form a fixed counterbalanced panel. Preserve per-inventory measurements and report the two held-out templates separately.</li>
+</ul>
+<p>The causal claim concerns the specific intervention in each model. A weak effect could also mean the relevant information is carried by attention keys, Mamba's convolutional history, later token positions, or several components jointly. These interventions test forced red/blue choices on a fictional inventory.</p>
+<h2>Reproduce the interventions</h2>
+<p>An initial reference check on eight Pythia-70M questions found a maximum raw-logit difference of 0.002686 between full and cached inference in float32. This happened before scoring interventions. Running the same comparison in float64 reduced the discrepancy below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span>. Both Pythia checkpoints therefore use float64 on CPU for this experiment. Mamba uses float32. The registered 0.002 tolerance applies to every checkpoint.</p>
+<p>Run from the repository root. The default command retrieves the pinned public model snapshots and verifies the weight hashes. With local copies, add <code>--snapshots /path/to/snapshots</code> and use subdirectories named <code>pythia70</code>, <code>pythia</code>, and <code>mamba</code>. Each completed model and object template has its own scores, controls, and metadata. The prompt manifest includes both the natural and auxiliary token sequences. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0e1875b2bdef313644a3cea51f4a4d9769e0ead7/scripts/language/query_memory_interventions.py">Intervention code (private repository)</a></p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt -r requirements-language.txt
+python scripts/language/query_memory_interventions.py --resume
+python scripts/language/query_memory_interventions.py --templates cups --replay
+python scripts/language/check_query_memory_archive.py
+python scripts/language/select_query_memory_layers.py
+</code></pre>
+<h2>Layers chosen on the development questions</h2>
+<p>The selection used only the 32 directed box and door questions per model. The frozen layers are <strong>3 of 6 for Pythia-70M, 4 of 12 for Pythia-160M, and 8 of 24 for Mamba-130M</strong>. The development mean effects of the genuine query replacement minus the same-sized unrelated replacement were 0.0520, 0.1247, and 0.0124 logit units, respectively. The largest contrast was selected within each model, so these values describe the selection panel. The gates and cups results below measure how well those choices transfer. <a href="mean-field-results.html#study=11&amp;view=runs&amp;file=4cd636339693de20306d313401db80d94308d41a">All 18 development layer scores</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0e1875b2bdef313644a3cea51f4a4d9769e0ead7/scripts/language/select_query_memory_layers.py">Selection code (private repository)</a></p>
+<h2>Recorded interventions and replay</h2>
+<p>Each checkpoint has 64 natural recipient questions, six tested layers, and three interventions per layer. That gives <strong>1,152 interventions per model and 3,456 in total</strong>, plus the unmodified and complete-cache controls. Each of the same 32 inventories supplies two reciprocal questions. The raw files retain both candidate logits, the donor ID, the intervention position, and the measured displacement norm. <a href="mean-field-results.html#study=11&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fquery-memory-interventions%2F">Prompt manifest and per-model measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0e1875b2bdef313644a3cea51f4a4d9769e0ead7/scripts/language/check_query_memory_archive.py">Archive checks (private repository)</a></p>
+<p>The largest absolute discrepancy between ordinary and control logits was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span> in both Pythia models and 0.000262 in Mamba, inside the 0.002 threshold. Every applied displacement matched the genuine displacement's norm within a relative error of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span>. For the last reciprocal cup pair, running each model in a separate two-question batch reproduced both candidate logits exactly across all 36 interventions per model. The held-out choice and margin comparisons use the previously frozen layer selections.</p>
+<h2>What happened on gates and cups?</h2>
+<p><strong>Pythia-160M passed the score prediction. Its answer stayed the same on all 32 held-out questions.</strong> At layer 4, swapping the attention value for the other object's value moved its signed color margin by +0.1131 logit units on average. The same-sized unrelated word moved it by +0.0115. Moving the genuine displacement to an earlier token gave +0.0038. The query replacement was more effective than the unrelated replacement on both gates (+0.0410 difference) and cups (+0.1621). These questions were held out when choosing the layer.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and frozen layer</th>
+<th style="text-align:right">Genuine query effect</th>
+<th style="text-align:right">Extra shift over unrelated word</th>
+<th style="text-align:right">Extra shift over earlier position</th>
+<th style="text-align:right">Natural question change</th>
+<th>Passed all score criteria?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M · 3</td>
+<td style="text-align:right">+0.0471</td>
+<td style="text-align:right">+0.0315</td>
+<td style="text-align:right">+0.0388</td>
+<td style="text-align:right">+0.0490</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Pythia-160M · 4</td>
+<td style="text-align:right">+0.1131</td>
+<td style="text-align:right">+0.1015</td>
+<td style="text-align:right">+0.1092</td>
+<td style="text-align:right">+0.3569</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Mamba-130M · 8</td>
+<td style="text-align:right">+0.0064</td>
+<td style="text-align:right">+0.0052</td>
+<td style="text-align:right">+0.0111</td>
+<td style="text-align:right">+0.1134</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry averages the same 32 gates and cups questions. “Natural question change” measures what happens if the model reads the entire other question normally. Pythia-70M cleared both control comparisons, but its mean query effect of 0.0471 fell below the registered 0.05 cutoff. Mamba's mean query effect also fell below that cutoff. Both smaller effects, including Mamba’s, favored the genuine replacement over the unrelated direction on each template. <a href="mean-field-results.html#study=11&amp;view=runs&amp;file=48927f2f84bb7c4b84b5ffafabf5ae79055ee6dc">All five numerical criteria for each model</a> · <a href="mean-field-results.html#study=11&amp;view=runs&amp;file=8289760313069684b0f1c5614407f515b2d9d730">Each template separately</a></p>
+<p><figure><img alt="Mean shifts toward the donor color across six layers per model, above the counts of donor-color choices at the three selected layers" loading="lazy" src="figures/b0741903ad1afe9b0131b5f359828ee842d984e7.webp"/><figcaption><a href="mean-field-results.html#study=11&amp;view=figures&amp;figure=0">Mean shifts toward the donor color across six layers per model, above the counts of donor-color choices at the three selected layers</a></figcaption></figure></p>
+<p>The upper panels measure how much the score moves toward the other object's color. Zero means no average shift. The dotted line marks the layer selected using only boxes and doors. In the lower panels, a question counts only if the other object's color actually wins. A score can move toward blue and still leave red ahead.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Original donor choices / 32</th>
+<th style="text-align:right">Query swap</th>
+<th style="text-align:right">Unrelated</th>
+<th style="text-align:right">Earlier</th>
+<th style="text-align:right">Gained / lost donor choices after query swap</th>
+<th style="text-align:right">Original inventories with both questions correct / 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">1 / 0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>None of the three models met the decision prediction</strong> of two additional donor choices over each control. The single Pythia-70M flip occurred on a cup question. Because the donor's correct answer is opposite the recipient's, that flip made the original question wrong. The natural baselines also show why scoring both questions matters. Pythia-160M got 16 individual questions right but never answered both questions about the same inventory correctly. <a href="mean-field-results.html#study=11&amp;view=runs&amp;file=a43ba7c7bbe8fa13718d1f45caf55b40b0502e42">Every selected inventory</a> · <a href="mean-field-results.html#study=11&amp;view=runs&amp;file=1c187397d665d2fd0c324aecb06ce0b3fb1d8604">Every tested layer and both splits</a></p>
+<p>For safety research, this gives a concrete way to check a proposed explanation of an answer. Changing one Pythia-160M memory component measurably influenced its evidence for a color. On this task the evidence rarely crossed the decision boundary across all three selected components. A causal explanation of a changed answer would need to show an actual decision change under a specified intervention. These fixed lexical items, short passages, single-component replacements and forced choices bound the interpretation.</p>
+<p>The offline analysis checks the frozen layer table's SHA-256 digest before opening the held-out results. An independent SQLite calculation reconstructs all 3,456 signed interventions, both selection controls, the natural baselines, and the choice counts from the raw candidate logits. Rebuild the tables and figure, then run the independent check. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0e1875b2bdef313644a3cea51f4a4d9769e0ead7/scripts/language/analyze_query_memory.py">Analysis and plotting (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0e1875b2bdef313644a3cea51f4a4d9769e0ead7/scripts/language/verify_query_memory_summary.py">Independent calculation (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_query_memory.py
+python scripts/language/verify_query_memory_summary.py
+</code></pre>
+</article><footer><p>Archived at <code>0e1875b2bdef313644a3cea51f4a4d9769e0ead7</code> · <code>reports/context-distance/query-memory-interventions.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

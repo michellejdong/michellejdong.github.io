@@ -1,0 +1,63 @@
+{
+  "study": 192,
+  "question": "Does Qwen choose the roster word absent from the record labels after an unrelated note has already mentioned it?",
+  "parent_input_revision": "6acbb4cf6950a6693a42255544f718acf503fb71",
+  "parent_pilot_revision": "d1b09354d34a4b05889f99ed026716e48b1bec41",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "design": "Take each of the twelve assignments per vocabulary-by-frame group from the registered list-record exchange. Retain one fact order per assignment, the assignment index modulo four. Include each edited cell, both original choices of roster word, and both questions about the edited and opposite record. For a given original conflict, H is the word present only in the roster and R is the word present only in the edited record. Keep the roster unchanged. Cross H appearing in the note or in the edited record with the note appearing before the first fact or after the last fact. The note always follows the roster and precedes the unchanged double-negative question, and reads 'The note mentions WORD.' When the note mentions H the record still contains R. When the record contains H the note mentions R. H appears twice and R once in every new prompt. Each input has the same complete token multiset under all four conditions on each tokenizer. The only text change within a note-position pair exchanges H and R in the record and note. Each model uses its entire next-token vocabulary.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "edited_record_contexts": 48,
+      "source_conflicts": 192,
+      "presentations_per_model": 768,
+      "single_replays_per_model": 64
+    },
+    "reserved": {
+      "groups": 6,
+      "edited_record_contexts": 288,
+      "source_conflicts": 1152,
+      "presentations_per_model": 4608,
+      "single_replays_per_model": 384
+    }
+  },
+  "primary": "Predict a record-membership effect for Qwen: the roster word H wins at least 15 percentage points more often when missing from record labels (H in note) than when present in the edited record (R in note). Require the threshold for both note positions and a positive difference in at least five of six held-out groups for each position. A count-only model gives zero on both matched contrasts. Report the identical frozen transfer test on SmolLM2.",
+  "competing": "Test an alternative completion rule in which a roster word attracts the answer because it has never appeared again anywhere after the roster. Relative to the archived no-note conflict on the identical source rows, predict that explicitly mentioning H outside the records lowers its next-token win rate by at least 20 percentage points at each note position and in the predicted direction in at least five groups at each position. A large placement contrast and a drop on adding the note can coexist. Report all signs, full denominators, unchanged-record controls and note position effects. The no-note comparison changes sentence length. Only the note-versus-record comparison is exactly token-count matched.",
+  "scoring": "Keep unrestricted top two IDs/logits, five named candidate scores and vocabulary ranks plus the normalizer. Classify top-score ties within 1e-7 as unresolved in the denominator. For each group and query role count H, R, the three other words, unprinted winners and requested winners. Collapse both header identities and both query roles equally for the predeclared tests. Record group direction and absolute counts. Each assignment visits all four edited cells and each group contains all four fact orders three times.",
+  "verify": "Recover the roles and target from literal facts, parse the separate note, verify identical token counts across all four arms and matched exchange positions, and reconstruct all counts independently using unrestricted winning token IDs. Use the same individual rows in every arm (all edited cells, both header identities and both questions in assignment zero per group). Use CPU FP32 and pinned files. Preserve both positive and null comparisons.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/191"
+  ]
+}

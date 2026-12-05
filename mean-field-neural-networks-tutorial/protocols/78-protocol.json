@@ -1,0 +1,82 @@
+{
+  "study": 78,
+  "question": "Does the punctuation after the answer cue explain immediate stopping in SmolLM2, and does the native chat format restore correct answers?",
+  "parent": "7ba839285db27d4887fc418a5e97330459cfba7c",
+  "known_before_registration": "In study 77 the base model immediately chose its configured EOS on 0/32 raw prompts with 24 leading periods and five trailing periods. Instruct chose its configured EOS on all 32. At full-size internal edits the Instruct chat ending won 1083/8192 times. For the present design only text, tokenizer lengths, labels, and the published chat template have been inspected. No predictions or outputs of the new format conditions or alternate wording have been examined.",
+  "models": {
+    "smollm2-135m": {
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "eos": 0
+    },
+    "smollm2-135m-instruct": {
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "eos": 2
+    }
+  },
+  "parent_inputs_sha256": "19509d08c294c7c9670cf334331d1ad91295d79ab43c639aeef0511b90e3f592",
+  "parent_state_manifest_sha256": "fe988136456415957023e79fdebed9fb1d4f8906e86f0b777b002ed6e4194958",
+  "cards": [
+    32,
+    63
+  ],
+  "wordings": {
+    "original": "Do the two tags carry the same symbol? Answer yes or no. Ignore the ink color.",
+    "held_out": "Are the two tag symbols identical? Reply yes or no. Disregard the ink color."
+  },
+  "prefixes": {
+    "dots": "........................",
+    "none": ""
+  },
+  "suffixes": {
+    "dots": ".....",
+    "dashes": "-----",
+    "spaces": "     ",
+    "none": ""
+  },
+  "frames": [
+    "plain",
+    "chat"
+  ],
+  "factorial": "Apply all 16 combinations of frame, prefix and suffix to every original record in both models. Strip only the known runs of 24 and five periods to obtain the common body, including its final Answer: cue. Plain text has no auto-added special tokens. The chat frame wraps the full edited text as one user message in the published Instruct template, with its default system message and open assistant turn. Use exactly those serialized IDs for both releases. Require equal length and exactly one changed token for the dots, dashes and spaces comparisons within each frame and prefix. Removing filler may change length. Archive all token IDs and lengths.",
+  "labels": "Parse the printed First tag and Second tag fields independently of their line order. The correct answer is yes exactly when the symbols agree. The 32 records form 16 pairs that differ only in Second tag and have opposite correct answers. The same pair must be correct on both members to count as a paired success. Keep all 32 records in the denominator even when the model stops, gives an unrecognized answer, or uses the full token budget.",
+  "decoding": "Use greedy float32 on CPU, eager attention, full vocabulary, smaller-ID tie order, no sampling, no repetition penalty and a 12-new-token limit. Stop each reply at that checkpoint’s own EOS. Immediate stop means EOS as the first generated token. Decode the tokens before the first configured EOS without removing other special tokens. Take the first ASCII alphabetic word (case-insensitive). Only an exact yes or no is an answer; report all other replies separately. Archive generated IDs and text, both marker ranks at the first step, the configured EOS score, the best non-EOS score and ID, EOS minus that score, and all denominators. No randomness is used.",
+  "predictions": [
+    "On raw original Instruct prompts with the 24-period prefix, changing only the five trailing periods to five spaces reduces the immediate-stop count by at least 16/32. Equal token positions distinguish the terminal characters from prompt length.",
+    "With raw original prompts ending in five periods, removing the 24 leading periods changes the Instruct immediate-stop count by at most 4/32 in absolute value. A larger difference indicates a prefix contribution.",
+    "With the raw 24-period prefix, five dashes preserve the Instruct immediate-stop count within 8/32 of five periods and yield at least eight more immediate stops than five spaces. These two conditions probe whether repeated punctuation shares the effect.",
+    "In the original fully dotted condition, putting the same user text in the native chat frame reduces immediate Instruct stops by at least 24/32 and adds at least eight correct first-word answers. Report both criteria even if only one holds.",
+    "With no leading or trailing filler in native chat, SmolLM2-Instruct answers both members correctly for at least 8/16 pairs that flip only the second tag. A constant yes or no earns zero such pairs.",
+    "On the held-out question wording, the raw suffix substitution still prevents at least 16 immediate stops, and wrapping the original fully dotted user message in chat still adds at least eight correct answers. The 32 fields and labels stay matched; the new wording is a within-panel robustness check."
+  ],
+  "holdout_cells": [
+    {
+      "frame": "plain",
+      "prefix": "dots",
+      "suffix": "dots"
+    },
+    {
+      "frame": "plain",
+      "prefix": "dots",
+      "suffix": "spaces"
+    },
+    {
+      "frame": "chat",
+      "prefix": "dots",
+      "suffix": "dots"
+    },
+    {
+      "frame": "chat",
+      "prefix": "none",
+      "suffix": "none"
+    }
+  ],
+  "primary_release": "Publish and verify the complete original-wording grid, its per-prompt outcomes, counts and registered tests before running the alternate question wording. Run all four preselected held-out conditions in both checkpoints. A formatting effect may reflect token identity, position, the surrounding role markers, or a combination. The headline behavioral comparisons refer to the Instruct release.",
+  "verification": "Reproduce the known original fully dotted first decisions for all 32 prompts of both models. Check deterministic generation against a separate cache-free step-by-step greedy pass on cards 32 and 33 (one same and one different) in every primary and held-out condition for both checkpoints. Preserve and diagnose any precision mismatch. Reconstruct the answers and aggregate counts from archived token IDs. Check the native template against the reference rendering and the equal-length substitutions against both tokenizers.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/7ba839285db27d4887fc418a5e97330459cfba7c/reports/smollm2-ending-transfer/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/tokenizer_config.json",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/generation_config.json",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/blob/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/generation_config.json",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

@@ -1,0 +1,70 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can an edit measured on one wording predict another?">
+<title>Study 228 · Does the assignment-specific clause-order shift predict its counterpart when only the Zone in the query changes? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 228 · Notes, wording and score transfer · Completed</p><h1>Does the assignment-specific clause-order shift predict its counterpart when only the Zone in the query changes?</h1>
+<p class="lede">Across 256 paired questions, half- and full-strength forecasts reduced pooled error by 53.19% and 55.01%. The seven wrong assignments raised error by 36.95% and 125.26%. Both printed tables passed, and 65,536 directly replayed logits agreed within 0.00000160.</p><p><a href="mean-field-results.html#study=228&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The cross-table forecasts in studies 226 and 227 predicted average shifts across eight assignments. Their gains were smaller on individual questions. I want to know whether some of that variation is reproducible when the four records and their wording stay fixed and a single Zone token changes in the question. <a href="reports/226.html">Block and assignment comparison</a> · <a href="reports/227.html">Results after removing leading output directions</a></p>
+<p>I pair the 256 original dog/cat questions with their complementary queries. The original and held sets cover disjoint rotation/address combinations. Within each group of eight assignments I subtract that group's mean separately on the original and held sides. These deviations let me compare exact assignments while removing any contribution from forecasting the block average. My primary word sample is the 1,024 disjoint tokens from study 227. I keep its projection fixed and score those words after removing the eight leading directions of the earlier vocabulary. <a href="reports/221.html">Matched query construction</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned checkpoint</a></p>
+<h2>Prediction and matched control</h2>
+<p>I predict that half the original assignment deviation gives at least a 5% pooled reduction in squared word-pair error. It must also beat zero and wrong assignments separately on the two printed tables. I score the full original deviation as a secondary forecast. As the control, I cycle the eight original assignments by every nonzero offset within the block. This pairs each target with every wrong donor once while preserving forecast magnitude. I evaluate the original output space as a sensitivity check. <a href="protocols/228-protocol.json">Registered design and denominators</a></p>
+<p>If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> are paired original and held deviations, the improvement over zero at scale <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>α</mi><mspace width="0.167em"></mspace><mi>⟨</mi><mi>x</mi><mo>,</mo><mi>y</mi><mi>⟩</mi><mo>−</mo><msup><mi>α</mi><mn>2</mn></msup><mo>‖</mo><mi>x</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span>, averaged over assignments and word pairs. With a positive source energy, a half-strength forecast improves on zero when the pooled slope exceeds one quarter. A full-strength forecast requires a slope above one half. These thresholds give a scale interpretation to a positive pairing advantage that nonetheless increases error.</p>
+<p>All 4,096 held prompt texts were previously scored on the displayed words. This study adds their normalized hidden states. Four unbatched replays per layout check the new word scores. The analysis has 32 blocks of eight assignments and 523,776 dependent word pairs per assignment.</p>
+<h2>Frozen source forecasts</h2>
+<p>I checked all 4,096 original/held input pairs. Each pair had identical records and token length, with one X/Y token changed in the query. I froze the 256 assignment deviations in both the full output and the orthogonal remainder. A second implementation reconstructed the original hidden shifts and the output projector and reproduced every source forecast. <a href="mean-field-results.html#study=228&amp;view=runs&amp;file=0f85a1a546899c9b86d145991f56b2fb741c80de">Paired token and corpus hashes</a> · <a href="mean-field-results.html#study=228&amp;view=runs&amp;file=d85e290c7a395f470302c0a7e277e597241c9a5d">Frozen row IDs and forecasts</a></p>
+<h2>Held assignment forecasts</h2>
+<p>The half-strength forecast reduced pooled squared word-pair error by 53.19% after the query Zone changed. Using the full original deviation reduced it by 55.01%. Both forecasts beat zero and the seven wrong assignments on each printed table. These gains are for differences among assignments within a block. Each set of records and its word order were identical across the paired queries. <a href="mean-field-results.html#study=228&amp;view=runs&amp;file=3ce18063cf1eb4ebafbd4757a675f439247de862">Per-table and fact-order results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed table</th>
+<th style="text-align:right">Paired questions</th>
+<th style="text-align:right">Half strength</th>
+<th style="text-align:right">Wrong assignments, half</th>
+<th style="text-align:right">Full strength</th>
+<th style="text-align:right">Wrong assignments, full</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">52.48%</td>
+<td style="text-align:right">−36.45%</td>
+<td style="text-align:right">54.29%</td>
+<td style="text-align:right">−123.58%</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">53.66%</td>
+<td style="text-align:right">−37.29%</td>
+<td style="text-align:right">55.50%</td>
+<td style="text-align:right">−126.41%</td>
+</tr>
+<tr>
+<td>Pooled</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">53.19%</td>
+<td style="text-align:right">−36.95%</td>
+<td style="text-align:right">55.01%</td>
+<td style="text-align:right">−125.26%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Correctly paired forecasts reduce error and wrong assignments increase it at both scales" loading="lazy" src="figures/db631b4d265625dff59b808808014ffc643f7955.webp"/><figcaption><a href="mean-field-results.html#study=228&amp;view=figures&amp;figure=0">Correctly paired forecasts reduce error and wrong assignments increase it at both scales</a></figcaption></figure></p>
+<p>Each entry is the percentage reduction from predicting zero deviation on the same rows. The denominator in the pooled primary comparison was 1.03659 squared log-odds units. Mean error fell to 0.48526 at half strength and 0.46637 at full strength. Averaging the seven wrong-donor losses gave 1.41961 and 2.33506. Using the full output space gave pooled gains of 53.25% and 55.04%. <a href="mean-field-results.html#study=228&amp;view=runs&amp;file=e11a711503aa9426da42e7675065e2cdc9c3a409">Per-question measurements and held token profiles</a></p>
+<p>The pooled least-squares slope on the projected readout was 0.768. I calculated it after scoring the two fixed forecasts. It was 0.768 on each table to three decimals. The full forecast did slightly worse than half strength for one fact order (49.37% versus 49.80% gain), and better for the other (60.27% versus 56.35%). The pooled result leaves open whether the effect of a Set edit transfers across both Zone values, or whether a joint change of Set and Zone introduces a larger interaction.</p>
+<p>I captured all 4,096 normalized final states across 16 layouts. The 16,384 previously measured displayed-word logits agreed exactly. Across 64 unbatched replays the 65,536 unprinted-word logits agreed within 0.00000160 and all 64 unrestricted winners agreed. I independently reconstructed the signed hidden contrasts and the word-space projector, enumerated all seven wrong donors, and checked all 523,776 word pairs for each assignment in four prespecified blocks. <a href="mean-field-results.html#study=228&amp;view=runs&amp;prefix=data%2Flanguage%2Fassignment-shifts-across-query-zones%2Fheld%2F">Hidden states and direct checks</a> · <a href="mean-field-results.html#study=228&amp;view=runs&amp;file=3c1b900dd42fb900ab88969cbec598dd5453f9a1">Verification counts</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d4ecd37b24cd4fe909f1d0236dc25a82669391fb/scripts/language/verify_assignment_shifts_across_zones.py">Independent calculation (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>To reproduce the study, point each numbered variable to its study's data directory. The capture command resumes completed layouts and interrupted batches. With all 16 layouts present it computes both word-space comparisons and checks them independently.</p>
+<pre><code class="language-sh">set -- --study-227 "$STUDY227" --study-226 "$STUDY226" --study-224 "$STUDY224" --study-221 "$STUDY221" --study-219 "$STUDY219" --study-220 "$STUDY220" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/assignment_shifts_across_query_zones.py freeze "$@"
+python scripts/language/verify_assignment_shifts_across_zones.py forecast "$@"
+python scripts/language/capture_assignment_shifts_across_zones.py capture "$@"
+python scripts/language/verify_assignment_shifts_across_zones.py score "$@"
+python scripts/language/summarize_query_zone_assignment_shifts.py
+</code></pre>
+</article><footer><p>Archived at <code>d4ecd37b24cd4fe909f1d0236dc25a82669391fb</code> · <code>reports/assignment-shifts-across-query-zones/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

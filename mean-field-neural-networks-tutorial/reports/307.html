@@ -1,0 +1,209 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do donor sensitivities transfer when all four factual words change?">
+<title>Study 307 · Can gradients from donor prompts that contain none of the four scored words predict the target’s block-24 word response? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 307 · Attention pathways and word scores · Completed</p><h1>Can gradients from donor prompts that contain none of the four scored words predict the target’s block-24 word response?</h1>
+<p class="lede">Across 256 edits outside the question, substituting all four factual words in the donor changed edited-word forecast error from 4.66% to 51.87% of target RMS on tuned and from 5.94% to 54.39% on base. With the words absent, the coefficients along the measured response were 1.497 and 1.506. Both checkpoints passed direct checks with 9,440 full-model evaluations apiece.</p><p><a href="mean-field-results.html#study=307&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 256 edits outside the question, removing every mention of the scored words from four matched donor contexts changed the forecast error from 4.66% to 51.87% of target RMS on tuned and from 5.94% to 54.39% on base. The four-donor prediction itself changed by 51.72% and 55.71% of target RMS, respectively.</p>
+<p>In Study 306 I predicted the response to a block-24 attention intervention from four other contexts. For edits outside the question, the edited-word forecast had normalized RMS error below 0.06 on both checkpoints. Each donor still printed every word I scored. I now hold the output words fixed and replace all four of their mentions in the factual records. This distinguishes sensitivity to the same output direction across contexts from dependence on the particular words printed in the donor. <a href="reports/306.html">Study 306 results and independent perturbations</a></p>
+<h2>The paired prompts</h2>
+<p>I start with the same four donors for each recipient. The two versions of a donor have identical headers, questions, record order, prompt lengths and punctuation. They differ at exactly four token positions. In one version each scored word occurs once. In the other, all four are absent, both as token IDs and as whole printed words. For example, one donor prints <em>bean</em>, <em>glass</em>, <em>shell</em> and <em>fox</em> as its four factual labels. Its partner prints <em>sand</em>, <em>rope</em>, <em>lemon</em> and <em>leaf</em> at the corresponding positions. I continue to read the score of <em>bean</em> minus <em>fox</em> and the score of <em>shell</em> minus <em>glass</em> from both versions. The header in this pair reads “frog, drum, coin, chair.” The input archive identifies the four replacements for every one of the 7,040 ordered prompt pairs across both substitution directions. <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=bf02429ab3856899fc8cc32b344a50c75e0bfede">Changed positions and token IDs</a> · <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=3edf902a02ccc20421ff2f408048aa35bc56b0b6">Design, seed and model revisions</a></p>
+<p>The substitution changes all four factual label identities together. It tests dependence on this donor vocabulary at fixed positions. The recipient and its factual records stay fixed. Repeated tokens can matter for transformer computations, and averaged local derivatives can transfer across examples under particular conditions. <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html">Olsson et al. on in-context copying</a> · <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf#page=3">Hernandez et al. on averaged Jacobians, §3.1</a></p>
+<h2>What I measure</h2>
+<p>For recipient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> be the part of its signed block-24 attention update orthogonal to both direct word readouts. The target response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>O</mi><mi>t</mi></msub></mrow></math></span> is the derivative of its factorial word gap along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span>. I use the original four physical output-word rows and the target’s fixed mean inverse RMS <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow></math></span> for every comparison. On each donor I compute the last-token gradient for each of the two original word differences <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>. Each donor rectangle contains 16 prompts. The sign of the perturbation on each prompt cancels its sign in the outer factorial contrast. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>H</mi><mo stretchy="true">¯</mo></mover><mi>b</mi></msub></mrow></math></span> is the mean raw gradient before the fixed inverse RMS is applied, the donor’s prediction in unit-word coordinates is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>t</mi></msub><msubsup><mover><mi>H</mi><mo stretchy="true">¯</mo></mover><mi>b</mi><mi mathvariant="sans-serif">T</mi></msubsup><msub><mi>c</mi><mi>t</mi></msub><mo>/</mo><mo>‖</mo><mi>w</mi><mo>‖</mo></mrow></math></span>.</p>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub></mrow></math></span> for the prediction from mentioned donor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub></mrow></math></span> for its substituted partner, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mi>t</mi></msub><mo>,</mo><msub><mi>U</mi><mi>t</mi></msub></mrow></math></span> for their respective four-donor means. I save these forecasts before scoring against <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi></mrow></math></span>. To measure transfer and the effect of the word substitution, I use</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>U</mi></msub><mo>=</mo><mfrac><mrow><mo>‖</mo><mi>U</mi><mo>−</mo><mi>O</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>O</mi><mo>‖</mo></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>M</mi><mo>=</mo><mfrac><mrow><mo>‖</mo><mi>U</mi><mo>−</mo><mi>P</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi>O</mi><mo>‖</mo></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>I</mi><mo>=</mo><msqrt><mrow><mfrac><mrow><msub><mo>∑</mo><mrow><mi>t</mi><mo>,</mo><mi>b</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>u</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>t</mi><mi>b</mi></mrow></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mn>4</mn><msub><mo>∑</mo><mi>t</mi></msub><msubsup><mi>O</mi><mi>t</mi><mn>2</mn></msubsup></mrow></mfrac></mrow></msqrt><mo>.</mo></mrow></math>
+</div>
+<p><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> measures the change in the four-donor prediction. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> measures changes in individual donors before averaging, so opposite changes cannot cancel in this statistic. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>P</mi></msub></mrow></math></span> is the corresponding error on the original donor prompts. I also report the coefficient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mo>∑</mo><msub><mi>O</mi><mi>t</mi></msub><msub><mi>U</mi><mi>t</mi></msub><mo>/</mo><mo>∑</mo><msubsup><mi>O</mi><mi>t</mi><mn>2</mn></msubsup></mrow></math></span>, the signed change along the target response, and errors for the other original word and sign-balanced same-word controls. Both control errors allow the more favorable of two global signs. A zero forecast has error one.</p>
+<h2>Prediction and decision</h2>
+<p>I predict that the edited-word forecast on the tuned checkpoint survives removing the words from donor prompts when the edit is outside the question. The preregistered rule requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>U</mi></msub><mo>≤</mo><mn>0.25</mn></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.80</mn><mo>≤</mo><mi>A</mi><mo>≤</mo><mn>1.20</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>≤</mo><mn>0.10</mn></mrow></math></span> pooled, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>U</mi></msub><mo>≤</mo><mn>0.40</mn></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>≤</mo><mn>0.20</mn></mrow></math></span> on all eight registered halves and at least 12 of 16 paired block omissions. I also test whether <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> is small enough to support stability at the level of individual donors. A rise of at least 0.25 in transfer error and a paired change of at least 0.30, with the prespecified split checks, support dependence on the factual vocabulary. The analysis retains intermediate outcomes, weak target signals and failures of the positive matched control. I report both edit arms, both word roles and both checkpoints. <a href="protocols/307-protocol.json">Prediction, matched controls and numerical thresholds</a></p>
+<h2>Independent checks</h2>
+<p>The full panel has 512 target rectangles per checkpoint, or 256 cases per edit arm. The same donor can contribute to several forecasts. Each capture archives both raw word-gradient vectors on each distinct row of its donor tuple. I reserve eight recipient tuples using seed 307, one per source block and two per vocabulary panel. Their 224 distinct recipient inputs are disjoint from the entire pilot recipient group and from the full validation recipients in Studies 305 and 306.</p>
+<p>For these cases I retokenize the original texts, recover <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> from singleton target attention outputs and a fresh least-squares projection, and add <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mi>h</mi><msub><mi>s</mi><mi>i</mi></msub><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> to the block-24 attention output of every recipient and both versions of all four donors. I evaluate the full vocabulary head at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>8</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span>. The 224 original recipient forwards and 9,216 perturbed sequences give 9,440 full-model evaluations per checkpoint. The smaller step must agree within 0.002 raw logits per unit dose on every context. For the target, the two four-donor means and their paired difference, each arm and word also has an RMS tolerance of 2% of its target direct RMS. The raw four-word scores and the per-donor signed contrasts allow all four checks to be reconstructed. <a href="https://arxiv.org/abs/2403.00745">Gradient approximations and intervention checks</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Full paired donor comparison</h2>
+<p>Each row covers 256 edits. Both donor versions predict the same two output-word gaps using identical target directions and scales. Columns for error and change are in units of target RMS. The individual change averages squared differences before combining the donors.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th>Scored word</th>
+<th style="text-align:right">Mentioned error</th>
+<th style="text-align:right">Unmentioned error</th>
+<th style="text-align:right">Four-donor change</th>
+<th style="text-align:right">Individual change</th>
+<th style="text-align:right">Unmentioned coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.0437</td>
+<td style="text-align:right">0.4681</td>
+<td style="text-align:right">0.4818</td>
+<td style="text-align:right">0.4832</td>
+<td style="text-align:right">1.4431</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.3592</td>
+<td style="text-align:right">1.1890</td>
+<td style="text-align:right">1.1211</td>
+<td style="text-align:right">1.1654</td>
+<td style="text-align:right">0.8196</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.0466</td>
+<td style="text-align:right">0.5187</td>
+<td style="text-align:right">0.5172</td>
+<td style="text-align:right">0.5194</td>
+<td style="text-align:right">1.4972</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.4095</td>
+<td style="text-align:right">1.1107</td>
+<td style="text-align:right">0.9706</td>
+<td style="text-align:right">1.0311</td>
+<td style="text-align:right">1.1011</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.0559</td>
+<td style="text-align:right">0.5455</td>
+<td style="text-align:right">0.5643</td>
+<td style="text-align:right">0.5663</td>
+<td style="text-align:right">1.5165</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.5272</td>
+<td style="text-align:right">1.2473</td>
+<td style="text-align:right">1.1014</td>
+<td style="text-align:right">1.2093</td>
+<td style="text-align:right">0.8633</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.0594</td>
+<td style="text-align:right">0.5439</td>
+<td style="text-align:right">0.5571</td>
+<td style="text-align:right">0.5591</td>
+<td style="text-align:right">1.5062</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.4757</td>
+<td style="text-align:right">1.0480</td>
+<td style="text-align:right">0.9421</td>
+<td style="text-align:right">1.0431</td>
+<td style="text-align:right">0.9839</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Prediction from unmentioned donors and paired changes by donor for each edited word" loading="lazy" src="figures/74908084866636511d695c7288b8f74b9b4eb51e.webp"/><figcaption><a href="mean-field-results.html#study=307&amp;view=figures&amp;figure=0">Prediction from unmentioned donors and paired changes by donor for each edited word</a></figcaption></figure></p>
+<p>The forecast panels show the four-donor mean. The change panels use the same horizontal coordinate for the four individual substitutions in each case. Each checkpoint has its own measured target RMS.</p>
+<p>The edited-word forecast on tuned met the registered rule for a loss of transfer when the words were removed. The change in the four-donor mean ranged from 43.67% to 58.30% of target RMS on the eight halves and from 51.10% to 52.60% across 16 paired block omissions. The sign-optimized other-word and balanced controls had errors 0.953 and 0.993. The target sum of squares was 0.0595827, the direct sum of squares was 0.0761203, and the individual-change numerator was 0.0642902 over 1,024 donor uses. <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=a3643ea9a65744b3c6b890ac263f6170913cff81">Raw forecasts, splits and signed denominators</a></p>
+<p>On tuned, projecting the unmentioned forecast onto the measured response gave a coefficient of 1.4972. Its departure from one accounted for 91.9% of the squared forecast error. The component perpendicular to the measured response had RMS 14.8% of target RMS. These are descriptive components of the error.</p>
+<p>Both prespecified loss thresholds held in 8/8 halves and 16/16 paired block omissions on tuned.</p>
+<p>The unmentioned forecast’s coefficient ranged from 1.415 to 1.575 across the eight halves on tuned.</p>
+<p>For the unedited word on tuned, the original-word donor already exceeded the registered 25% error cutoff on queried-record edits and other-record edits. The substitution comparison in those cells has a weak positive control.</p>
+<p>The edited-word forecast on base met the registered rule for a loss of transfer when the words were removed. The change in the four-donor mean ranged from 41.28% to 67.25% of target RMS on the eight halves and from 54.87% to 57.77% across 16 paired block omissions. The sign-optimized other-word and balanced controls had errors 0.972 and 0.996. The target sum of squares was 0.0630474, the direct sum of squares was 0.0892806, and the individual-change numerator was 0.0788301 over 1,024 donor uses. <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=26e06a233181b447cbc849ed40ada8fb7b02d493">Raw forecasts, splits and signed denominators</a></p>
+<p>On base, projecting the unmentioned forecast onto the measured response gave a coefficient of 1.5062. Its departure from one accounted for 86.6% of the squared forecast error. The component perpendicular to the measured response had RMS 19.9% of target RMS. These are descriptive components of the error.</p>
+<p>Both prespecified loss thresholds held in 8/8 halves and 16/16 paired block omissions on base.</p>
+<p>The unmentioned forecast’s coefficient ranged from 1.373 to 1.641 across the eight halves on base.</p>
+<p>For the unedited word on base, the original-word donor already exceeded the registered 25% error cutoff on queried-record edits and other-record edits. The substitution comparison in those cells has a weak positive control.</p>
+<p>Both pairs of factual words changed together in this experiment. Replacing only the pair being scored and then only its companion would distinguish sensitivity to the scored words from a response to the donor vocabulary more broadly.</p>
+<h2>Independent full-model perturbations</h2>
+<p>The independent check on tuned used 224 distinct recipient inputs and 888 mentioned and 888 unmentioned donor inputs. Across cases, their union had 1,720 distinct token sequences. At step 1/16 the maximum single-context discrepancy was 5.26e-05 raw logits per unit dose over 9,440 full-model sequences. As percentages of direct RMS, the maximum discrepancies across edit arms and word pairs were 0.177% for the recipient, 0.137% for the mentioned mean, 0.091% for the unmentioned mean, 0.172% for the paired change. <a href="mean-field-results.html#study=307&amp;view=runs&amp;prefix=data%2Flanguage%2Ftransferring-word-gradients-from-prompts-without-the-words%2Fcaptures%2Finstruct%2F">Native donor gradients</a> · <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=8800f0e73b94bf18810e873220b3d8295d4399b7">Four-word scores, derivatives and all paired numerical checks</a></p>
+<p>The independent check on base used 224 distinct recipient inputs and 888 mentioned and 888 unmentioned donor inputs. Across cases, their union had 1,720 distinct token sequences. At step 1/16 the maximum single-context discrepancy was 7.97e-05 raw logits per unit dose over 9,440 full-model sequences. As percentages of direct RMS, the maximum discrepancies across edit arms and word pairs were 0.467% for the recipient, 0.154% for the mentioned mean, 0.165% for the unmentioned mean, 0.219% for the paired change. <a href="mean-field-results.html#study=307&amp;view=runs&amp;prefix=data%2Flanguage%2Ftransferring-word-gradients-from-prompts-without-the-words%2Fcaptures%2Fbase%2F">Native donor gradients</a> · <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=934e24210afbb0f26d698f8e455e283fa3a811a7">Four-word scores, derivatives and all paired numerical checks</a></p>
+<h2>First layout group</h2>
+<p>The tuned pilot has 16 target cases per edit arm. All errors and changes below are in units of the RMS of the measured target response. Each paired donor differs from its partner at the same four factual label positions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th>Scored word</th>
+<th style="text-align:right">Mentioned error</th>
+<th style="text-align:right">Unmentioned error</th>
+<th style="text-align:right">Change in four-donor mean</th>
+<th style="text-align:right">Individual donor change</th>
+<th style="text-align:right">Unmentioned coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.0504</td>
+<td style="text-align:right">0.5468</td>
+<td style="text-align:right">0.5498</td>
+<td style="text-align:right">0.5515</td>
+<td style="text-align:right">1.5290</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.5246</td>
+<td style="text-align:right">1.3865</td>
+<td style="text-align:right">1.0915</td>
+<td style="text-align:right">1.1833</td>
+<td style="text-align:right">1.6067</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.0341</td>
+<td style="text-align:right">0.5284</td>
+<td style="text-align:right">0.5233</td>
+<td style="text-align:right">0.5250</td>
+<td style="text-align:right">1.5160</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.4103</td>
+<td style="text-align:right">0.8059</td>
+<td style="text-align:right">0.8543</td>
+<td style="text-align:right">0.9392</td>
+<td style="text-align:right">1.2250</td>
+</tr>
+</tbody>
+</table></div>
+<p>On 16 tuned pilot edits outside the question, removing all four scored words from the donor text changed the forecast error from 3.41% to 52.84% of target RMS. The substitution changed the four-donor mean by 52.33% of target RMS and the individual donors by 52.50%. The unmentioned forecast had coefficient 1.516 along the measured response. The sign-optimized other-word and balanced-sign controls had errors 0.896 and 0.988. The target orthogonal sum of squares was 0.0093656, the direct sum of squares was 0.0130102, and the reference sum of squares for the 64 individual donor uses in this cell was 0.0374624. The full decision uses all 16 layout groups. <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=c459134ab981da2b479df26414a0dc41e56ddcd6">Per-donor forecasts</a> · <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=6c3944f4e1e3a6b0e65bcd693dddf754a82a92b3">Both word roles, signs and denominators</a></p>
+<p>To describe the error, I decompose the forecast into its component along the measured response and an orthogonal residual. The squared normalized error equals the squared coefficient error plus the squared normalized residual. The coefficient overshoot accounted for 95.4% of the unmentioned forecast’s squared error on these 16 edits. The orthogonal residual had RMS 11.4% of target RMS. This decomposition is descriptive.</p>
+<p>The pilot captured both unmentioned-word gradients on 1,792 donor forward sequences across 64 donor tuples. Its separate numerical check passed the registered error bounds on 1,180 full-model evaluations. The two edit rectangles used 28 distinct recipient inputs, 104 mentioned-donor inputs and 104 unmentioned-donor inputs. At the smaller step, the largest discrepancy on any individual context was 4.6e-05 raw logits per unit dose. The largest RMS discrepancy across the four registered comparisons was 0.374% of direct RMS. <a href="mean-field-results.html#study=307&amp;view=runs&amp;prefix=data%2Flanguage%2Ftransferring-word-gradients-from-prompts-without-the-words%2Fcaptures%2Finstruct%2F">Raw gradients</a> · <a href="mean-field-results.html#study=307&amp;view=runs&amp;file=d73ac0125a12fe6c2a829456e5ff8e8fb29a9fbf">Paired model perturbations and four-word scores</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the parent study commits named in the protocol and design. Set WEIGHTS_ROOT to the folder holding the pinned tokenizers and model weights. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_unmentioned_word_donors.py --weights-root "$WEIGHTS_ROOT"
+for model in instruct base; do
+    python scripts/language/capture_unmentioned_word_gradients.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/compare_mentioned_and_unmentioned_gradients.py --model "$model" --phase predict
+    python scripts/language/compare_mentioned_and_unmentioned_gradients.py --model "$model" --phase score
+    python scripts/language/replay_unmentioned_word_gradients.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/verify_unmentioned_word_results.py --model "$model"
+done
+python scripts/language/plot_mentioned_and_unmentioned_word_transfer.py
+</code></pre>
+<p>For the tuned pilot, add <code>--pilot</code> to each model-specific command. The full run reuses completed donor captures. The verification command reconstructs the predictions and numerical differences using the archived measurements.</p>
+</article><footer><p>Archived at <code>ee9e8d1330faa7fc110fe7735421a3ad7095f2b5</code> · <code>reports/transferring-word-gradients-from-prompts-without-the-words/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

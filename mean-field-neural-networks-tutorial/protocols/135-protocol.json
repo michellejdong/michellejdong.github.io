@@ -1,0 +1,64 @@
+{
+  "study": 135,
+  "question": "At the first block where the two words interact at the marker, how much of the joint change is already present after attention, and how much does the feed-forward step add?",
+  "parent": {
+    "commit": "803421d509df19260812218a91da486f508f5122",
+    "registration": "d2868a79e2a90fba8b752b6e00d9e73e14c0c663d07a9c68fbb1f2d4fbaaea8c",
+    "known": "Every held-out opening-quote case exceeded the current detection level after the first full-attention block. No within-block contributions have been measured."
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "panel": "Use exactly the native inputs, two neutral questions, 16 templates, two answer markers and 00-10-01-11-duplicate order of study 134; separate pilot and held-out word combinations. 32 paired records per marker per combination per model.",
+  "measure": "For each of the four corners collect the original vector at the answer marker on block entry u, after adding attention z, and after adding the feed-forward output y. Define V(v)=v11-v10-v01+v00. Compare Vin=V(u), A=V(z)-V(u), F=V(y)-V(z) and Y=V(y). Ratios use the unedited outgoing vector length. For each eligible row compute signed shares <A,Y>/||Y||^2, <F,Y>/||Y||^2 and <Vin,Y>/||Y||^2; together they sum to one. Negative shares indicate opposition along the measured output. Shares need not lie in [0,1]. Also report magnitudes ||A||, ||F|| and ||Y|| relative to the donor output norm.",
+  "predictions": {
+    "primary": "At least 75% of qualified opening-quote held-out records in each model have signed attention share >=0.5. Falling short means the first attention layer's new access to both labels did not reliably supply most of the outgoing joint change along its own direction.",
+    "secondary": "Before the local feed-forward step, the joint signal in z exceeds 1e-5 of the outgoing donor norm in at least 75% of qualified held-out quote cases in each model. Retain descriptive distributions for the second marker.",
+    "qualification": "Use the same cases that have an outgoing duplicate relative difference <=1e-7 and outgoing relative joint norm >1e-5. Record exclusions; a split with no qualifying cases is unresolved."
+  },
+  "control": "Use each model's actual first global block. Run its normal four native arms, then replay the same arms with only the feed-forward output at the marker clamped to its donor 00 value, retaining the current attention result at every arm. The clamped mixed residual should equal V(z) to 1e-6 of the original outgoing donor norm. Archive effect-share closure, clamped donor residual, and prior study 134 outgoing norm agreement (absolute ratio difference <=2e-5).",
+  "verification": "Compute the shares both by directly projecting the centered branch vectors and by the polarization identity from the four term norms. Archive raw marker vectors and feed-forward-clamped outputs for the prespecified first quote and last parenthesis cases per combination and independent one-sequence-at-a-time replay at those cases. Keep actual tokens fixed, save weights, code versions, seeds or deterministic definitions, per-case denominators, checks and measurement counts.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/134",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://huggingface.co/docs/transformers/model_doc/lfm2"
+  ]
+}

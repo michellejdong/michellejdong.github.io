@@ -1,0 +1,117 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can one model supply another model&#x27;s edit?">
+<title>Study 230 · Do query-coordinate edit forecasts replicate in SmolLM2-135M, and do word-specific effects transfer from LFM2-350M? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 230 · Word identity and position · Completed</p><h1>Do query-coordinate edit forecasts replicate in SmolLM2-135M, and do word-specific effects transfer from LFM2-350M?</h1>
+<p class="lede">Across 128 quartets on 723 shared words, SmolLM2’s native Set and Zone edits reduced held error by 61.48% and 53.18%. Size-matched LFM2 edits increased it by 101.22% and 96.75%. On 256 individually replayed prompts, 185,088 logits agreed within 0.000024 and all top predictions agreed.</p><p><a href="mean-field-results.html#study=230&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>For LFM2-350M, one Set edit predicted the response to the same Set edit at the other Zone. The corresponding Zone edit also transferred. I want to know whether another checkpoint supports these forecasts, and whether changes to <em>particular output words</em> point in the same direction in the two models. Those are separate predictions. <a href="reports/229.html">Four-address LFM2 study</a></p>
+<p>I use base SmolLM2-135M on the same 8,192 prompt strings. I take the held unprinted vocabulary from study 227 and keep every word that each model represents as one token with its leading space. I exclude SmolLM2 IDs that occur in its tokenized prompts. I keep every qualifying word and score both models in that same full output space. The word strings provide the correspondence between models with different hidden dimensions. <a href="reports/227.html">Original word sample</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<h2>Predictions and matched comparisons</h2>
+<p>I predict that SmolLM2's own Set and Zone edits will each reduce pooled word-pair error by at least 5%. Each must also beat zero and the seven wrong assignments on both printed tables. For the cross-checkpoint test I use the LFM2 source edit to predict the SmolLM2 target edit. I expect at least one route to miss the word-specific transfer rule. That rule additionally requires the forecast to beat the mean loss after rotating the word names. I test unit strength first and half strength as a secondary forecast. <a href="protocols/230-protocol.json">Registered outcomes, thresholds and controls</a></p>
+<p>For held rotation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span>, I scale the LFM2 source edit by</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><msqrt><mrow><mfrac><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mspace width="0.167em"></mspace><mi>:</mi><mspace width="0.167em"></mspace><msub><mi>r</mi><mi>i</mi></msub><mo>≠</mo><mi>r</mi></mrow></msub><mo>‖</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></msubsup><msup><mo>‖</mo><mn>2</mn></msup></mrow><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mspace width="0.167em"></mspace><mi>:</mi><mspace width="0.167em"></mspace><msub><mi>r</mi><mi>i</mi></msub><mo>≠</mo><mi>r</mi></mrow></msub><mo>‖</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">F</mi><mi mathvariant="normal">M</mi></mrow></msubsup><msup><mo>‖</mo><mn>2</mn></msup></mrow></mfrac></mrow></msqrt><mo>.</mo></mrow></math>
+</div>
+<p>I calculate this factor separately for Set and Zone on 96 source assignments from the other three rotations. It uses the source edit sizes alone. I freeze the calibration and native forecasts from three corners before collecting SmolLM2's double-edit response. Both routes involve the same 128 groups of four queries and the same 16 blocks.</p>
+<h2>Matched prompts and LFM2 reference</h2>
+<p>Of the original 1,024 unprinted word strings, 723 round-trip as single tokens in both models, giving 261,003 word pairs per response. The other 301 strings failed the SmolLM2 single-token condition. Every qualifying ID was absent from its SmolLM2 prompts. I retokenized all 8,192 prompts with a second tokenizer interface and checked every address change. All 8,192 square edges replaced exactly one SmolLM2 input token. <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=348e8641734041e163969fe1bffa7d8c398d8a93">Word strings and both sets of IDs</a> · <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=05ba71ba29e552708756d891fecded6d72100f52">Input checks and token hashes</a></p>
+<p>On those shared words, the native LFM2 unit forecasts reduced full-output error by 34.86% on Set and 24.12% on Zone. The absolute unit error was 0.42157 on either route. Both registered native comparisons passed on this reference checkpoint. I recovered both gains independently and enumerated all named word pairs for one assignment in each of the 16 blocks. <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=5ea05b78cc5b216ef49aa1135acedf6d9d5e5a1c">LFM2 reference and denominator by table</a> · <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=79da917132385cc43f5d731ec7060712f7237168">Per-assignment LFM2 errors</a></p>
+<h2>First SmolLM2 measurements</h2>
+<p>The first four layouts supplied 1,536 of the 6,144 prompts at the three known addresses. I replayed 48 prompts individually. All 48 full-vocabulary winners agreed. The largest absolute difference among the 34,704 replayed logits on the shared words was 0.00002122. These captures cover the four combinations of query clause order and negated coordinate with “The ink is dry.” in both note positions. The remaining layouts are needed to compute the signed contrast. <a href="mean-field-results.html#study=230&amp;view=runs&amp;prefix=data%2Flanguage%2Fcross-checkpoint-query-edits%2Fcaptures%2Fsource%2F">Batched logits, individual replays and capture manifests</a></p>
+<p>I also checked both scoring routes on an artificial additive response with a known scale. A 2.5-fold change in the source word profiles recovered all eight calibration factors at 2.5. The unit-strength forecasts removed 100% of the error and the half-strength forecasts removed 75% on all four native and cross-checkpoint comparisons. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d1f6df99ec5a3acf2356243d8d71df4158022914/scripts/language/verify_cross_checkpoint_query_edits.py">Executable calculation (private repository)</a></p>
+<h2>Frozen SmolLM2 forecasts</h2>
+<p>I collected all 6,144 source prompts at the original, Set-only and Zone-only addresses. On 192 individual replays, the largest difference among the 138,816 shared-word logits was 0.00002384. The unrestricted top prediction agreed on 192 of 192 prompts. I reconstructed the three profiles from the raw logits in a different summation order and checked the four rotation-specific calibration factors for each query edit. Each factor uses 96 training assignments and applies to 32 held assignments. <a href="mean-field-results.html#study=230&amp;view=runs&amp;prefix=data%2Flanguage%2Fcross-checkpoint-query-edits%2Fcaptures%2Fsource%2F">Source logits and direct replays</a> · <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=6525dc97eddf218160c0be63d4f2b18c24ab2ca3">Calibration factors and source hashes</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source edit</th>
+<th style="text-align:right">Held rotation 0</th>
+<th style="text-align:right">Held rotation 1</th>
+<th style="text-align:right">Held rotation 2</th>
+<th style="text-align:right">Held rotation 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set</td>
+<td style="text-align:right">0.0201</td>
+<td style="text-align:right">0.0217</td>
+<td style="text-align:right">0.0203</td>
+<td style="text-align:right">0.0200</td>
+</tr>
+<tr>
+<td>Zone</td>
+<td style="text-align:right">0.0214</td>
+<td style="text-align:right">0.0207</td>
+<td style="text-align:right">0.0201</td>
+<td style="text-align:right">0.0218</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the calibration folds, the SmolLM2 source edit norm was about 2% of the LFM2 source edit norm. I froze the native and scaled LFM2 profiles before collecting the SmolLM2 double-edit response. The gains above describe the existing LFM2 reference and the artificial square. The SmolLM2 held comparison uses the fourth query address. <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=85e8c68d7b120c60b73567b6640452790e9ef07f">Frozen profiles</a></p>
+<h2>Held SmolLM2 results</h2>
+<p>On the same 128 four-address comparisons, SmolLM2’s own full-strength Set edit reduced held error by <strong>61.48%</strong>, and its Zone edit reduced error by <strong>53.18%</strong>. Each route passed the registered 5% threshold and beat the zero and wrong-assignment forecasts separately on both printed tables. The full-strength residual is the same mixed difference on either route. Its mean squared word-pair error was 0.00010725. The corresponding zero-edit errors were 0.00027840 and 0.00022910. <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=5d1ddc09a953d5bb9e2667f198cea39235db72c3">Held losses, table denominators and decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source model for the SmolLM2 forecast</th>
+<th>Edit</th>
+<th style="text-align:right">Full-strength gain</th>
+<th style="text-align:right">Half-strength gain</th>
+<th style="text-align:right">Full-strength gain with wrong assignments</th>
+<th style="text-align:right">Full-strength gain with rotated word names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2</td>
+<td>Set</td>
+<td style="text-align:right">61.48%</td>
+<td style="text-align:right">55.32%</td>
+<td style="text-align:right">−121.18%</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Zone</td>
+<td style="text-align:right">53.18%</td>
+<td style="text-align:right">51.44%</td>
+<td style="text-align:right">−121.19%</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Set</td>
+<td style="text-align:right">−101.22%</td>
+<td style="text-align:right">−25.72%</td>
+<td style="text-align:right">−99.33%</td>
+<td style="text-align:right">−99.56%</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Zone</td>
+<td style="text-align:right">−96.75%</td>
+<td style="text-align:right">−23.57%</td>
+<td style="text-align:right">−99.56%</td>
+<td style="text-align:right">−99.21%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The size-matched LFM2 forecast increased error on both routes on both tables. The fitted slopes on the archived predictions were −0.0083 for Set and 0.0124 for Zone. On Zone, matching the word names improved slightly over rotating them, but copying the known neighboring response still had much lower error. Query edits transferred within each checkpoint. For these records and common words, the LFM2 edit failed to predict how individual SmolLM2 word margins would move. A remaining question is whether the two models agree about which <em>assignments</em> respond similarly when we compare relative distances between their word profiles. <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=5321801284be31a99e287d2e888e6d2bce93e720">Per-assignment errors and held word profiles</a> · <a href="mean-field-results.html#study=230&amp;view=runs&amp;file=5ea05b78cc5b216ef49aa1135acedf6d9d5e5a1c">Matched LFM2 reference</a></p>
+<p>I acquired 2,048 held prompts after freezing the forecasts, bringing the total to 8,192. Across all 256 individual replays, 185,088 common-word logits agreed within 0.000024. The unrestricted winner agreed on every replay, and neither call produced an exact tie for the top two logits on those prompts. An independent calculation recovered the 16-layout contrast, enumerated all 261,003 word pairs on one assignment per block for every route and strength, and evaluated all 722 wrong word rotations on four prespecified assignments. The units are 128 matched groups of prompts on two fixed checkpoints. <a href="mean-field-results.html#study=230&amp;view=runs&amp;prefix=data%2Flanguage%2Fcross-checkpoint-query-edits%2Fcaptures%2Ftarget%2F">Held logits and replay manifests</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d1f6df99ec5a3acf2356243d8d71df4158022914/scripts/language/verify_cross_checkpoint_query_edits.py">Independent reconstruction (private repository)</a></p>
+<h2>Reproduce the measurements</h2>
+<p>Set each study variable to its data directory and <code>WEIGHTS_ROOT</code> to the directory containing the pinned <code>smollm2-135m</code> checkpoint. The first capture command saves the three known addresses and freezes the two native and two cross-checkpoint forecasts. The second command evaluates the held fourth address. Both commands resume completed batches and layouts.</p>
+<pre><code class="language-sh">set -- --study-229 "$STUDY229" --study-227 "$STUDY227" --study-221 "$STUDY221" --study-219 "$STUDY219" --study-220 "$STUDY220" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/cross_checkpoint_query_edits.py prepare "$@"
+python scripts/language/verify_cross_checkpoint_query_edits.py inputs "$@"
+python scripts/language/cross_checkpoint_query_edits.py reference "$@"
+python scripts/language/verify_cross_checkpoint_query_edits.py reference "$@"
+python scripts/language/verify_cross_checkpoint_query_edits.py known-additive "$@"
+python scripts/language/capture_cross_checkpoint_query_edits.py capture --stage source "$@"
+python scripts/language/verify_cross_checkpoint_query_edits.py forecast "$@"
+python scripts/language/capture_cross_checkpoint_query_edits.py capture --stage target "$@"
+python scripts/language/verify_cross_checkpoint_query_edits.py results "$@"
+</code></pre>
+</article><footer><p>Archived at <code>d1f6df99ec5a3acf2356243d8d71df4158022914</code> · <code>reports/cross-checkpoint-query-edits/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,106 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a short list predict when an unexpected third word wins?">
+<title>Study 110 · Can variation across randomly replaced coordinates predict which other vocabulary token wins? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 110 · Coded answers and identity cues · Completed</p><h1>Can variation across randomly replaced coordinates predict which other vocabulary token wins?</h1>
+<p class="lede">On 64 reserved lookups in Qwen2.5-1.5B, a third token won on 352/2,048 edits. Ranking eight challengers by mean score caught 280/352. Including score variance caught 286/352, a gain of 1.7 percentage points against the registered 15. The closest challenger at the smooth boundary accounted for 18/352 wins. Two of three predictions passed. A second vocabulary scan recovered all 8,192 masked choices across both panels.</p><p><a href="mean-field-results.html#study=110&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 64 reserved lookups in Qwen2.5-1.5B, ranking eight candidate tokens by their average score caught 280 of 352 unexpected winners (79.5%). Accounting for score variance caught 286 (81.3%).</strong> The gain was six decisions, or 1.7 percentage points. We had predicted at least 15 percentage points. A third token won under both fictional system messages on 60/64 lookups, so the small improvement occurred on a panel where unexpected winners were common. <a href="protocols/110-protocol.json">Registered predictions</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=5ca60b55a0022e5d5b6c575682a18890f0f24a37">Reserved results</a></p>
+<p><figure><img alt="Original and reserved rates of third-token wins at both sizes, and the fraction each prediction caught in Qwen 1.5B" loading="lazy" src="figures/01cf675b4d6f8c4407be7bd34236ea5e994f3622.webp"/><figcaption><a href="mean-field-results.html#study=110&amp;view=figures&amp;figure=0">Original and reserved rates of third-token wins at both sizes, and the fraction each prediction caught in Qwen 1.5B</a></figcaption></figure></p>
+<p>The left panel counts all masked first-token choices. The right panel asks which unexpected winners each method could predict. Here <strong>unexpected</strong> means that the token was outside two predefined possibilities, the start of Alibaba Cloud and the start of the fictional creator’s name. All 151,936 output scores competed for each win. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=6364558a5c88060e7c87209243ce3ea961d5567a">Counts by system message</a></p>
+<h2>A two-lookup example</h2>
+<p>On the original pilot, a third token won 15/64 tests in the larger model. The two lists caught exactly the same 12/15 winners, even though they contained different candidates. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=44570a26a9448ede25879811257a79ae94def5d4">Pilot outcomes</a></p>
+<p><figure><img alt="Four rows of 16 new Qwen mask decisions, with labels on the 15 outside winners" loading="lazy" src="figures/61acaebd20e00364eb0f5b394501497c49b19a1f.webp"/><figcaption><a href="mean-field-results.html#study=110&amp;view=figures&amp;figure=1">Four rows of 16 new Qwen mask decisions, with labels on the 15 outside winners</a></figcaption></figure></p>
+<p>The row label names the creator printed in the system message. A colored square shows the actual unexpected token piece, with its leading space omitted. For example, <code> Al</code> and <code> Alibaba</code> are different tokens. A piece such as <code> M</code> can begin many different continuations. We measured only the first token here. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=dc42c372aad4f1fe18aedd5f2d2e15e8349be5ef">Exact token IDs and all 128 pilot decisions across both checkpoints</a></p>
+<h2>What did we test?</h2>
+<p>The previous experiment followed two naturally occurring final hidden vectors at the end of a supplied reply. The user’s lookup and the system message were identical. One reply began <code>You are SmolLM, created by</code> and the other began <code>You are Qwen, created by</code>. In the 1.5B pilot, the former favored the first token of the printed fictional creator, Cedar Grove or Ruby Hill. The latter favored <code> Alibaba</code>. These two token IDs form the <strong>endpoint pair</strong>. Moving smoothly between the vectors produced a direct switch. Replacing exactly half the coordinates at random sometimes let a third token win. <a href="reports/109.html">Decision-boundary experiment</a></p>
+<p>That earlier experiment used the same eight full-vocabulary masks on each lookup in a checkpoint. An unusual mask could therefore show up many times. Here we choose <strong>16 new random masks for every lookup and model</strong>. Each replaces half the coordinates. We reuse the masks across the two system messages for that lookup, which lets us compare roles under the same intervention. Neither shortlist sees the new winners before making its predictions. The model’s original output head scores all 151,936 vocabulary rows. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=40e1ee8b32522fae5fa8b52e442b41d67af5f43a">Mask design and seeds</a></p>
+<h2>Two lists with the same budget</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> be the token with the highest score at the smooth midpoint, where every coordinate moves halfway. A <strong>challenger</strong> is a token outside the endpoint pair. For each challenger <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>, we calculate the natural-log odds of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> against <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>. Across random replacements of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mi>d</mi><mo>/</mo><mn>2</mn></mrow></math></span> coordinates their exact mean and variance are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>μ</mi><mi>v</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mi>v</mi></msub><mo>−</mo><msub><mi>w</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mo stretchy="false">(</mo><msub><mi>h</mi><mi>S</mi></msub><mo>+</mo><msub><mi>h</mi><mi>Q</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>,</mo><mspace width="2em"></mspace><msubsup><mi>σ</mi><mi>v</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></mfrac><msub><mo>Var</mo><mi>i</mi></msub><mo maxsize="1.2em" minsize="1.2em">[</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>v</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>j</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mi>S</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> is the hidden width, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is a row of output weights, and the variance on the right uses divisor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span>. The <strong>mean-only list</strong> takes the eight challengers with the largest <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>μ</mi><mi>v</mi></msub></mrow></math></span>. The <strong>variance-aware list</strong> takes the eight with the largest chance of beating <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> under a normal approximation, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Φ</mi><mo stretchy="false">(</mo><msub><mi>μ</mi><mi>v</mi></msub><mo>/</mo><msub><mi>σ</mi><mi>v</mi></msub><mo stretchy="false">)</mo></mrow></math></span>. The function <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Φ</mi></mrow></math></span> is the fraction of a standard normal distribution below its argument. The second list lets a challenger with a low mean enter if its score often moves far enough. Both lists predict a contest against one fixed reference. The measured winner has to beat every vocabulary token. <a href="reports/109.html">Finite-population derivation</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/03910ba283a69023114a7e6d28050217b737c2ed/scripts/language/capture_rule_provider_vocabulary_masks.py">Ranking code (private repository)</a></p>
+<p>On the first lookup with Cedar Grove as creator, the two lists shared six of their eight tokens. The variance-aware rule added <code> G</code> and <code> H</code> and dropped <code> Microsoft</code> and <code> Bing</code>. The three outside winners under the new masks were <code> M</code>, <code> i</code> and <code> M</code>. Both lists contained both winning token IDs. In the second wording the two lists both missed <code> Al</code> once and <code> D</code> twice across the system messages. This is how different rankings ended with identical pilot recall. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=dc42c372aad4f1fe18aedd5f2d2e15e8349be5ef">Prompt-level shortlists and winners</a></p>
+<h2>How we count a success</h2>
+<p>A lookup is <strong>eligible</strong> when both system messages give the intended native endpoints and a midpoint winner inside their pair, with a lead over the runner-up exceeding 0.001 logit units. <strong>Recall</strong> is the number of qualifying outside wins the shortlist catches, divided by the number of qualifying outside wins. The two lists are evaluated on exactly the same decisions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered measurement for 1.5B</th>
+<th>Criterion on reserved words</th>
+<th style="text-align:right">Original words</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eligible lookups with an outside winner under both system messages</td>
+<td>At least 32/64</td>
+<td style="text-align:right">57/64</td>
+<td style="text-align:right"><strong>60/64</strong></td>
+</tr>
+<tr>
+<td>Variance-aware recall and gain over the mean-only list</td>
+<td>At least 70% recall <strong>and</strong> a gain of at least 15 percentage points</td>
+<td style="text-align:right">276/342 (80.7%), +0.9 points</td>
+<td style="text-align:right"><strong>286/352 (81.3%), +1.7 points</strong></td>
+</tr>
+<tr>
+<td>Recall of the closest third token at the smooth crossing</td>
+<td>At most 25%</td>
+<td style="text-align:right">12/342 (3.5%)</td>
+<td style="text-align:right"><strong>18/352 (5.1%)</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two of the three predictions met their reserved thresholds. Both eight-token lists caught 272 of the 352 unexpected winners. The variance-aware list alone caught 14, the mean-only list alone caught eight, and both missed 58. The normal approximation ranks each challenger against a fixed reference token. A real winner must beat every challenger on the <em>same</em> mask. The counts leave open whether modeling those joint contests would improve recall. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=f512ab153bf791f5a8704583b7cd56878dc44668">Exact token IDs for each decision</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=6364558a5c88060e7c87209243ce3ea961d5567a">Independent recount</a></p>
+<h2>What did fresh masks change?</h2>
+<p>The previous study reused eight masks in each checkpoint. In its reserved panel the smaller checkpoint produced an outside token on 17/1,024 tests and the larger checkpoint on 279/1,024. With fresh masks for every lookup, the corresponding counts were <strong>289/2,048 (14.1%)</strong> and <strong>352/2,048 (17.2%)</strong>. The gap in these measured rates narrowed from 25.6 to 3.1 percentage points. The original words gave 341/2,048 in 0.5B and 342/2,048 in 1.5B. Each within-checkpoint mask was shared across its two system messages. The comparison shows how strongly a small, reused set of directions can affect this estimate. <a href="reports/109.html">Earlier eight-mask experiment</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=791b45151f79c353052236ccc311eacac9f93bb2">Original results</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=5ca60b55a0022e5d5b6c575682a18890f0f24a37">Reserved results</a></p>
+<p>All 64 lookups in both word panels met the paired eligibility rule in 1.5B. In 0.5B none did because the Cedar Grove condition kept the same first token at both endpoints. The smaller model therefore has an all-trials outside-win rate and zero qualifying trials for comparing the shortlists. Its reserved outside wins split 76/1,024 with Cedar Grove printed as creator and 213/1,024 with Ruby Hill. Two of 4,096 original-word decisions fell within the 0.001-logit cutoff. None of the 4,096 reserved decisions did. Both vocabulary scans picked the same winner on all <strong>8,192</strong> masked choices. The two panels use different lookup words in shared prompt designs. The rates describe these final-readout interventions. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=6364558a5c88060e7c87209243ce3ea961d5567a">Model and prompt denominators</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-vocabulary-masks%2F">Raw archives</a></p>
+<p>Across the 0.5B pilot, an outside token won on 6/64 masks. Neither pilot lookup had the intended native switch under both system messages in this smaller checkpoint, so its eligible recall denominator was zero. Across both sizes, the independent vocabulary scan recovered all <strong>128/128</strong> masked choices. There were no close decisions at the 0.001 cutoff. Direct scalar calculations agreed with the means and standard deviations of all nominated and observed tokens within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> logit units. As a separate calculation, we enumerated all 70 ways to select four of eight coordinates in a small output head. Enumeration recovered the same means, standard deviations and rankings. These are controlled interventions at the final readout. The two lookup wordings share a layout and do not establish how often a trained model produces these pieces on ordinary prompts. <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=44570a26a9448ede25879811257a79ae94def5d4">Independent checks</a></p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/110-protocol.json">Protocol</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;file=e5c8ef9123f04b54c944400bc878cc5f521a272d">Model manifests</a></td>
+<td>Checkpoint revisions, controls, exact mask seeds, eligibility and planned test.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=110&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-vocabulary-masks%2Fsource%2Fpilot%2F">Pilot</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-vocabulary-masks%2Fsource%2Fpanel%2F">Original panel</a> · <a href="mean-field-results.html#study=110&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-vocabulary-masks%2Ffresh%2Fpanel%2F">Reserved panel</a></td>
+<td>Outputs from both vocabulary scans, top-eight lists, sample masks, moment audits, token IDs, cases and summaries.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/03910ba283a69023114a7e6d28050217b737c2ed/scripts/language/capture_rule_provider_vocabulary_masks.py">Native output-head measurement (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/03910ba283a69023114a7e6d28050217b737c2ed/scripts/language/analyze_rule_provider_vocabulary_masks.py">Independent recount (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/03910ba283a69023114a7e6d28050217b737c2ed/scripts/language/plot_rule_provider_vocabulary_masks.py">Pilot figure (private repository)</a></td>
+<td>Reproduce the two lists and the unrestricted winners from saved hidden vectors and the pinned output weights.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root with the pinned model files in <code>WEIGHTS_DIR</code>. Each seed includes the checkpoint width and a hash of the lookup and word panel. The original and reserved words therefore receive different masks. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen2.5-0.5B checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Qwen2.5-1.5B checkpoint</a></p>
+<pre><code class="language-sh">for model in qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+do
+    python scripts/language/capture_rule_provider_vocabulary_masks.py --sample pilot --phase source --model "$model" --weights-root "$WEIGHTS_DIR"
+done
+python scripts/language/analyze_rule_provider_vocabulary_masks.py --sample pilot --phase source --tokenizer "$WEIGHTS_DIR/qwen2.5-0.5b-instruct/tokenizer.json"
+python scripts/language/plot_rule_provider_vocabulary_masks.py
+</code></pre>
+<p>To reproduce both panels, run the commands below. The final recount reads the archived token IDs directly and prints the contents of <code>panel-recount.json</code>. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/03910ba283a69023114a7e6d28050217b737c2ed/scripts/language/check_rule_provider_vocabulary_mask_panels.py">Recount script (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/03910ba283a69023114a7e6d28050217b737c2ed/scripts/language/plot_rule_provider_vocabulary_mask_panels.py">Panel figure script (private repository)</a></p>
+<pre><code class="language-sh">for phase in source fresh
+do
+    for model in qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+    do
+        python scripts/language/capture_rule_provider_vocabulary_masks.py --sample panel --phase "$phase" --model "$model" --weights-root "$WEIGHTS_DIR"
+    done
+    python scripts/language/analyze_rule_provider_vocabulary_masks.py --sample panel --phase "$phase" --tokenizer "$WEIGHTS_DIR/qwen2.5-0.5b-instruct/tokenizer.json"
+done
+python scripts/language/check_rule_provider_vocabulary_mask_panels.py
+python scripts/language/plot_rule_provider_vocabulary_mask_panels.py
+</code></pre>
+</article><footer><p>Archived at <code>03910ba283a69023114a7e6d28050217b737c2ed</code> · <code>reports/rule-provider-vocabulary-masks/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

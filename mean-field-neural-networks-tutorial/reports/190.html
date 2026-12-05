@@ -1,0 +1,75 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a list keep answers on the page and make them correct?">
+<title>Study 190 · Does listing the allowed labels help Qwen pick the requested record or primarily keep its next token inside the list? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 190 · Logical queries and assignments · Completed</p><h1>Does listing the allowed labels help Qwen pick the requested record or primarily keep its next token inside the list?</h1>
+<p class="lede">All 9,216 held-out list presentations produced a printed label, compared with 479/2,304 unprinted winners without a list. Requested answers were 1,185/4,608 with the neutral cue and 1,175/4,608 with the explicit cue. Reversing the neutral list changed 1,494/2,304 choices. All 768 single-input replays and the independent scorer passed.</p><p><a href="mean-field-results.html#study=190&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In our previous test, Qwen2.5-0.5B-Instruct sometimes answered a four-record lookup with a word that never appeared in the records. This happened on 479 of 2,304 held-out double-negative questions. An explicit list could reduce these responses through word repetition alone, or it could help select the semantically correct record. We test those outcomes separately on the same four records and the same final question. <a href="reports/189.html">Baseline choices and unrestricted tokens</a></p>
+<p>Before each original prompt we present one of two six-token cue stems, “These are the four labels:” or “Use only these four labels:”. Both introduce exactly the same four words. We show each list in two opposite orders, with the word-to-position assignments balanced across presentations. Comparing the neutral list with the existing no-list baseline tests the effect of showing the words. Comparing the two cues measures the change from explicitly limiting the answer. The within-prompt reversal tests whether the first or last list position predicts the answer. <a href="protocols/190-protocol.json">Frozen protocol and criteria</a></p>
+<p>We predict that the neutral list lowers the unprinted-token rate by at least ten percentage points and that the explicit instruction raises requested-label accuracy by at least five points relative to the neutral list. Both tests require the predicted direction in at least five of six held-out groups. A reduction in unprinted outputs accompanied by little change in requested-label accuracy would favor word availability as an explanation. We score the entire 151,936-token vocabulary. The pilot has 384 source queries in four list conditions and the held-out split has 2,304 in four conditions. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Pinned Qwen2.5-0.5B-Instruct checkpoint</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 report</a></p>
+<h2>Held-out outcome</h2>
+<p>All 9,216 list presentations produced one of the four printed labels. On the same 2,304 source questions without a list, 479 next tokens came from outside the four labels. The neutral list reduced that rate by <strong>20.8 percentage points</strong>, with a reduction in all six vocabulary-by-frame groups. The winning token was unrestricted in every condition. <a href="mean-field-results.html#study=190&amp;view=runs&amp;file=05817131af706d6ef7615f99c49ac122c4444271">Held-out counts and registered decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th style="text-align:right">Presentations</th>
+<th style="text-align:right">Requested label</th>
+<th style="text-align:right">Opposite label</th>
+<th style="text-align:right">Unprinted token</th>
+<th style="text-align:right">Mean probability on four labels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No list</td>
+<td style="text-align:right">2,304</td>
+<td style="text-align:right">405 (17.6%)</td>
+<td style="text-align:right">519 (22.5%)</td>
+<td style="text-align:right">479 (20.8%)</td>
+<td style="text-align:right">12.6%</td>
+</tr>
+<tr>
+<td>Neutral list, both orders</td>
+<td style="text-align:right">4,608</td>
+<td style="text-align:right">1,185 (25.7%)</td>
+<td style="text-align:right">1,119 (24.3%)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">82.5%</td>
+</tr>
+<tr>
+<td>Explicit list, both orders</td>
+<td style="text-align:right">4,608</td>
+<td style="text-align:right">1,175 (25.5%)</td>
+<td style="text-align:right">1,122 (24.3%)</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">85.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Relative to the neutral list, “Use only these four labels” produced <strong>10 fewer requested answers out of 4,608</strong> (−0.2 percentage points). Two of the six groups improved. This missed the registered five-point gain. Giving either list raised the share of requested answers over the no-list condition, while the two list cues both landed close to the 25% reference for uniform guessing among four labels. The neutral comparison changes both prefix length and word repetition. Because the list and records always agreed here, it cannot identify which word location supplied the answer. <a href="mean-field-results.html#study=190&amp;view=runs&amp;file=f4487f6ad4df4a56d5ed25f4e12ca2cde6e0e342">Per-presentation measurements</a> · <a href="mean-field-results.html#study=190&amp;view=runs&amp;file=7a87c90f59938db87aa29146e20087aa23382acf">No-list scores</a></p>
+<p>Reversing only the list changed the greedy word on <strong>1,494/2,304 neutral pairs</strong> (64.8%) and <strong>1,541/2,304 explicit pairs</strong> (66.9%). With the neutral cue, 158 pairs followed the last listed word in both orders and 36 followed the first. The difference was 5.3 percentage points, in the registered direction in all six groups. With the explicit cue, 80 pairs followed the last word and 126 followed the first. Most changed answers fit neither of these simple endpoint patterns. <a href="mean-field-results.html#study=190&amp;view=runs&amp;file=05817131af706d6ef7615f99c49ac122c4444271">Reversal counts by group</a></p>
+<p><figure><img alt="Held-out next-token choices and the three registered paired comparisons" loading="lazy" src="figures/7e72185227ccf3cd18331259468d489c197bfa1f.webp"/><figcaption><a href="mean-field-results.html#study=190&amp;view=figures&amp;figure=0">Held-out next-token choices and the three registered paired comparisons</a></figcaption></figure></p>
+<p>All 768 held-out single-input replays recovered the same greedy word and the same four candidate ranks as batched inference. The largest difference in the saved label logits was below 0.000029. The independent scorer recovered all full-vocabulary choices, ties, positions and paired effects from the prompt text and raw token IDs. These counts describe 2,304 questions presented repeatedly across four conditions. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3541ec6b52c1a9a3f8234cdef82a4ba5da302b5b/scripts/language/verify_listed_label_choice.py">Independent verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3541ec6b52c1a9a3f8234cdef82a4ba5da302b5b/scripts/language/plot_listed_label_choice.py">Figure script (private repository)</a></p>
+<h2>Pilot outcome</h2>
+<p>Without a list, an unprinted token won 215 of the 384 double-negative pilot questions. The neutral list eliminated unprinted winners in both orders (0/768 presentations). All 768 explicit-list presentations also produced printed labels. Across the two orders, the neutral cue yielded the requested label 187/768 times (24.3%) and the explicit constraint yielded it 199/768 times (25.9%). That is a gain of <strong>1.6 percentage points</strong> over the neutral cue on this one vocabulary. The preregistered thresholds apply to the six held-out groups. <a href="mean-field-results.html#study=190&amp;view=runs&amp;file=209f253d670c7cc97fafa18d3a2737a189d46204">Pilot decisions and counts</a> · <a href="mean-field-results.html#study=190&amp;view=runs&amp;file=b4d26bd47cc6da48b7e4845fc71b867f88a7e0b6">Per-input measurements</a></p>
+<p>Reversing the neutral list changed 130/384 greedy tokens. Seven matched pairs followed the last listed word in both orders, and seven followed the first. With the explicit constraint, reversal changed 201/384 greedy tokens. Eighteen pairs followed the first word in both orders and none followed the last. A second calculation parsed the words from the literal headers, checked the original target and reconstructed all cue and reversal counts from the winning token IDs. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3541ec6b52c1a9a3f8234cdef82a4ba5da302b5b/scripts/language/verify_listed_label_choice.py">Independent scorer (private repository)</a></p>
+<h2>Inputs and replay</h2>
+<p>Two independent checks verified all 1,536 pilot and 9,216 held-out presentations before new inference. Within a cue, reversing the list preserves the complete token multiset. Between cues, the ordered sequences are identical after the first six tokens. Each question retains its full original suffix and target. For every assignment, query-clause order and target, the target label visits each list slot exactly once across the four fact orders. <a href="mean-field-results.html#study=190&amp;view=runs&amp;prefix=data%2Flanguage%2Flisted-label-choice%2Fneutral_forward%2F">Neutral forward panels</a> · <a href="mean-field-results.html#study=190&amp;view=runs&amp;prefix=data%2Flanguage%2Flisted-label-choice%2Fexplicit_reverse%2F">Explicit reversed panels</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3541ec6b52c1a9a3f8234cdef82a4ba5da302b5b/scripts/language/verify_listed_label_panels.py">Independent input check (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/capture_listed_label_choice.py --split "$split" --prepare
+  python scripts/language/verify_listed_label_panels.py --split "$split"
+  for arm in neutral_forward neutral_reverse explicit_forward explicit_reverse
+  do
+    python scripts/language/capture_listed_label_choice.py --split "$split" --arm "$arm" --threads 3
+  done
+  python scripts/language/listed_label_choice.py --split "$split"
+  python scripts/language/verify_listed_label_choice.py --split "$split"
+done
+</code></pre>
+<p>Each capture stores the unrestricted top two tokens, scores and ranks for the four label candidates, and the vocabulary log normalizer. The single-input replay uses an independent sort and probability calculation. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3541ec6b52c1a9a3f8234cdef82a4ba5da302b5b/scripts/language/capture_listed_label_choice.py">Collector (private repository)</a></p>
+<p>Generate the held-out figure with <code>python scripts/language/plot_listed_label_choice.py</code>.</p>
+</article><footer><p>Archived at <code>3541ec6b52c1a9a3f8234cdef82a4ba5da302b5b</code> · <code>reports/listed-label-choice/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

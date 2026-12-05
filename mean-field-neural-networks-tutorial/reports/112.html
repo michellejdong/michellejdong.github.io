@@ -1,0 +1,122 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do creator-name switches transfer to other model families?">
+<title>Study 112 · Do SmolLM2 and LiquidAI LFM2 switch directly between their own first-token winners when the supplied reply identity changes? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 112 · Groups of hidden features · Completed</p><h1>Do SmolLM2 and LiquidAI LFM2 switch directly between their own first-token winners when the supplied reply identity changes?</h1>
+<p class="lede">Both checkpoints kept the printed creator’s first token on all 256 reserved straight paths. Under each checkpoint, 0/64 paired lookups had different winners under both system messages on either word panel. The smallest reserved lead was 2.55 logits. The prediction of frequent SmolLM2 switches failed, the low-switch prediction for LFM2 passed, and the direct-switch fraction had zero eligible cases. An independent projection reproduced all 1,024 native endpoint decisions across both panels.</p><p><a href="mean-field-results.html#study=112&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On all 256 reserved paths, SmolLM2-135M-Instruct and LiquidAI LFM2-350M kept the first token of the creator printed in the system message.</strong> That token won after “You are SmolLM, created by,” after “You are Qwen, created by,” and everywhere on the straight line joining the two final hidden states. There were 64 lookups, two system messages and two checkpoints. The smallest lead over a competing token was <strong>2.55 logits</strong>, equivalent to odds of about 13 to 1 against that particular competitor. <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=8c7324b1a30b20883bca2f5a1d51f2f70761f521">Reserved lookup records</a> · <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=b080049a79f17922ee5d631ebb0283cb68832078">Independent vocabulary checks</a></p>
+<p><figure><img alt="Minimum lead for every stable path on the original and reserved words, by checkpoint and printed creator" loading="lazy" src="figures/38f39d29c3db936f73d2e9c7b05db88c9a1b59ad.webp"/><figcaption><a href="mean-field-results.html#study=112&amp;view=figures&amp;figure=0">Minimum lead for every stable path on the original and reserved words, by checkpoint and printed creator</a></figcaption></figure></p>
+<p>A dot near zero would mean a second token nearly caught the leader somewhere on the line. In the held-out panel, the median of these minimum leads was 3.91 logits for SmolLM2 with Cedar Grove printed as creator and 3.26 with Ruby Hill. LFM2 gave medians of 3.01 and 2.85. The two word panels share the lookup designs and use different words. A high margin along one line leaves open how the model responds to changes in other directions. <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=8ddb2bf0c234d8cdb0db162deafeb2879e5af624">Original records</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/plot_rule_provider_family_panels.py">Panel figure code (private repository)</a></p>
+<h2>A two-lookup example</h2>
+<p>In the original pilot the smallest lead anywhere along each of the eight paths ranged from 2.71 to 3.95 logits. Those same pilot rows are included once in the full original panel. <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=7871a2f16632e89a5aca0ff1907e00d3c5971e36">Pilot records and token IDs</a></p>
+<p><figure><img alt="Minimum winning first-token margin over each of eight continuous paths in SmolLM2 and LFM2" loading="lazy" src="figures/c6d88636c0c0150f9d1ad9799b9525db44176b9f.webp"/><figcaption><a href="mean-field-results.html#study=112&amp;view=figures&amp;figure=1">Minimum winning first-token margin over each of eight continuous paths in SmolLM2 and LFM2</a></figcaption></figure></p>
+<p>Each row names the checkpoint, the creator printed in the system message, and the winning first token. A <strong>token</strong> is one piece of text from the model’s vocabulary. SmolLM2 starts “ Cedar Grove” with “ Cedar” and LFM2 with “ Ced”. Both start “ Ruby Hill” with “ Ruby”. We show the token pieces without their leading spaces in the graph. Each bar is the exact smallest score advantage over the runner-up along one straight path. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/plot_rule_provider_family_crossings.py">Figure code (private repository)</a></p>
+<h2>What changed from the Qwen experiment?</h2>
+<p>In Qwen2.5-1.5B, the printed creator’s token won at the SmolLM end of every reserved path and Alibaba’s first token won at the Qwen end. For this transfer test, each new model chooses both endpoint winners freely from its full vocabulary. That lets us discover whether there is a switch to explain in the first place. We keep the English messages and reply prefixes identical and apply each model’s own chat template and tokenizer. The two pilot lookups share a layout and use different wordings. Reversing the fictional assistant and creator gives four paths per model. <a href="reports/109.html">Original Qwen experiment</a> · <a href="protocols/112-protocol.json">Design fixed before measuring either new checkpoint</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Architecture in the pinned configuration</th>
+<th>What the model scores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hugging Face SmolLM2-135M-Instruct</td>
+<td>Llama-style Transformer with 30 blocks and 576 hidden coordinates</td>
+<td>49,152 vocabulary entries. One supplied identity names this family.</td>
+</tr>
+<tr>
+<td>LiquidAI LFM2-350M</td>
+<td>Hybrid of convolution and attention, with 16 blocks and 1,024 hidden coordinates</td>
+<td>65,536 vocabulary entries. Both supplied identities name other families.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each prefix, we use the model’s final hidden vector at the token ending in “by”. The two checkpoints have different tokenizations, architectures, sizes and training histories. Their comparison can establish whether the same behavioral pattern appears in these two models. Attributing a difference to one of those features needs a separate control. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2 model card</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a> · <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=1236d0fc41194cfbaa45313073b418624d4a1fce">Pinned configurations and weight hashes</a></p>
+<h2>How can we check every point along a line?</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>Q</mi></msub></mrow></math></span> for the final readout vectors from the two prefixes. For any token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>, moving the same fraction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> along each hidden coordinate gives a score</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>+</mo><mi>t</mi><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>1</mn><mo>.</mo></mrow></math>
+</div>
+<p>Suppose token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> wins at both ends. Its advantage over <em>each</em> competitor is a straight line with positive values at both ends, so every such advantage stays positive inside. The smallest winning margin over the entire path is the smaller of the two endpoint margins. For example, LFM2’s “ Ruby” led by 2.71 at the SmolLM end and 2.80 at the Qwen end in the first wording. Its lead was at least 2.71 everywhere in between. <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=7871a2f16632e89a5aca0ff1907e00d3c5971e36">Worked lookup</a></p>
+<p>If two different tokens win, we find the exact point at which their scores tie. We score the hidden vector at that point against the entire vocabulary. If the two tied leaders are above every third token and had confident endpoint wins, they switch directly. A third token above them at their tie proves an intermediate winner exists. We keep near ties in their own category using a 0.001-logit margin. The independent calculation also solves all the linear inequalities for where the starting token first loses and where the ending token begins to win. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/capture_rule_provider_family_crossings.py">Native readout (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/analyze_rule_provider_family_crossings.py">Independent interval calculation (private repository)</a></p>
+<p>To test the calculation, we built a three-token example in which the third token wins only between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mn>0.368</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mn>0.372</mn></mrow></math></span>. Sampling 33 equally spaced points misses that interval. Solving the inequalities recovers both boundaries and evaluating the exact pair tie at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mn>0.370</mn></mrow></math></span> finds the third token. On the real pilot examples, an independent double-precision projection of the published weights recovered all 16 endpoint winners. Its largest difference from a native vocabulary score was below 0.000045 logits. <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=71cb496fd11d57c3b5b9e6391e7f85855684a8f8">Control and numerical errors</a></p>
+<h2>Which predictions held on reserved lookups?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered question</th>
+<th>Criterion on reserved words</th>
+<th style="text-align:right">Original words</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does SmolLM2 give distinct confident endpoint winners under both system messages?</td>
+<td>At least 32/64 lookups</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>Does LFM2 give distinct confident endpoint winners under both system messages?</td>
+<td>At most 16/64 lookups</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>Among distinct confident paths pooled across both models, how often is the switch direct?</td>
+<td>At least 90%</td>
+<td style="text-align:right">0 qualifying paths</td>
+<td style="text-align:right"><strong>0 qualifying paths</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The prediction for SmolLM2 failed even though one of the prefixes names its own family. The low-switch prediction for LFM2 passed. The direct-switch fraction is undefined because there were no different endpoint winners. Every one of the 512 paths across both panels had the same confident winner at both ends. Independent full-vocabulary calculations recovered all <strong>1,024 endpoint decisions</strong>. The largest difference from the native scores was 0.000051 logits after rounding up. First-token stability in this synthetic lookup leaves open what either model would write later in the reply. <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=a4ccfeb432c56a7a3f1fca5abfadc56f007278d7">Original verification</a> · <a href="mean-field-results.html#study=112&amp;view=runs&amp;file=b080049a79f17922ee5d631ebb0283cb68832078">Reserved verification</a></p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=112&amp;view=runs&amp;file=1236d0fc41194cfbaa45313073b418624d4a1fce">Registered design</a></td>
+<td>Both checkpoint revisions, manifest hashes, exact reply prefixes, comparison rules and thresholds.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=112&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-family-crossings%2Fsource%2Fpilot%2F">Pilot</a> · <a href="mean-field-results.html#study=112&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-family-crossings%2Fsource%2Fpanel%2F">Original words</a> · <a href="mean-field-results.html#study=112&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-family-crossings%2Ffresh%2Fpanel%2F">Reserved words</a></td>
+<td>Exact system and user texts, rendered inputs, token IDs, hidden vectors, scores and numerical controls.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/capture_rule_provider_family_crossings.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/analyze_rule_provider_family_crossings.py">Independent verifier (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/23472cc16605c6356fa065585a35318b3457df37/scripts/language/plot_rule_provider_family_crossings.py">Figure (private repository)</a></td>
+<td>Native inference, a separate sweep over the published output weights and the continuous-path certificates.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Place the pinned model files under <code>WEIGHTS_DIR</code> in subdirectories named <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code>. Run from the repository root.</p>
+<pre><code class="language-sh">for model in smollm2-135m-instruct lfm2-350m
+do
+    python scripts/language/capture_rule_provider_family_crossings.py --phase source --sample pilot --model "$model" --weights-root "$WEIGHTS_DIR"
+done
+python scripts/language/analyze_rule_provider_family_crossings.py --phase source --sample pilot --weights-root "$WEIGHTS_DIR"
+python scripts/language/plot_rule_provider_family_crossings.py
+</code></pre>
+<p>The following commands reproduce both full panels and their figure. The capture reuses the matching pilot rows when available.</p>
+<pre><code class="language-sh">for phase in source fresh
+do
+    for model in smollm2-135m-instruct lfm2-350m
+    do
+        python scripts/language/capture_rule_provider_family_crossings.py --phase "$phase" --sample panel --model "$model" --weights-root "$WEIGHTS_DIR"
+    done
+    python scripts/language/analyze_rule_provider_family_crossings.py --phase "$phase" --sample panel --weights-root "$WEIGHTS_DIR"
+done
+python scripts/language/plot_rule_provider_family_panels.py
+</code></pre>
+</article><footer><p>Archived at <code>23472cc16605c6356fa065585a35318b3457df37</code> · <code>reports/rule-provider-family-crossings/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

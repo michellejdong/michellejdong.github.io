@@ -1,0 +1,128 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the native chat format stabilize stopping?">
+<title>Study 63 · Does the stopping difference survive giving the same messages to each model as an actual assistant turn? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 63 · Hidden edits and decision boundaries · Completed</p><h1>Does the stopping difference survive giving the same messages to each model as an actual assistant turn?</h1>
+<p class="lede">LFM2 stopping changed on 1,521/8,192 plain edits, 0/8,192 native-chat edits and 606/8,192 matched-filler edits at the original relative length. Native chat still changed the winning token on 2,272/8,192 edits. All four LFM2 and both Qwen predictions passed. All 96 independent replay IDs matched.</p><p><a href="mean-field-results.html#study=63&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 32 reserved yes/no prompts, LiquidAI’s LFM2-350M changed its next-token decision to stop or continue on <strong>1,521/8,192 random hidden-state edits (18.57%)</strong> with plain text. Sending the identical words as an official chat turn reduced that count to <strong>0/8,192</strong>. The reduction held at both registered edit lengths. With a same-length punctuation wrapper, <strong>606/8,192 (7.40%)</strong> still changed stopping at the original edit length. The native-chat next token still changed on 2,272/8,192 edits at that length. In this experiment, stable stopping and stable token identity gave different answers. <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=380df1e988c0a407aaeddcfc4ec053cbdcb32d16">Complete results and uncertainty</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=70cd8ac62ece53b5b9200bc698663bb1215353b2">Counts by card</a></p>
+<p><figure><img alt="Plain LFM2 inputs switched stopping on nearly 19 percent of the registered edits. Both edit-length comparisons give zero switches with native chat, while matched filler retains measurable switches." loading="lazy" src="figures/4d01a4b8603a052e376a0701663d61dfe00dc207.webp"/><figcaption><a href="mean-field-results.html#study=63&amp;view=figures&amp;figure=0">Plain LFM2 inputs switched stopping on nearly 19 percent of the registered edits. Both edit-length comparisons give zero switches with native chat, while matched filler retains measurable switches.</a></figcaption></figure></p>
+<p>Each point pools 32 fixed prompts and 256 independently drawn directions. Each error bar shows one standard error estimated by first averaging across prompts for each direction. The left panel recalculates the nearest token boundary for each formatted state. The right panel uses the plain state’s edit length, expressed as a fraction of each condition’s state length. The same directions occur in every condition. <a href="reports/62.html">Geometric definition and original directions</a></p>
+<p>LFM2-350M changed its decision to stop or continue on 1,521 of 1,556 middle-size token switches in the earlier plain-text experiment. In the two Qwen checkpoints this happened on 8 of 1,503 switches and 0 of 1,407. This study asks whether the contrast survives when the checkpoint receives the same question in the format it normally uses to answer a user. <a href="reports/62.html">Earlier illustrated results</a> · <a href="protocols/63-protocol.json">Predictions and decision rules recorded before the new measurements</a></p>
+<p>We constructed three versions of each input. <strong>Plain</strong> uses the original prompt by itself. <strong>Native chat</strong> uses the released tokenizer to render one user message and start an assistant response. <strong>Same-length filler</strong> retains the user’s exact token IDs in their native-chat positions and replaces every surrounding token with the model’s ordinary period token. This control holds input length and content positions fixed. It tests the particular wrapper as a whole. Repeated punctuation can itself influence a language model. <a href="https://huggingface.co/docs/transformers/chat_templating">Chat templates</a></p>
+<h2>Input audit and first model check</h2>
+<p>All <strong>192</strong> model–prompt pairs preserved the exact plain-text content IDs, including the prompt boundaries, when placed inside the native template. The native and matched-filler inputs also had the same length on all 192 pairs. Applying the native template directly and independently encoding its rendered string produced identical token IDs. Checkpoint-generated wrapper text, character offsets, full token IDs and the exact positions retained in the control are archived.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Prompt pairs</th>
+<th style="text-align:right">Wrapped input length in tokens</th>
+<th style="text-align:right">Period token ID</th>
+<th style="text-align:right">Matched positions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LiquidAI LFM2-350M</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">47–48</td>
+<td style="text-align:right">523</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">66–67</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">66–67</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>On prespecified card 49 the three checkpoints produced six native readouts, one per new condition and model. Taking the saved last hidden vector and applying the checkpoint’s own normalization and output head reproduced all six winning token IDs. The LFM2 chat and filler winners were 5048 and 523. Qwen 0.5B chose 2753 and 659, and Qwen 1.5B chose 2753 and 2308. These are clean-state checks. The registered outcome requires the complete random-direction comparison at both the plain and condition-specific edit lengths. <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=cd74e971e119471abe73aeb420aa670933464c69">LFM2 pilot</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=64bf254691232ab0f25a535c5eb63d58cbc9fdb8">Qwen 0.5B pilot</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=d61af5c2008b7632ba53726939e1a59f90420788">Qwen 1.5B pilot</a></p>
+<p>The full-model capture produced <strong>384 new hidden states</strong> across the two formatted conditions and three checkpoints. Each state’s input IDs match its frozen input manifest. We then replayed the first eight registered edit directions on card 49 at both lengths in each condition and checkpoint. The independently applied native readout matched <strong>96/96 predicted token IDs</strong> and all 96 stopping decisions. The complete paired sweep includes 196,608 new edited readouts. Each plain-text comparator comes from the earlier frozen experiment. <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=2a70cab56adff23974fca92e686c7311ba939385">LFM2 replay</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=2812c5fde635109f73551c1fa7e7040ac8ae4321">Qwen 0.5B replay</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=4e123ad1bb24e35aada8b33e968537d80cfd502b">Qwen 1.5B replay</a></p>
+<h2>Results across checkpoints</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stop/continue changes on the reserved wording</th>
+<th style="text-align:right">Plain</th>
+<th style="text-align:right">Native chat, own length</th>
+<th style="text-align:right">Native chat, plain length</th>
+<th style="text-align:right">Filler, own length</th>
+<th style="text-align:right">Filler, plain length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">1,521</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1,147</td>
+<td style="text-align:right">606</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">162</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">171</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cell has 8,192 edit trials. All three checkpoints continued on all 32 clean native-chat prompts. On LFM2, plain text stopped before editing on 15/32, while both native chat and filler continued on 32/32. The filler therefore reproduced the clean decision while leaving a measurable sensitivity to the random edits. At the plain edit length, the filler minus native-chat difference was <strong>7.40 percentage points</strong>, with a paired direction-level standard error of <strong>0.69 points</strong>. The plain minus chat difference was <strong>18.57 points</strong> with a standard error of <strong>1.02 points</strong>. All four preregistered LFM2 comparisons and both Qwen comparisons passed. On the descriptive ticket wording, LFM2 again went from 2,339/8,192 plain switches to zero with native chat, with 467/8,192 in the fixed-length filler condition. <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=380df1e988c0a407aaeddcfc4ec053cbdcb32d16">All conditions, token-switch denominators and registered decisions</a></p>
+<p>For AI safety evaluation, the choice of prompt interface can change the apparent sensitivity of a behavioral measurement. Here the official chat wrapper includes both the material before the user message and the cue after it that begins an assistant reply. Matching token positions and relative edit lengths preserves the difference, but the experiment cannot identify which wrapper component accounts for it. Stopping means that the highest-scoring first token is an official end token. How the model answers over multiple generated tokens is a separate question.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d352df4c3d38c1c9e29c1583380ee5cc6a8d3bdb/scripts/language/chat_readout_geometry.py">Input and state-capture code (private repository)</a></td>
+<td>Releases, original plain-input cross-check, token masks, whole-model forwards and readout verification</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d352df4c3d38c1c9e29c1583380ee5cc6a8d3bdb/scripts/language/analyze_chat_readout_geometry.py">Analysis and figure (private repository)</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=70cd8ac62ece53b5b9200bc698663bb1215353b2">Case table</a></td>
+<td>Raw token and stopping counts, matched uncertainty and registered results for both wordings</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=63&amp;view=runs&amp;file=be9957854433ea949f55c37a99bfe47df4244526">LFM2 inputs</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=1d65000e774180bfd74797b7d9d8770f83606900">Qwen 0.5B inputs</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=599ba5ae7476b5009f06f656593e7ccfa57caacf">Qwen 1.5B inputs</a></td>
+<td>64 records per file with the rendered text and all three token sequences</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=63&amp;view=runs&amp;file=870a42ecccf5687d04b07295ad49bb358ce6add0">Original checkpoints</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-random-directions%2F">Original random directions</a></td>
+<td>Pinned weight and template hashes, original source states, and the fixed random directions for each checkpoint</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use the checkpoint snapshots and numerical environment described in the <a href="reports/61.html">stopping study</a>. We used Jinja2 3.1.6 to render the shipped templates. Each state archive is written atomically, and the capture command resumes across cards. To reduce memory use, the optional streaming mode keeps the released BF16 weights in storage and converts each projection to float32 before computing it. On the six prespecified reference states the streamed and full-float32 calculations produced identical hidden vectors and winning IDs. <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=db30fbbb4d0ab5b0f416c5a3478cd40115476475">LFM2 check</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=8481b573aacc17b66ed34fc3e232d6253ac6d19e">Qwen 0.5B check</a> · <a href="mean-field-results.html#study=63&amp;view=runs&amp;file=300c9b00831d06a75107b1c4f08ac57442fbd824">Qwen 1.5B check</a></p>
+<p>The <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d352df4c3d38c1c9e29c1583380ee5cc6a8d3bdb/scripts/language/measure_chat_readout_geometry.py">edit calculation (private repository)</a> enumerates the exact nearest competing token for each state and records the winner under every matched random direction. Each original plain condition comes from the archived middle-amplitude readout. The native replay uses the first eight frozen directions on card 49 at both edit lengths.</p>
+<pre><code class="language-sh">python scripts/language/chat_readout_geometry.py inputs --weights-root "$WEIGHTS"
+python scripts/language/chat_readout_geometry.py states --weights-root "$WEIGHTS" --cards 49
+python scripts/language/chat_readout_geometry.py states --weights-root "$WEIGHTS" --stream-weights
+python scripts/language/measure_chat_readout_geometry.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_chat_readout_geometry.py
+</code></pre>
+</article><footer><p>Archived at <code>d352df4c3d38c1c9e29c1583380ee5cc6a8d3bdb</code> · <code>reports/chat-readout-geometry/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

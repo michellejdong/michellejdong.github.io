@@ -1,0 +1,191 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does removing the generated direction selectively change the answer?">
+<title>Study 137 · Does removing the locally generated two-word signal change the model’s final preference between the two target labels? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 137 · Tracing word interactions · Completed</p><h1>Does removing the locally generated two-word signal change the model’s final preference between the two target labels?</h1>
+<p class="lede">On five held-out word combinations, removing the generated signal at the opening quote beat same-size random directions by more than 0.001 logit in 0/160 Qwen cases and 46/160 LFM2 cases. The prediction required 120/160. Both checkpoints kept the same preferred word in all 160 quote cases and all 160 parenthesis cases. Even the largest opening-quote effect was smaller than the smallest original lead in each model.</p><p><a href="mean-field-results.html#study=137&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across five held-out word combinations, removing an early two-word signal at the answer marker <strong>never switched the preferred word</strong> in either checkpoint. In LFM2-350M, the score change cleared the matched random controls by more than 0.001 logit in <strong>46 of 160</strong> opening-quote cases. Qwen2.5-0.5B Instruct cleared that threshold in <strong>0 of 160</strong>. The prediction called for at least 120 cases and at least 16 preference reversals per checkpoint. <a href="protocols/137-protocol.json">Predictions recorded before measurement</a></p>
+<p><figure><img alt="On five held-out combinations, the largest score change from signal removal is smaller than the smallest opening-quote lead in both models." loading="lazy" src="figures/fe21a516dcb3ee4bfb564f2b612d0972cc1fd556.webp"/><figcaption><a href="mean-field-results.html#study=137&amp;view=figures&amp;figure=1">On five held-out combinations, the largest score change from signal removal is smaller than the smallest opening-quote lead in both models.</a></figcaption></figure></p>
+<h2>An example you can follow</h2>
+<p>Suppose the prompt says that a red box is labeled <strong>yard</strong> and a blue box is labeled <strong>rust</strong>. It then asks for the label on the <strong>green</strong> box. The prompt gives no green-box label. We measure which of the two printed words the model favors after an opening quote. Each word is one vocabulary token, a unit the model can predict in one step. The words also appear in other orders across the templates. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=5465d64066e34a0da489ea741b50c81837cbbac5">Exact pilot prompts and token IDs</a></p>
+<p>A <strong>logit</strong> is a score the model assigns to a possible next token. The score difference, or <strong>margin</strong>, is the logit for <em>yard</em> minus the logit for <em>rust</em> in this pilot. A positive margin favors <em>yard</em>, a negative margin favors <em>rust</em>, and zero is a tie. On the green-box example above, removing the signal moved Qwen’s margin from +3.48873 to +3.48889. It moved LFM2’s from −0.62404 to −0.62611. The scores moved, and each model still preferred the same word as before. The measured outcome is the preference between these two candidates. An unconstrained model can also choose other tokens. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=bfdaceffb68c1c3f403caad648e28ac5b290bd45">Qwen raw logits</a> · <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=77122cd7e25f0fa460ec556f5ee16646865ae96c">LFM2 raw logits</a></p>
+<h2>Where we intervened</h2>
+<ol>
+<li><strong>Locate the two-word signal.</strong> Start with the two labels <em>shore</em> and <em>clip</em>. Change only the first, only the second, or both. An <strong>interaction</strong> is the part of the combined change left over after subtracting the two separate word changes. At the punctuation where the answer begins, the model stores a list of numbers called a <strong>hidden state</strong>. The earlier study measured how the feed-forward layer, which transforms each position separately, can generate a two-word interaction at this position. Call the generated part <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span>, the part carried through from its input <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>, and their sum <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span>. <a href="reports/136.html">Derivation and measurements</a></li>
+<li><strong>Remove one component.</strong> Run the actual two-edit prompt. Immediately after the first block in which the marker can attend to every earlier token, subtract <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> from its hidden state. Then let the rest of the model run normally. Repeat with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span>, and a zero subtraction. Qwen2.5-0.5B Instruct uses global attention in block 1. LFM2-350M mixes nearby tokens through two short convolutions before its first global attention in block 3. <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a></li>
+<li><strong>Test whether the direction matters.</strong> Four additional runs subtract random vectors with exactly the same length as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span>. Each points perpendicular to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span>, so it has zero component along the measured signal. This compares equal-sized movements in the same state on the same prompt. The controls sample four random directions outside the signal direction. Other directions learned by the model could have different effects. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=50102550c412d38d584cd50682b2a22093b70903">Protocol and random seeds</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></li>
+</ol>
+<p>For a displacement <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>, the measured effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mi>v</mi></msub><mo>=</mo><msub><mi>m</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mn>11</mn><mo>−</mo><mi>v</mi></mrow></msub></mrow></math></span>. Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span> is the unedited margin for the prompt with both word changes. The first registered test counts cases where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><msub><mi>Δ</mi><mi>N</mi></msub><mo stretchy="false">|</mo></mrow></math></span> exceeds the median of the four absolute random effects by more than <strong>0.001 logit</strong>. The second counts cases where the two margins have opposite signs and both lie more than 0.001 logit from a tie. The held-out predictions require the first result in at least <strong>75%</strong> of eligible opening-quote cases and the second in at least <strong>10%</strong>, separately for each checkpoint.</p>
+<h2>Results on five held-out word combinations</h2>
+<p>Each row below covers five combinations of replacement words, 16 templates per combination and two questions per template. All 160 cases qualified in each row. The same templates and some target word pairs recur. These are counts for a fixed set of prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Median change from removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span></th>
+<th style="text-align:right">Median matched random change</th>
+<th style="text-align:right">Cases above random by &gt;0.001</th>
+<th style="text-align:right">Preference reversals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right">0.000288</td>
+<td style="text-align:right">0.000328</td>
+<td style="text-align:right">0/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">0.001379</td>
+<td style="text-align:right">0.001149</td>
+<td style="text-align:right">46/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">0.000528</td>
+<td style="text-align:right">0.000538</td>
+<td style="text-align:right">10/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">0.001202</td>
+<td style="text-align:right">0.001061</td>
+<td style="text-align:right">48/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+</tbody>
+</table></div>
+<p>The changes are absolute differences in the gap between word scores, measured in logits. For each prompt we compare removal of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> with the median of four random changes of the same length. At the opening quote, <strong>both registered predictions fell short in both models</strong>. Removing the carried component <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> produced median shifts of 0.000451 in Qwen and 0.001024 in LFM2. Removing the whole feed-forward interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span> produced 0.000363 and 0.002325, respectively. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=202a8c06a338f22e64c59f1bab22b396a0f2b8d2">Qwen results and control errors</a> · <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=df0334e5c46500a034928fc7ba7baa1873439860">LFM2 results and control errors</a></p>
+<p><strong>Why did the opening-quote preferences hold?</strong> Qwen’s largest absolute shift (0.001551 logit) was smaller than the smallest original lead of either word (0.077949). In LFM2 the largest shift was 0.014378, and the smallest lead was 0.042911. Even the closest race started too far from a tie for any of the measured changes to reverse it. This comparison of extremes applies to the opening quote. At the parenthesis we checked each prompt individually.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Original word pair → replacement pair</th>
+<th style="text-align:right">Qwen cases above the random threshold</th>
+<th style="text-align:right">LFM2 cases above the random threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur / loop → shore / clip</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">7/32</td>
+</tr>
+<tr>
+<td>van / wash → fur / loop</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">12/32</td>
+</tr>
+<tr>
+<td>yard / rust → van / wash</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">15/32</td>
+</tr>
+<tr>
+<td>fur / loop → yard / rust</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">10/32</td>
+</tr>
+<tr>
+<td>van / wash → shore / clip</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">2/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>A second question is whether removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> weakens the <strong>interaction in the final scores</strong>. Call the margins for the four actual word combinations <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mrow><mn>00</mn></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mn>10</mn></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mn>01</mn></mrow></msub><mo>,</mo><msub><mi>m</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span>. Their mixed difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><msub><mi>m</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>m</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> measures how much the combined edit departs from the sum of the two single edits. Removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> changes it to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>−</mo><msub><mi>Δ</mi><mi>N</mi></msub></mrow></math></span>. At the opening quote, its absolute size fell in 69/160 Qwen cases and 62/160 LFM2 cases. The early signal can either reinforce or oppose the final two-word interaction. <a href="mean-field-results.html#study=137&amp;view=runs&amp;prefix=data%2Flanguage%2Ffeed-forward-interaction-readout%2F">Individual runs and raw logits</a></p>
+<h2>Pilot results</h2>
+<p><figure><img alt="The original one-combination pilot compares median score changes and distance from a tie." loading="lazy" src="figures/d35870b3bfe86126c5cffb22e7292237e36dddeb.webp"/><figcaption><a href="mean-field-results.html#study=137&amp;view=figures&amp;figure=0">The original one-combination pilot compares median score changes and distance from a tie.</a></figcaption></figure></p>
+<p>Each row covers 16 templates and two questions about colors missing from the prompt. All 32 cases qualified. The two markers, an opening quote and an opening parenthesis, are alternate ways to begin the answer. Cases reuse templates and a single word combination.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Median change from removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span></th>
+<th style="text-align:right">Median matched random change</th>
+<th style="text-align:right">Cases above random by &gt;0.001</th>
+<th style="text-align:right">Preference reversals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right">0.000222</td>
+<td style="text-align:right">0.000125</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">0.001409</td>
+<td style="text-align:right">0.000464</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">0.000128</td>
+<td style="text-align:right">0.000141</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">0.001266</td>
+<td style="text-align:right">0.000752</td>
+<td style="text-align:right">9/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>All changes in the two middle columns are absolute score differences in logits. The random column takes the median of four changes within each case, then the median across cases. The comparison count uses each case’s own control and the fixed 0.001 buffer. With an opening quote, removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> moved the scores by a median 0.000464 in Qwen and 0.000313 in LFM2. Removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span> moved them by 0.000742 and 0.001480. Downstream layers can respond nonlinearly, so adding these separate score changes need not reproduce the effect of removing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span>. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=8dda0603cd0e304c8db4e375ffaafa12dd765918">Qwen summaries</a> · <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=c88018890be3ef1bc19b193c81f0a6d0bd291f4e">LFM2 summaries</a></p>
+<p><strong>Why did the preferred word stay the same?</strong> A reversal requires the score change to erase the original lead. At the opening quote, Qwen’s largest absolute change was <strong>0.000302 logit</strong>, while its smallest original lead was <strong>0.101235</strong>. LFM2’s largest change was <strong>0.007595</strong>, while its smallest lead was <strong>0.042911</strong>. Even comparing the most favorable extremes across different cases leaves a gap. This explains the zero reversals on this particular panel. Prompts that start closer to a tie may behave differently.</p>
+<p>This experiment tests one early signal at one position in two trained checkpoints. Its connection to AI safety is methodological. An internal pattern can be detected and experimentally removed, and its influence on a stated decision can be measured separately. These prompts provide no ground-truth answer or safety outcome. The held-out cases show that an intervention at one marker can change the scores without altering the selected label. Earlier word positions can also send information to the marker through later attention layers. The next study tests their contribution.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File or directory</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=137&amp;view=runs&amp;file=50102550c412d38d584cd50682b2a22093b70903">Experiment protocol</a></td>
+<td>Predictions, eligibility rules, checkpoint revisions, seeds, and the pilot and held-out combinations</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5e51a9d2070ff6a9d64bb9ea900cd8f002506527/scripts/language/feed_forward_interaction_readout.py">Intervention and independent replay (private repository)</a></td>
+<td>Removes the registered vectors, records the final scores and verifies both model runs</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=137&amp;view=runs&amp;file=3ff5d319f5442e3560271dee9a9476fa990ad8fa">Qwen capture</a> and <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=65c5a50acf40c8c6c57547fb510d1ca0c527077b">LFM2 capture</a></td>
+<td>Source and weight hashes, token IDs, package versions, score order and sequence counts</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=137&amp;view=runs&amp;prefix=data%2Flanguage%2Ffeed-forward-interaction-readout%2F">Raw measurements</a></td>
+<td>Per-case scores for all 12 runs, independent full-vocabulary readouts for the replay cases, native endpoints, case indices and control geometry</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5e51a9d2070ff6a9d64bb9ea900cd8f002506527/scripts/language/plot_feed_forward_interaction_readout.py">Figure code (private repository)</a></td>
+<td>Regenerates the pilot and held-out figures from the per-model summaries</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, supply a weights directory with the two subdirectories named in the protocol. Each must contain its pinned checkpoint, tokenizer and configuration. The published capture used CPU inference, three threads, PyTorch 2.13.0, Transformers 5.24.1 and NumPy 1.26.4.</p>
+<pre><code class="language-sh">python scripts/language/feed_forward_interaction_readout.py capture --split pilot --weights-dir /path/to/weights
+python scripts/language/feed_forward_interaction_readout.py check --split pilot
+python scripts/language/plot_feed_forward_interaction_readout.py --split pilot
+python scripts/language/feed_forward_interaction_readout.py capture --split reserved --weights-dir /path/to/weights
+python scripts/language/feed_forward_interaction_readout.py check --split reserved
+python scripts/language/plot_feed_forward_interaction_readout.py --split reserved
+</code></pre>
+<p>The held-out test ran <strong>7,680 batched sequences</strong> and <strong>240 independent single-sequence replays</strong>. Both ways of computing the model’s logits agreed to within 0.000046 logit. The largest difference from the separately archived native endpoints was 0.000156 logit. The independent subtraction order reproduced both registered case-level decisions on all 640 held-out marker records, and the independent model replays reproduced every checked threshold decision. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=202a8c06a338f22e64c59f1bab22b396a0f2b8d2">Qwen verification</a> · <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=df0334e5c46500a034928fc7ba7baa1873439860">LFM2 verification</a></p>
+<p>The pilot ran <strong>1,536 batched sequences</strong> and <strong>48 independent single-sequence replays</strong>. The main calculation edits one block’s output and reads the two target rows of the final scoring matrix. The replay edits the next block’s input and computes scores for the full vocabulary. The maximum per-logit discrepancy was 0.000033. Every replayed threshold and preference decision agreed. Across all four unedited token combinations, the maximum discrepancy from separately archived native scores was 0.000077. Zero subtraction exactly preserved the native margin in every case. The random controls matched the signal’s length to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> relative error. <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=8dda0603cd0e304c8db4e375ffaafa12dd765918">Qwen verification</a> · <a href="mean-field-results.html#study=137&amp;view=runs&amp;file=c88018890be3ef1bc19b193c81f0a6d0bd291f4e">LFM2 verification</a></p>
+</article><footer><p>Archived at <code>5e51a9d2070ff6a9d64bb9ea900cd8f002506527</code> · <code>reports/feed-forward-interaction-readout/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

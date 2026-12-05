@@ -1,0 +1,88 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is transferable information concentrated in a few directions?">
+<title>Study 227 · Does cross-table clause-order transfer survive removing the eight directions most heavily weighted by a fixed vocabulary sample? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 227 · Notes, wording and score transfer · Completed</p><h1>Does cross-table clause-order transfer survive removing the eight directions most heavily weighted by a fixed vocabulary sample?</h1>
+<p class="lede">After removal, pooled gains were 28.36% to 31.42% across both noun panels and both 1,024-token samples. All four residual-transfer tests passed and all four concentration tests failed. The 98,304 directly replayed logits on disjoint vocabulary B agreed within 0.00000150.</p><p><a href="mean-field-results.html#study=227&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The same frozen dog/cat forecasts reduced error for 1,024 unprinted tokens under two late-noun choices. A few directions of the output matrix could account for a large share of that improvement even if the selected words look diverse. I can test this explanation without fitting a direction to the observed clause-order changes. <a href="reports/226.html">Earlier forecasts and direct logit checks</a></p>
+<p>I take the 1,024 words from the earlier study as sample A, and center their checkpoint output weights by subtracting the mean row. I use the first eight right singular vectors of this matrix to define one projection in hidden space. I also draw 1,024 other tokens, sample B, under the original eligibility rules and within the same token-ID strata. I freeze the projection before using either noun panel and keep it fixed when scoring B. Dominant directions have also been studied in static word embeddings. The projection here uses this checkpoint's output weights. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Weight release</a> · <a href="https://arxiv.org/abs/1702.01417">Mu, Bhat and Viswanath</a> · <a href="https://proceedings.mlr.press/v235/park24c.html">Park, Choe and Veitch</a></p>
+<h2>Prediction and control</h2>
+<p>I predict that the remaining directions still give a pooled error reduction of at least 10% on each noun and word sample, with a positive reduction on each printed table. Separately, I test whether removing eight leading directions costs at least half the full cross-table improvement and at least 25 percentage points more than removing eight uniformly chosen directions. Those questions have different denominators. It is possible for the leading directions to carry a large absolute improvement while the remaining directions still make an accurate forecast relative to their own baseline. <a href="protocols/227-protocol.json">Registered protocol</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> contain the centered output weights of the words being scored, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> be the true hidden shift averaged over one held block, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> the frozen training mean. For a projection <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> sampled tokens, the mean squared pairwise log-odds error equals</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>P</mi><mo>,</mo><mi>m</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mi>K</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>‖</mo><mi>W</mi><mi>P</mi><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo><msup><mo>‖</mo><mn>2</mn></msup><mo>.</mo></mrow></math>
+</div>
+<p>I compare <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mi>I</mi></mrow></math></span>, the top-eight projection, and its orthogonal complement, always applying the same <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> to the truth and the forecast. On A the two projected errors sum to the full error. On B the cross term can have either sign, so I report it separately. This is a calculation on saved final hidden states and output weights. Each noun panel supplies 32 held context blocks with eight assignments per block. Both word samples read the same questions. The 523,776 word pairs within a block share logits.</p>
+<p>For the matched control, expand the output error into the contributions <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><mi>W</mi><msub><mi>v</mi><mi>i</mi></msub><msubsup><mi>v</mi><mi>i</mi><mo>⊤</mo></msubsup><mo stretchy="false">(</mo><mi>h</mi><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></math></span> of all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mrow><mo>,</mo></mrow><mn>024</mn></mrow></math></span> right singular vectors of A. After uniform deletion of eight distinct vectors, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mi>d</mi><mo>−</mo><mn>8</mn></mrow></math></span> remain. Each individual term survives with probability <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mi>s</mi><mo>/</mo><mi>d</mi></mrow></math></span> and each distinct pair with probability <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mi>s</mi><mo stretchy="false">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></span>. The expected squared norm is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><msup><mrow><mo fence="true" form="prefix" stretchy="true">‖</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub><mo fence="true" form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><munder><mo>∑</mo><mi>i</mi></munder><mo>‖</mo><msub><mi>c</mi><mi>i</mi></msub><msup><mo>‖</mo><mn>2</mn></msup><mo>.</mo></mrow></math>
+</div>
+<p>This expression includes cross terms on B. I use the ratio of expected losses for the control. The prospective check replays 96 prompts, covering both printed tables and fact orders in all 24 distinct raw layouts, and reads the new B logits directly from the model.</p>
+<h2>Frozen word sample and directions</h2>
+<p>The second sample contains 1,024 distinct IDs, with 256 from each original stratum and no overlap with the first sample. The centered A weights have rank 1,023. Their first eight directions account for 6.97% of the squared singular values. I reproduced the sample from the tokenizer and the eight-dimensional projector with a separate eigendecomposition of the hidden-space Gram matrix. <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=5a62ebaae209d5894cc591b3be3355a271f21627">Selected IDs and decoded strings</a> · <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=845d0ef50d7c946a5f2838ef4f3f575b7394f258">Saved right singular vectors and values</a> · <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=15e38363b5f2bc9a71d3de481bd9beead449e22e">Checkpoint and file hashes</a></p>
+<h2>Held results</h2>
+<p>Removing eight directions left the other-table forecast useful on all four noun and vocabulary combinations. The registered residual-transfer rule passed in all four. The concentration rule failed in all four. The leading directions accounted for at most 7.17% of the absolute cross-table improvement in these conditions. The independent word sample makes the distinction especially clear. On both noun panels its absolute improvement was slightly larger after removal. <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=f30b871a09b42a7fc1e5cf1821ce35f5727ca7c6">All table-level errors, gains and decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Late nouns</th>
+<th>Word sample</th>
+<th style="text-align:right">Full cross-table gain</th>
+<th style="text-align:right">Remaining cross-table gain</th>
+<th style="text-align:right">Absolute improvement lost</th>
+<th style="text-align:right">Loss under random deletion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dog/cat</td>
+<td>A, basis words</td>
+<td style="text-align:right">31.56%</td>
+<td style="text-align:right">31.42%</td>
+<td style="text-align:right">7.17%</td>
+<td style="text-align:right">0.78%</td>
+</tr>
+<tr>
+<td>Dog/cat</td>
+<td>B, disjoint words</td>
+<td style="text-align:right">28.48%</td>
+<td style="text-align:right">29.84%</td>
+<td style="text-align:right">−0.18%</td>
+<td style="text-align:right">0.77%</td>
+</tr>
+<tr>
+<td>Dog/coin</td>
+<td>A, basis words</td>
+<td style="text-align:right">28.76%</td>
+<td style="text-align:right">29.96%</td>
+<td style="text-align:right">1.08%</td>
+<td style="text-align:right">0.78%</td>
+</tr>
+<tr>
+<td>Dog/coin</td>
+<td>B, disjoint words</td>
+<td style="text-align:right">26.47%</td>
+<td style="text-align:right">28.36%</td>
+<td style="text-align:right">−3.46%</td>
+<td style="text-align:right">0.88%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first two gain columns compare forecast error with predicting zero under the same projection. The last two columns divide the change in absolute improvement by the full improvement. On B, the full zero and forecast errors include different cross terms. Their difference can raise the absolute improvement when the leading directions are removed. Each noun panel uses the same 32 blocks and fixed dog/cat forecasts. <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=547e42b373549aacda400421ba45af7b2f2d5768">Per-block error arrays and hidden targets</a></p>
+<p>The remaining cross-table gains ranged from 13.65% to 18.66% on cloud and 37.66% to 40.04% on brick. This rules out concentration in the eight weight-defined directions tested here. The number of task-relevant hidden directions remains open. The two word samples also share the same checkpoint and eight question contexts. A further test can keep the records fixed, change the Zone in the query, and ask whether the shift specific to a word assignment survives on those new contexts.</p>
+<p>I rebuilt the held contrasts from the raw layouts, formed the A projector from the hidden-space Gram matrix, and checked all 523,776 word-pair errors on four prespecified blocks per panel for each forecast and projection. I also checked the random-deletion expectation using every single-direction deletion on those blocks. Finally, I ran the model on 96 individual prompts covering all 24 distinct layouts. The 98,304 direct logits for B agreed with projections of the saved final states within 0.00000150, and all 96 unrestricted winners agreed. <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=077e19de062728c74a73f5a0f7b178b5a95af01f">Direct logits</a> · <a href="mean-field-results.html#study=227&amp;view=runs&amp;file=4151471a0ce19c5d08ca16a02b8c91280180fe94">Source row IDs, hashes and per-layout errors</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/7b1b284cbd28acd1b1b0000fadb350b526342ca0/scripts/language/verify_output_geometry_of_order_transfer.py">Independent calculation (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Point the five study variables below to their data directories. Study 226 supplies both noun panels and frozen means, study 224 supplies the original hidden captures, and studies 219, 220 and 225 supply the corresponding tokenized prompts. Use the pinned weights in a weights root containing <code>lfm2-350m</code>. The capture manifests record the CPU environment.</p>
+<pre><code class="language-sh">sc=scripts/language/output_geometry_of_order_transfer.py
+ck=scripts/language/verify_output_geometry_of_order_transfer.py
+set -- --study-226 "$STUDY226" --study-224 "$STUDY224" --weights-root "$WEIGHTS_ROOT"
+python "$sc" freeze "$@"
+python "$ck" freeze "$@"
+python "$sc" score "$@"
+python "$ck" score "$@"
+python scripts/language/replay_output_geometry_vocabulary.py "$@" --study-219 "$STUDY219" --study-220 "$STUDY220" --study-225 "$STUDY225"
+python "$ck" replay "$@"
+</code></pre>
+</article><footer><p>Archived at <code>7b1b284cbd28acd1b1b0000fadb350b526342ca0</code> · <code>reports/output-geometry-of-order-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

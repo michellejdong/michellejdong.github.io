@@ -1,0 +1,60 @@
+{
+  "study": 115,
+  "question": "At the same distance from a pair of trained hidden states, how does tying neighboring coordinates into successively larger blocks change the first token boundary?",
+  "prior": "Study 114 found a literal balanced copy that changed the leading token in all eight original pilot conditions even though the sampled directions kept it. Allowing individual coordinate choices might be essential. Alternatively, losing fine control might have little effect, or the observed order of the trained channels might carry information. This design is fixed before measuring any grouped gain.",
+  "parents": {
+    "native_protocol_sha256": "8aa5aa0c28326eb3249955e5b2d71f624696db147fb6c2f412089ee9b3d110a4",
+    "random_protocol_sha256": "79c86d9c3d13daa9defa4921e7d3bf868929d91ec30c11410477a69f4970a867",
+    "all_mask_protocol_sha256": "51d0047c658783760f6de63ae533ef484796ba0fd2d33d169e510d9005501cc0",
+    "all_mask_pilot_revision": "40b024163f2d1a04fa4357f98a2558152e5fc830",
+    "all_mask_pilot_verification_sha256": "56ef815324e243b2ab90264d4e1e204bbc9157fd9394494cbf5ea8feb1e59858"
+  },
+  "models": {
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "width": 576
+    },
+    "lfm2-350m": {
+      "repo": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "width": 1024
+    }
+  },
+  "cohort": "Use the same two original pilot lookups and both 64-lookup panels of studies 112–114. Each lookup has two system messages. Eligibility for comparisons requires identical confident endpoint winners within each message for both messages in a model. Archive all assigned states. Score the three predictions only on the reserved-word panel. Original pilot rows occur once in the complete original panel.",
+  "block_sizes": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "guard_logit": 0.001,
+  "orders": {
+    "native": "Read the coordinates in their stored checkpoint order.",
+    "seed": 115037,
+    "shuffle_replicates": [
+      1,
+      2,
+      3
+    ],
+    "algorithm": "For replicate r and dimension D, permute 0 through D-1 with NumPy PCG64(SeedSequence([115037,D,r])). Freeze this coordinate order across lookups, messages and panels in a checkpoint. Use the same order at every block size so restrictions are nested. The permutations assign coordinates to groups. They do not alter the state or the output weights."
+  },
+  "intervention": "In each order make adjacent nonoverlapping blocks of k coordinates and select exactly half the blocks. Every allowed sign mask still copies exactly D/2 coordinates at gain 1 and has norm ||hQ-hS||/2 in displacement from the midpoint. The order, block width, and allowed combinations are the only changes. At k=1 reuse the verified individual-coordinate bound. At larger k the smallest guarded gain G(k) ranges over all allowed masks and every competing token.",
+  "derivation": "For competitor v against the midpoint winner u, form a_j=(w_vj-w_uj)*(hQ_j-hS_j). Sum a within each block before selecting signs. The largest relative slope is half the sum of the largest half of the block sums minus half the sum of the smallest half. Minimize (z_u-z_v+0.001)/slope over positive slopes and all challengers, breaking equal gains by smaller token ID and tied block sums by earlier block in the chosen order. Nesting ensures G(2k)>=G(k). For a randomly assigned block of k, the variance of the sum of a is k*(D-k)/(D-1) times its population variance with denominator D. Approximate square-root growth in G is a finite-scale hypothesis requiring further assumptions about the shape and token competition.",
+  "controls": "Match states, reference token, weights, gain scale, radius and block cardinality across all four orders. Compare the native block order with the three prespecified shuffled orders under the same k. Check the k=1 native result against study 114; store checked realizing masks. Independently project actual constructed states over the full vocabulary at the guard boundary and at gain one on realizing masks. Use median absolute deviations of block sums for a second calculation of the selected slope. Exhaustively enumerate an eight-coordinate control at k=1,2,4, include exact cancellation to infinite gain, and check the analytical variance of a uniformly drawn block by enumeration.",
+  "predictions": {
+    "H1_unit": "In each model at most 16/64 assigned reserved lookups have eligible gain-one losses available under both system messages with native blocks of eight. Use the planned denominator of 64 and publish eligibility counts. If neither model has any eligible lookups this test is undefined.",
+    "H2_square_root": "For each eligible prompt state, divide the median G(4) of its three shuffled orders by G(1). In each model, the median of these ratios must lie in [1.6,2.4], centered on sqrt(4)=2. Restrict the denominator to eligible states with finite G(1); retain infinite ratios as infinite and count them. A model with no qualifying states leaves the joint test undefined.",
+    "H3_order": "In each model at least 75% of eligible reserved prompt states with finite G(1) have native G(8) divided by the median shuffled G(8) in [0.8,1.25]. A finite native gain over an infinite shuffled median gives zero, the reverse gives infinity, and two infinities are excluded with their count reported. A model with zero comparable states leaves the joint test undefined."
+  },
+  "scope": "This is an exact coarse-graining of a family of interventions on the final readout. The checkpoint parameters and the distribution of natural hidden states are fixed. Report finite-model crossover scales, direction counts and null results. Inferring an RG fixed point, a universal critical exponent or a change to naturally generated text requires separate evidence.",
+  "sources": [
+    "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+    "https://stat135.berkeley.edu/spring-2026/lectures/lecture-3.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/114"
+  ]
+}

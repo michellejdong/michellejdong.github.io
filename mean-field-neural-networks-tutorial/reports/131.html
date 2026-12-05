@@ -1,0 +1,128 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Why do changes in numerical error and correct answers diverge?">
+<title>Study 131 · Does Qwen Instruct preserve shared records through a more favorable relative error, a more favorable correction position, or both? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 131 · Punctuation and word retrieval · Completed</p><h1>Does Qwen Instruct preserve shared records through a more favorable relative error, a more favorable correction position, or both?</h1>
+<p class="lede">Among the same 29 records, Instruct retained three more correct answers on opposite replacements and two more on backward replacements. Relative error accounted for +2.5 of the first difference and −2 of the second. The correction position accounted for +0.5 and +4, respectively. Independent reconstruction covered 2,048 offsets and 240 exact decision crossings. The relative-error explanation depended on the choice of words.</p><p><a href="mean-field-results.html#study=131&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The choice of replacement words changed the explanation for Qwen Instruct’s advantage. Its relative approximation error accounted for +2.5 records under one prospective assignment and −2 under the other, on the very same questions.</p>
+<p>On 29 records where Qwen2.5-0.5B base and Instruct both answered correctly with the measured two-word correction, the additive approximation preserved 20 records in base and 27 in Instruct. <strong>For the original replacement assignment, four of those seven net records came from changing the signed approximation error relative to the width of the correct-answer interval. Three came from changing where the measured correction sat in that interval.</strong> These are average contributions across two possible orders of substitution. <a href="reports/130.html">Matched checkpoint study</a> · <a href="protocols/131-protocol.json">Design frozen before crossing the components</a></p>
+<p><figure><img alt="Four crossed counts of 20, 26, 25 and 27 correct records, alongside an example where the base error pushes the offset outside the interval and the Instruct error keeps it inside." loading="lazy" src="figures/aac6517986d765158c56d385d91754514f9319b6.webp"/><figcaption><a href="mean-field-results.html#study=131&amp;view=figures&amp;figure=1">Four crossed counts of 20, 26, 25 and 27 correct records, alongside an example where the base error pushes the offset outside the interval and the Instruct error keeps it inside.</a></figcaption></figure></p>
+<h2>An interval where both answers are correct</h2>
+<p>Each checkpoint gives the two candidate words a score, or <strong>logit</strong>, for each genuine question. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> be the first word’s score minus the second word’s score when the first word is correct. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> be that same difference when the second word is correct. Subtracting an offset <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> makes both questions correct exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><mi>U</mi></mrow></math></span>. A tie fails. The <strong>measured offset</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> comes from showing both target words on the unused-color questions. The <strong>additive offset</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> estimates it from two single-word measurements. <a href="reports/128.html">Four-condition example</a></p>
+<p>Within a shared success, each checkpoint has <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>&lt;</mo><mi>B</mi><mo>&lt;</mo><mi>U</mi></mrow></math></span>. Its interval has a center <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><mo stretchy="false">(</mo><mi>L</mi><mo>+</mo><mi>U</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and a positive half-width <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>=</mo><mo stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>L</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Express the measured position and the error in units of that half-width.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mo stretchy="false">(</mo><mi>B</mi><mo>−</mo><mi>C</mi><mo stretchy="false">)</mo><mo>/</mo><mi>H</mi><mo>,</mo><mspace width="2em"></mspace><mi>r</mi><mo>=</mo><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo><mo>/</mo><mi>H</mi><mo>,</mo><mspace width="2em"></mspace><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><mi>C</mi><mo stretchy="false">)</mo><mo>/</mo><mi>H</mi><mo>=</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>.</mo></mrow></math>
+</div>
+<p>The whole interval now runs from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> in either checkpoint. We can take the measured position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> from one and the signed relative error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span> from the other. Both answers survive when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow></math></span>. This is an arithmetic comparison of the saved model outputs. The error term includes both the raw approximation error and the model’s interval width.</p>
+<h2>What the four combinations show</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source of the measured position</th>
+<th style="text-align:right">Base relative error</th>
+<th style="text-align:right">Instruct relative error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td style="text-align:right">20/29</td>
+<td style="text-align:right">26/29</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td style="text-align:right">25/29</td>
+<td style="text-align:right">27/29</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing only the relative error gains six records from the base starting point, or two after changing the measured position. The mean of six and two is four. Changing only the position gains five records from base, or one after changing the error. Their mean is three. The sum recovers the observed seven. The registered forward prediction required the relative-error term to contribute at least 3.5. At the parenthesis just one record qualified, so its four counts are descriptive. <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=7f0cbb4be973b6c053555d9e757fd3ae8f15f9db">Counts and closest approach to a boundary</a></p>
+<p>For a concrete example, take the first shared <em>yard/rust</em> record on which the checkpoints differed. Its base position was +0.812 and its base error was +0.401. The sum, +1.214, lies outside the interval. Substituting the Instruct error of −0.018 puts the sum at +0.794, inside. Substituting only the Instruct position gives +1.0011, still just outside. Checking with exact fractions of the saved floating-point values gives the same verdict. <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=613bd0f803cb45d7373a7ac509fc01fae83585d6">Per-record margins, offsets and four decisions</a></p>
+<h2>Prospective comparison</h2>
+<p>Each target pair has two other eligible replacements. Put <em>yard/rust</em>, <em>shore/clip</em>, <em>fur/loop</em> and <em>van/wash</em> on a ring in that order. A target gets its forward neighbor, the opposite pair or its backward neighbor. The genuine questions and measured two-word offset stay fixed. That preserves exactly the same 29 shared records at the quote. We predicted that on each new assignment Instruct would gain at least three records, with at least half the gain attributable to its relative error. <a href="reports/129.html">Assignment design</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Replacement assignment</th>
+<th style="text-align:right">Base correct</th>
+<th style="text-align:right">Instruct correct</th>
+<th style="text-align:right">Net gain</th>
+<th style="text-align:right">From measured position</th>
+<th style="text-align:right">From relative error</th>
+<th>Registered criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward, original diagnostic</td>
+<td style="text-align:right">20/29</td>
+<td style="text-align:right">27/29</td>
+<td style="text-align:right">+7</td>
+<td style="text-align:right">+3</td>
+<td style="text-align:right">+4</td>
+<td>Met the forward prediction</td>
+</tr>
+<tr>
+<td>Opposite</td>
+<td style="text-align:right">24/29</td>
+<td style="text-align:right">27/29</td>
+<td style="text-align:right">+3</td>
+<td style="text-align:right">+0.5</td>
+<td style="text-align:right">+2.5</td>
+<td>Met both prospective thresholds</td>
+</tr>
+<tr>
+<td>Backward</td>
+<td style="text-align:right">18/29</td>
+<td style="text-align:right">20/29</td>
+<td style="text-align:right">+2</td>
+<td style="text-align:right">+4</td>
+<td style="text-align:right">−2</td>
+<td>Missed both prospective thresholds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The backward assignment pinpoints what changed. Holding the measured position at base and substituting the Instruct relative error took the count from 18 to 15. Starting with the Instruct position instead took it from 21 to 20. Averaging those changes gives <strong>−2 records</strong>. The favorable shift in measured position contributed <strong>+4</strong>, leaving a net gain of two. The measured position of each checkpoint stays fixed across assignments, but its contribution depends on which errors it is paired with. Both parts of the prospective prediction were required on both assignments. The explanation based on a consistently more favorable relative error therefore failed on this panel. <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=8602d6e73043baf378354ab33b12436a7ec4cd3a">Opposite counts</a> · <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=fd514d847d5e97936b42b224e275bd1cbbb7bf35">Backward counts</a></p>
+<p><figure><img alt="Paired bars show that moving to the Instruct relative error contributes four records on the forward assignment, two and a half on the opposite assignment, and minus two on the backward assignment." loading="lazy" src="figures/a394fc5bb07c4bc2a3c2e2488e45780c04b4ff37.webp"/><figcaption><a href="mean-field-results.html#study=131&amp;view=figures&amp;figure=0">Paired bars show that moving to the Instruct relative error contributes four records on the forward assignment, two and a half on the opposite assignment, and minus two on the backward assignment.</a></figcaption></figure></p>
+<p>The parenthesis supplied only one shared record. Its base-to-Instruct counts were 1 to 1, 0 to 1 and 0 to 0 for the three assignments, below the registered minimum of 16 for evaluating a prediction. Each prospective assignment used 64 target records per checkpoint to identify the shared subset. Independent scoring rebuilt 2,048 scalar offsets over the two assignments and two checkpoints. Exact rational arithmetic agreed on all 240 prospective crossed decisions across both markers. All 192 full-vocabulary replay preferences from the 512 new model inputs agreed with the saved states. <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=4ff472a5516a1cd5581b776be3424f32c8974155">Opposite verification</a> · <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=0b810578e7192df7219b8512da25df7ddaa26f63">Backward verification</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=131&amp;view=runs&amp;file=f4c5b6d2d6f2b2ef8a35fb306dad3f3a14336951">Protocol</a></td>
+<td>Known forward counts, competing explanations, all decision thresholds and pinned Qwen revisions</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=131&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-correction-window%2Fforward%2F">Forward archive</a></td>
+<td>All margins, offsets, crossed decisions, normalized coordinates, denominators and independent verification</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=131&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-correction-window%2Fopposite%2F">Prospective reconstructions</a> and <a href="mean-field-results.html#study=131&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-correction-window%2Fbackward%2F">backward assignment</a></td>
+<td>All four scalar offsets, source rows, crossed decisions and independent checks</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=131&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-correction-window%2Fopposite_edges%2F">New model outputs</a></td>
+<td>Exact prompts and token IDs, final states, weights for the candidate tokens, model file hashes and native replay scores</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/be22c39c34682044bd405bcc70a18fa6dd0cfbbf/scripts/language/qwen_correction_window.py">Measurement and calculation (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/be22c39c34682044bd405bcc70a18fa6dd0cfbbf/scripts/language/score_qwen_replacements.py">replacement scoring (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/be22c39c34682044bd405bcc70a18fa6dd0cfbbf/scripts/language/plot_qwen_correction_window.py">figure (private repository)</a></td>
+<td>Reproduce all three comparisons, the new model captures and their figures</td>
+</tr>
+</tbody>
+</table></div>
+<p>The independent calculation reconstructs each decision in the original score units, using exact fractions of the archived inputs. Across both markers, it matched all 120 crossed decisions. The script also reproduced 512 original success decisions from scalar margins. <a href="mean-field-results.html#study=131&amp;view=runs&amp;file=c2ce502c429bc734b546163eef7cb7f9e1d055ec">Verification</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a></p>
+<pre><code class="language-sh">python scripts/language/qwen_correction_window.py forward
+python scripts/language/qwen_correction_window.py capture-opposite --weights-dir "$WEIGHTS_DIR"
+python scripts/language/score_qwen_replacements.py
+python scripts/language/plot_qwen_correction_window.py
+python scripts/language/plot_qwen_correction_window.py --assignments
+</code></pre>
+</article><footer><p>Archived at <code>be22c39c34682044bd405bcc70a18fa6dd0cfbbf</code> · <code>reports/qwen-correction-window/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

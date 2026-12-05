@@ -1,0 +1,103 @@
+{
+  "study": 55,
+  "question": "Can the effect of stretching one input token be reproduced by changing the residual gain at that token throughout the network?",
+  "prior": "Study 54 found that initially radial edits of the answer embedding eventually changed random decisions almost as often as equally large initial turns. The turn/stretch ratio at gain one and 256 blocks was 1.11–1.18 across widths. No gain-substitution run has been measured at registration.",
+  "parent_revision": "cf56381018304fcab24dfab5a1fafffc17346ead",
+  "files": {
+    "cards.py": "64d5369e644d03f765a828be1147c001dbf15efe1f0a14cdea83b84ae22d2d51",
+    "small.py": "4a046a409d5a5babb4b25e0ec41e5a1087a13e47d7dc9e77b5533cda41a8d173",
+    "transformer_gain_sweep.py": "67bd80f56061638578b2eb61c558b6b6f780f4aaeeb5475fcae110b9a9857952"
+  },
+  "widths": [
+    64,
+    128,
+    256
+  ],
+  "seeds": [
+    1201,
+    1202,
+    1203,
+    1204,
+    1205,
+    1206,
+    1207,
+    1208,
+    1209,
+    1210,
+    1211,
+    1212,
+    1213,
+    1214,
+    1215,
+    1216
+  ],
+  "decision_seeds": [
+    1209,
+    1210,
+    1211,
+    1212,
+    1213,
+    1214,
+    1215,
+    1216
+  ],
+  "cards": [
+    0,
+    11,
+    20,
+    31
+  ],
+  "gains": [
+    0.25,
+    1
+  ],
+  "scales": [
+    0.75,
+    0.9,
+    1,
+    1.1,
+    1.3333333333333333
+  ],
+  "epsilons": [
+    0.00001,
+    0.1
+  ],
+  "depths": [
+    0,
+    1,
+    8,
+    32,
+    128,
+    256,
+    512
+  ],
+  "methods": [
+    "scaled_input",
+    "baseline",
+    "local_inverse",
+    "local_inverse_corrected",
+    "global_inverse",
+    "local_multiply"
+  ],
+  "architecture": "Use the earlier four-head pre-normalized causal decoder with residual updates in attention and in its MLP. Shared block weights, same prompts and explicit rowwise LayerNorm with the same affine parameters in every arm. Record the final token's hidden vector before a final normalization. Run float32 on CPU.",
+  "relation": "For any positive tokenwise scale S that is constant within each token's channels, LN_epsilon(Sx)=LN_(epsilon/S^2)(x). Therefore a residual sublayer R with a tokenwise gain G obeys R_(G,epsilon)(Sx)=S R_(G/S,epsilon/S^2)(x). Induction gives the same relation at every block. The relation is an exact change of units in this architecture in real arithmetic. It supplies a falsifiable finite-precision prediction and gives a new comparison for the radial perturbation.",
+  "methods_detail": "Set S=1 at every token except the answer, where S=s. The reference runs with its input scaled by S, uniform gain g and stabilization epsilon e. All five controls have the original input. Baseline uses uniform g,e. Local inverse uses answer gain g/s with uniform e. Corrected local inverse also uses e/s² only on the answer token in both normalization operations at every block. Global inverse uses g/s on all tokens with uniform e. Local multiply uses answer gain g*s with uniform e. Every parameter outside the stated gain or epsilon interventions stays matched. Compare each endpoint with its own signed input-scale reference, so reversing the sign of the intervention is detectable.",
+  "metrics": "Divide the scaled-input reference's final answer vector by s before comparing lengths. Relative error is the Euclidean norm of (replay−reference/s) divided by the norm of reference/s. Angular error is the angle between endpoint directions divided by pi, equivalent to the exact fraction of isotropic binary heads that distinguish the endpoints. For a fixed width and gain, compute ratios of pooled errors, pooling equal numbers of decision seeds, cards and four nonunit scales. Keep s=1 as an exact identity control.",
+  "tests": {
+    "max_corrected_relative_error_at_512": 0.0002,
+    "min_default_local_angular_fraction_explained_at_256": 0.99,
+    "max_high_epsilon_corrected_to_uncorrected_relative_error_ratio_at_256": 0.05,
+    "max_default_global_angular_fraction_explained_at_256": 0.5,
+    "min_default_wrong_local_angular_error_to_baseline_at_256": 1.5
+  },
+  "thresholds": "Each threshold must hold at both gains and all three widths. The first uses the worst mean relative error over every nonunit scale and both epsilons, with sources and decision seeds averaged within a setting. In the second and fourth rules, fraction explained is 1−angular error of the corresponding replay divided by angular error of the baseline. It can be negative. High epsilon 0.1 is an engineered stress test. Compare the small paired scales 0.9/1.1 separately at 512 blocks as a descriptive transfer test for the readout observable.",
+  "controls": "Before interpreting relative-size effects, require uniform-epsilon manual attention/MLP blocks to reproduce a native PyTorch prefix, an exact positive-scale LayerNorm example, and a float64 replay at short depth to distinguish the algebra from float32 roundoff. Verify the s=1 views, the input states at depth zero and all 48 archived initializations against the schedule.",
+  "replication": "Use seeds 1209–1216 for primary thresholds and report 1201–1208 separately. The 48 network initializations, seven depths, four cards, six methods, five scales, two stabilizers and two gains give 161,280 retained answer vectors. Each seed archive resumes atomically. Preserve failures, including any endpoint violating a registered tolerance.",
+  "scope": "This study can establish when a position-specific residual update accounts for a length perturbation in these untrained pre-normalized decoders. The exact scale identity does not coarse-grain a model or measure an RG critical exponent. Applicability to trained task heads and to other normalizations is a separate question.",
+  "sources": [
+    "https://arxiv.org/abs/1607.06450",
+    "https://proceedings.mlr.press/v119/xiong20b.html",
+    "https://arxiv.org/abs/1706.03762",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/cf56381018304fcab24dfab5a1fafffc17346ead/reports/transformer-readout-angles/README.md"
+  ]
+}

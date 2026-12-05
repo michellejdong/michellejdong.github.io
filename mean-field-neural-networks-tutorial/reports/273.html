@@ -1,0 +1,85 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a word preference learned elsewhere replace joint assignment?">
+<title>Study 273 · Can a word preference learned on other tables guide one question at a time? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 273 · Address-specific effects and calibration · Completed</p><h1>Can a word preference learned on other tables guide one question at a time?</h1>
+<p class="lede">On rotated records, subtracting the frozen word preference gave 3 tuned focal switches versus 1 sham in 1,536 groups. Uncorrected choices gave 6 versus 2. Equal-pair gain was −0.098 percentage points and fell below five points in all eight blocks. The two-question benchmark retained an 18.70-point advantage. Independent replay recovered 147,456 decoder choices across both record orders.</p><p><a href="mean-field-results.html#study=273&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>When I gave the tuned checkpoint both complementary questions and required each filler word to occur once, its directed switching advantage over sham increased by 20.12 percentage points in the original record order and 18.60 after rotation. That readout can cancel a word preference even when it changes from one table to the next. Here I test whether a preference estimated elsewhere transfers to a <strong>single</strong> question. <a href="reports/272.html">Joint assignment results</a></p>
+<p>For each test question I take the two candidate words in fixed token-ID order. On twelve other tables, I average the higher-ID word’s logit minus the lower-ID word’s logit across 48 neutral queries. Both words are correct equally often in that calibration set. I subtract this offset from the test question’s score difference. I freeze one offset for each checkpoint, question form, printed header, candidate pair and held-out template block. Every table in the tested block is excluded from its fit. I use only the original record order to learn offsets, then apply them to the rotated records. The decoder can choose a word before seeing any other question about the test table.</p>
+<p>I predict at least a five-point increase over unadjusted choices in the tuned model’s excess of correct focal switches over sham on rotated records. I also apply the same offset with its sign reversed. A word preference that depends on the particular table or intervention could defeat transfer even when the two-question readout works. The protocol specifies the required agreement across lists and blocks, the reverse-switch control and the small-gain criterion. The original-order holdout and the base checkpoint provide additional comparisons. The new endpoint uses existing raw model evaluations. <a href="protocols/273-protocol.json">Prediction, matched controls and scoring rule</a></p>
+<p>The calibration idea is related to Zhao and colleagues’ use of content-free inputs to estimate answer preferences. Here the calibration queries have factual targets, the two target words are balanced, and whole blocks are held out. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., ICML 2021</a></p>
+<h2>Frozen calibration</h2>
+<p>The 32 original neutral capture batches contain 8,192 single-question logit differences across the two checkpoints. From them I froze <strong>512 offsets</strong> (two checkpoints × two question forms × four headers × eight held-out blocks × four word pairs). Each offset uses twelve tables outside its test block. Across its 48 questions the higher-ID word is correct exactly 24 times. The median absolute offset is 1.03 logits for the tuned checkpoint and 1.41 for base. These values quantify the size of the correction learned on the training tables. I then applied these fixed offsets to the held-out questions. <a href="mean-field-results.html#study=273&amp;view=runs&amp;file=d5136c35e1fb13ee4138dce3272de16ea4b109b1">Calibration records and capture hashes</a> · <a href="mean-field-results.html#study=273&amp;view=runs&amp;file=db772086b7c5ea1ac6ca33233fc040953158178e">Offsets, original neutral differences and training membership</a></p>
+<p>A second calculation recovered all 512 offsets from the independently verified original neutral margins and checked every training table against the excluded block. The randomized table rows use seed 248021. Both checkpoint revisions and all 32 capture hashes are recorded with the fit. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/6f84e203ad7efb089a32f7667f0f372894bbf45b/scripts/language/calibrate_one_filler_question.py">Fitting code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/6f84e203ad7efb089a32f7667f0f372894bbf45b/scripts/language/verify_single_question_calibration.py">Independent offset reconstruction (private repository)</a></p>
+<h2>Held-out results</h2>
+<p>The word preferences learned on other tables did <strong>not</strong> recover the tuned model’s two-question switching advantage. On rotated records, subtracting the frozen offset gave 3 correct focal switches and 1 sham switch in 1,536 eligible groups. With zero correction, the same trials gave 6 and 2. The gain was <strong>−0.098 percentage points</strong>, below the registered five-point criterion in all eight template blocks. The sign-reversed correction produced 8 focal switches and 0 shams. <a href="mean-field-results.html#study=273&amp;view=runs&amp;file=ec6874c564064d49035128c850b0cd88906fbee5">Held-out results, conditional rates and block counts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Record order</th>
+<th style="text-align:right">Corrected focal / sham</th>
+<th style="text-align:right">Uncorrected excess (pp)</th>
+<th style="text-align:right">Corrected excess (pp)</th>
+<th style="text-align:right">Reversed-offset excess (pp)</th>
+<th style="text-align:right">Joint excess (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td>Rotated, primary</td>
+<td style="text-align:right">3 / 1</td>
+<td style="text-align:right">+0.244</td>
+<td style="text-align:right">+0.146</td>
+<td style="text-align:right">+0.635</td>
+<td style="text-align:right">+18.848</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>Original</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">+0.098</td>
+<td style="text-align:right">−0.049</td>
+<td style="text-align:right">+0.439</td>
+<td style="text-align:right">+20.215</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Rotated</td>
+<td style="text-align:right">3 / 2</td>
+<td style="text-align:right">+0.244</td>
+<td style="text-align:right">+0.098</td>
+<td style="text-align:right">+0.146</td>
+<td style="text-align:right">+10.742</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Original</td>
+<td style="text-align:right">1 / 4</td>
+<td style="text-align:right">+0.049</td>
+<td style="text-align:right">−0.146</td>
+<td style="text-align:right">+0.098</td>
+<td style="text-align:right">+8.594</td>
+</tr>
+</tbody>
+</table></div>
+<p>Counts use 1,536 groups per row. Each excess is the focal forward-switch rate minus its matched sham rate, computed within 16 factual pairs and then averaged with equal pair weights. That weighting explains why two equal raw counts can yield a small nonzero excess. Both checkpoints also met the small-transfer criterion across all 2,048 groups. The full-grid gains after rotation were −0.635 points for tuned and −0.391 for base. <a href="mean-field-results.html#study=273&amp;view=runs&amp;file=388d1033fe9a97ae5f3926811e2977625525a000">Original-order results and complete grid</a></p>
+<p><figure><img alt="Gains from transferred word offsets and from seeing both complementary questions. The single-question panel expands the horizontal scale." loading="lazy" src="figures/628d7f5d2606ae8869a8b1da7f9f2384473b594c.webp"/><figcaption><a href="mean-field-results.html#study=273&amp;view=figures&amp;figure=0">Gains from transferred word offsets and from seeing both complementary questions. The single-question panel expands the horizontal scale.</a></figcaption></figure></p>
+<p>The figure subtracts the uncorrected excess from every readout. The two panels use different horizontal scales so the small single-question changes are visible. On rotated records the tuned joint readout retained an <strong>18.70-point</strong> advantage over single-question calibration.</p>
+<p>A correct switch requires both initial answers to be right. With the transferred correction, only 29/1,536 tuned pairs met that condition in the rotated order. The model chose the same filler for both complementary neutral questions in 1,478 pairs, with zero two-word ties. Incorrect reverse switches occurred in 4 focal and 3 sham groups. A substantial average word preference on the training tables therefore coexisted with little change in the held-out paired choices. This leaves open whether the preference shared by both questions can be estimated from the <strong>particular table</strong> in front of the model.</p>
+<h2>Independent scoring</h2>
+<p>For each single test query, I read the two candidate logits from its native capture, put the word IDs in fixed numerical order and applied the frozen offset. Gold answers enter only when scoring the predictions. A separate replay started with the earlier query-oriented margins, applied the correction in that coordinate system and recounted both switch directions. It reproduced 24,576 raw word differences and 73,728 decisions across three correction rules in each record order, including all ties. <a href="mean-field-results.html#study=273&amp;view=runs&amp;file=d6f5d10a3ea76098bf2ef2f63c0a608ab107a75a">Per-question raw differences, offsets and winners for rotated records</a> · <a href="mean-field-results.html#study=273&amp;view=runs&amp;file=1581169e840c60042bd2f67c06442edba750188f">Original-order arrays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/6f84e203ad7efb089a32f7667f0f372894bbf45b/scripts/language/test_transferred_word_preferences.py">Raw-logit scorer (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/6f84e203ad7efb089a32f7667f0f372894bbf45b/scripts/language/replay_transferred_word_preferences.py">Independent replay (private repository)</a></p>
+<h2>Reproduction</h2>
+<pre><code class="language-sh">git fetch origin study/moving-the-negative-clause study/switching-to-the-newly-addressed-word study/assigning-both-filler-words-once
+python scripts/language/calibrate_one_filler_question.py
+python scripts/language/verify_single_question_calibration.py
+python scripts/language/test_transferred_word_preferences.py rotated
+python scripts/language/replay_transferred_word_preferences.py rotated
+python scripts/language/test_transferred_word_preferences.py archived
+python scripts/language/replay_transferred_word_preferences.py archived
+python scripts/language/plot_transferred_word_preferences.py
+</code></pre>
+</article><footer><p>Archived at <code>6f84e203ad7efb089a32f7667f0f372894bbf45b</code> · <code>reports/calibrating-one-question-at-a-time/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

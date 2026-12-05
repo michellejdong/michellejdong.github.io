@@ -1,0 +1,102 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When do many possible continuations outweigh stopping?">
+<title>Study 41 · At what sampling temperature do visible first tokens together outweigh Ministral’s end token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 41 · Sampling and reproducibility · Completed</p><h1>At what sampling temperature do visible first tokens together outweigh Ministral’s end token?</h1>
+<p class="lede">The median crossover was 1.274 for bare chat and 1.467 for bold chat. At temperature 1.4, visible tokens together outweighed the end token on 64/64 bare chat inputs and 0/64 bold chat inputs. All four predictions passed. Independently normalizing the full vocabulary reproduced every crossing, and 16 uncached replays changed crossing temperatures by at most 0.00017.</p><p><a href="mean-field-results.html#study=41&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Ministral has just completed a correct answer such as <code>evening.</code>. Across the 256 cases in Study 40, its single most likely next token was always the end token. Yet many individually unlikely ways to keep writing were available. We now ask how much we have to raise the sampling temperature before the combined probability of the visible next tokens matches the probability of stopping immediately. The earlier study supplied the temperature-one observations. The four predictions below were fixed before calculating any crossing. <a href="reports/40.html">Previous results</a> · <a href="protocols/41-protocol.json">Frozen study design</a></p>
+<h2>What happened when we raised the temperature?</h2>
+<p>At <strong>temperature 1.4</strong>, visible tokens together outweighed the end token on <strong>64/64 bare chat answers</strong>. The same comparison went the other way on <strong>64/64 bold chat answers</strong>. Both conditions used exactly the same checkpoint and correct pickup times. At temperature one the end token outweighed the entire visible class in every condition. <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=9cadb73a152013e72d45ec3e64ad7b6248f51a9f">Crossings for all 256 cases</a></p>
+<p><figure><img alt="A heat map shows bare chat crossing at lower temperatures than the other three conditions. At right the visible and end probabilities cross smoothly for one bare chat answer." loading="lazy" src="figures/44b97111b9d019e5b19817cdc51c7136c9d432dc.webp"/><figcaption><a href="mean-field-results.html#study=41&amp;view=figures&amp;figure=0">A heat map shows bare chat crossing at lower temperatures than the other three conditions. At right the visible and end probabilities cross smoothly for one bare chat answer.</a></figcaption></figure></p>
+<p>Read the left panel from left to right as the sampling temperature increases. Blue means the end token still outweighs visible characters on every record in that row. Orange means visible characters outweigh it on every record. Intermediate colors give the fraction of the 64 records that have crossed. White dots mark the median crossing. The right panel follows one bare chat answer from the four-record replay group. Its two probabilities cross smoothly around <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1.250</mn></mrow></math></span>. <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=620d374368f481b74a17ddb6bc588f39d9f15a74">Full temperature grid</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/656ba983e757a8ba1d8e358d99ee7153bd69da2e/scripts/language/plot_ministral_temperature_crossover.py">Figure source (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Supplied answer</th>
+<th style="text-align:right">Records with a crossing</th>
+<th style="text-align:right">Median temperature</th>
+<th style="text-align:right">Lowest to highest, rounded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain text, bare</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">1.433</td>
+<td style="text-align:right">1.406–1.476</td>
+</tr>
+<tr>
+<td>Plain text, bold</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">1.406</td>
+<td style="text-align:right">1.379–1.446</td>
+</tr>
+<tr>
+<td>Chat, bare</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">1.274</td>
+<td style="text-align:right">1.221–1.335</td>
+</tr>
+<tr>
+<td>Chat, bold</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">1.467</td>
+<td style="text-align:right">1.427–1.517</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four predictions passed. Bare chat crossed at least 0.05 earlier than bare plain text on 64/64 records. Bold chat crossed at least 0.10 later than bare chat on 64/64. In plain text the mean absolute difference between bold and bare was 0.0264. The ordering of individual tokens stayed the same across temperatures. Raising the temperature changed how much probability their combined alternatives carried. <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=e00d46bc218b335eb12812d8e1361202d87803bd">Group summaries</a> · <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=18af70eb5a9446b6d0439695fd07ac938e2f8bc7">Predictions and decisions</a></p>
+<h2>One strong option against many weak ones</h2>
+<p>A <strong>token</strong> is a piece of text from the model’s vocabulary. The <strong>end token</strong> tells the server to stop. A <strong>visible token</strong> here is an ordinary piece that immediately decodes to text containing a letter, number, punctuation mark, or symbol. The remaining class includes whitespace, special tokens and incomplete byte fragments. For example, a newline followed by a word belongs to the remaining class at the first step. The number we measure describes this one token.</p>
+<p><strong>Sampling temperature</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> controls how strongly the decoder favors the highest score. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> denote token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>’s probability at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math></span>, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> denote the end token. At positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, the new probability is proportional to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>p</mi><mi>i</mi><mrow><mn>1</mn><mo>/</mo><mi>T</mi></mrow></msubsup></mrow></math></span>. Every token retains its individual rank. Add up the visible probabilities and divide by the probability of the end token. The common normalizing factor cancels. For the set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi></mrow></math></span> of visible token IDs, the ratio is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>V</mi></mrow></munder><msup><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow><mrow><msub><mi>p</mi><mi>e</mi></msub></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mrow><mn>1</mn><mo>/</mo><mi>T</mi></mrow></msup><mo>.</mo></mrow></math>
+</div>
+<p>The <strong>crossover temperature</strong> is the value where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math></span>. At that temperature the two alternatives have equal probability. Other tokens can still carry part of the total. Because the end token strictly leads, every positive term increases as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> increases. The sum starts at zero as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> approaches zero, and at high temperature it approaches the number of visible tokens with positive probability. With at least two such tokens there is exactly one crossing. <a href="https://proceedings.mlr.press/v70/guo17a.html">Temperature scaling, Guo et al.</a></p>
+<p><strong>A four-token example.</strong> Give the end token weight 4, each of two visible words weight 1, and a space weight 1. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math></span>, the words together have half the end token’s probability. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow></math></span>, the weights are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow></math></span>. The two words together and the end token each have probability <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>/</mo><mn>5</mn></mrow></math></span>. This illustrates the statistical-mechanics connection. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>i</mi></msub><mo>=</mo><mo>−</mo><mi>log</mi><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> is an effective energy, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> compares two <strong>partition sums</strong>, totals of the weights <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi></mrow></msup></mrow></math></span> for different sets of outcomes. Many higher-energy outcomes can collectively compete with a single low-energy outcome. This finite sum varies smoothly. Demonstrating a critical point or a critical exponent would require studying a limit as system size grows. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/656ba983e757a8ba1d8e358d99ee7153bd69da2e/scripts/language/ministral_temperature_spectrum.py">Runnable four-token example (private repository)</a></p>
+<h2>Matched test in an open model</h2>
+<p>For each of the same 64 pickup records, we hold the weights and correct supplied answer fixed. We compare plain text with the model’s native chat format, and a bare time with the time enclosed in Markdown bold. Each input ends immediately after its period. We request all 131,072 token scores for each of the 256 inputs before sampling and vary only <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> in the calculation. This makes it possible to measure the effect of thousands of rare tokens. A competing explanation is that chat changes the end probability near <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1</mn></mrow></math></span> while the tails of the score distributions put the crossover at similar temperatures in the two formats. <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Model card</a> · <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=506ebd91e9ed9a96362ff1f6ee391f99a18f5ded">Token classes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/656ba983e757a8ba1d8e358d99ee7153bd69da2e/scripts/language/measure_ministral_temperature_crossover.py">Score capture (private repository)</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Registered prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Typical bare chat answer</td>
+<td>Median crossover at or below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1.75</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Bare chat versus bare plain text</td>
+<td>Chat crosses at least 0.05 earlier on at least 48/64 records</td>
+</tr>
+<tr>
+<td>Bold chat versus bare chat</td>
+<td>Bold crosses at least 0.10 later on at least 48/64 records</td>
+</tr>
+<tr>
+<td>Bold versus bare in plain text</td>
+<td>Mean absolute paired difference at most 0.10</td>
+</tr>
+</tbody>
+</table></div>
+<p>We repeat all 16 conditions of a prespecified four-record group with prompt reuse disabled. We also check the crossings independently by normalizing the full vocabulary and solving for equal class probabilities. For safety evaluations with exact output formats, the direct question is whether a decoding setting changes the chance of printing an extra character on the very next step. The experiment conditions on a correct answer already being present.</p>
+<h2>Checks and scope</h2>
+<p>An independent calculation normalized every token score at each trial temperature and located the point where the two class probabilities agreed. It reproduced all 256 crossings to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup></mrow></math></span> temperature units on the archived scores. Sixteen fresh uncached runs changed the estimated crossings by at most 0.00017. Substituting those runs preserved all four decisions. The other token classes retained about 1.0–4.6% of the total at the crossings. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/656ba983e757a8ba1d8e358d99ee7153bd69da2e/scripts/language/verify_ministral_temperature_crossover.py">Independent verifier (private repository)</a> · <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=d88911ab89ff062373fb4f2536533e60fd21789b">Uncached measurements</a></p>
+<p>Reading every score also exposed a small normalization error in the server’s unit-temperature outputs. We normalize all class probabilities across the full vocabulary here. The ratio defining the crossover cancels any common multiplier. We used the new measurements to correct the earlier visible-continuation report. <a href="reports/40.html">Corrected probability bounds and explanation</a></p>
+<p>For an evaluation that asks a model to stop exactly after its answer, the single most likely token misses a formatting sensitivity that appears under sampling. These results concern one quantized checkpoint, 64 matched records, and the very next token after a supplied correct answer. Testing whether a model gives the right pickup time would require letting it generate that answer.</p>
+<h2>Reproduction</h2>
+<p>Run the four-token example locally. The full capture uses the same pinned quantized Ministral 3 8B Instruct weights and llama.cpp build as Study 40. Each compressed NumPy file preserves the server-reported scores for both answer styles in token-ID order. Completed pairs can be resumed. The primary capture and uncached replays have separate manifests.</p>
+<pre><code class="language-sh">python scripts/language/ministral_temperature_spectrum.py --toy
+python scripts/language/measure_ministral_temperature_crossover.py \
+  --api http://127.0.0.1:8080 --weights /path/to/ministral-3-8b.gguf --device metal
+python scripts/language/analyze_ministral_temperature_crossover.py
+python scripts/language/verify_ministral_temperature_crossover.py
+python scripts/language/plot_ministral_temperature_crossover.py
+</code></pre>
+<p>The last three commands work offline from the archived arrays. <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=c333f523014461bf71365912a289be46263a3ae0">Verified model and server settings</a> · <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=4cae4ea538f6e32345a3be6d85d7fb978053bb58">Primary array manifest</a> · <a href="mean-field-results.html#study=41&amp;view=runs&amp;file=325b55dcda796610e509d59e2d92f3b86899a96c">Replay array manifest</a></p>
+</article><footer><p>Archived at <code>656ba983e757a8ba1d8e358d99ee7153bd69da2e</code> · <code>reports/ministral-temperature-crossover/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,132 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does an order forecast survive replacing the words in the facts?">
+<title>Study 237 · How much of the response to an exact header order survives when the four factual records use words outside the header vocabulary? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 237 · Word identity and position · Completed</p><h1>How much of the response to an exact header order survives when the four factual records use words outside the header vocabulary?</h1>
+<p class="lede">Across 18,432 fixed-position margins, replacing all four factual words reduced the matched forecast’s error reduction from 21.51% to 2.71%. This retained 12.62% of the gain, below the registered 70%. Matching the vocabularies improved error reduction by 18.80 points and helped on both lists. All 208 single-prompt replays agreed. The edit also removed the queried answer from the header.</p><p><a href="mean-field-results.html#study=237&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing the order of four answer words changed a candidate’s margin even when the candidate kept its place in the header. In the preceding experiment I predicted a margin change on new records by averaging the change on twelve other assignments with exactly the same header. That forecast reduced squared error by 24.05%. A forecast based on the four individual placements reduced error by 1.87%. Both sets of records repeated all four header words. I want to know how much of the exact-header forecast survives removing those repetitions. <a href="reports/236.html">Previous experiment and figure</a></p>
+<p>I keep the header, the question and its four scored next-token candidates fixed. I replace the four words at the ends of factual lines with the four words from the other list. For example, <code>cloud, book, glass, shell</code> in the records become <code>brick, fox, bean, star</code>. I perform the reciprocal substitution on prompts with the second header vocabulary. Every original record still has a distinct word, and the intervention changes four token IDs. The resulting record answers fall outside the specified header vocabulary. A difference can therefore reflect both repetition and the consistency of the instructions. The outcome is the change in the original candidate’s score.</p>
+<p>For a matched comparison I use the same four source assignments in each arm. In original line order their candidate indices are 0123, 1032, 2301 and 3210. Each word appears once at each line. I retain each assignment’s rotated twin. That gives 512 donor bodies and 6,656 new prompts across the original header and twelve changed orders. The target scores on the complementary 1,536 genuine assignments are already known. The responses to the edited records are new. <a href="protocols/237-protocol.json">Prediction, controls and denominators</a></p>
+<p>I measure the gain as one minus the forecast’s squared error divided by the error from predicting zero change. I predict that the edited records retain at least 70% of the genuine four-donor gain, reduce error by at least 20%, and beat the two wrong swaps at the same focal position by ten percentage points. The edited gain and the correct-swap advantage must be positive on each list. Separately, I predict that restoring the four genuine words improves the pooled gain by at least ten points and helps on each list. Both predictions can hold if part of the effect transfers and matching the record vocabulary adds more. The full twelve-donor result serves as a reference for how much the smaller control can recover.</p>
+<p>Earlier work measured answer bias with content-free inputs and sensitivity to option order in multiple-choice questions. Here the same frozen model reads both versions of each record. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al.</a> · <a href="https://aclanthology.org/2024.findings-naacl.130/">Pezeshkpour and Hruschka</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2 checkpoint</a></p>
+<h2>The matched genuine-record control</h2>
+<p>Before measuring the edited records, I computed what the four matched genuine donors predict. On the 18,432 fixed-position margins, their forecast reduced squared error by 21.51%. The original twelve-donor forecast gave 24.05% on the same targets. I use the four-donor value as the denominator for retention because both experimental arms then have the same source assignments. I also check whether the forecast distinguishes which two other header words moved. <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=027047bf534e320b03e6a7155e1f38bd6d4f03d1">All genuine-control errors and denominators</a> · <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=954c8bcd0002e78d99cb156f5f0d8766923f33fb">Frozen control forecasts by group</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Genuine target group</th>
+<th style="text-align:right">Fixed-position margins</th>
+<th style="text-align:right">Four matched donors</th>
+<th style="text-align:right">Twelve donors</th>
+<th style="text-align:right">Four donors’ advantage over the wrong swap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both lists</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">21.51%</td>
+<td style="text-align:right">24.05%</td>
+<td style="text-align:right">45.76 points</td>
+</tr>
+<tr>
+<td>List containing <code>cloud</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">27.60%</td>
+<td style="text-align:right">29.96%</td>
+<td style="text-align:right">60.77 points</td>
+</tr>
+<tr>
+<td>List containing <code>brick</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">12.47%</td>
+<td style="text-align:right">15.28%</td>
+<td style="text-align:right">23.45 points</td>
+</tr>
+</tbody>
+</table></div>
+<p>An independent reconstruction recovered the four assignments from the original sentences, their rotated twins and the four-donor estimates for all 128 groups. It also verified all 6,656 edited prompts against their genuine counterpart. Exactly four token IDs change per prompt, and all 26,624 possible scored continuations still append one original-header token. <a href="mean-field-results.html#study=237&amp;view=runs&amp;prefix=data%2Flanguage%2Fheader-order-with-disjoint-record-words%2Finputs%2F">Paired prompt strings and tokens</a> · <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=75b159b34238455d96a2468ec1f380251d33336f">Design and hashes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fe30833b50b2caa6d08360f84bc6883b89fe65b2/scripts/language/verify_disjoint_record_headers.py">Independent checks (private repository)</a></p>
+<p>I published the genuine four-donor forecast before scoring any of the edited records. <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=027047bf534e320b03e6a7155e1f38bd6d4f03d1">Frozen control revision</a></p>
+<h2>What transferred after the record words changed</h2>
+<p>On the 18,432 target margins where the candidate kept its place in the header, the forecast from edited records reduced squared error by <strong>2.71%</strong> relative to predicting no change. Its gain was <strong>12.62%</strong> of the matched genuine-record gain. I had predicted at least 20% error reduction and 70% retention. Using the correct swap beat the average of the two wrong swaps by 5.54 percentage points over 36,864 matched comparisons, below the ten-point target. The edited forecast improved on zero change for the list containing <code>cloud</code>. On the list containing <code>brick</code>, it increased squared error by 2.38%. The registered transfer prediction failed. <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=c1ba41ce4f755d35269369d4d4be22cb22ab1956">Prespecified comparisons and all squared errors</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Target group</th>
+<th style="text-align:right">Fixed-position margins</th>
+<th style="text-align:right">Error reduction with genuine records</th>
+<th style="text-align:right">Error reduction with edited records</th>
+<th style="text-align:right">Advantage from matching the words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both lists</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">21.51%</td>
+<td style="text-align:right">2.71%</td>
+<td style="text-align:right">18.80 points</td>
+</tr>
+<tr>
+<td>List containing <code>cloud</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">27.60%</td>
+<td style="text-align:right">6.15%</td>
+<td style="text-align:right">21.45 points</td>
+</tr>
+<tr>
+<td>List containing <code>brick</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">12.47%</td>
+<td style="text-align:right">−2.38%</td>
+<td style="text-align:right">14.85 points</td>
+</tr>
+<tr>
+<td>Set negated first</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">17.96%</td>
+<td style="text-align:right">1.42%</td>
+<td style="text-align:right">16.55 points</td>
+</tr>
+<tr>
+<td>Zone negated first</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">26.72%</td>
+<td style="text-align:right">4.62%</td>
+<td style="text-align:right">22.10 points</td>
+</tr>
+<tr>
+<td>Original record order</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">20.51%</td>
+<td style="text-align:right">1.89%</td>
+<td style="text-align:right">18.62 points</td>
+</tr>
+<tr>
+<td>Rotated record order</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">22.61%</td>
+<td style="text-align:right">3.62%</td>
+<td style="text-align:right">18.99 points</td>
+</tr>
+</tbody>
+</table></div>
+<p>Matching the four record words improved error reduction by <strong>18.80 percentage points</strong> overall. The improvement was 21.45 points on the list containing <code>cloud</code> and 14.85 points on the list containing <code>brick</code>. This met the separate prediction of at least a ten-point pooled improvement and a positive improvement on each list. The first row pools both lists. The remaining rows show the same comparisons grouped by vocabulary, layout or record order.</p>
+<p>I also compared each edited donor directly with its own genuine counterpart, before averaging across the four donors. Across 6,144 such margins, the edited responses reduced error by 3.42% and beat the wrong swaps by 6.15 points. Even with the same arrangement of records, the edited response predicted little of the genuine margin change. The substitution also placed the queried record’s correct word outside the four listed choices. The experiment leaves open how much of the gap comes from word repetition and how much comes from whether the correct answer is among the choices. <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=23d0aec44cf01aa699ab7d3b2ce913bde07350d1">Group forecasts and donor mapping</a> · <a href="mean-field-results.html#study=237&amp;view=runs&amp;file=c1ba41ce4f755d35269369d4d4be22cb22ab1956">Paired-donor errors</a></p>
+<p>I scored 512 edited bodies with the original header and with each of twelve changed headers, for 6,656 new prompts and 26,624 candidate logits. All 208 single-prompt replays reproduced both the four-way choice and the unrestricted next token. The largest discrepancy among the 832 replayed candidate logits was 0.00001621. A separate calculation reconstructed the donor means in all 128 groups and recovered both registered decisions from the archived scores. <a href="mean-field-results.html#study=237&amp;view=runs&amp;prefix=data%2Flanguage%2Fheader-order-with-disjoint-record-words%2Fcaptures%2F">Raw captures and replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fe30833b50b2caa6d08360f84bc6883b89fe65b2/scripts/language/verify_disjoint_record_headers.py">Independent calculation (private repository)</a></p>
+<h2>Reproduction</h2>
+<p><code>STUDY235</code> and <code>STUDY236</code> point to the two parent data directories and <code>WEIGHTS_ROOT</code> contains the pinned model and tokenizer. The edited identity header also needs a new model measurement. Per-header capture resumes from checked batches. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/97f9b95d46120db4453af11dbafb9b3cba02da9e/data/language/position-of-the-first-listed-word">Genuine donors (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/fb8b6818198663d85e13e2c0a56dd255da67517b/data/language/header-scores-from-word-placements">Genuine targets (private repository)</a></p>
+<pre><code class="language-sh">set -- --study-235 "$STUDY235" --study-236 "$STUDY236" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/disjoint_record_header_order.py synthetic "$@"
+python scripts/language/disjoint_record_header_order.py prepare "$@"
+python scripts/language/verify_disjoint_record_headers.py inputs "$@"
+python scripts/language/disjoint_record_header_order.py control "$@"
+python scripts/language/verify_disjoint_record_headers.py control "$@"
+python scripts/language/capture_disjoint_record_headers.py capture "$@"
+python scripts/language/capture_disjoint_record_headers.py verify "$@"
+python scripts/language/disjoint_record_header_order.py evaluate "$@"
+python scripts/language/verify_disjoint_record_headers.py transfer "$@"
+</code></pre>
+</article><footer><p>Archived at <code>fe30833b50b2caa6d08360f84bc6883b89fe65b2</code> · <code>reports/header-order-with-disjoint-record-words/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

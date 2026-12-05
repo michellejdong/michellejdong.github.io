@@ -1,0 +1,271 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can two cues jointly identify a record better than one?">
+<title>Study 152 · Can a model recover the label attached to a color and a container together when swapping labels preserves every pairwise fact count? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 152 · Training history and cue binding · Completed</p><h1>Can a model recover the label attached to a color and a container together when swapping labels preserves every pairwise fact count?</h1>
+<p class="lede">On 12 held-out word pairs in four contexts, both SmolLM2 checkpoints and Qwen had positive joint responses in 48/48 groups. Pythia-70M and 160M had 31/48 and 12/48. The joint response was 6.1–42.8% of the pooled single-cue RMS. Every checkpoint scored 0/1,152 matched joint pairs when answering independently. Qwen solved 13 color-only and 46 container-only pairs. Individual replay preserved every exact-list decision.</p><p><a href="mean-field-results.html#study=152&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<h2>Held-out replication</h2>
+<p>Each lookup names a color and a container. Exchanging the four labels changes every answer while preserving how often each word occurs with each color or container. Swapping the labels moved Qwen2.5-0.5B’s scores toward the correct word on average in <strong>48 of 48</strong> held-out word-pair/context combinations. It answered 4,878 of 9,216 individual joint-rule questions correctly (52.9%). It got all four right on 11 of 2,304 lists, and all eight right across the original and reversed assignments on <strong>0 of 1,152</strong> matched pairs. None of the five checkpoints solved a joint-rule pair by answering independently. Qwen solved both assignments on 13 color-only pairs and 46 container-only pairs. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=7ce27a1458da6bdbc4f0fb6b7b330c9e3d601286">Held-out measurements and checkpoint revisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Joint / pooled single-cue RMS</th>
+<th style="text-align:right">Positive joint groups, of 48</th>
+<th style="text-align:right">Correct joint answers, of 9,216</th>
+<th style="text-align:right">Exact joint lists, of 2,304</th>
+<th style="text-align:right">Exact pairs, color / container / joint, of 1,152 each</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">0.061</td>
+<td style="text-align:right">31/48</td>
+<td style="text-align:right">4,617</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0 / 0</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">0.164</td>
+<td style="text-align:right">12/48</td>
+<td style="text-align:right">4,597</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0 / 0</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0.092</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">4,623</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3 / 1 / 0</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0.173</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">4,673</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1 / 2 / 0</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">0.428</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">4,878</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">13 / 46 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the five checkpoints, the joint response ranged from 6.1% to 42.8% of the pooled single-cue RMS. All five were below the registered cutoff of 50%. Both SmolLM2 checkpoints and Qwen reached the directional threshold of 32 positive groups out of 48. The two Pythia checkpoints reached 31 and 12, respectively. The joint rule yielded fewer exact pairs than the stronger single-cue control in SmolLM2-135M base, SmolLM2-135M Instruct, and Qwen2.5-0.5B base. Both single-cue controls scored zero paired successes for each Pythia checkpoint, leaving the exact-retrieval comparison unresolved there. <a href="protocols/152-protocol.json">Predictions recorded before capture</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">bag / case</th>
+<th style="text-align:right">jar / tub</th>
+<th style="text-align:right">folder / tray</th>
+<th style="text-align:right">cup / can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">12</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each context column counts positive joint responses out of the same 12 held-out word pairs. Each word-pair/context group contributes 24 printed orders, two label assignments and four queries per assignment. Both the words and the contexts change between pilot and replication. Their separate contributions to that difference cannot be identified here. Always using the last printed label yields 4,608 correct answers out of 9,216 and zero exact lists under each rule. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=2ca9ca86fc1133fbaa95edbc06bcb3dbff40adb9">Prompts, full context names and printed orders</a></p>
+<p><figure><img alt="Correct answer grid and measured swap responses for river and candle in the first held-out context" loading="lazy" src="figures/5f101371a32c50f61a1a5e2665136326f011c665.webp"/><figcaption><a href="mean-field-results.html#study=152&amp;view=figures&amp;figure=1">Correct answer grid and measured swap responses for river and candle in the first held-out context</a></figcaption></figure></p>
+<p>The figure shows the first registered word pair and context. Each square gives half the change in the relative score of <em>river</em> under the label swap, averaged over all 24 orders. The joint contrast averages the four squares after assigning a positive sign where <em>river</em> is correct and a negative sign where <em>candle</em> is correct. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=1023644f19aab2d00497ecde3785226627e69e6d">Per-question score changes</a></p>
+<p>We measured 138,240 batched prompt-checkpoint combinations and replayed 11,520 individually. Across the three release checkpoints, 36 additional full-vocabulary prompt checks yielded identical candidate logits in the full and compact native readouts. The independent verifier parsed the printed answers and checked all three preserved fact marginals in all 1,152 matched joint tables. It reconstructed 288,000 choice classifications and 36,000 order effects across the batched, individual and native-readout arrays. The largest difference between the regression and contrast coefficients was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.34</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> logits. Two of Pythia-70M’s 2,304 individual replays moved from a decisive container-only margin to a tie. The margins were −0.00119 and +0.00117 in batch, and −0.00076 and +0.00088 individually. Every replayed swap direction, group classification and exact-list decision agreed. The native float32 readout preserved all registered classifications at every checkpoint. A fresh calculation from the saved logits reproduced the five measurement arrays, both result files and the figure byte for byte. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=7654f54f4eda7033f831541e50d7be08a5d678c0">Independent calculations</a> · <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=b68d8e619f29d7eb7eda233666fc9a6be0a4c50a">Pythia-70M measurements</a></p>
+<h2>Four-pair pilot</h2>
+<p>Qwen2.5-0.5B’s scores moved toward the matching word on average for <strong>all four pilot word pairs</strong> when we swapped the labels without changing any pairwise fact counts. Even so, it chose all four correct labels on only <strong>2 of 192</strong> printed lists. Neither success survived reversing the labels on the same list. At every checkpoint, the RMS response to the joint cue was below half the pooled single-cue RMS. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=00923975926d3266bc7c655c42274f7bb777cfa6">Pilot results and denominators</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Joint / pooled single-cue RMS</th>
+<th style="text-align:right">Word pairs with positive joint response</th>
+<th style="text-align:right">Correct joint-rule choices, of 768</th>
+<th style="text-align:right">Four correct on one joint list, of 192</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">0.075</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">385</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">0.223</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">380</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0.072</td>
+<td style="text-align:right">3/4</td>
+<td style="text-align:right">385</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0.146</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">388</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">0.467</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">397</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each checkpoint saw the same four word pairs, 24 printed orders, two label assignments and four questions per mapping type. A positive joint response is an order-averaged shift above +0.001 logits toward the correct word. The denominator of 192 counts each assignment separately. Always choosing the last word printed in the facts gives exactly 384/768 correct joint questions and zero lists with all four right, since each candidate is correct for exactly two questions. The RMS ratio was below the registered 0.50 cutoff in all five checkpoints. Three checkpoints met the prediction of a positive joint effect in at least two-thirds of pairs. <a href="protocols/152-protocol.json">Frozen predictions</a> · <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=88dc473a7a0a02088366bea745fa68e10e188bb1">Answer keys and baseline verification</a></p>
+<p><figure><img alt="Correct labels for the first garden/window assignment and the five models' measured changes on the same four questions" loading="lazy" src="figures/f6e8037f7fd98688032e19f03475584c73aa1d26.webp"/><figcaption><a href="mean-field-results.html#study=152&amp;view=figures&amp;figure=0">Correct labels for the first garden/window assignment and the five models' measured changes on the same four questions</a></figcaption></figure></p>
+<p>For <em>garden/window</em>, the first registered pair, each square shows half the change in the relative logit of <em>garden</em> after comparing the original assignment with its reverse, averaged over all orders. In Qwen the four changes were negative. They were more negative where <em>window</em> was correct in the first assignment, yielding a positive alternating contrast of +0.0961 logits. A positive contrast can therefore coexist with movement in the wrong direction on two of the four questions. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=5ab60b18cc959bfac02949457539360811dde8de">Per-question margins and matched changes</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Positive groups out of four, color / container / joint</th>
+<th>Four correct on a single list out of 192, color / container / joint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td>4 / 4 / 0</td>
+<td>3 / 4 / 0</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td>2 / 0 / 0</td>
+<td>6 / 0 / 0</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td>3 / 4 / 3</td>
+<td>1 / 11 / 0</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td>4 / 4 / 4</td>
+<td>2 / 3 / 0</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td>4 / 4 / 4</td>
+<td>3 / 10 / 2</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The exact-retrieval comparison is unresolved at every checkpoint.</strong> For every rule and checkpoint, zero of 96 word-pair/order combinations gave four correct choices on <em>both</em> label assignments. With both single-cue controls also at zero, the registered comparison has no successful control to distinguish a joint-specific failure. Both of Qwen’s single-assignment successes used <em>bottle/floor</em>. When the four labels were reversed at either of those same orders, every query favored <em>floor</em>. The pilot uses one red/blue bin/box context. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=dff946c11b3b868c2a494dde4daf912049dd8513">Raw Qwen candidate logits</a></p>
+<h2>The two-cue task</h2>
+<p>Imagine a red bin labeled <em>garden</em> and a blue bin labeled <em>window</em>. A red box is labeled <em>window</em> and a blue box is labeled <em>garden</em>. To answer “The label on the red bin is …”, the model has to use both the color and the container. Now exchange <em>garden</em> and <em>window</em> on all four lines. Every color still occurs with each candidate once, every container still occurs with each candidate once, and each color/container pair still occurs once. The right answer has changed. The previous experiment showed that the number of times a color appears can strongly influence two candidate logits. These two fact tables remove that explanation for a preference that follows the swap. <a href="reports/151.html">Previous color-count study</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question concerns</th>
+<th>Red bin</th>
+<th>Blue bin</th>
+<th>Red box</th>
+<th>Blue box</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joint rule, first assignment</td>
+<td>garden</td>
+<td>window</td>
+<td>window</td>
+<td>garden</td>
+</tr>
+<tr>
+<td>Joint rule, reversed assignment</td>
+<td>window</td>
+<td>garden</td>
+<td>garden</td>
+<td>window</td>
+</tr>
+<tr>
+<td>Color-only control, first assignment</td>
+<td>garden</td>
+<td>window</td>
+<td>garden</td>
+<td>window</td>
+</tr>
+<tr>
+<td>Container-only control, first assignment</td>
+<td>garden</td>
+<td>garden</td>
+<td>window</td>
+<td>window</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Predictions and matched controls</h2>
+<p>For each candidate pair we print all six ways of assigning each word to two of the four color/container cells. Every question has one correct printed label. We ask all four questions in separate plain-text completions, at both label assignments for each rule and in all 24 printed orders. All six maps have identical token counts. The two single-cue controls use the same sentences, target words and queries as the joint rule. The pilot includes four word pairs, red/blue and bin/box. Twelve other word pairs and four combinations of colors and containers are reserved. The checkpoints are Pythia-70M and Pythia-160M at training step 48,000, SmolLM2-135M base and Instruct, and Qwen2.5-0.5B base. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=0ee6d5792db3783eeef30352c943a63588f0740e">Registered word pairs, releases and predictions</a></p>
+<p>For a fixed question and word order, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> be the logit of the first word minus that of the second. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>M</mi><mo>+</mo></msub><mo>−</mo><msub><mi>M</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> compare the two label assignments. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn></mrow></math></span> for the two colors and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo>=</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn></mrow></math></span> for the containers. In the first assignment, the first word is correct where the rule sign is positive. The three rule signs are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mi>y</mi></mrow></math></span>. Multiplying <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> by the rule sign gives a positive value when swapping the labels moves the relative score toward the matching word. Average over the four questions and 24 orders to get one coefficient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> per group and rule.</p>
+<p>A predictor that receives only the counts of individual fact attributes and pairs of attributes receives identical inputs on both joint assignments, for any fixed question. Its <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> must be zero. Separately, the alternating <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mi>y</mi></mrow></math></span> contrast of four query responses cancels a constant and any sum of a color term and a container term. A measured joint coefficient tests for sensitivity to how the printed facts combine the cues. Feng and Steinhardt studied where other language models represent attribute binding through interventions on activations. Here we examine the response to edits of the input text. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Feng and Steinhardt</a></p>
+<ol>
+<li>In each checkpoint the RMS joint coefficient will be less than half the pooled RMS of the two single-cue coefficients.</li>
+<li>At least two-thirds of groups will have a joint coefficient above +0.001 logits in each checkpoint.</li>
+<li>The joint rule will yield fewer exact paired lists than the better single-cue control. An exact paired list requires all four raw candidate choices to be correct by more than 0.001 logits on each of the two assignments, eight choices in total. If both controls solve zero paired lists, this comparison is unresolved.</li>
+</ol>
+<p>The first prediction measures magnitude, the second direction and the third correct choices. A small shift toward the right word can still leave the other word ahead. Each group contains one word pair and one color/container context. Repeated orders and questions share words and checkpoint weights. <a href="https://proceedings.mlr.press/v202/biderman23a.html">Pythia</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M">SmolLM2 base</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2 Instruct</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Qwen2.5-0.5B</a></p>
+<h2>Verification and reproduction</h2>
+<p>The pilot capture evaluated 11,520 prompt-checkpoint combinations in batches and 2,880 individually. Every replayed candidate-margin sign, aligned swap sign, group-coefficient classification and exact-list decision agreed. Native float32 candidate readouts gave the same classifications as the float64 projections across the whole pilot. For the two SmolLM2 releases and Qwen, the compact decoder reproduced both candidate logits exactly on 12 questions per checkpoint when checked against an unmodified full-vocabulary forward. Historical Pythia weights use the pinned parameter spans and previously verified readout rows. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=91319b66ea24133abdad03057bcc6019457bd828">Prompts</a> · <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=9395401719aba52e846e99d2a3d8fc775df7f47e">Qwen capture manifest</a> · <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=97eba3cb8b41bc43fb2b0ea7945c1a08b4fddf17">Pythia-70M capture manifest</a></p>
+<p>An independent verifier reads the answer from the unique matching sentence in each saved prompt. It checked all three pairwise fact tables directly for the 96 paired joint lists. A saturated regression on question color, question container and label polarity recovered all 3,240 checked per-order effects within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> logits across the batched, individual and native-readout calculations. It also reconstructed 25,920 candidate-choice classifications from the saved logits and printed answers. <a href="mean-field-results.html#study=152&amp;view=runs&amp;file=88dc473a7a0a02088366bea745fa68e10e188bb1">Verification results</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/scripts/language/verify_two_cue_binding.py">Verification code (private repository)</a></p>
+<p>Run these commands from the repository root. Analysis, verification and plotting use the archived data with NumPy and Matplotlib. The optional capture uses CPU PyTorch and Transformers, eager attention, three threads and the pinned tokenizer and model revisions. It resumes completed captures and saves each block of up to 128 rows during an unfinished model run. Reusing the same output directory skips verified blocks with matching inputs, checkpoint and software. Each row contains two prompts. To use local copies of the release weights, pass <code>--weights-root</code> containing directories named <code>smollm2-135m</code>, <code>smollm2-135m-instruct</code> and <code>qwen2.5-0.5b</code>, together with the two Pythia tokenizer directories <code>pythia70</code> and <code>pythia</code>. To reproduce in an empty output directory, pass the same <code>--directory</code> to each command and choose the figure path with <code>--output</code>. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/scripts/language/capture_two_cue_binding.py">Capture and token checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/scripts/language/measure_two_cue_binding.py">Measurement code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/scripts/language/plot_two_cue_binding.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/capture_two_cue_binding.py --split pilot
+python scripts/language/measure_two_cue_binding.py --split pilot
+python scripts/language/verify_two_cue_binding.py --split pilot
+python scripts/language/plot_two_cue_binding.py --split pilot
+</code></pre>
+<p>Replace <code>--split pilot</code> with <code>--split reserved</code> in all four commands to reproduce the 48 held-out groups per checkpoint.</p>
+</article><footer><p>Archived at <code>9ca47c53a45ccd0da6cc01417756ff0aabe5c799</code> · <code>reports/two-cue-binding/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

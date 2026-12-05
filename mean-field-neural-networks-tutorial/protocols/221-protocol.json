@@ -1,0 +1,155 @@
+{
+  "study": 221,
+  "question": "Does a partial reversal fitted on fork/spoon predict the clause-order contrast on unseen rotation/query combinations, and does using the same assignment of words to records matter?",
+  "motivation_revision": "9b817a62ef46e85d2403d6dfa2ece923155e00a3",
+  "protocol_220": "0c82645968a6d031b9697d8e67c5c88f89633d6e30b562dae78872375d805a1e",
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "tables": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "table_token_ids": [
+    [
+      9029,
+      2643,
+      7980,
+      11603
+    ],
+    [
+      24563,
+      36387,
+      36649,
+      5934
+    ]
+  ],
+  "training_note_pair": [
+    "fork",
+    "spoon"
+  ],
+  "held_note_pair": [
+    "dog",
+    "cat"
+  ],
+  "source_contexts": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "new_contexts": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "design": "Train only on fork/spoon. Treat the previously measured cat/dog panel as descriptive. Confirm on dog/cat at the eight original rotation/printed-address pairs, then dog/cat at the other eight. For each original prompt toggle only the printed Zone value in the final query. Each rotation and printed address retains its marginal frequency. Reuse no old model readout in the new context panel. The two groups share fact prefixes and label assignments.",
+  "contrast": "X and Y are the Set-negated minus Zone-negated four-word note interactions at the same printed address under the Set-first and Zone-first wordings. Use all six unordered listed-word margins. Both directions are pooled symmetrically and count as one matched question.",
+  "fit": "Let A,B,C be the pooled mean of X squared, Y squared and XY across fork/spoon word-pair margins. Fit beta=2*C/(A+B) with no intercept, zero if the denominator vanishes. Use beta*X to predict Y and beta*Y to predict X. The pilot symmetric gain ceiling equals beta squared. Freeze beta once. Freeze per-question Set-first forecasts before collecting Zone-first outcomes on the new context panel.",
+  "controls": "Use zero, the opposite sign at the same absolute scale, and each of the other 23 label assignments within the same table, factual order and context. For mismatched assignments transfer the donor by listed word or by physical fact line. Compute the mean loss of those 23 individual predictions. The entire set of donors preserves total prediction energy. Both directions use the same rule.",
+  "prediction": "The attenuated exact-assignment forecast reduces symmetric squared error by at least 2% pooled and by a positive amount on each table, and beats its sign-flipped control in all three comparisons on both dog/cat panels. For assignment specificity it must additionally beat both equal-scale mismatched-assignment controls pooled and on each table on each held panel. Report these two decisions separately. The known fork/spoon and cat/dog outcomes motivated the design and are descriptive.",
+  "counts": {
+    "contexts_per_panel": 8,
+    "rotations": 4,
+    "printed_addresses": 4,
+    "word_assignments": 24,
+    "factual_orders": 2,
+    "tables": 2,
+    "wording_matches_per_panel": 768,
+    "wording_matches_per_table": 384,
+    "pair_margins_per_panel": 4608,
+    "alternative_donors_per_matched_question": 23,
+    "new_cells": 16,
+    "readouts_per_cell": 768,
+    "total_new_readouts": 12288,
+    "single_replays_per_cell": 64,
+    "total_new_replays": 1024
+  },
+  "seed": 221,
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/9b817a62ef46e85d2403d6dfa2ece923155e00a3/reports/query-clause-order-transfer/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ac82a61969710628e09489b8cf8c8827858212e1/reports/mixed-query-note-interactions/README.md",
+    "https://aclanthology.org/2020.acl-main.698/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

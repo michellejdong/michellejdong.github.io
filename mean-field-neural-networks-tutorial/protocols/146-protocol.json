@@ -1,0 +1,174 @@
+{
+  "study": 146,
+  "title": "Stability of word-edit winners during a continuous readout swap",
+  "question": "Does a word-edit winner survive every intermediate readout between two checkpoints, and is the learned rotation more disruptive than a random rotation of exactly the same size?",
+  "parent": {
+    "study": 145,
+    "registration": "6fd0f1bfec836e2a345528a09f59b1306860494d0c8bb53950183ebdd2f4bc8d",
+    "commit": "3d6043da82187acdf0584dda8e12ac17d798e9bc"
+  },
+  "families": {
+    "Qwen2.5-0.5B": [
+      "qwen2.5-0.5b",
+      "qwen2.5-0.5b-instruct"
+    ],
+    "SmolLM2-135M": [
+      "smollm2-135m",
+      "smollm2-135m-instruct"
+    ]
+  },
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "contexts": [
+    "00",
+    "01",
+    "10"
+  ],
+  "markers": [
+    "quote",
+    "parenthesis"
+  ],
+  "arms": [
+    "native",
+    "zero",
+    "base_own_word",
+    "base_own_punctuation",
+    "base_disjoint_word",
+    "base_disjoint_punctuation",
+    "instruct_own_word",
+    "instruct_own_punctuation",
+    "instruct_disjoint_word",
+    "instruct_disjoint_punctuation"
+  ],
+  "estimand": "Reuse the pinned terminal states, final RMS gains and two candidate rows from study 145. With the body and edit source fixed, rotate the body's native candidate margin vector continuously along the shorter great-circle arc to the direction of the other checkpoint's margin vector. Hold the vector length fixed at its native value. At t in [0,1] use the normalized straight chord; t need not advance at constant angular speed. Read out the same own-minus-disjoint punctuation response W. A native decisive winner survives the entire path iff sign(W(0))*W(t)>0.001 for every t. Report a loss to a tie separately from reaching the opposite decisive winner. Track interior losses even when the endpoint preserves the winner.",
+  "eligibility": "Use the identical matched prompt eligibility of study 145 including a positive common edit length for all four vectors and valid zero controls in both bodies. Use only |W(0)|>0.001 for survival analysis. H1 uses the subset whose length-matched learned endpoint also preserves the winner. Include every eligible loss and tie. Empty denominators remain unresolved. Keep bodies, edit sources, families and word substitutions identifiable and record all primary and secondary contrasts. The original nearby punctuation change at an opening quote is primary.",
+  "controls": "For every body and candidate word pair construct 32 equally long endpoints at exactly the observed native-to-crossed angle. Draw a standard normal vector with NumPy PCG64 and SeedSequence([146, family_index, body_index, recipient_word_pair_index, control_index]) using zero-based indices; project out the native direction and normalize. Each draw is shared across all prompts, edit sources, punctuation contexts and donor substitutions with that recipient pair. Pool each control index across reserved word substitutions in the same way as the learned direction. A zero-rotation control must preserve every native decisive winner. The controls are geometric reference orientations and need not be trained model readouts.",
+  "algorithm": "All eight terminal displacement projections are affine on the chord. Split at roots of each leaf projection and at roots of each own/disjoint punctuation response in the resulting intervals. The advantage on each resulting interval is affine divided by the positive norm of the chord. Evaluate both endpoints and any interior stationary point to compute the minimum signed advantage. Also extend the right-hand affine numerator of the first segment over the full normalized chord for a local prediction. Distinct endpoint/interior decisions use the same 0.001 buffer. Record the minimum and its location, endpoint, local prediction, and number of pieces.",
+  "predictions": {
+    "H1": "Among held-out primary native winners preserved at the learned endpoint, at least 95% survive the full learned arc for each body and fixed edit source separately. Preserve individual hidden excursions and their minimum.",
+    "H2": "For each body and fixed edit source on held-out primary native-decisive cases, the learned path loses the native winner on more prompts than at least 24 of 32 angle-matched controls. Strictly smaller control loss counts count toward 24. Report ties, control count distribution and all denominators.",
+    "H3": "The extrapolation from the native end of the chord flags at least 80% of actual learned-path losses among held-out primary cases for each body and fixed edit source. Report false alarms and all four confusion counts. An absence of actual losses leaves sensitivity unresolved."
+  },
+  "verification": "Reconstruct the learned endpoints from the parent's two-head logits and verify native winners and matched endpoint advantages. Check independent single-sequence state captures for the two prespecified cases (0,0,0) and (15,1,1) and archive all changes. Independently score a uniform 513-point grid and the proposed minimizer for every learned path and the first random path. Bound the grid error by a Lipschitz estimate. Check zero rotation, unit angle and length matching, the archive hashes, and synthetic cases with hidden leaf or outer absolute-value crossings and an interior stationary point. Report both the hypothetical learned path (only the ends come from trained heads) and the isotropic controls as finite replay experiments.",
+  "sources": [
+    "https://proceedings.neurips.cc/paper_files/paper/2019/hash/908075ea2c025c335f4865f7db427062-Abstract.html",
+    "https://www.cs.cmu.edu/~kiranb/animation/p245-shoemake.pdf",
+    "https://arxiv.org/abs/1910.07467",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "captures": {
+    "qwen2.5-0.5b": {
+      "edge-2-3": "7f19e986c518187a795fd1a1da3b5936104e5e305d523b6c695a47766a3c0b5d",
+      "edge-3-4": "1df23f3a532bcf3f543f3ba6c4ffc906af26d939e183c84271260899c4351cd3",
+      "edge-4-5": "72f83c33b90a68216e95d24dd4c356bb0ea574aca1d9231ec4777caaf4ee6ed6",
+      "edge-5-2": "25482e654b76a233c5fb860776af251f9197be5d598dcc651eb2445122790ea9",
+      "edge-2-4": "e15ba2c3642c1ea1a9bf7c1a1503562dc47cf558d954cc620e33ac567bcb98e1",
+      "edge-3-5": "e35579a27278018b2b9aee67a2075ab14fc09c8a4603efb994e6626d5ffc57bb"
+    },
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "94d8222c6b990c201dbc14a81175977525d4a4e789e35812589175aaceff9867",
+      "edge-3-4": "3a3cfa7761dd7825c63ad75a157f988e5027a87a0b069125b8f789e6c7fb9d3e",
+      "edge-4-5": "cabb926ccc84de15bced07db3e1206be60fe0e8fb3ed1c5806dc1ad2371bfc8b",
+      "edge-5-2": "844f39dcb5d6a5f2c0f5208acc709865a4009471b7a44acd7f46fed9128b0384",
+      "edge-2-4": "88dfedd78fff8e48e228965044c5abfc5af95b4b19ce0443732333b3d6da22fb",
+      "edge-3-5": "693080e75090413a38c9fbf2cf0f9eec8af7f20a093c22c557b66ba79fed50a4"
+    },
+    "smollm2-135m": {
+      "edge-2-3": "7018f43d317bebdcb8005538b1e742470817051b5ea71f8f246cf7990d672d37",
+      "edge-3-4": "a62a5c3b2da37e4d2678248c04ed63e92ca46f150ab43f6970366da286956c13",
+      "edge-4-5": "cc25182c8ee57b7527d501e699a903e3c8b995a22e36ab52ef05e9e6e96db466",
+      "edge-5-2": "b23e3876c638b666e15ec500930478cbb33ad6df3577f2f7f012adbef5192d53",
+      "edge-2-4": "aeb14335e142d08ef731a1d6d6660a8df359bcf8f539e7944293f96657ab44c4",
+      "edge-3-5": "60c84bae843135117d55382bf8af6dbbf4cb17ff33806d60dc86185461741e8e"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "61183011a89205ed2ebf67781784eaa0b9fb9141c00b190dc54b26e7c073a209",
+      "edge-3-4": "60ac092232b20f04fcb504417296388a2367ed1e408e704e2b18b332712f6fab",
+      "edge-4-5": "1e7400b7fd19236384fc3883736133bf4a122eab4e93bea33965884244656090",
+      "edge-5-2": "78be03152eceacdf191ff38af3197becb9346aa4bc70a27c0dd33b779dfa5925",
+      "edge-2-4": "a945dc5677603bd2bf167846588246f45c1bab59bdd10fb85b6c9ef9c8e94e24",
+      "edge-3-5": "b35e7face3bb3cb02953b4c929ebfde32f6115f699f11c4ed0ed2dd169cc4d47"
+    }
+  }
+}

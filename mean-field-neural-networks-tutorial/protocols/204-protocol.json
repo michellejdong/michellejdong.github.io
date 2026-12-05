@@ -1,0 +1,51 @@
+{
+  "study": 204,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "02239d48e6cb5f091662360d1f98dc55eb7516d2",
+  "question": "Can the four word-specific interaction errors in one record table improve a withheld-question forecast in another table, and does the transferable error follow the word, the printed address, or the physical record line?",
+  "motivation": "Study 203 predicted LFM2’s own four-record winner on 84.2–86.5% of held-out queries by adding the neighboring score vectors and subtracting the opposite one. The positive diagonal component survived all tested placements on 47/288 and 49/288 affirmative-first exchanges. A small diagonal component can coexist with a large mixed response for particular words. Position-dependent errors and identity-dependent errors give different predictions when word, address and physical line pick different source records.",
+  "design": "Start from the original physical line arrangement of study 203 and its two word placements. For each one, exchange the whole Set A and Set B record lines within Zone X, and within Zone Y. Leave the roster, note and questions fixed. Use both directions of the word exchange. In a crossed comparison the donor has the original line arrangement and the opposite word placement. For the target word at address k, the source addresses selected by current address, word identity, previous line and the unused control are k XOR 0, 1, 2 and 3 respectively, for AX, AY, BX, BY indexed as 0,1,2,3. Each lookup is a bijection, uses the same source scores once and is distinct at all four addresses. Archive the two single-edit comparisons as controls. Moving only lines makes word and address select the same donor. Moving only words makes physical line and address select the same donor.",
+  "derivation": "Center each question's four log probabilities across its word columns. Call the centered matrix M and h=(1,-1,-1,1). For each word let r=(h^T M)/4. The measured target row minus the three-question additive completion is 4 h[q] r. Predict this error with the donor's r reordered using each of the four frames. Measure the sum of squared errors over the four word coordinates of r. Summing the squared missing-row errors over all four target rows and word columns multiplies it by 64. This gives each exchange one loss per wording and transfer direction. Test rows do not enter their own additive forecasts. The complete interaction in the target table is used only to score predictions.",
+  "predictions": {
+    "identity_frame": "At unit gain, the word-identity frame will beat each of the other three frames by a pooled margin of at least 5% of the additive-only squared error. Use the lowest pooled error among the three alternatives for this comparison. Require a strictly positive advantage over the best competing frame in at least five of six groups. Both directions and all four wordings must qualify.",
+    "calibrated_prediction": "Fit one common nonnegative gain in [0,1] on the 48 pilot exchanges, pooling all four wordings and both directions. Minimize the squared error of the word-aligned correction. The gain is the target-donor dot product divided by donor energy and clipped to [0,1], or zero for zero donor energy. Save the gain and its inputs before capturing any held-out rows. The fixed word correction will reduce pooled held-out squared error by at least 10% against additive completion, with improvement in at least five of six groups for each wording and direction. Both joint predictions retain all instances, including exact ties. A zero eligible denominator fails that numerical comparison."
+  },
+  "reporting": "Report exchange counts and raw squared errors for all four frames, the additive baseline and the pilot-calibrated correction. Report the four-record winner recovery for each method, including additional recoveries and losses after calibration. Use a 1e-7 minimum gap for a unique winner and count tied forecasts or targets as misses. Report the pooled errors for the word-only and line-only controls. The six groups contain related rotations, so use the 288 source exchanges and group summaries as the evidence units. A winning alignment supports transfer across these input changes and does not identify an internal mechanism.",
+  "verification": "Reconstruct both word placements and the physical order of each record from literal texts. Fit each withheld row on its other three rows and compute transfer error directly over all sixteen centered log scores. Verify all four one-to-one correspondences and their equal-cost sum-of-squares identity. Independently refit the pilot coefficient. Check planted rules that follow each frame, query and word offsets, shrinkage bounds and ties. Replay all four queries for every twelfth exchange within each group and retain full-vocabulary winners and ranks.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 1536,
+      "queries_per_arm": 192,
+      "single_replays": 128
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 9216,
+      "queries_per_arm": 1152,
+      "single_replays": 768
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/02239d48e6cb5f091662360d1f98dc55eb7516d2/reports/record-address-interaction/README.md",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://aclanthology.org/W18-5423/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

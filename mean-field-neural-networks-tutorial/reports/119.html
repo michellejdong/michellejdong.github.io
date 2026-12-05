@@ -1,0 +1,141 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can feature magnitudes predict the price of grouping?">
+<title>Study 119 · Can the magnitudes of trained contributions predict block cancellation, and how much do the signs add? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 119 · Groups of hidden features · Completed</p><h1>Can the magnitudes of trained contributions predict block cancellation, and how much do the signs add?</h1>
+<p class="lede">On 64 reserved lookups, magnitudes predicted the grouping cost within a factor of 1.05 for 59/64 checkpoint–word-pair comparisons. Local sign counts improved the cancellation estimate for 15/16 pairs in the smaller Qwen, 10/16 in the larger Qwen, 10/16 in SmolLM2 and 12/16 in LFM2. The median correction stayed within a factor of 1.02 for all 64 pairs across models. All three registered criteria held, with two checkpoints exactly at the sign-count threshold. The original panel missed that threshold in two models.</p><p><a href="mean-field-results.html#study=119&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 64 reserved lookups, contribution magnitudes predicted the cost of moving four coordinates together to within a factor of 1.05 for 59 of 64 checkpoint–word-pair comparisons.</strong> Knowing how many signs were positive improved the cancellation estimate in 47 of 64 comparisons. The gains were small. Two checkpoints reached the registered count of 10/16 exactly. The test used new coordinate groupings on previously studied prompts and word pairs. <a href="protocols/119-protocol.json">Design recorded before measurement</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=e4f9580150f5ffbfbbfbc3843489468cd528b34f">All reserved results</a></p>
+<p><figure><img alt="On 64 reserved lookups the magnitude-only prediction usually falls within 5% of the trained cost. Retaining the sign count improves the cancellation estimate for some pairs and worsens it for others." loading="lazy" src="figures/140c89c22facccbba54d56fc28d855f75353ec8c.webp"/><figcaption><a href="mean-field-results.html#study=119&amp;view=figures&amp;figure=0">On 64 reserved lookups the magnitude-only prediction usually falls within 5% of the trained cost. Retaining the sign count improves the cancellation estimate for some pairs and worsens it for others.</a></figcaption></figure></p>
+<h2>Four numbers tell the story</h2>
+<p>Imagine a block of four contributions, each of magnitude one. If all signs are positive the sum is four. If two are positive and two are negative the sum is zero. If each sign is chosen by a fair coin, the mean absolute sum over the 16 possible patterns is <strong>1.5</strong>. To see this, two patterns have absolute sum four, eight have absolute sum two, and six have sum zero. A block with a single nonzero contribution of magnitude one has absolute sum one for every sign choice. These examples let us distinguish <em>how large the contributions are</em> from <em>which ones point the same way</em>.</p>
+<p>The previous study found that a product of two independent Gaussians gave a good first estimate for the cost of moving hidden coordinates in groups of four. Several word pairs fell outside a preset 5% band. Here we keep the <strong>actual</strong> magnitude of every coordinate contribution from each trained checkpoint. For token pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math></span>, that contribution is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>u</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>v</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>Q</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mi>S</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. The first factor tells us how differently the two tokens weight the coordinate. The second tells us how much the coordinate changed between two replies to the same prompt. The sign of their product tells us which token's score increases relative to the other's. <a href="reports/118.html">Parent study, weights and word-pair results</a></p>
+<h2>Three quantities to compare</h2>
+<ul>
+<li><strong>Observed edit cost.</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mi>B</mi><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math></span> is the gain needed to change the difference between two tokens' scores by the same amount when coordinates must move in blocks of four. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span> is half the sum of absolute deviations of the block sums from their median. The median enters because an edit must take exactly half of its blocks from each original hidden state. All such edits have the same length. <a href="reports/117.html">Balanced-copy derivation</a></li>
+<li><strong>Observed cancellation.</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">|</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">|</mo><mo maxsize="1.2em" minsize="1.2em">/</mo><msub><mo>∑</mo><mi>b</mi></msub><mo stretchy="false">|</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>b</mi></mrow></msub><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math></span> uses the same trained contributions and groups. Dropping the median correction lets us measure how much the actual signs cancel directly. Comparing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> measures how much that simplification costs.</li>
+<li><strong>Two exact sign controls.</strong> For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow></math></span>, replace each block's denominator term by its expected absolute sum if every nonzero contribution independently receives a plus or minus sign with equal probability. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></math></span>, also preserve the positive-sign count of that block and average over all ways of assigning those signs among its nonzero magnitudes. Both controls keep every magnitude and the grouping fixed. We enumerate all possibilities. These quantities use the ratio to an expected denominator. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f040bee637e48b7485e566650e70e3fcb45749ed/scripts/language/measure_rule_provider_block_signs.py">Enumeration and measurement code (private repository)</a></li>
+</ul>
+<h2>Pilot measurements</h2>
+<p><figure><img alt="Magnitude-only errors and the change from adding sign counts on two original lookups." loading="lazy" src="figures/32309a071ad6554ebff2eb5a97e0b3f6a73be901.webp"/><figcaption><a href="mean-field-results.html#study=119&amp;view=figures&amp;figure=1">Magnitude-only errors and the change from adding sign counts on two original lookups.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Magnitudes alone within factor 1.05 of edit cost</th>
+<th style="text-align:right">Retaining sign counts improves cancellation estimate</th>
+<th style="text-align:right">Observed cancellation within factor 1.02 of edit cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">14/16</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">14/16</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two lookups under two messages give four states per checkpoint. Each state contributes three newly seeded coordinate orders for each of 16 word pairs. This gives 768 model–state–pair–order comparisons and six measured quantities in each. Every order yielded a finite comparison in every pilot metric. All models use the same tokens and prompts as study 118. The new groupings and sign averages were frozen before their outcomes were measured. <a href="mean-field-results.html#study=119&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-signs%2Fsource%2Fpilot%2F">Raw arrays, token IDs and exact permutations</a></p>
+<p>For each pair we take the median across orders within a state and then across states. The first and third columns use absolute log error, so an overprediction by a factor of 1.05 counts the same as an underprediction by that factor. The middle column asks whether preserving the sign count reduced the error in the same state and grouping. The mixed pilot result motivated testing whether the improvement survived on reserved lookups. The larger test requires at least 12, 10 and 12 successful word pairs, respectively, <strong>in each checkpoint</strong>. <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=0c98b3c6c9a2e68debcabf41a6096cb9cfffd31b">Registered predictions and denominators</a></p>
+<h2>Results on 64 reserved lookups</h2>
+<p>Each checkpoint contributed two system messages for each of 64 lookups, or 128 matched prompt states. The same 16 word pairs and three frozen grouping orders gave <strong>24,576 model–state–word-pair–order comparisons</strong> in the reserved panel. The original 64 lookups supplied a separate descriptive panel of the same size and included the two pilot lookups. Within each word pair, errors were first summarized over orders and then over states. All pairs and orders were eligible. <a href="mean-field-results.html#study=119&amp;view=figures&amp;figure=2">Original-panel figure</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=0364f9aa75de7185843487e1f51b7d761e787f03">Original data</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=e4f9580150f5ffbfbbfbc3843489468cd528b34f">Reserved data</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Magnitudes within factor 1.05</th>
+<th style="text-align:right">Sign counts improve estimate</th>
+<th style="text-align:right">Cancellation within factor 1.02 of actual edit cost</th>
+<th style="text-align:right">Typical magnitude-only error</th>
+<th style="text-align:right">Typical reduction in absolute log error from counts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">14/16</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">3.34%</td>
+<td style="text-align:right">0.00767</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">10/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">2.00%</td>
+<td style="text-align:right">0.00220</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">14/16</td>
+<td style="text-align:right">10/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">2.36%</td>
+<td style="text-align:right">0.00200</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">2.33%</td>
+<td style="text-align:right">0.00536</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two columns are medians of the 16 word-pair summaries. For the percentage we convert an absolute log error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>100</mn><mo stretchy="false">(</mo><mi>exp</mi><mo stretchy="false">(</mo><mi>e</mi><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>. A reduction of 0.002 in log error changes the multiplicative error factor by about 0.2%. All three criteria passed on the registered panel. On the original panel, adding sign counts helped on 15, 9, 9 and 11 pairs, respectively. The criterion required 10/16 in every checkpoint, so the original panel missed it in the larger Qwen and SmolLM2. That difference shows why the size of the improvement and the individual word pairs belong alongside the threshold. <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=c04455a36bd356bb87baafe9b6c882378c5ce0de">Original pair errors</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=f43531aa82be70f6927f3c3d865060eba2a8a094">Reserved pair errors and every missed criterion</a></p>
+<p>The five magnitude-only misses were <em>river/candle</em> and <em>bread/leaf</em> in the smaller Qwen, <em>shoe/glass</em> in the larger Qwen, and <em>bread/leaf</em> and <em>bridge/train</em> in SmolLM2. The largest of these typical errors was 6.44%. For the median correction alone, the typical multiplicative error was below 0.14% in each checkpoint. These measurements concern a synthetic edit to the final readout. To see whether such predictable geometry goes along with correct answers, a separate task must vary which fact the question asks for and score the response to both versions. <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=e4f9580150f5ffbfbbfbc3843489468cd528b34f">Individual measurements and denominators</a></p>
+<p>A separate numerical replay recovered 576 statistics in each full panel. The largest discrepancies were <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.43</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> or smaller on the original panel and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.11</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> or smaller on the reserved panel. An independent aggregation also recovered every registered word-pair score and vote from the archived arrays, including comparisons where sign counts increased the error. <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=2c532c403d380d7631addaed507221212abd231b">Original replay</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=d3453f75f68ef285afd3359f564fbbdd9cbf84f1">Reserved replay</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f040bee637e48b7485e566650e70e3fcb45749ed/scripts/language/audit_rule_provider_sign_panel.py">Aggregation code (private repository)</a></p>
+<h2>Independent check and reproduction</h2>
+<p>To check the fair-sign average, we first average over the sign of the largest magnitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>. For a fixed signed sum <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> of the others, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>t</mi><mo>+</mo><mi>w</mi><mo stretchy="false">|</mo><mo>+</mo><mo stretchy="false">|</mo><mi>t</mi><mo>−</mo><mi>w</mi><mo stretchy="false">|</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>t</mi><mo stretchy="false">|</mo><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span>. This gives an independent way to recover the exact answer. For the count-matched average we enumerate subsets of the required size. For the balanced capacity we directly sum the top and bottom halves of the ranked block sums. The three checks recovered <strong>576 archived numerical values</strong> on the first and last word pairs in every model, wording form and system message. The maximum absolute difference was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. The fair-sign calculation also satisfies the known lower and upper bounds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>a</mi><msub><mo>‖</mo><mn>2</mn></msub><mo>/</mo><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>a</mi><msub><mo>‖</mo><mn>2</mn></msub></mrow></math></span> on each checked block. <a href="mean-field-results.html#study=119&amp;view=runs&amp;file=1989950ac41561bcd61968f736ceea72310ea8a5">Independent replay</a> · <a href="https://www.impan.pl/en/publishing-house/journals-and-series/studia-mathematica/all/70/3/103223/the-best-constants-in-the-khintchine-inequality">Haagerup, <em>The best constants in the Khintchine inequality</em></a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=119&amp;view=runs&amp;file=0c98b3c6c9a2e68debcabf41a6096cb9cfffd31b">Protocol</a></td>
+<td>Prediction, sign controls, three new shuffle seeds, parent study revision and source hashes.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=119&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-signs%2Fsource%2Fpilot%2F">Pilot</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-signs%2Fsource%2Fpanel%2F">Original 64</a> · <a href="mean-field-results.html#study=119&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-signs%2Ffresh%2Fpanel%2F">Reserved 64</a></td>
+<td>Per-state block orders, token IDs, all six numerator and denominator statistics, hashes, exclusions and per-pair scores.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f040bee637e48b7485e566650e70e3fcb45749ed/scripts/language/measure_rule_provider_block_signs.py">Measurement (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f040bee637e48b7485e566650e70e3fcb45749ed/scripts/language/check_rule_provider_block_signs.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f040bee637e48b7485e566650e70e3fcb45749ed/scripts/language/plot_rule_provider_block_signs.py">Figure code (private repository)</a></td>
+<td>Exact sign calculation, subset enumeration and raw-to-figure reproduction.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root with the parent study's environment and pinned weights. Set <code>WEIGHTS_DIR</code> to the parent folder of the four checkpoint directories. The full-panel commands accept <code>--sample panel</code> and either <code>--phase source</code> or <code>--phase fresh</code>. <a href="reports/118.html">Model setup and input archive</a></p>
+<pre><code class="language-sh">python scripts/language/measure_rule_provider_block_signs.py --phase source --sample pilot --weights-root "$WEIGHTS_DIR"
+python scripts/language/check_rule_provider_block_signs.py --phase source --sample pilot --weights-root "$WEIGHTS_DIR"
+python scripts/language/audit_rule_provider_sign_panel.py --phase source --sample pilot
+python scripts/language/plot_rule_provider_block_signs.py --phase source --sample pilot
+</code></pre>
+</article><footer><p>Archived at <code>f040bee637e48b7485e566650e70e3fcb45749ed</code> · <code>reports/rule-provider-block-signs/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

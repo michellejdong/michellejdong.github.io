@@ -1,0 +1,66 @@
+{
+  "study": 136,
+  "question": "Does the feed-forward step create a two-word interaction from the two separate single-word shifts, or mostly transform an interaction already present after attention?",
+  "parent": {
+    "commit": "fde48c2d0aca63b00d955c6ee4a59db070828cc2",
+    "registration_sha256": "a2b40c73a8abfd2f405540c22bcea8288223324019ab1b34852c675ec257e590",
+    "known": "At the first globally mixing block the median feed-forward projections along the outgoing interaction were 98.83% in Qwen and 71.39% in LFM2 on five held-out word combinations. None of the synthetic additive-corner interventions in this study have been measured."
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "panel": "Use the same sixteen physical templates per combination, two questions per template, both answer markers, and actual 00,10,01,11 and duplicate 00 token inputs from studies 134 and 135. The unit is a template-question at a fixed marker and checkpoint. The 32 records per edge per marker share prompt templates.",
+  "definition": "Let z be the marker residual after adding attention and before feed-forward in the first globally mixing block. Let G apply that checkpoint's actual tokenwise pre-feed-forward normalization followed by its trained feed-forward sublayer (without the residual addition). Define H=G(z11)-G(z10)-G(z01)+G(z00). Approximate the fourth native corner with z11*=z10+z01-z00. Define N11=G(z11*)-G(z10)-G(z01)+G(z00) and C11=G(z11)-G(z11*). H=N11+C11. In the matched reverse construction replace z00 by z00*=z10+z01-z11; N00=G(z11)-G(z10)-G(z01)+G(z00*) and C00=G(z00)-G(z00*). Both anchors remove the same input mixed vector from their respective native corner. For an affine response N is zero in both constructions. The two synthetic states use full-precision arithmetic then round once to the model dtype. Measure the small input rounding residual. The procedure is a finite intervention in activation space.",
+  "scores": "For each anchor the newly generated share along the measured feed-forward interaction is <N,H>/||H||^2; the transported share is <C,H>/||H||^2. Report signed shares without clipping, both component norms relative to ||H||, and absolute relative H using the native outgoing donor norm. A negative share opposes H. Native input distances and the readout from study 135 are matched controls.",
+  "eligibility": "Include rows with original native duplicate relative outgoing difference <=1e-7, native outgoing joint norm divided by donor outgoing norm >1e-5, and ||H|| divided by donor outgoing norm >1e-5. Report exclusions for each model and marker. A zero eligible denominator is unresolved.",
+  "predictions": {
+    "H1": "In at least 75% of eligible held-out opening-quote rows per model, the synthetic 11 corner retains a newly generated signed share >=0.5 of H. Less than 75% favors transported input interaction on more of these cases than predicted. Report per-checkpoint numerator and denominator.",
+    "H2": "The synthetic 00 control and synthetic 11 construction agree on the majority decision (share >=0.5) in at least 90% of eligible held-out opening-quote records in each checkpoint. Larger disagreement would make the conclusion substantially dependent on which native corner is altered.",
+    "secondary": "Report both anchors' joint majority counts, per-combination rates, full share distributions, exact identity/clamp errors, and the same measures for the opening parenthesis. The pilot is descriptive."
+  },
+  "verification": "Compare local native G with the native model's feed-forward update recovered as y-z. Rebuild prior unedited measurements from study 135. Relative to the original y00 norm, allow at most 2e-6 discrepancy in the native feed-forward interaction, at most 1e-6 residual in the synthetic input parallelogram, and 1e-6 error when independently injecting each synthetic state at the marker into the full model for the prespecified first quote and last parenthesis case per combination. For those cases also replay an unchanged corner through the injection hook. Verify shares via both dot products and squared distances and record threshold changes. Check both eliminations in a toy affine map and a quadratic map with known analytic answers. Archive raw local outputs for replayed examples, sufficient inner products and native denominators for every row, model hashes and deterministic inputs.",
+  "sources": [
+    "https://www.jmlr.org/papers/v22/20-1223.html",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://huggingface.co/docs/transformers/model_doc/lfm2",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/135"
+  ]
+}

@@ -1,0 +1,173 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Could a consistent address reversal disguise the correct rotation?">
+<title>Study 186 · Can a stable Set or Zone lookup error explain good paired-swap recovery and poor rotation decoding? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 186 · Logical queries and assignments · Completed</p><h1>Can a stable Set or Zone lookup error explain good paired-swap recovery and poor rotation decoding?</h1>
+<p class="lede">A coordinate flip preserves all three paired swaps and misidentifies all eight directed three-cycles in the exact example. A correction fitted only to absolute pilot word scores improved held-out three-cycle recovery from 8 to 1,332/1,728 in Qwen and from 478 to 1,018 in LFM2. Pythia rose from 146 to 374 but met its registered comparisons in only four of six groups. Independent calculations reproduced every decision.</p><p><a href="mean-field-results.html#study=186&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A model can identify every paired swap even when it retrieves the wrong word at every address. Consider four cells AX, AY, BX and BY indexed by 0, 1, 2 and 3. A reader that always flips the Set or Zone before looking up a word observes a consistently permuted table. This gives an exact counterexample and a test we can run on model scores. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/185">Earlier movement comparison (private repository)</a> · <a href="protocols/186-protocol.json">Registered predictions and controls</a></p>
+<h2>An exact counterexample</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>σ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mi>i</mi><mrow><mrow><mi mathvariant="normal">X</mi><mi mathvariant="normal">O</mi><mi mathvariant="normal">R</mi></mrow></mrow><mi>u</mi></mrow></math></span> for the wrong address, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow></math></span> flipping Zone, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mn>2</mn></mrow></math></span> flipping Set and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mn>3</mn></mrow></math></span> flipping both. The inverse of each flip is the same flip. Suppose the word at source cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> moves to destination cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></math></span>. The reader at requested cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> sees the word at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>σ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></math></span> in the source. It next sees that word at requested cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>σ</mi><mi>u</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><msub><mi>σ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></span>. Its conventional alignment therefore reports <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>σ</mi><mi>u</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mi>g</mi><msub><mi>σ</mi><mi>u</mi></msub></mrow></math></span>.</p>
+<p>The three double swaps are precisely the three nonzero XOR flips. They commute with one another, so the observed move equals the true move for <strong>all three paired swaps</strong>. For a three-cycle with stationary cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>, the reported stationary cell is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>σ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span>. Any nonzero flip moves <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>, so conventional alignment misses <strong>all eight directed three-cycles</strong> under the ideal reader.</p>
+<p>For example, suppose the reader always flips Zone. It still identifies the paired swap AX↔BX and AY↔BY. Now let AY→BX→BY→AY while AX stays put. The same reader reports AX→BY→BX→AX and keeps AY stationary. This gives two different movement readouts from exactly the same lookup error.</p>
+<p>There is a stronger restriction. A three-cycle permutes the three nonidentity double swaps by conjugation. Consequently <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>g</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msubsup><mi>σ</mi><mi>u</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mi>g</mi><msub><mi>σ</mi><mi>u</mi></msub></mrow></math></span> is the product of two distinct double swaps, itself a double swap. The reported move and the true move therefore have zero matching destinations. Among the eight candidate three-cycles, three tie for that minimum in the exact one-hot example. Each of the three alternatives is obtained by composing the reported move with a different nonidentity double swap. The ideal example alone cannot pick the true one from that tie. For a one-hot table, double-centering subtracts one quarter from every entry and the resulting Frobenius norm is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>3</mn></mrow></msqrt></mrow></math></span>. A candidate with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> matching destinations therefore has normalized alignment <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></span>. The numerical enumeration checks this equality for all four masks and all 23 nonidentity moves. <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=4306523efbb0fb0c83c308b859620a0e574183ae">All 92 exact cases</a></p>
+<h2>Testing the explanation in three checkpoints</h2>
+<p>We fit a separate flip for each query polarity using only absolute word scores on the original 1,152-input pilot. There are twelve label assignments per polarity. If the printed assignment is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span>, the score for a flip is the mean of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>R</mi><mrow><mi>i</mi><mo>,</mo><mi>a</mi><mo stretchy="false">(</mo><msub><mi>σ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></msub></mrow></math></span> across the twelve tables and four requested records. A flat table contributes zero and remains in the denominator. A calibration control pairs each table with the word assignment of the next pilot table and repeats the same fit. We then freeze both rules. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2f614128a3e783b0feadf06e32a20eaa28d859b2/scripts/language/axis_flip_decoding.py">Absolute-score estimator (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2f614128a3e783b0feadf06e32a20eaa28d859b2/scripts/language/verify_axis_flip_decoding.py">Independent row reindexing (private repository)</a></p>
+<p>For a proposed test movement <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span>, the corrected decoder reads the ordinary high score for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>σ</mi><mi>u</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mi>g</mi><msub><mi>σ</mi><mi>u</mi></msub></mrow></math></span>. It uses no test movement labels. The double-swap scores must stay identical for all masks, even after scrambling word coordinates. For Qwen we predict the correction clears 25% on fresh three-cycles, ten points above both uncorrected high alignment and its own scrambled control, with the registered group wins. For single swaps and four-cycles we test whether it improves on both conventional score signs by five points per family. Pythia supplies a prospective comparison on the fresh parity with a five-point improvement criterion. LFM2 supplies a second architectural comparison. These tests measure transfer of the pilot's fitted address to separate vocabularies and fact frames.</p>
+<p>The relative movements use the exact paired inputs of the preceding studies. Six vocabulary-by-frame groups supply 324 unordered double swaps, 1,728 directed three-cycles, 1,296 unordered single swaps and 2,592 directed four-cycles per checkpoint. Each directed cycle pair is read twice. All movement counts include ties within the specified margin. We independently rebuild the results by physically reindexing the rows at both endpoints, reading the literal words and directly summing each proposed movement's four dot products. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/184">Original rotation test (private repository)</a> · <a href="https://arxiv.org/abs/2304.01373">Pythia training suite</a> · <a href="https://huggingface.co/EleutherAI/pythia-70m/tree/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852">Pinned Pythia checkpoint</a></p>
+<h2>Frozen pilot fits</h2>
+<p>The matched fits chose the following address transformations. The two single-affirmative columns identify which condition remains affirmative, so “Set affirmative” includes a negated Zone condition. Each estimate averages twelve independently assigned tables before the movement calculations.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Both affirmative</th>
+<th>Set affirmative</th>
+<th>Zone affirmative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td>Flip Set</td>
+<td>Flip Zone</td>
+<td>Flip Set</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td>Identity</td>
+<td>Flip Zone</td>
+<td>Flip Set</td>
+</tr>
+<tr>
+<td>Pythia-70M, final</td>
+<td>Identity</td>
+<td>Flip Zone</td>
+<td>Flip Set</td>
+</tr>
+</tbody>
+</table></div>
+<p>An independent parser recovered all four objective values per fit. The matched and sham choices, their unrounded objectives and input hashes were frozen before evaluating movements. <a href="mean-field-results.html#study=186&amp;view=runs&amp;prefix=data%2Flanguage%2Faxis-flip-decoding%2Fcalibration%2F">Pilot fits and matched controls</a></p>
+<h2>Held-out transfer across three checkpoints</h2>
+<p>The pilot-fitted change of address recovered <strong>1,332/1,728 complete three-record rotations for base Qwen (77.1%)</strong>. Ordinary highest alignment recovered 8/1,728 (0.5%), and choosing the lowest score recovered 694/1,728 (40.2%). Fitting the same four possible address flips to mismatched pilot tables recovered 6/1,728. With scrambled destination word coordinates the matched correction recovered 342/15,552 (2.2%). The registered Qwen comparison passed in all six vocabulary-by-frame groups. Each group contributed 288 directed comparisons, and the corrected counts ranged from 198 to 232. <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=48466084d49a56224494e433d4f492cbb0d1ce96">Qwen held-out measurements and sham controls</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and movement</th>
+<th style="text-align:right">Conventional highest</th>
+<th style="text-align:right">Conventional lowest</th>
+<th style="text-align:right">Pilot-fitted address</th>
+<th style="text-align:right">Mismatched pilot fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, paired swaps (324)</td>
+<td style="text-align:right">310</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">310</td>
+<td style="text-align:right">310</td>
+</tr>
+<tr>
+<td>Qwen, three-cycles (1,728)</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">694</td>
+<td style="text-align:right">1,332</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Qwen, single swaps (1,296)</td>
+<td style="text-align:right">370</td>
+<td style="text-align:right">392</td>
+<td style="text-align:right">991</td>
+<td style="text-align:right">339</td>
+</tr>
+<tr>
+<td>Qwen, four-cycles (2,592)</td>
+<td style="text-align:right">720</td>
+<td style="text-align:right">780</td>
+<td style="text-align:right">1,990</td>
+<td style="text-align:right">746</td>
+</tr>
+<tr>
+<td>LFM2, paired swaps (324)</td>
+<td style="text-align:right">293</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">293</td>
+<td style="text-align:right">293</td>
+</tr>
+<tr>
+<td>LFM2, three-cycles (1,728)</td>
+<td style="text-align:right">478</td>
+<td style="text-align:right">348</td>
+<td style="text-align:right">1,018</td>
+<td style="text-align:right">702</td>
+</tr>
+<tr>
+<td>LFM2, single swaps (1,296)</td>
+<td style="text-align:right">499</td>
+<td style="text-align:right">261</td>
+<td style="text-align:right">836</td>
+<td style="text-align:right">675</td>
+</tr>
+<tr>
+<td>LFM2, four-cycles (2,592)</td>
+<td style="text-align:right">980</td>
+<td style="text-align:right">516</td>
+<td style="text-align:right">1,578</td>
+<td style="text-align:right">1,218</td>
+</tr>
+<tr>
+<td>Pythia, paired swaps (324)</td>
+<td style="text-align:right">255</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">255</td>
+<td style="text-align:right">255</td>
+</tr>
+<tr>
+<td>Pythia, three-cycles (1,728)</td>
+<td style="text-align:right">146</td>
+<td style="text-align:right">234</td>
+<td style="text-align:right">374</td>
+<td style="text-align:right">264</td>
+</tr>
+<tr>
+<td>Pythia, single swaps (1,296)</td>
+<td style="text-align:right">238</td>
+<td style="text-align:right">233</td>
+<td style="text-align:right">444</td>
+<td style="text-align:right">403</td>
+</tr>
+<tr>
+<td>Pythia, four-cycles (2,592)</td>
+<td style="text-align:right">422</td>
+<td style="text-align:right">414</td>
+<td style="text-align:right">912</td>
+<td style="text-align:right">802</td>
+</tr>
+</tbody>
+</table></div>
+<p>The correction also improved single-swap and four-cycle recovery in all six groups for both checkpoints. In LFM2 the corrected three-cycle count rose from 478 to 1,018 (58.9%). The mismatched fit reached 702, sharing the identity and Set-flip choices with the matched fit for two of the three polarities. In Qwen none of the three mismatched choices agreed with its matched counterpart. The paired-swap decisions stayed exactly as predicted by the commuting permutations. <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=5e7006897b5d4730e5aa1a36fa5819d190c140f0">LFM2 results and group counts</a> · <a href="mean-field-results.html#study=186&amp;view=runs&amp;prefix=data%2Flanguage%2Faxis-flip-decoding%2Fcalibration%2F">Pilot fits</a></p>
+<p>Pythia improved from 146/1,728 to 374/1,728 (21.6%) on three-cycles, a 13.2-point gain. It missed its preregistered five-of-six-group criterion. With the second vocabulary, the two frames recovered only 24 and 28 of 288 movements, below the eight-way chance benchmark of 36. The other four groups cleared all three comparison thresholds. At a 5% margin the corrected count fell to 60/1,728 (3.5%). Its 6,912 held-out inputs included 576 single-input replays with zero discrepancy in the stored candidate scores. The single-swap and four-cycle improvements met their separate criteria in all six groups. <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=64c1f4ad97a7486265e5dd1a5c74e76c64be72d3">Pythia counts and controls</a> · <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=344ce0510f64ea1f25082706d00aded14732edb8">Replay record</a></p>
+<p><figure><img alt="Complete movement recovery by checkpoint, movement family and choice of scoring rule" loading="lazy" src="figures/c03bd95f4bee518819a6157aba47e6f299893e75.webp"/><figcaption><a href="mean-field-results.html#study=186&amp;view=figures&amp;figure=0">Complete movement recovery by checkpoint, movement family and choice of scoring rule</a></figcaption></figure></p>
+<p>At the wider 5% movement margin, the corrected rule recovered 1,208/1,728 Qwen three-cycles and 910/1,728 LFM2 three-cycles. The independent solver physically reindexed the score rows at both tables and reproduced every held-out decision and word control. This establishes a predictable coordinate mismatch in the output scores on these prompts. Locating its origin inside a model would require a separate intervention. <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=173bbf4a7c0aeb80ce569bad68a6b4cf16a3ad67">Qwen per-pair scores</a> · <a href="mean-field-results.html#study=186&amp;view=runs&amp;file=1e84c784a765eed1e130b2100e989072df91a01e">LFM2 per-pair scores</a></p>
+<h2>Reproduction</h2>
+<p>Generate the exact one-hot cases, freeze the pilot fits, then evaluate the two separate input grids. Only the final Pythia release needs new inference. Its fresh measurement uses the same FP64 arithmetic and individually replayed rows as the original Pythia grid.</p>
+<pre><code class="language-sh">python scripts/language/axis_flip_decoding.py --theory
+for model in qwen2.5-0.5b lfm2-350m pythia-70m-step143000
+do
+  python scripts/language/axis_flip_decoding.py --model "$model" --fit
+done
+for split in pilot reserved
+do
+  python scripts/language/capture_axis_flip_decoding.py --split "$split" --threads 3
+  for model in qwen2.5-0.5b lfm2-350m pythia-70m-step143000
+  do
+    python scripts/language/axis_flip_decoding.py --model "$model" --split "$split"
+    python scripts/language/verify_axis_flip_decoding.py --model "$model" --split "$split"
+  done
+done
+python scripts/language/plot_axis_flip_decoding.py
+</code></pre>
+</article><footer><p>Archived at <code>2f614128a3e783b0feadf06e32a20eaa28d859b2</code> · <code>reports/axis-flip-decoding/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

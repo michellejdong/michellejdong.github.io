@@ -1,0 +1,106 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a checkpoint reverse its answer when the rule key changes?">
+<title>Study 81 · Does changing a lookup key change the model&#x27;s answer when the tags stay fixed? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 81 · Rules, tags and calibration · Completed</p><h1>Does changing a lookup key change the model&#x27;s answer when the tags stay fixed?</h1>
+<p class="lede">On disjoint words, SmolLM2-Instruct correctly ordered 34/64 rule flips and favored “no” throughout. Qwen2.5-0.5B-Instruct ordered 32/64 and preferred the correct word under both keys on 22/64. Both missed 40/64.</p><p><a href="mean-field-results.html#study=81&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Imagine the first tag says <strong>circle</strong> and the second says <strong>cat</strong>. One card prints “circle means cat” and “square means dog.” Another prints “circle means dog” and “square means cat.” The tags and the words in the key are identical across cards. The correct answer changes from <strong>yes</strong> to <strong>no</strong> because the words are paired differently.</p>
+<p>This experiment follows up on a direction in SmolLM2’s hidden state that recognized literal matches across four unfamiliar word pairs. Here a model that simply notices identical printed tags cannot solve the circle/cat example. We test the eight-token yes/no preference in SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct. We also check how SmolLM2’s earlier hidden direction responds when the printed key conflicts with literal equality. <a href="reports/80.html">Earlier vocabulary transfer experiment</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">SmolLM2 model card</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen model card</a></p>
+<p>Each model receives 256 prompts. We use either the same two label words on both sides of the key or two entirely different pairs of words. We reverse the two key entries as a control for reading order. For each alphabet we get 64 comparisons where only the rule changes. A <strong>correct ordering</strong> means the model gives the yes-answer card a higher yes/no score than the no-answer card. Getting <strong>both signs correct</strong> also requires that the model prefers “yes” on one and “no” on the other. <a href="protocols/81-protocol.json">Registered design, controls, and model-specific predictions</a></p>
+<h2>A physical interpretation</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> be the identities of the first and second tags, coded as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span>, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span> identify which key is printed. The sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>b</mi><mi>r</mi></mrow></math></span> gives the correct answer. Across all eight assignments, multiplying the score by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>b</mi><mi>r</mi></mrow></math></span> and averaging extracts the part associated with the rule-dependent answer. Multiplying by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>b</mi></mrow></math></span> instead extracts the part associated with a fixed pairing across both rules. A model can have a large second component even when the first is zero. We can check the distinction directly by comparing the same two tags under both keys. <a href="https://www.cs.cmu.edu/~odonnell/boolean-analysis/">Fourier expansion on binary inputs</a></p>
+<h2>SmolLM2 on the changed key</h2>
+<p>We ran all 256 cards through the pinned SmolLM2-Instruct checkpoint. Its pooled answer score favored “no” on <strong>every card</strong>, including all 128 cards whose key said “yes.” Changing the key sometimes moved the score in the right direction, even though it never changed the preferred answer word. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=0b4604bd981af2c00476056a4e2d04ae9b023e78">Raw logits and residuals</a> · <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=2ed94c7e82182e73638fdf1189aaaac9b4b5adae">All 128 rule flips</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>SmolLM2 result</th>
+<th style="text-align:right">Same words on both sides of the key</th>
+<th style="text-align:right">Different words on the two sides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct rule-flip orderings</td>
+<td style="text-align:right">39/64</td>
+<td style="text-align:right">34/64</td>
+</tr>
+<tr>
+<td>Both yes/no preferences correct</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Correct orderings with circle’s entry first</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">18/32</td>
+</tr>
+<tr>
+<td>Correct orderings with square’s entry first</td>
+<td style="text-align:right">18/32</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>Mean score on the yes-key card minus the no-key card</td>
+<td style="text-align:right">0.00707</td>
+<td style="text-align:right">0.00289</td>
+</tr>
+</tbody>
+</table></div>
+<p>On disjoint words we had predicted at least 40/64 correct orderings. SmolLM2 missed that threshold. Its hidden triangle/star direction also missed the prediction for a literal-match shortcut. On the shared words it ordered 19/32 second-tag changes correctly under <strong>each</strong> key. The prediction required at least 24 under the direct key and at most 16 under the reversed key. Including the lookup key changed the setting enough that the frozen direction no longer reproduced its earlier clean-question performance. The difference between ordered pairs and pairs with both signs correct exceeded the registered eight-pair threshold in SmolLM2. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=e2f386e2ec671c600cd62696e7546ab2987099fd">Registered outcomes and coefficients</a> · <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=65f3f059e403b6c001b465ad623af9a64306c00c">Individual tag changes</a></p>
+<h2>Qwen on the same keys</h2>
+<p>We ran Qwen2.5-0.5B-Instruct on the frozen cards. With no repeated tag words, it ranked <strong>32/64 rule flips</strong> correctly and gave the right yes/no preference under both keys on <strong>22/64</strong>. SmolLM2 ranked 34/64 and got both preferences right on 0/64. The similar ordering counts hide a behavioral difference. Qwen favored “yes” on 22 of the 64 yes-cards and zero of the 64 no-cards. SmolLM2 favored “no” throughout. These metrics use the eight registered first-token spellings. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=7ca79d5f5ad3dae6fb83a46f2f108cd77bfd4eb8">Qwen rule scores by card</a> · <a href="mean-field-results.html#study=81&amp;view=runs&amp;prefix=data%2Flanguage%2Fprinted-key-transfer%2F">Frozen SmolLM2 results and both sets of inputs</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen result</th>
+<th style="text-align:right">Same words on both sides</th>
+<th style="text-align:right">Different words on the two sides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct rule-flip orderings</td>
+<td style="text-align:right">42/64</td>
+<td style="text-align:right">32/64</td>
+</tr>
+<tr>
+<td>Both yes/no preferences correct</td>
+<td style="text-align:right">9/64</td>
+<td style="text-align:right">22/64</td>
+</tr>
+<tr>
+<td>Correct orderings with circle’s entry first</td>
+<td style="text-align:right">20/32</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>Correct orderings with square’s entry first</td>
+<td style="text-align:right">22/32</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>Mean score on the yes-key card minus the no-key card</td>
+<td style="text-align:right">0.08852</td>
+<td style="text-align:right">0.00369</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The two axes show yes/no scores for identical tags under opposite lookup keys. SmolLM2 shows 34 of 64 points above the diagonal and none with both signs correct. Qwen shows 32 above the diagonal and 22 with both signs correct." loading="lazy" src="figures/c7a4765398b64760a4a31a68e11569930d815344.webp"/><figcaption><a href="mean-field-results.html#study=81&amp;view=figures&amp;figure=0">The two axes show yes/no scores for identical tags under opposite lookup keys. SmolLM2 shows 34 of 64 points above the diagonal and none with both signs correct. Qwen shows 32 above the diagonal and 22 with both signs correct.</a></figcaption></figure></p>
+<p>The points above the dashed line moved toward “yes” when the key made the pair valid. Only points in green crossed zero in the correct direction. Each panel has its own scale. With disjoint words, Qwen’s average rule-dependent score difference was only 0.00369 in natural-log units. Large movements in opposite directions can cancel in that average. This leaves a concrete question about whether a model responds differently when the <strong>queried</strong> entry is listed first or second. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=227af7218ac81ff08135a592160d58a48fd4366b">Eight-term score decomposition</a></p>
+<p>Neither model reached the registered disjoint-word threshold of 40/64. The prediction for the SmolLM2 literal-match direction also failed. The prediction that correct rankings exceed correct two-answer preferences by at least eight pairs passed in both models (34 pairs in SmolLM2 and ten in Qwen). These are 32 fixed card designs shown in two key-entry orders. They establish how these two checkpoints respond on these inputs, leaving reliability on other tasks open. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=13ce1e2bafc726792133cd6fb76713cf64dc8394">Qwen’s registered outcomes and order controls</a></p>
+<h2>Reproduction</h2>
+<p>Both sets of input IDs were frozen before inference. Each key reversal changes exactly two IDs, in the key itself. The 256 native prompts are 88 tokens long in SmolLM2 and 83 in Qwen. Direct template tokenization agreed with separately tokenizing each rendered prompt. Reading back the printed entries reproduced every answer label. Both models, including their tokenizers, have pinned file hashes in the registration and its source manifests. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=378555f0b00a4aa17b13c1556de08d07fd95a3b2">Input IDs and checks</a></p>
+<pre><code class="language-sh">python scripts/language/printed_key_inputs.py --weights-root "$WEIGHTS"
+python scripts/language/printed_key_states.py --model smollm2-135m-instruct --weights-root "$WEIGHTS"
+python scripts/language/analyze_printed_key.py --model smollm2-135m-instruct
+python scripts/language/printed_key_states.py --model qwen2.5-0.5b-instruct --weights-root "$WEIGHTS"
+python scripts/language/analyze_printed_key.py --model qwen2.5-0.5b-instruct
+python scripts/language/verify_printed_key_qwen.py --weights-root "$WEIGHTS"
+python scripts/language/plot_printed_key.py
+</code></pre>
+<p>For the input builder, the native chat templates require Jinja2 3.1 or newer. The state capture can use the archived input files directly. Independently reconstructing the 2,048 chosen SmolLM2 logits gave an absolute discrepancy below 0.000046. A separate replay grouped the raw logits by the meanings printed in the key and recovered both rule-flip counts. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=c1a17cf2dbe4591bf35485fc9a2a76844ca96620">Checkpoint and numerical checks</a></p>
+<p>For Qwen we processed 16 prompts at a time, loading one decoder block into float32 memory at a time. Direct calculation from the final residual, normalization gain, and eight output rows reproduced all 2,048 lexical logits within 0.000039. We also replayed four single cards through the full language-model API. It reproduced every winning token, the checked logits within 0.000025, and the last hidden state within 0.000042. <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=f6afc76be637f08f65d79b2239e8700eed86c257">Qwen raw archive and checkpoint checks</a> · <a href="mean-field-results.html#study=81&amp;view=runs&amp;file=efcc62306122eaae6ddd8370a364f975f6744fc8">Independent full-model replay</a></p>
+</article><footer><p>Archived at <code>3658780545ee5dfb5efabed40d9e1cafc75f607d</code> · <code>reports/printed-key-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

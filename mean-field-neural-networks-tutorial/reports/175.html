@@ -1,0 +1,149 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does naming the set help scores move toward the correct word?">
+<title>Study 175 · When the question asks for the other record in the set, does supplying the set name help the model retrieve the partner’s word? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 175 · Logical queries and assignments · Completed</p><h1>When the question asks for the other record in the set, does supplying the set name help the model retrieve the partner’s word?</h1>
+<p class="lede">Across 1,152 held-out comparisons per checkpoint, naming the set raised correct-direction shifts by 19.8 points for base SmolLM2, 18.5 for SmolLM2-Instruct and 35.9 for base Qwen, with gains in 18/18 groups each. Qwen reached 1,068 ranking hits but gave the correct word the lead on both prompts in 197 comparisons. Qwen alone passed the implicit-question test.</p><p><a href="mean-field-results.html#study=175&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose the pot and the pan both belong to Set A. The pot is labeled <em>lamp</em> and the pan is labeled <em>bread</em>. A question about the pot itself calls for <em>lamp</em>. A question about the other member of its set calls for <em>bread</em>. If the group tags change and the facts keep their positions, the first answer stays the same while the second can change. This gives us a way to test whether a model can use the group relationship when the question actually requires it. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/174">Earlier direct lookup experiment (private repository)</a></p>
+<p>We ask three questions using the same four facts. One asks for the anchor’s own label, one asks for the other label in “its set,” and one supplies the correct set name. We also check how often the model can get the word when asked about the partner by name. This separates trouble retrieving a named record from trouble figuring out which record the question means. The models are SmolLM2-135M, its instruction-tuned release, and Qwen2.5-0.5B. Each receives the same unwrapped text completion. The comparison describes their behavior under this prompt format. Feng and Steinhardt studied how models connect entities with attributes using internal interventions. Here the evidence comes from next-token responses to changes in the printed question. <a href="https://arxiv.org/abs/2310.17191">Feng and Steinhardt</a> · <a href="protocols/175-protocol.json">Checkpoint revisions, controls and predictions</a></p>
+<h2>What counts as following the group</h2>
+<p>For a fixed anchor, we compare two versions where reassigning the group tags switches the correct partner word. We count a hit when the margin between the two candidate words moves in the expected direction by more than 0.002 logits. A stricter measure also requires the model to favor the correct word on both sides of the switch. Both measures average over which group is named A. Four balanced reading orders put each key in each position once and include every directed neighboring pair once.</p>
+<p>The eighteen held-out exchanges give 1,152 paired comparisons per checkpoint for each wording. For the implicit question to pass, the hit rate must exceed 50%, beat the direct-anchor control by at least ten percentage points and win in at least twelve exchanges. For the supplied name to help, it must improve on the implicit question by at least five points and win in at least twelve exchanges. Repeated comparisons share facts and vocabulary. We report their counts and the eighteen exchange-level outcomes. <a href="protocols/175-protocol.json">Registered thresholds and denominators</a></p>
+<h2>Four pilot exchanges</h2>
+<p>All three checkpoints moved the two candidate words’ scores in the expected direction more often when the question named the set. Each cell gives the number of paired rank hits, out of 256. Numbers in parentheses count the pairs in which the model actually preferred the correct word on both sides of the change.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Direct anchor</th>
+<th style="text-align:right">Other member, implicit set</th>
+<th style="text-align:right">Other member, named set</th>
+<th style="text-align:right">Direct partner reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">140 (0)</td>
+<td style="text-align:right">136 (3)</td>
+<td style="text-align:right">189 (5)</td>
+<td style="text-align:right">170 (0)</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">144 (0)</td>
+<td style="text-align:right">138 (2)</td>
+<td style="text-align:right">193 (3)</td>
+<td style="text-align:right">191 (19)</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">111 (8)</td>
+<td style="text-align:right">148 (15)</td>
+<td style="text-align:right">247 (57)</td>
+<td style="text-align:right">213 (81)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Supplying the set name added 53 rank hits for the base checkpoint and 55 for the instruction-tuned checkpoint. Yet the named-set question produced only five and three strict flips, respectively. The score can move toward the correct word while the model still favors the same word in both prompts. The four exchanges use the same vocabulary in one context. The registered decisions use the separate eighteen-exchange panel. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=b5dd0e4ffcf74a1fc8dc7c52c9fb04589db09ee4">Base pilot counts and denominators</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=5c18aa05fbe357edce32700781d029e70844e2e9">Instruction-tuned pilot counts and denominators</a></p>
+<p>Qwen gained 99 rank hits when given the correct set name, from 148 to 247. Strict flips increased from 15 to 57. The 144 individual pilot replays agreed with the archived logits within 0.000024. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=5a400a4426713d49093dfb2e5a75a9a16364390a">Qwen pilot counts</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=ff0aca4461de99b7e3c3d7b94b98bc586e881aa8">Qwen pilot inference</a></p>
+<h2>Held-out answers</h2>
+<p>Each row covers 1,152 matched changes of the correct partner across six word pairs and three contexts. Each cell gives the number of changes that moved the model’s scores toward the correct word. Parentheses give the stricter count where both answers favored the correct word.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Direct anchor</th>
+<th style="text-align:right">Other member, implicit set</th>
+<th style="text-align:right">Other member, named set</th>
+<th style="text-align:right">Direct partner reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">596 (22)</td>
+<td style="text-align:right">581 (32)</td>
+<td style="text-align:right">794 (59)</td>
+<td style="text-align:right">876 (179)</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">582 (22)</td>
+<td style="text-align:right">597 (24)</td>
+<td style="text-align:right">825 (21)</td>
+<td style="text-align:right">872 (153)</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">524 (25)</td>
+<td style="text-align:right">654 (34)</td>
+<td style="text-align:right">1068 (197)</td>
+<td style="text-align:right">989 (285)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Implicit vs. direct anchor</th>
+<th style="text-align:right">Groups won</th>
+<th>H1</th>
+<th style="text-align:right">Named vs. implicit set</th>
+<th style="text-align:right">Groups won</th>
+<th>H2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">-1.3 points</td>
+<td style="text-align:right">8/18</td>
+<td>Miss</td>
+<td style="text-align:right">+18.5 points</td>
+<td style="text-align:right">18/18</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">+1.3 points</td>
+<td style="text-align:right">13/18</td>
+<td>Miss</td>
+<td style="text-align:right">+19.8 points</td>
+<td style="text-align:right">18/18</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">+11.3 points</td>
+<td style="text-align:right">15/18</td>
+<td>Pass</td>
+<td style="text-align:right">+35.9 points</td>
+<td style="text-align:right">18/18</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table></div>
+<p>The direct-partner reference asks about the correct record by name under each original set of facts. A rank hit can occur while both completions still favor the same word. Individual counts, ties, signed changes and exchange-level outcomes are archived for each checkpoint. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=be4f52735d20fade1846ee055a7dd8e9c8d73811">SmolLM2-135M-Instruct results</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=83006cc80361444599fc33faf2371e0b3f8387f5">SmolLM2-135M results</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=e4ea5439cc0135020aaac42f287a0697d63bca46">Qwen2.5-0.5B results</a></p>
+<p>For the instruction-tuned checkpoint, naming the set added 213 rank hits and increased strict flips from 32 to 59. It helped the score move in the right direction in every exchange group. The implicit question fell 15 hits below the direct-anchor control. Asking about the partner by name gave 179 strict flips on the same comparisons. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=c5dd20ca3d1d40d25d113dbefd2825ce67e79117">Held-out inputs, checkpoint and 432 individual replays</a></p>
+<p>Base SmolLM2 also improved in all 18 groups when the correct set was named. It gained 228 rank hits but recorded 21 strict flips with the name and 24 without it. A model can therefore satisfy the named-set ranking prediction while its count of strict flips decreases. The two phrasings differ in both the information supplied and the words used to supply it. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=d9705e2005c2f794241b4f7112be612e67e743fc">Base held-out inputs and individual replays</a></p>
+<p>Qwen was the only checkpoint to meet the implicit-question prediction. Its implicit question beat the direct-anchor control by 130 hits and won 15 of 18 groups. Supplying the set name added another 414 hits, reaching 1,068/1,152 (92.7%). The named query gave the correct word a higher score on both sides in 197/1,152 comparisons (17.1%). Naming the partner itself yielded 285 such flips. These measures compare the two words printed in the facts. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=39e253e141bf082adca7bb8bf7c2b188455d1229">Qwen held-out inputs and 432 individual replays</a></p>
+<p><figure><img alt="Paired score movements and correct word preferences for the implicit and named-set questions on each checkpoint." loading="lazy" src="figures/2f8670ef31c1ef02f9c664308c43113e96d52528.webp"/><figcaption><a href="mean-field-results.html#study=175&amp;view=figures&amp;figure=0">Paired score movements and correct word preferences for the implicit and named-set questions on each checkpoint.</a></figcaption></figure></p>
+<p>All three checkpoints benefited from the named set in all eighteen exchange groups by the ranking measure. To test whether placement of the name contributes, the next study gives two logically equivalent descriptions in opposite clause orders, with identical tokens. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/176">Equivalent-clause experiment (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Generate the literal prompts and select the pinned model and split. The two base models reuse token-identical direct questions from study 174. The instruction-tuned model evaluates all three wordings from its own weights. For both SmolLM2 pilots, a conventional individual forward pass on 144 inputs agreed with the collected candidate logits to within 0.000022. A separate program grouped the raw margins by the printed facts and partner names and recovered every count shown above. A planted control gives 64/64 rank hits and strict flips for exact partner answers. Adding a constant preference for one word preserves 64/64 rank hits and yields zero strict flips. <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=cb83d4c8a0156dd7be11a3b6229017dbd3066fb8">Base inference archive</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=cf1051e295c15f33a38fd83e35044b2314b1f83a">Instruction-tuned inference archive</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=d06db382296610b1488c8b5fe2bf7670d2d3fc8a">Pilot corpus</a> · <a href="mean-field-results.html#study=175&amp;view=runs&amp;file=2e5ef02d9be1c45094e6849f9ff997ad86f34a40">Reserved corpus</a></p>
+<p>The recorded inference environment used Python 3.12.7 on an Apple Silicon CPU, NumPy 1.26.4, PyTorch 2.13.0 and Transformers 5.24.1. The matching tokenizer and model file hashes appear in each capture manifest. The archived runs used two CPU threads.</p>
+<pre><code class="language-sh">python -m pip install numpy==1.26.4 scipy==1.13.1 torch==2.13.0 transformers==5.24.1 tokenizers==0.23.3 safetensors==0.8.0 huggingface-hub==2.5.0 matplotlib==3.9.2
+python scripts/language/partner_label_query.py --split pilot
+python scripts/language/capture_partner_label_query.py --split pilot --model smollm2-135m-instruct
+python scripts/language/measure_partner_label_query.py --split pilot --model smollm2-135m-instruct
+python scripts/language/verify_partner_label_query.py --split pilot --model smollm2-135m-instruct
+</code></pre>
+<p>Use <code>--split reserved</code> for held-out exchanges and the model names in the protocol for the other checkpoints. The capture script verifies release hashes and resumes saved inference batches. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/52db9559714a948a5dcb5ce808dd034e73f9dcb8/scripts/language/partner_label_query.py">Input generator (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/52db9559714a948a5dcb5ce808dd034e73f9dcb8/scripts/language/capture_partner_label_query.py">Model inference (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/52db9559714a948a5dcb5ce808dd034e73f9dcb8/scripts/language/measure_partner_label_query.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/52db9559714a948a5dcb5ce808dd034e73f9dcb8/scripts/language/verify_partner_label_query.py">Independent text-based check (private repository)</a></p>
+<p>After scoring the three held-out archives, reproduce the figure with Matplotlib 3.9.2. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/52db9559714a948a5dcb5ce808dd034e73f9dcb8/scripts/language/plot_partner_label_query.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/plot_partner_label_query.py --output reports/partner-label-query/held-out-answers.png
+</code></pre>
+</article><footer><p>Archived at <code>52db9559714a948a5dcb5ce808dd034e73f9dcb8</code> · <code>reports/partner-label-query/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

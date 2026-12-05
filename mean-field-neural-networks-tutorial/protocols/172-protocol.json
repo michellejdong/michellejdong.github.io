@@ -1,0 +1,24 @@
+{
+  "study": 172,
+  "question": "When equal words appear together in a four-fact list, does the response distinguish the two records whose words changed, or does it distinguish the two untouched records?",
+  "prior_revision": "8e98144b81e31edbc0eabab3710348b013a2aa19",
+  "source_registration": "9e8a25c583bcdf756b97372bec02b286f95499adc49bfb666385dcbefced8e5c",
+  "known_before_registration": "Study 171 measured the full length of the equal-label contrast. Its three original checkpoints showed strong grouping. Even with all 24 orders, Mamba identified both edits on only 30/216 held-out exchanges. The fifth-fact position changed total equal-label variation in OPT and SmolLM2. No role-specific projections have been calculated. Qwen has never scored this five-fact panel. Its tokenizer represents the additional label as one token.",
+  "models": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "mamba-130m": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
+  },
+  "design": "Use the centered four-query equal-label contrast v=(A-B)/sqrt(2) of study 171. In each exchange identify the key that gains the first word, the one that loses it, the unchanged key carrying the first word and the unchanged key carrying the second word. Apply three orthogonal unit vectors in those roles: (1,-1,0,0)/sqrt(2), (0,0,1,-1)/sqrt(2), and (1,1,-1,-1)/2. The second vector is a matched comparison using two equally different words on unchanged keys. Archive each signed projection and its squared energy times eight. The identity between their sum and the original equal-label energy is exact. Energy along the true exchange need not have the correct sign for identification. Report the strict joint-identification count from the separate 24-order average.",
+  "H1": "On the original four-fact held-out Qwen and SmolLM2 panels separately, predict at least 1.25 times as much equal-label energy along the edited-pair contrast as along the untouched-pair contrast and a strict win in at least 12 of the 18 context/word groups. For Mamba, predict the reverse threshold: at least 1.25 times as much untouched-pair energy and a strict win in at least 12 groups. Compare every model on the same 216 prespecified exchanges in addition to its full panel (864 Qwen and SmolLM2, 216 Mamba). The 48 train/moon exchanges are exploratory pilots. An intermediate ratio or insufficient wins misses the corresponding directional prediction.",
+  "H2": "Use the existing three fifth-fact placements for OPT and SmolLM2 and collect Qwen on the identical inputs for the first time. For each checkpoint separately compute edited-direction energy divided by the total equal-label energy after target 1, 2, and 3, pooling before division. Predict that the middle placement exceeds the mean of the two flank shares by at least 0.05 and is strictly higher in at least 12/18 held-out groups. The 18 exchanges represent one per group. Analyze the four train/moon pilot exchanges separately. A stronger grouping effect with a flat or falling edited-direction share favors sensitivity to grouping without more selective localization.",
+  "denominators": "Group wins are out of all 18 scheduled held-out groups. A denominator at or below 1e-12 makes a ratio or share undefined. Such groups do not count as wins. An undefined pooled statistic leaves the associated hypothesis unresolved. Report directional shares, the edited-versus-untouched pair-mean component and both-edits accuracy. We make no assumption that orders or complementary word assignments are independent samples.",
+  "fresh": "Qwen2.5-0.5B base uses the frozen study 171 corpus, pinned local model and tokenizer file hashes, eager float32 CPU inference, the two candidate-word logits and every registered prompt. Score 2,304 pilot and 10,368 held-out distinct prompts. Confirm the complete token multiset at the three insertion positions and repeat 48 pilot and 144 held-out prompts individually. Save replayable batches and raw scores separately from study 171.",
+  "checks": "Use seed 172 for fixtures, verify all 24 relabelings, every planted coordinate and energy conservation. Independently derive scalar group contrasts from individual order response vectors and normalized scalar differences, without the saved class means. Compare to the archived projections. For fresh prompts identify the before/after equal-label classes and the edited and untouched keys from the text. Pin the source corpus, capture and grouped measurements by SHA-256 where applicable.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/171",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm"
+  ]
+}

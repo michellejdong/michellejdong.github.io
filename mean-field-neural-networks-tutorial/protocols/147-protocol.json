@@ -1,0 +1,234 @@
+{
+  "study": 147,
+  "title": "Do trained Pythia output rows preserve a retrieval contrast at the middle training checkpoint?",
+  "registered_before": "Only training-checkpoint metadata, file headers and the previously published study 120 inputs were inspected before registration. New midpoint output rows and their measurements are prospective.",
+  "parent": {
+    "readout_rotation_revision": "5e58ab811ad7323ec6be2566ff4fb98c72662907",
+    "retrieval_revision": "b20aae56e3e625921f1d777235632433110d0913",
+    "retrieval_protocol_sha256": "db0521f8aba9bc3d686ebf59813830f0019fb97d132ece108774cde2b5f4754f",
+    "inputs": {
+      "pilot": {
+        "pythia70": {
+          "capture.json": "83a7746f1c7e75dcd123519458dd837b31b68645fa709599d00e1021db125fd2",
+          "cases.json": "a0e1576904025bcb2cab72f4103becba114e317716d4ac67ac287ec094046182",
+          "states.npz": "097b5749a4f2d62c628868259c38311b70078dc09863a5a7d4d9fa8af49e9c94",
+          "precision.json": "5786739ea8dc5e3757ce7ae1a7507e9ae116617098b60de64ad985f3a4ae4c9a",
+          "single-sequence.npz": "f699b9d73862a863cc7ecc0e12af57ab69306efdfb9eb5dae95039307269dd8f"
+        },
+        "pythia160": {
+          "capture.json": "0f229be55ea88c29960652f8986732ecbe4642d693ff29c43f96f82cbf569c69",
+          "cases.json": "a0e1576904025bcb2cab72f4103becba114e317716d4ac67ac287ec094046182",
+          "states.npz": "c722ec62f2aa81c4b535344fba04c466430d8973bd328a69e59a16ec9c5ddbbc",
+          "precision.json": "976ce67cf0b2a9ed2e547070549d00f0038bed600e6474aa5f28b302be588c10",
+          "single-sequence.npz": "bf962a9df16b81d6c5f01daf5319a9160d58220620b1fbc0d0ea76b264181f3b"
+        }
+      },
+      "reserved": {
+        "pythia70": {
+          "capture.json": "14b3923380fa301a7d55b81592255c9b36a16722b9f5d308ada373ada3be3138",
+          "cases.json": "a844f9dfaa95a9643317654473aeacab535b2fd042cf38ca2bb2f7c0f45e5ddd",
+          "states.npz": "77a7c44eac337ea2ff05d1994e8792bd61e8264a8d602d85bfb236dddb5a0934",
+          "precision.json": "fe5e43e7b7b5f2a1fa4710a411ad7e617cb0049e96cc014b6d84563faa6ca3b4",
+          "single-sequence.npz": "6c5b54f5172ecbc1ab60929222c4f1e401acee3ae22fa21e4d4bd3b6f24891cb"
+        },
+        "pythia160": {
+          "capture.json": "05960319a4d94ff49527f14692f2f47ee0133cea51cc52f23c3e1a7441266d59",
+          "cases.json": "a844f9dfaa95a9643317654473aeacab535b2fd042cf38ca2bb2f7c0f45e5ddd",
+          "states.npz": "f370d8a89fccbe28a5f729ca31ac1ed76414a2192672a40799fae0c5f84ccca4",
+          "precision.json": "1dc77df1a610e91ea120970c24754947fd3a83f7b4f5a5bc4d727f555d25e576",
+          "single-sequence.npz": "14ae85e6d5e95587688a70fc0bbe6f4c9ce3d4edebda1bf5f939b877167e23f5"
+        }
+      }
+    }
+  },
+  "design": "Keep the final checkpoint's post-LayerNorm last-token hidden states fixed. Change only the two untied, unbiased output rows for the possible word labels. Compare three genuine, equally spaced training checkpoints in the same model size. All rows are measured in the final body's coordinate system. The measurement isolates the readout and does not estimate how each historical body answered.",
+  "splits": {
+    "pilot": {
+      "windows": [
+        [
+          32000,
+          48000,
+          64000
+        ]
+      ],
+      "contexts": [
+        "red/blue bin"
+      ],
+      "configurations_per_size": 64
+    },
+    "reserved": {
+      "windows": [
+        [
+          4000,
+          8000,
+          12000
+        ],
+        [
+          64000,
+          80000,
+          96000
+        ],
+        [
+          96000,
+          112000,
+          128000
+        ]
+      ],
+      "contexts": [
+        "green/black box",
+        "white/pink bag",
+        "gold/gray folder",
+        "brown/orange jar"
+      ],
+      "configurations_per_size": 256
+    }
+  },
+  "panel": "Use all sixteen existing single-token word pairs, both label-to-color assignments, both fact orders, and two complementary queries per configuration. The first query asks for the first word. Cases and their input token IDs are linked through the frozen parent manifests. Repeated cases and shared checkpoint endpoints are dependent.",
+  "models": {
+    "pythia70": {
+      "hub": "EleutherAI/pythia-70m",
+      "size_index": 0,
+      "width": 512,
+      "final_body_revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "tensor": "embed_out.weight",
+      "vocab": 50304,
+      "checkpoints": {
+        "4000": {
+          "revision": "904ea85340922718b8b68c56f9ee1fef30bb313a",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "b10ada55ab1e229e1d05dab06e9bb965da1c74d161b52843c73e4acba7945f67"
+        },
+        "8000": {
+          "revision": "f912434e6d0ecb727c8dbe3721de8749a29f92c1",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "388e90b4782d56d058ebc40a204ab7f6072044aa539116ab425874d9996c1c9e"
+        },
+        "12000": {
+          "revision": "54b5a8b15fdf9309bd0985a2a5ebbec7f1dabb9e",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "962c6fac29c05e353b606483d04cad2d39af3a53cee6cbba1903f515c3db9e2a"
+        },
+        "32000": {
+          "revision": "9cfc9da903b5d222d871ad599891f113abb834e6",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "a0ef72a39b1a66d862f577bd1eeec50fa9fcc6ee2a7b460750597654fba10d14"
+        },
+        "48000": {
+          "revision": "963d0ddf8852ce1e02388c85dc0a70592efeff07",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "c2b3824c55e84952151e7a39b002591598e83815ec61548c574814f52c31302e"
+        },
+        "64000": {
+          "revision": "711835453cce260cc654b2db2ec0578693579b97",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "1f949b05258933218e36155e2e4460e2b1c668caf76b97eac36bac45bffd7bce"
+        },
+        "80000": {
+          "revision": "ffec934891d440fb1c3af1ea46e008e449276aad",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "9437b8e00456cc67ff34799677e55c19c348262b065d0bae6c9b4cc185e19ecb"
+        },
+        "96000": {
+          "revision": "4dfdd92f63db10d80feecea8a457cb5b786edcc9",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "bc2cb8f515ff951d6e521ead775c1f917ab2222fd3e95f269cf8a7e93f73693c"
+        },
+        "112000": {
+          "revision": "92f2eb949858a5eaa02a6021a18503c2765b0556",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "b8a11e99e9017868950df87f9a4dac89932f14d728e04dc4e185d7cfff23ac21"
+        },
+        "128000": {
+          "revision": "c037a4430fb15f849667c0ea1cb2487d8bb1b9b3",
+          "bytes": 281715176,
+          "hub_lfs_sha256": "107abfd80920def849f3c6f29f4e9912a9ca50113dcc428a564896bf151f4ce6"
+        }
+      }
+    },
+    "pythia160": {
+      "hub": "EleutherAI/pythia-160m",
+      "size_index": 1,
+      "width": 768,
+      "final_body_revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+      "tensor": "embed_out.weight",
+      "vocab": 50304,
+      "checkpoints": {
+        "4000": {
+          "revision": "b0f0e0245cd0942bcf9389f4145bc9c8cd2517fd",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "0857241c666f85302201b5775a7d2921b642c79596486af93b42f6ebd5e423bb"
+        },
+        "8000": {
+          "revision": "efd022a43b3330576e60ae82bf5d71619f404997",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "e4cafcb5b8253abc15de490693dc592b7b7e195c015c5e3c3522d7ad40fbff40"
+        },
+        "12000": {
+          "revision": "8966908f744a05b888ac84ec098afec1467b4a95",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "3d7eb0c352687b2caef86a4ab67d164afb0efd6c6623472de66731849e98d60b"
+        },
+        "32000": {
+          "revision": "dfead30ed6021412baa93aac4dbb31f1ee82033d",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "837a7b56674b9563583343fb532f92704cc394da5970b19f8ac1a443aaeb6f0a"
+        },
+        "48000": {
+          "revision": "b4a0a404a63aa5946fbae0fc469426f685b1977b",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "e6c5da941e54b850636538215dee55b82a58faaa12778dca995cfa4cd6ac7ff8"
+        },
+        "64000": {
+          "revision": "aac0de458f9106a48f9e58f4ad7ba03f86753932",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "0e054244779c34938b39db958396bf840c0ab22dac4fc172d6cd96d270ce5859"
+        },
+        "80000": {
+          "revision": "c2b7e67a838512043ebf3fcfdeefa6ddec84a144",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "d9048c7a95de7a455816d03a55ae7dc9521da0ebed883b23072df7a7d951846f"
+        },
+        "96000": {
+          "revision": "aaf70579ac956a238ee7b6e95bfc31a7f699ffb6",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "c0a0cfe72389a4c9fe8d910b4c427bf7b30107b2574d88f9d31907dae3fab5eb"
+        },
+        "112000": {
+          "revision": "6800a8cbd19248c6461865e9af99562cbb0eefd2",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "c37214eeea7514680e940ad9993fd29e7f12eb27ae997b47b3089083da6f1061"
+        },
+        "128000": {
+          "revision": "aa5969a496f6b99bbd90d79505341c15d05e1eb7",
+          "bytes": 649308728,
+          "hub_lfs_sha256": "49b4a32e08ceba8e9a3cb9cff0d224868736642afc6ff688c050725cad66e887"
+        }
+      }
+    }
+  },
+  "geometry": "For trained row contrast u_s = row_s(word1) - row_s(word2) and query difference d = h(query1) - h(query2), record G_s = d dot u_s. The halfway chord uses (u_L + u_R)/2. Decompose u_M = p+r where p is the orthogonal projection on span(u_L,u_R). Use an SVD rank cutoff of machine_epsilon * max(matrix_shape) * largest_singular_value. For the chord error, ||u_M-(u_L+u_R)/2||^2 = ||p-(u_L+u_R)/2||^2 + ||r||^2.",
+  "threshold": 0.001,
+  "decision": "Positive if G > 0.001, negative if G < -0.001, tie otherwise. Equal decisive endpoint signs imply every convex mixture on the straight chord has this same decisive sign. Count decisive true-midpoint agreement, ties and opposite signs separately.",
+  "controls": {
+    "count": 32,
+    "seeding": "For each orientation use NumPy PCG64 SeedSequence([147, size_index, midpoint_step, word_pair_index, control_index]); zero-based index throughout. Project a standard Gaussian out of the endpoint span, normalize and multiply by ||r||. Add p. Reuse that direction across every prompt of the same word pair in that window. This preserves the real midpoint projection, magnitude and inner product with both endpoints.",
+    "baseline": "Use the time midpoint chord and the fitted projection p as deterministic references. Report signed errors and median absolute errors for each. If the residual is zero, use zero for every control impact."
+  },
+  "predictions": {
+    "H1": "Within each model size and time window, at least 95% of configurations with the same decisive sign at both endpoints retain that decisive sign at the actual midpoint. If no configurations qualify, record unresolved.",
+    "H2": "Within each model size and time window, at least 12 of all 16 word pairs have more than half of the squared midpoint-to-chord-midpoint displacement outside the endpoint span. Report every pair. An exactly zero displacement is unresolved for that pair and does not count toward 12.",
+    "H3": "Within each model size and time window, the trained residual has a strictly larger median absolute query effect than at least 24 of 32 orientation controls. Take the median absolute d dot r across configurations within each word pair and then the median of those 16 values. Keep exact ties separate. This tests residual orientation against fixed endpoint geometry."
+  },
+  "checks": [
+    "Independently reread selected raw tensor rows by a separate HTTP range, check exact bytes, pinned Hub metadata, header layout, start and end byte offsets, and returned object size. Archive all 32 selected rows per checkpoint plus hashes.",
+    "Independently recompute every trained margin shift by subtracting four float64 logits, tolerance 1e-8. Check the orthogonal projection by least squares, the squared-error identity, and endpoint inner products and norms of every control. Reconstruct all decisions from archived inputs and rows offline.",
+    "Repeat all trained checkpoint contrasts and the registered H1-H3 summaries with the independent individual-sequence forward states already archived for all parent prompts. Record every sign or endpoint-survivor discrepancy. Never discard an observation near the threshold."
+  ],
+  "scope": "The experiment measures retrieval-directed movement of the relative score of two word labels. Its three sampled training checkpoints cannot certify the unobserved steps or full-vocabulary answers. A change in a finite set of observed signs is not evidence for a critical point.",
+  "sources": [
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://huggingface.co/EleutherAI/pythia-70m",
+    "https://huggingface.co/EleutherAI/pythia-160m",
+    "https://github.com/huggingface/safetensors#format"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "study": 201,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "fef2e5733cc0fdb4d0279d36398973cbbdd8e57e",
+  "question": "When a foil address and its physical line disagree, does the two-word assignment follow the coordinate names printed in the question or the original line?",
+  "competing_explanations": "Moving only the two foil words in study 200 made a preference for their physical lines and a preference for their printed addresses predict the same fixed-word choices. Move the address prefixes and the word labels independently between those two lines. Holding their original lines fixed versus following the printed address predicts opposite preferences after an address-prefix swap. Moving both prefixes and labels exchanges the complete lines while preserving each address-word binding.",
+  "tables": {
+    "original": [
+      0,
+      0
+    ],
+    "words": [
+      0,
+      1
+    ],
+    "addresses": [
+      1,
+      0
+    ],
+    "lines": [
+      1,
+      1
+    ]
+  },
+  "design": "The first bit exchanges the two address prefixes between the foil lines. The second bit exchanges the two word labels between the same lines. Reuse the original and word-only captures. Generate the address-only and whole-line conditions from their respective controls. Keep all other records, the header, the note and its position, the query string, token length and token multiset fixed. At either address placement, flipping only the word bit must transpose exactly the same two label-token positions. At either word placement, flipping only the address bit must exchange the same four Set/Zone value-token positions. Verify that the whole-line condition has exactly the original address-word map. Run both mixed wordings and clause orders on the same source pairs.",
+  "scores": "Anchor the two foil words to their original identities. d is half the difference of the two summed question-to-word log probabilities, positive when the first question selects its original Zone-flipped foil. M=(d_SetAffirmative-d_ZoneAffirmative)/2. For table order 00,01,10,11 let B=(M00-M01-M10+M11)/4 and P=(M00-M01+M10-M11)/4. B is the address-by-label interaction, and P is the word-placement main effect at the original lines. The full factorial decomposition also retains the mean and the address-placement main effect. Check B-|P| independently as min((M00-M01)/2,(M11-M10)/2). Fixed word effects common to both questions cancel in d. The model has a response favoring the printed address over either sign of a fixed-line effect if B-|P| exceeds 1e-7. The labels for these measured effects describe the intervention, not an internal circuit.",
+  "predictions": {
+    "factorial": "For each clause order independently, B-|P| > 1e-7 on at least two thirds of the 288 held-out source exchanges, with a strict majority in at least five of six groups. Both orders must pass for the joint prediction.",
+    "assignments": "For a fixed form, a model following printed addresses predicts the baseline sign multiplied by (-1)^(address bit + word bit). A model following the original printed line predicts the baseline sign multiplied by (-1)^word bit. The baseline sign is +1 for Set affirmative and -1 for Zone affirmative. Require every one of the eight signs across four tables and two forms to match a template. Predict that the address-template count exceeds the original-line-template count by at least 30 percentage points per order, with a positive difference in at least five groups. Both orders must pass. Ties within 1e-7 and incomplete patterns count toward neither template, and stay in the denominator."
+  },
+  "reporting": "Keep each original source exchange as the unit of analysis. Show raw signed margins, all four factorial coefficients, both template counts and neither, group counts, and unrestricted and four-record choices by physical address. Count all sixteen individual winners at the printed address across four states, two wordings and two questions. Show held-out counts for foil lines both before the note, both after it, and straddling it as descriptive strata. These strata need not be statistically independent of the record order. One group is exploratory for the pilot. The other six are held out for the two tests.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 768,
+      "distinct_new_questions_per_arm": 96,
+      "new_single_replays": 64
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 4608,
+      "distinct_new_questions_per_arm": 576,
+      "new_single_replays": 384
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/200",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/199",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

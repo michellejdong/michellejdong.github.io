@@ -1,0 +1,69 @@
+{
+  "study": 208,
+  "model": "lfm2-350m",
+  "question": "When all four record labels are present exactly once in the table and every label assignment is tested, does double negation preserve a preference for the printed address in scores, in actual next-token choices and when labels swap places?",
+  "design": "Use the first registered study 207 input in each roster and factual-order group to choose its header words and syntax. Keep its four header labels fixed in order. The fifth candidate from its token pack is now mentioned once in the neutral note and never labels a record in that group. Enumerate all 24 permutations of the four labels on the actual addresses AX, AY, BX, BY. Rotate the four fact lines through all four cyclic rotations of the source case, keeping the note after the second fact. Every address occupies each fact position once. Test the four printed addresses in both query clause orders and all four query polarity masks. All permutations of a table reuse identical input token counts and the same token multiset. Negating one clause changes only its query token, located to not. Both address coordinates have two possible values, so a doubly negated question requests the diagonally opposite address.",
+  "competition": "The record intervention in study 207 measures a change in two candidate log odds. A label can influence those odds even when another word remains the answer, and some earlier counterfactual cells let a candidate disappear. A persistent preference for an address as an answer predicts that the newly assigned word at that address should win after a matched label swap. A fixed favorite word, header preference or preference for a physical line can create isolated wins. Counterbalancing word and line positions removes such main effects from the pooled score contrast. A score shift too small to change the winning label can still survive the first test.",
+  "units": "For each roster, factual field order, physical rotation, query order and printed address, enumerate 24 label assignments. Treat these as a finite factorial, not independent samples. The pilot uses one roster and Set-first facts. The held panel uses three different four-word rosters, each with matched Set-first and Zone-first facts. Four record words are disjoint across these rosters. A note word in one held block can appear as a listed label in another. The model, output vocabulary, four-address design and four cyclic line orders are fixed. No sampling, fitting, outcome-based case selection or random split.",
+  "scores": "At each query store the normalized log probability and unrestricted vocabulary rank of every actual record word, the log probability of the neutral-note word, and the complete-vocabulary top two. The score gap M is log P(label at printed address) − log P(label at opposite address). Also report the mean probability assigned to each of these labels, the note and the full four-label set. Under double negation the opposite address is the logically requested one. Under full affirmation it provides a matched reference. The complete label assignment table makes a word-only logit bias cancel exactly within each query and rotation. Averaging the four rotations also cancels a preference that depends only on the address’s physical fact position.",
+  "choices": "The four-label winner is the strictly highest-logit actual record word. The unrestricted winner can instead be the note word or any outside token. Margins of at most 1e−7 between the two best eligible tokens count as ties. Every question, including an outside choice or tie, remains in the denominator of both fractions. Define F as the fraction choosing the printed address minus the fraction choosing its opposite among four-label winners. U is the same difference with unrestricted vocabulary winners. Archive the full confusion counts for all polarity masks, including both singly negated forms.",
+  "swaps": "Begin at each of the 12 even permutations. Compare it with the unique odd assignment obtained by interchanging the labels at the printed and opposite addresses, keeping the other two labels, header, note, query and physical lines fixed. Compute T_p and T_d, fractions of these 12 paired assignments on which the four-label winner names the record at p or d respectively in both endpoints. Each hit requires switching the winning word. From the same even assignment swap the two other addresses, whose fact lines are separated by the same distance. Compute their corresponding tracking rates T_1 and T_2. All four tracking rates have the same denominator. Each distinct unordered swap in each comparison occurs once. Also archive unrestricted tracking for all four locations. With u initially at p and v initially opposite, compute the change in the same two words’ log odds before minus after the swap. Across the 12 unordered swaps its mean is exactly twice the assignment-averaged printed-minus-opposite margin. Verify this identity for each group, wording, rotation and address and for every reported stratum.",
+  "predictions": {
+    "score_preference": "For each held panel pooled over both question orders, predict M ≥ +0.25 natural log units for affirmation and double negation. The matched semantic-reversal test instead requires −M ≥ +0.25 for double negation with the positive affirmative control retained.",
+    "answer_preference": "Require F ≥ +0.10 and U ≥ +0.05 under both affirmation and double negation. The semantic alternative changes both signs only under double negation. The two denominators include every question.",
+    "swap_tracking": "Require T_p ≥ 0.20, T_p − T_d ≥ 0.10 and T_p − max(T_1,T_2) ≥ 0.05 for affirmation and double negation. The semantic alternative replaces T_p by T_d and T_d by T_p only for double negation.",
+    "stability": "Apply each test separately. Both its affirmative control and oriented double-negation contrasts must have all their component values strictly above 1e−7 in each query clause order, in at least five of six roster-by-factual-order groups and at least three of the four physical positions of the printed address. These are directional checks. Magnitude thresholds apply to the pooled result. Failure of both directional gates for a readout leaves that readout unresolved at the registered thresholds. Keep all nulls, outcomes by stratum, and results on the singly negated clauses."
+  },
+  "verification": "Check the 13 predecessor families for duplicate prompts and check the pilot and held splits against one another. Confirm complete label and line balance, identical token multisets across rotations and label permutations, the two input-token differences under every record-label transposition, and the one query-token difference under each single-field negation. Capture deterministic CPU float32 readouts and repeats using the two paired assignments formed by swapping AX and BY in the identity assignment, covering every query, rotation, wording and group. Independently parse each literal prompt, derive the intended location, reconstruct the full 24-permutation lattice and locate both swaps by word identity. Recalculate every aggregate, probability, rank, winner, gate and replay difference. Planted printed, semantic, fixed-word, fixed-line and score-only cases check that the three inferences can separate.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "record_rosters": 1,
+      "physical_rotations": 4,
+      "assignments": 24,
+      "questions": 3072,
+      "questions_per_polarity": 768,
+      "swap_pairs_per_polarity": 384,
+      "single_replays": 256,
+      "historical_questions": 12768
+    },
+    "reserved": {
+      "groups": 6,
+      "record_rosters": 3,
+      "physical_rotations": 4,
+      "assignments": 24,
+      "questions": 18432,
+      "questions_per_polarity": 4608,
+      "swap_pairs_per_polarity": 2304,
+      "single_replays": 1536,
+      "historical_questions": 76608
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/7a7e8fe223acd4c378e16a7a2bdc76d811c678a7/reports/record-cue-negation/README.md",
+    "https://arxiv.org/abs/2310.17191",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://aclanthology.org/2020.acl-main.698/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "7a7e8fe223acd4c378e16a7a2bdc76d811c678a7",
+  "source_results_sha256": {
+    "pilot": "12b35ba0d936cca956cee5977c531fe23ed3e421eb6c148beb5ddfda02930e3b",
+    "reserved": "a10cd4338b3841f8e5dbdd29e29b136f36f5d0d6503564e218104da0d8fe5f12"
+  },
+  "motivation": "In study 207, negating a field selectively weakened that field’s contribution to the response to a record edit. Even under double negation the edit affected the two-word log odds more at the printed address than at the logically requested address, by +3.788 and +3.327 log units on the two held layouts (124/144 and 136/144 positive pairs)."
+}

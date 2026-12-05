@@ -1,0 +1,431 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which attention links carry the rotary-position effect?">
+<title>Study 312 · At fixed list-first causal order, do the rotary phase changes on question-to-list attention edges account for the change in the edited word’s list contrast? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 312 · Attention pathways and word scores · Completed</p><h1>At fixed list-first causal order, do the rotary phase changes on question-to-list attention edges account for the change in the edited word’s list contrast?</h1>
+<p class="lede">Tuned list share 0.910, normalized template error 0.180 (direct-edge transfer). The question-to-list prediction was closer for 236/240 nonpilot edits. Its share of the whole natural change when positions switched first was 0.693. Base list share 0.869, normalized template error 0.193 (direct-edge transfer). The question-to-list prediction was closer for 239/240 nonpilot edits. Its share of the whole natural change when positions switched first was 0.652. Each checkpoint used 256 matched edits per arm, four donors per edit and 33,280 new numerical checks.</p><p><a href="mean-field-results.html#study=312&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>With the list held first, changing the positional phases where the question reads the list accounted for 91.0% of the full positional change in the edited word’s list response on the instruction-tuned model and 86.9% on the base model. Giving each of the 240 nonpilot edits equal weight, this explanation fit more closely than changing the phases on the other affected pairs in 236 tuned cases and 239 base cases. Independent numerical perturbations on eight reserved cases per model reproduced the local response.</p>
+<p>In the preceding experiment I could change the model’s rotary positions while keeping the label list first and all factual records after it. Moving to the later positions changed the list’s influence even though none of its tokens could read those records. On 256 instruction-tuned recipients, the rotary switch at this one causal order accounted for signed shares of 0.761 of the whole natural list change and 0.220 of the whole natural factual change. A position change alters three kinds of attention scores at once. Does changing only the scores from the question to the list recover the full change in the edited word’s response? <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=e8375262abf91ac40e60f36371b9c7d98f20f594">Full tuned conditional effects from Study 311</a></p>
+<h2>The 192 question-to-list edges</h2>
+<p>The same 100 tokens appear in every condition. The list and its separator occupy the first 16 slots, the intervening record section occupies 72, and the question occupies the last 12. In every layer a token may attend to itself and its predecessors in this list-first order. The late rotary schedule gives the list the coordinates it would have behind the record section. The question keeps its original coordinates. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>R</mi><mi>p</mi></msub></mrow></math></span> is the rotary map at position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, the attention score before division by the square root of the head dimension contains <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>q</mi><mi>i</mi><mo>⊤</mo></msubsup><msub><mi>R</mi><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></msub><msub><mi>k</mi><mi>j</mi></msub></mrow></math></span>. The query pays attention to the key, so the following counts distinguish those roles. <a href="https://arxiv.org/abs/2104.09864">Su et al., RoFormer</a> · <a href="https://arxiv.org/abs/1706.03762">Vaswani et al., scaled dot-product attention</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Query reads key</th>
+<th style="text-align:right">Allowed token pairs per head and layer</th>
+<th style="text-align:right">Relative coordinate change from early to late</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question reads list</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>12</mn><mi>×</mi><mn>16</mn><mo>=</mo><mn>192</mn></mrow></math></span></td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>72</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Record section reads list</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>72</mn><mi>×</mi><mn>16</mn><mo>=</mo><mn>1</mn><mrow><mo>,</mo></mrow><mn>152</mn></mrow></math></span></td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>88</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Question reads record section</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>12</mn><mi>×</mi><mn>72</mn><mo>=</mo><mn>864</mn></mrow></math></span></td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>16</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Two positions in the same section</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mrow><mo>,</mo></mrow><mn>842</mn></mrow></math></span></td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>These counts refer to distinct query-key token pairs. Both checkpoints have 30 layers, nine query heads and three key-value heads. Each head uses 32 rotary frequency pairs, so a shift of 72 slots gives a different rotation angle at each frequency. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/config.json">Pinned model configuration</a></p>
+<p>Of the 5,050 allowed token pairs, 2,208 change relative phase. I assign one rotary schedule to the 192 question-to-list pairs and another to the other 2,016 affected pairs. This lets me measure the direct question-to-list contribution while matching every token, causal edge and value projection. Changing attention can change later hidden states throughout the model. “Direct” describes the scores I intervene on across all layers. It does not identify a single attention head or a particular list word. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=4363097a1b612c55d42888d7fc7e3003968e0704">Reconstructed input geometry and checkpoint revisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Phases on the other 2,016 edges</th>
+<th>Early question-to-list phases</th>
+<th>Late question-to-list phases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>, original early positions</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>, only the 192 edges changed</td>
+</tr>
+<tr>
+<td>Late</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span>, only the other edges changed</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span>, all relative phases changed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two diagonal entries were measured in Study 311 at <strong>list-first causal order</strong>. In particular, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span> uses the late coordinates while still preventing the list from reading the records. The off-diagonal entries are new. A measured response in either includes all indirect changes in hidden states that follow from changing the specified scores.</p>
+<h2>Word-score response and matched control</h2>
+<p>I use a fixed intervention in the last token’s attention output at block 24. Its direction is the part orthogonal to the two output readouts. I measure how the final word-score differences respond to a small change in that direction. At each site (list or facts), I compare donor prompts retaining the scored pair of words with matched prompts retaining its companion pair. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi></mrow></math></span> is the companion-retained minus scored-retained response after the same signed row combinations and four-donor average. I clamp the final inverse RMS scale to the same recipient value at both doses, apply the learned normalization gain and divide each score difference by its original output-word norm. This isolates the signed response with the final scale held fixed. I report both readouts and both edit arms. The primary result concerns the edited word when the edited record lies outside the question, on the instruction-tuned checkpoint. These responses are local sensitivities on a fixed finite model and set of prompts.</p>
+<p>For the vector of recipient responses, write</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub><mo>,</mo><mspace width="2em"></mspace><mi>Q</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>B</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>The terms telescope to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi><mo>+</mo><mi>B</mi><mo>=</mo><mi>T</mi></mrow></math></span>. The difference between the two conditional direct effects is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. I measure the direct share by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><mi>Q</mi><mo>,</mo><mi>T</mi><mi>⟩</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>T</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. This signed projection can exceed one if the complementary change opposes it. I also measure whether the two mixed circuits predict the two uniform endpoints recipient by recipient. The direct-edge template predicts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub><mo>=</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub><mo>=</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>, with squared error</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>Q</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo fence="false" stretchy="false">‖</mo><mi>T</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><mi>B</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>J</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mn>4</mn></mrow><mrow><mo fence="false" stretchy="false">‖</mo><mi>T</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>I predict a direct share of at least 0.75 and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>Q</mi></msub><mo>≤</mo><mn>0.35</mn></mrow></math></span> on the primary result. A majority must hold on all eight design halves and at least 12 of 16 paired omissions. The accuracy rule requires error at most 0.50 on those splits. The registered magnitude checks guard the interpretation of a normalized share when the full rotary change is small. A complementary majority, a mixed response, a large interaction, or a direct majority with poor endpoint predictions each gives a different answer. The two uniform endpoints were available before I measured either mixed circuit. On the tuned full panel the list rotary change was 0.244 of target RMS, and the factual change was 0.090. The list clears the 0.10 magnitude floor. The factual cell receives the weak-reference classification under the registered rule. The first tuned layout group has 16 recipients per arm and is included in the full panel of 256 per arm and checkpoint. <a href="protocols/312-protocol.json">Registered predictions, symmetric decision rules and matched controls</a></p>
+<h2>Two implementations of the same phase change</h2>
+<p>In one calculation I run the native attention layer on a given hidden state with the complementary position schedule. I keep its outputs for the prefix. I run that same attention layer again with only the list slots assigned the direct schedule and keep its outputs for the question. The question’s own coordinates agree in the two schedules. Thus only its scores on list keys change at this hidden state. The two sets of output rows are joined before the residual update, so subsequent layers use the state of the mixed circuit.</p>
+<p>For an independent calculation I serialize the tokens with the list behind the records and explicitly restore the <em>list-first</em> causal mask. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>q</mi><mo stretchy="false">~</mo></mover><mi>i</mi></msub></mrow></math></span> be the rotated question query, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mover><mi>k</mi><mo stretchy="false">~</mo></mover><mi>j</mi><mi>b</mi></msubsup><mo>,</mo><msubsup><mover><mi>k</mi><mo stretchy="false">~</mo></mover><mi>j</mi><mi>q</mi></msubsup></mrow></math></span> be a list key with its complementary and direct coordinates. On the 192 pairs I add</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><msubsup><mover><mi>q</mi><mo stretchy="false">~</mo></mover><mi>i</mi><mo>⊤</mo></msubsup><mo stretchy="false">(</mo><msubsup><mover><mi>k</mi><mo stretchy="false">~</mo></mover><mi>j</mi><mi>q</mi></msubsup><mo>−</mo><msubsup><mover><mi>k</mi><mo stretchy="false">~</mo></mover><mi>j</mi><mi>b</mi></msubsup><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><mi>d</mi></mrow></msqrt></mrow></mfrac></mrow></math>
+</div>
+<p>to the ordinary pre-softmax score. Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> is the dimension of one attention head. All other scores at this layer keep their base values, and the softmax renormalizes the row. I then perturb the block-24 update on both sides at steps 1/8 and 1/16, independently of the gradient calculation. Eight preregistered recipient tuples per checkpoint give 32,768 new mixed evaluations and 512 restored uniform controls. I reconstruct the two uniform endpoints from the archived raw logits. The tuned pilot has a separate verification tuple. I also calculate the attention probabilities directly from the relative-angle formula on all 5,050 allowed pairs and compare each head under both implementations. A separately initialized small transformer checks every token and vocabulary score, invariance to a common shift of nine positions, and the actual block-24 code at four phase assignments. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=eeeff51cdef7c7ac37dab7febd5662348e6220ad">Small-model reproduction checks</a></p>
+<h2>Full edge comparison</h2>
+<p>The following rows describe the edited word for edits outside the question. Each arm of each checkpoint contributes 256 matched recipients and 1,024 individual donor uses.</p>
+<h3>Instruction-tuned</h3>
+<p>Across 256 edits outside the question, the phase changes on the 192 question-to-list edges accounted for a signed share of 0.910 of the full rotary change in the edited word’s list contrast. The other 2,016 affected edges accounted for 0.090. The template errors were 0.180 and 0.923, respectively. The registered outcome was <strong>direct-edge transfer</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th style="text-align:right">Question-to-list share</th>
+<th style="text-align:right">Other-edge share</th>
+<th style="text-align:right">Question-to-list error</th>
+<th style="text-align:right">Other-edge error</th>
+<th style="text-align:right">Interaction / full change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.910</td>
+<td style="text-align:right">0.090</td>
+<td style="text-align:right">0.180</td>
+<td style="text-align:right">0.923</td>
+<td style="text-align:right">0.231</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">0.838</td>
+<td style="text-align:right">0.162</td>
+<td style="text-align:right">1.399</td>
+<td style="text-align:right">1.623</td>
+<td style="text-align:right">1.978</td>
+</tr>
+<tr>
+<td>Facts minus list</td>
+<td style="text-align:right">1.111</td>
+<td style="text-align:right">-0.111</td>
+<td style="text-align:right">0.399</td>
+<td style="text-align:right">1.175</td>
+<td style="text-align:right">0.574</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full rotary change had squared norm 0.00355078, or 0.244 of target RMS. The target was 0.885 of direct RMS. The unchanged-donor forecast error was 0.047 of target RMS. Across 1,024 individual donor uses, the respective shares were 0.906 and 0.094. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=347367ab0a1a9bc0e39c93c272b7a5fb2685d5e0">All cells, reference magnitudes and split summaries</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=4241c2ec4468178c50994f0de2ed57855aff2d7f">Signed measurements by recipient</a></p>
+<p>The independent score-correction replay met the numerical bounds on 33,280 new evaluations, including 512 uniform-schedule controls. The uniform endpoints drew on 32,992 archived evaluations. Reconstructing the uniform schedules gave a maximum four-word logit discrepancy of 4.2e-05 and 0 top-token disagreements. At step 1/16 the largest donor discrepancy was 6.48e-05 raw logits per unit dose. The largest error among 40 aggregate contrasts was 0.385% of direct RMS. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=0b9c7c0d440def67e2bb3349c9503ab6369333ba">Perturbation records and denominators</a></p>
+<p>The factual rotary change was 0.090 of target RMS. Its target was 0.885 of direct RMS and its unchanged-donor error was 0.047 of target RMS. Applying the same reference checks to this secondary readout gave <strong>weak reference</strong>.</p>
+<p>The question-to-list share of the list change was 0.945 with complementary phases held early and 0.874 with them held late.</p>
+<p>The question-to-list share of the factual change was 0.578 with complementary phases held early and 1.099 with them held late.</p>
+<p>After excluding the pilot layout, four panels, 15 layouts, two queries and two assignments gave 240 matched edits. Each edit contributed one comparison. The design reuses donors.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th style="text-align:right">Question-to-list wins</th>
+<th style="text-align:right">Complement wins</th>
+<th style="text-align:right">Ties</th>
+<th style="text-align:right">Question-to-list wins in smaller / larger half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">236/240</td>
+<td style="text-align:right">4/240</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">116/120 and 120/120</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">160/240</td>
+<td style="text-align:right">80/240</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">65/120 and 95/120</td>
+</tr>
+</tbody>
+</table></div>
+<p>The larger half accounted for 90.5% of the squared list change. With the 1% margin, 234/240 cases favored the question-to-list prediction and 3 were unresolved. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=9f44f361825bb4c4076f42fbb7488a63d500fa91">Per-recipient losses and counts</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=ff01e40e8b64d1f1be9d0defce8708acc81286d6">Signed changes and both squared errors</a></p>
+<p>At step 1/16, the independent perturbation and gradient calculations disagreed on 0/8 list comparisons and 0/8 factual comparisons. The archive also gives the comparison at step 1/8.</p>
+<p>The prespecified two-thirds comparison on these 240 recipients was <strong>two-thirds prediction met</strong>.</p>
+<p>The question-to-list comparison gave a majority on 8/8 design halves and 16/16 paired omissions. Both the split share and template error met their thresholds on 8/8 halves and 16/16 omissions.</p>
+<p>The complementary comparison gave a majority on 0/8 design halves and 0/16 paired omissions. Both the split share and template error met their thresholds on 0/8 halves and 0/16 omissions.</p>
+<p>On the 240 recipient cases outside the pilot layout, the projections onto the original natural list change were 0.693 from the question-to-list phases, 0.062 from the other phases and 0.245 from switching causal order last. The registered half-share comparison was <strong>above one half</strong>. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=113f228a9de3ddc2848badd39b35960c3e3b987e">Common-denominator contributions and finite-dose checks</a></p>
+<p>Excluding the 16 pilot-layout recipients left 240 matched targets. On these layouts the question-to-list share was 0.920, its template error was 0.171, and the squared-change denominator was 0.00312568.</p>
+<h3>Base</h3>
+<p>Across 256 edits outside the question, the phase changes on the 192 question-to-list edges accounted for a signed share of 0.869 of the full rotary change in the edited word’s list contrast. The other 2,016 affected edges accounted for 0.131. The template errors were 0.193 and 0.880, respectively. The registered outcome was <strong>direct-edge transfer</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th style="text-align:right">Question-to-list share</th>
+<th style="text-align:right">Other-edge share</th>
+<th style="text-align:right">Question-to-list error</th>
+<th style="text-align:right">Other-edge error</th>
+<th style="text-align:right">Interaction / full change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.869</td>
+<td style="text-align:right">0.131</td>
+<td style="text-align:right">0.193</td>
+<td style="text-align:right">0.880</td>
+<td style="text-align:right">0.206</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">1.096</td>
+<td style="text-align:right">-0.096</td>
+<td style="text-align:right">0.505</td>
+<td style="text-align:right">1.203</td>
+<td style="text-align:right">0.795</td>
+</tr>
+<tr>
+<td>Facts minus list</td>
+<td style="text-align:right">0.984</td>
+<td style="text-align:right">0.016</td>
+<td style="text-align:right">0.165</td>
+<td style="text-align:right">0.998</td>
+<td style="text-align:right">0.235</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full rotary change had squared norm 0.00479212, or 0.276 of target RMS. The target was 0.840 of direct RMS. The unchanged-donor forecast error was 0.059 of target RMS. Across 1,024 individual donor uses, the respective shares were 0.867 and 0.133. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=9395684c264f5d19b990fde1ae8ed66d27a3f905">All cells, reference magnitudes and split summaries</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=3429533188d13a22fdd823f6e4ab63e82b660852">Signed measurements by recipient</a></p>
+<p>The independent score-correction replay met the numerical bounds on 33,280 new evaluations, including 512 uniform-schedule controls. The uniform endpoints drew on 32,992 archived evaluations. Reconstructing the uniform schedules gave a maximum four-word logit discrepancy of 3.91e-05 and 0 top-token disagreements. At step 1/16 the largest donor discrepancy was 7.44e-05 raw logits per unit dose. The largest error among 40 aggregate contrasts was 0.717% of direct RMS. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=3009422bfc6a2003f0b78c543492a27e0f384b11">Perturbation records and denominators</a></p>
+<p>The factual rotary change was 0.159 of target RMS. Its target was 0.840 of direct RMS and its unchanged-donor error was 0.059 of target RMS. Applying the same reference checks to this secondary readout gave <strong>direct-edge majority with incomplete transfer</strong>.</p>
+<p>The question-to-list share of the list change was 0.920 with complementary phases held early and 0.818 with them held late.</p>
+<p>The question-to-list share of the factual change was 0.853 with complementary phases held early and 1.339 with them held late.</p>
+<p>After excluding the pilot layout, four panels, 15 layouts, two queries and two assignments gave 240 matched edits. Each edit contributed one comparison. The design reuses donors.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th style="text-align:right">Question-to-list wins</th>
+<th style="text-align:right">Complement wins</th>
+<th style="text-align:right">Ties</th>
+<th style="text-align:right">Question-to-list wins in smaller / larger half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">239/240</td>
+<td style="text-align:right">1/240</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">119/120 and 120/120</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">225/240</td>
+<td style="text-align:right">15/240</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">105/120 and 120/120</td>
+</tr>
+</tbody>
+</table></div>
+<p>The larger half accounted for 95.0% of the squared list change. With the 1% margin, 236/240 cases favored the question-to-list prediction and 4 were unresolved. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=da9dae2581e9e7c96e2eaa14ff4ed5a293face8b">Per-recipient losses and counts</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=50372ec1223572301bd3c22d6e1821331e55a125">Signed changes and both squared errors</a></p>
+<p>At step 1/16, the independent perturbation and gradient calculations disagreed on 0/8 list comparisons and 0/8 factual comparisons. The archive also gives the comparison at step 1/8.</p>
+<p>The question-to-list comparison gave a majority on 8/8 design halves and 16/16 paired omissions. Both the split share and template error met their thresholds on 8/8 halves and 16/16 omissions.</p>
+<p>The complementary comparison gave a majority on 0/8 design halves and 0/16 paired omissions. Both the split share and template error met their thresholds on 0/8 halves and 0/16 omissions.</p>
+<p>On the 240 recipient cases outside the pilot layout, the projections onto the original natural list change were 0.652 from the question-to-list phases, 0.080 from the other phases and 0.269 from switching causal order last. The secondary half-share comparison was <strong>above one half</strong>. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=4d0a5ad8177ebf09ce0adeb2e6dddcdc9b0b1192">Common-denominator contributions and finite-dose checks</a></p>
+<p>Excluding the 16 pilot-layout recipients left 240 matched targets. On these layouts the question-to-list share was 0.876, its template error was 0.185, and the squared-change denominator was 0.00381243.</p>
+<p><figure><img alt="Conditional question-to-list and complementary phase changes on both checkpoints" loading="lazy" src="figures/7a804e19d2afc6224aefd91a9cf728005835ffe3.webp"/><figcaption><a href="mean-field-results.html#study=312&amp;view=figures&amp;figure=0">Conditional question-to-list and complementary phase changes on both checkpoints</a></figcaption></figure></p>
+<p>The diagonal represents the full rotary change at fixed list-first causal order. The two series for each recipient switch the plotted edge group in both backgrounds.</p>
+<h2>Switching one set of phases from the early schedule</h2>
+<p>I start from the ordinary list-first circuit. I switch one set of phases to its late values and keep the other set early. Each share projects that single change onto the full positional change across 256 matched recipients. Each error is the RMS distance from the single-switch response to the all-late response, divided by the RMS of the full positional change. The column excluding the pilot layout uses its own denominator over 240 recipients.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and phases switched</th>
+<th style="text-align:right">List share</th>
+<th style="text-align:right">List error</th>
+<th style="text-align:right">List share outside pilot layout</th>
+<th style="text-align:right">Factual share</th>
+<th style="text-align:right">Factual error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned, question-to-list</td>
+<td style="text-align:right">0.945</td>
+<td style="text-align:right">0.113</td>
+<td style="text-align:right">0.947</td>
+<td style="text-align:right">0.578</td>
+<td style="text-align:right">0.554</td>
+</tr>
+<tr>
+<td>Tuned, complementary</td>
+<td style="text-align:right">0.126</td>
+<td style="text-align:right">0.895</td>
+<td style="text-align:right">0.108</td>
+<td style="text-align:right">-0.099</td>
+<td style="text-align:right">2.193</td>
+</tr>
+<tr>
+<td>Base, question-to-list</td>
+<td style="text-align:right">0.920</td>
+<td style="text-align:right">0.112</td>
+<td style="text-align:right">0.918</td>
+<td style="text-align:right">0.853</td>
+<td style="text-align:right">0.364</td>
+</tr>
+<tr>
+<td>Base, complementary</td>
+<td style="text-align:right">0.182</td>
+<td style="text-align:right">0.836</td>
+<td style="text-align:right">0.165</td>
+<td style="text-align:right">-0.339</td>
+<td style="text-align:right">1.434</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are the effects when the selected set is switched first. To get the effect of switching that set last, I subtract the other set’s first-switch share from one. I checked each mixed response by distributing the saved donor gradients to their recipients and projecting the original attention update off the two readouts. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=dc1cdbb02c163b64d74e95781b2e7b41ded6838b">Tuned, question-to-list denominators</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=c00dd1b6b5d13349c023e1d08dc9b9ff8bfa968f">Tuned, question-to-list signed responses</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=20290d30ed2a1193de9fcdf4a3c128a521f96550">Tuned, complementary denominators</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=b43caa87ae1b02a4a42b58d9d9418361d35ff4b6">Tuned, complementary signed responses</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=51f4208a4b77301f788e5e4f023874539d3b6e71">Base, question-to-list denominators</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=308ae49a95c296268173549dd83dd9a25966a834">Base, question-to-list signed responses</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=90b2d1c19c0a557950fd7c66358461eb631952a7">Base, complementary denominators</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=c21eb23b5531b1954ce40405af2e84c09e110707">Base, complementary signed responses</a></p>
+<h2>First layout group</h2>
+<p>Across 16 edits outside the question, the phase changes on the 192 question-to-list edges accounted for a signed share of 0.836 of the full rotary change in the edited word’s list contrast. The other 2,016 affected edges accounted for 0.164. The template errors were 0.240 and 0.854, respectively. The question-to-list contribution reached the 0.75 pooled majority threshold. Its error met the 0.35 template bound. The full-panel splits test stability across layouts.</p>
+<p>The denominator here is the squared response change from switching all rotary phases with the list first. Study 311 used the squared change between the two ordinary prompt orders.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th style="text-align:right">Question-to-list share</th>
+<th style="text-align:right">Other-edge share</th>
+<th style="text-align:right">Question-to-list error</th>
+<th style="text-align:right">Other-edge error</th>
+<th style="text-align:right">Interaction / full change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.836</td>
+<td style="text-align:right">0.164</td>
+<td style="text-align:right">0.240</td>
+<td style="text-align:right">0.854</td>
+<td style="text-align:right">0.314</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">0.763</td>
+<td style="text-align:right">0.237</td>
+<td style="text-align:right">1.134</td>
+<td style="text-align:right">1.346</td>
+<td style="text-align:right">1.619</td>
+</tr>
+<tr>
+<td>Facts minus list</td>
+<td style="text-align:right">1.001</td>
+<td style="text-align:right">-0.001</td>
+<td style="text-align:right">0.368</td>
+<td style="text-align:right">1.067</td>
+<td style="text-align:right">0.535</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the other affected edges kept at their early phases, the conditional question-to-list share was 0.925. Moving those other edges to their late phases gave a conditional share of 0.746. Their mean is the reported question-to-list share.</p>
+<p>The factual contrast also had a large signed question-to-list share (0.763), yet the same template gave an error of 1.134 times its full rotary change. Its interaction norm was 1.619 times that change. The effect on the factual readout depended on which phases the other edges used.</p>
+<p>The full rotary change had squared norm 0.000425097, or 0.213 of target RMS. The target was 0.848 of direct RMS. The unchanged-donor forecast error was 0.034 of target RMS. Across 64 individual donor uses, the respective shares were 0.833 and 0.167. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=1a877f48fac6231b9075b233d761a357f7c7a9aa">All cells, reference magnitudes and split summaries</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=e7f105b7aa979e59b1acb1630686600f34208388">Signed measurements by recipient</a></p>
+<p>The independent score-correction replay met the numerical bounds on 4,160 new evaluations, including 64 uniform-schedule controls. The uniform endpoints drew on 4,124 archived evaluations. Reconstructing the uniform schedules gave a maximum four-word logit discrepancy of 2.48e-05 and 0 top-token disagreements. At step 1/16 the largest donor discrepancy was 6.05e-05 raw logits per unit dose. The largest error among 40 aggregate contrasts was 0.157% of direct RMS. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=b19f9fa7476da01367918f8d435f9630e3d6d889">Perturbation records and denominators</a></p>
+<p><figure><img alt="Conditional changes on the question-to-list edges and on the other affected edges" loading="lazy" src="figures/4306f5a577f60b82f223b6601d627d7fe3215bd2.webp"/><figcaption><a href="mean-field-results.html#study=312&amp;view=figures&amp;figure=1">Conditional changes on the question-to-list edges and on the other affected edges</a></figcaption></figure></p>
+<p>Each point pairs one recipient’s full rotary change with the change from switching just the plotted edge set. The two colors denote the schedule on the other edges. Axes are in thousandths of a readout-normalized score unit.</p>
+<p>These 16 tuned targets and four donors per target used 14,336 new forwards and 28,672 word derivatives. The pilot layout contributes to the full 256-target panel. The pilot’s numerical verification tuple is separate from the eight used for the full panel.</p>
+<h2>How much of moving the whole list is captured on this route?</h2>
+<p>The preceding table uses the full rotary change at list-first causal order as its reference. To compare it with actually moving the list, I combine the two experiments on identical recipients. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>=</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> be the change between the two ordinary prompts from Study 311. With the list first, switching all rotary phases gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub><mo>=</mo><mi>Q</mi><mo>+</mo><mi>B</mi></mrow></math></span>. The remaining step changes causal order at the late positions and gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>. Thus <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>=</mo><mi>Q</mi><mo>+</mo><mi>B</mi><mo>+</mo><mi>C</mi></mrow></math></span> for each recipient. The two edge contributions average the two orders of changing their phases within the first step.</p>
+<p>I project each component onto <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> using the same squared norm for all three. These shares describe the route that changes positions first. The 16 tuned pilot recipients give the following values.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Readout contrast</th>
+<th style="text-align:right">Question-to-list phases</th>
+<th style="text-align:right">Other phase changes</th>
+<th style="text-align:right">Subsequent causal-order change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.679</td>
+<td style="text-align:right">0.129</td>
+<td style="text-align:right">0.192</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">0.418</td>
+<td style="text-align:right">-0.123</td>
+<td style="text-align:right">0.705</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the list, the direct projection was 0.679. Multiplying the question-to-list share of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> by the projection of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> onto <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> gave 0.675. For the factual contrast the direct projection was 0.418 and the product was 0.225. Their difference comes from the part of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi></mrow></math></span> perpendicular to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> that still projects onto <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span>. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=12a90f45a35773f9792adc615305caf813aee3df">Projection numerators, denominators and residuals</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=82e25e2b4c4af90912295865130a07aa9552f113">Signed components by recipient and perturbation case</a></p>
+<p>On the pilot’s separate numerical verification tuple the question-to-list share of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> was 0.590 by differentiation and 0.590 by centered perturbations at 1/16. This reconstruction uses the two experiments’ archived logits. After the original edge pilot I registered a separate prediction that this component exceeds one half of the whole list change on the 240 tuned recipients outside the pilot layout. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=3cd5a68e24c0c118c1f0304040088f699bb50854">Prediction for the remaining layouts, controls and intervention order</a></p>
+<h2>Which phase change fits each prompt edit?</h2>
+<p>The pooled comparison gives more weight to recipients with large changes. To see how often the same prediction is closer on an individual prompt, I give each recipient one vote. With <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><msub><mi>Y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><msub><mi>Y</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><msub><mi>Y</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><msub><mi>Y</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span>, the two mean squared prediction errors for that recipient are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mi>Q</mi></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>d</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><msub><mi>L</mi><mi>B</mi></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>a</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>d</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>Expanding the squares gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mi>B</mi></msub><mo>−</mo><msub><mi>L</mi><mi>Q</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></math></span>. The question-to-list prediction wins when the mixed responses and the uniform endpoints are ordered in the same direction. I checked the vote both by comparing the two errors and by using this product. Across recipients, a few large products can determine the pooled advantage even when the other prediction wins more individual comparisons.</p>
+<p>The 16 tuned pilot recipients gave the following counts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrast</th>
+<th style="text-align:right">Question-to-list wins</th>
+<th style="text-align:right">Complement wins</th>
+<th style="text-align:right">Ties</th>
+<th style="text-align:right">Question-to-list wins in smaller / larger half</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8/8 and 8/8</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">4/16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5/8 and 7/8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The larger half accounted for 85.1% of the squared list change. With the 1% margin, 16/16 cases favored the question-to-list prediction and 0 were unresolved. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=020b63afe603df2b8bde63d1391cf6f4f9bfd9c9">Per-recipient losses and counts</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=429e3e457cfc5c9cd32a66d16ba1129929a3d674">Signed changes and both squared errors</a></p>
+<p>At step 1/16, the independent perturbation and gradient calculations disagreed on 0/1 list comparisons and 0/1 factual comparisons. The archive also gives the comparison at step 1/8. The pilot was already available when I registered a prediction of at least 160 strict list wins among the 240 recipients outside this layout. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=3a5331ed86d7970339c3c97cf3a2ac3496b4b142">Prediction, matched control and margin</a></p>
+<p>When 54 of the 64 complementary donor groups had finished, 192 of the 240 nonpilot edits had all four donors in both conditions. The question-to-list prediction was closer on <strong>188/192</strong> list contrasts, with 4 complementary wins and 0 ties. Thus the complete panel must give between 188 and 236 question-to-list wins. The lower bound already exceeds the registered 160/240 criterion for the gradient comparison regardless of the remaining 48 outcomes. The factual comparison gave 125/192. I selected cases by donor availability and checked both distances individually. The full panel has a separate eight-case numerical replay. <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=ffdb571a916b2d5fcc85bdbcb81deaee5322685c">Frozen donor set, recipient identities and bounds</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/33ec34ad69043ec0f60cd367f2ca508b4df91a0b/scripts/language/verify_phase_vote_bound.py">Independent reconstruction (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with the pinned SmolLM2 weights. The first command verifies both prompt orders, re-encodes each matched example, binds the uniform endpoints to the preceding experiment and runs the small-model checks. The tuned input archive was complete at registration. I recovered both uniform base endpoints from the completed parent study and compared their derivatives with its recorded perturbations on all eight verification cases. The preparation command reads the exact source revision from the base endpoint manifest. Add the pilot option to the model-specific commands to reproduce the first tuned layout group. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://arxiv.org/abs/2502.02737">Model training report</a> · <a href="mean-field-results.html#study=312&amp;view=runs&amp;file=0f325907522de0096b2da4dc845c55fc632cd2da">Base endpoint revisions and checksums</a> · <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=f53fe6dbce1f65e5fbd504916a6f92c51b22e23e">Study 311 base perturbations</a></p>
+<pre><code class="language-sh">weights=/path/to/weights
+python scripts/language/isolate_question_list_rotary_phases.py --weights-root "$weights"
+for model in instruct base; do
+  for corner in direct-only complement-only; do
+    python scripts/language/measure_question_list_rotary_phases.py capture --corner "$corner" --model "$model" --weights-root "$weights"
+    python scripts/language/measure_single_phase_switch.py --corner "$corner" --model "$model"
+  done
+  python scripts/language/measure_question_list_rotary_phases.py score --model "$model"
+  python scripts/language/replay_question_list_rotary_phases.py --model "$model" --weights-root "$weights"
+  python scripts/language/measure_question_list_rotary_phases.py verify --model "$model"
+  python scripts/language/replay_question_list_rotary_phases.py --verify --model "$model" --weights-root "$weights"
+  python scripts/language/project_edge_changes_onto_natural_order.py --model "$model"
+  python scripts/language/compare_phase_templates_by_recipient.py --model "$model"
+done
+python scripts/language/verify_phase_vote_bound.py
+python scripts/language/plot_question_list_phase_effects.py
+</code></pre>
+</article><footer><p>Archived at <code>33ec34ad69043ec0f60cd367f2ca508b4df91a0b</code> · <code>reports/isolating-the-question-to-list-rotary-shift/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

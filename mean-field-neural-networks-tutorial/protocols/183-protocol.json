@@ -1,0 +1,56 @@
+{
+  "study": 183,
+  "question": "When a three-record move is misidentified, did the scores lose the stationary record, the direction of rotation, or both? Does the directional information change during Pythia training?",
+  "source_revision": "b105511fe0f3eeb9d6f8a60e2907bc2696256166",
+  "known_at_registration": "Study 182 supplied total correct eight-way cycle predictions including 18/1,728 for base Qwen and 146/1,728 for OPT. None of the stationary-record or supplied-station direction results has been computed for this study. Only file revisions, tokenizer compatibility and the algebra of idealized matrices have been inspected for the two Pythia checkpoints.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "pythia-70m-step4000": "904ea85340922718b8b68c56f9ee1fef30bb313a",
+    "pythia-70m-step143000": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852"
+  },
+  "pythia_releases": {
+    "pythia-70m-step4000": {
+      "repository": "EleutherAI/pythia-70m",
+      "revision": "904ea85340922718b8b68c56f9ee1fef30bb313a",
+      "step": 4000,
+      "model_type": "gpt_neox",
+      "width": 512,
+      "files": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "b10ada55ab1e229e1d05dab06e9bb965da1c74d161b52843c73e4acba7945f67",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    },
+    "pythia-70m-step143000": {
+      "repository": "EleutherAI/pythia-70m",
+      "revision": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+      "step": 143000,
+      "model_type": "gpt_neox",
+      "width": 512,
+      "files": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "737de0ce1e32a9559925b452921cdea0b12d3932133b6b0b70b61a351b9f6272",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    }
+  },
+  "design": "Use the same absolute input texts, candidate words, matched four-order averaging, four targets, three polarities and twelve label allocations per group as study 182. The truth is an oriented cycle of three records plus one stationary record. Pilot 288 ordered pairs. Reserved 1,728 ordered pairs from 864 unordered pairs; six groups of 288 (three held-out vocabularies by two fact frames). Both orientations are related. Reuse the seven previously measured checkpoint panels and prospectively score Pythia-70M step 4,000 and step 143,000 on the same 1,152 and 6,912 literal input sequences. No random draws or fitted gains.",
+  "derivation": "Let C_ij be the dot product of source record i's and destination record j's residual score vectors after row/column centering and Frobenius normalization. C has zero row and column sums. For fixed k and complementary records i<j<l, plus means i->j->l->i. The two scores are m_k +- d_k with m_k=2 C_kk - tr(C)/2 and d_k=((C_ij-C_ji)+(C_jl-C_lj)+(C_li-C_il))/2. Swapping the two tables preserves m and reverses d. The strongest cycle with fixed record k has score m_k+|d_k|. Numerically check all eight scores and both orientations for every aligned and deranged-word pair.",
+  "criteria": "In each pair, retain the original absolute margin of 1% of the full eight-score range for every partial decision (also report 5%), require range >1e-7 and both residual norms >1e-7. Keep all ambiguous trials in the denominator. For the true k, count whether the correct direction beats its reverse and whether the reverse wins. For stationarity alone compare m_k with the three alternative m scores; also record whether k has the smallest m. Count separately whether the true k wins using m+|d|. The full eight-way answer is correct exactly when the latter target comparison and the true-k direction comparison both clear the common margin. Report all four cells of that error decomposition. The matched feature control applies each of the nine derangements to the second table's word coordinates and uses identical decision rules.",
+  "primary": "Per checkpoint, evidence for a readable standalone stationary record requires at least 35% correct with m, at least ten percentage points over mean word-scrambled accuracy, and wins over both the uniform 25% level and scrambled control in at least five of six held-out groups. Forward orientation given the true stationary record requires 60% correct, ten points over scrambled forward accuracy, and corresponding wins over 50% and scrambling in at least five groups. Apply the same 60%, ten-point and five-group rule to choosing the reverse direction as a prespecified competing explanation.",
+  "focal_prediction": "For base Qwen, predict correct forward direction on the supplied-stationary task by the registered orientation criterion, paired with fewer than 25% correct stationary choices by m alone. This tests whether the strikingly low full-cycle accuracy reflects favoring a moving record. A reproducible excess of reverse choices supports the competing directional-error explanation. Reproduction of the 18 full answers and the four-way error split will locate strict failures even if neither prediction passes.",
+  "training": "Using two pinned releases from the same Pythia-70M training run, predict that the final checkpoint's forward direction accuracy given the stationary record improves by at least ten percentage points over step 4,000 and improves in five of six groups. Compare standalone stationarity and full answers descriptively. Confirm input token and candidate ID arrays match per row. Replay the 96/576 frozen individual prompt subset at each checkpoint. This two-snapshot comparison cannot locate a training transition.",
+  "verification": "Generate a planted moving permutation, offsets and a flat fixture. Independently compute all candidate scores from the literal word vectors without using the diagonal/circulation identity and confirm group counters, direction reversals and full-correct decomposition. Check one exact solution per truth class on each group and all ties, and archive the raw component arrays. Model checkpoint revisions, input hashes, software and raw scores accompany release.",
+  "sources": [
+    "https://arxiv.org/abs/2304.01373",
+    "https://huggingface.co/EleutherAI/pythia-70m/tree/904ea85340922718b8b68c56f9ee1fef30bb313a",
+    "https://huggingface.co/EleutherAI/pythia-70m/tree/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/182"
+  ]
+}

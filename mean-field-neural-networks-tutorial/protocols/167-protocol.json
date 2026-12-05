@@ -1,0 +1,41 @@
+{
+  "study": 167,
+  "question": "Can a model identify both records in a word exchange at fixed word counts, and can responses measured on unbalanced tables predict its score changes on balanced tables?",
+  "timing": "Study 166's single-label pilot for LFM2, Qwen and OPT was known. Its held-out inference was in progress. No two-record exchange scores, fits or outcomes from this design were computed before registration, and the two SmolLM2 checkpoints had not been run on these prompts.",
+  "source_protocols": {
+    "edit_panel": "ac32c789a55edc486a9cf4c92a210a06d841a19a8310ad23de6e2ad445d06083",
+    "smollm2_release": "c44f89d34f08358673d740cd21d98046ad54af1357b646983e8a99ebb82c195f"
+  },
+  "revisions": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "new_forwards": [
+    "smollm2-135m",
+    "smollm2-135m-instruct"
+  ],
+  "tolerance_logits": 0.002,
+  "inputs": "Use the fixed color and parity halves, four distinct orders per half and all 16 labelings from study 166. Select the printed candidate pair for the half. Reuse all raw logits for its three checkpoints. Score the same ordinary text with SmolLM2-135M base and instruction-tuned releases, which share their tokenizer. Compute the first-word logit minus the second-word logit per query. Average over the same four printed orders for each assignment before taking differences. Record the single-order results separately.",
+  "intervention": "Only compare balanced tables, each with two copies of each word. For sorted local key indices j<k, orient the exchange so j gains word one and k loses it. The two remaining keys receive different words, in both possible ways. The twelve undirected edges per half are each counted once. Reversing an edge changes the sign of every query response and swaps the two identities, so it adds no independent unit.",
+  "measurement": "The gain key is identified by a unique maximal change and the loss key by a unique minimal change, each separated from its runner-up by more than 0.002 logits. Credit both keys only if both are correct, with all abstentions in the denominator. Score all eleven alternative directed key pairs on the same four changes. Also report correct direction at both edited queries, both identities plus signs, and literal choice of the printed word before and after at both keys (four correct choices). A word-count-only response can depend arbitrarily on the query and on the number of first words. Its swap response is identically zero.",
+  "prediction_model": "For each key j, estimate its four-query influence b_j as the mean of m({j})-m(empty) and m(full)-m(full excluding j). These ten anchor tables consist of counts zero, one, three and four. The six count-two tables are excluded from estimation and supply all exchange endpoints. Predict D=m(after)-m(before) by b_j-b_k. Subtract the mean over the four queries from both observed and predicted D. Compute pooled skill 1-SSE/sum||D_centered||^2, unbounded below and undefined for energy <=1e-12. The zero-change predictor has skill zero when defined. Average the error of the same predictor evaluated on all eleven incorrect directed key pairs, holding the measured edge fixed. Report per-group values and raw uncentered errors.",
+  "algebra": "Verify that the prediction error after averaging complementary backgrounds is four times the difference between the corresponding third-order word coefficients, with its sign fixed in the derivation. Verify that the half-difference between backgrounds is a second-order contrast. Check the resulting exact squared-error decomposition after centering across queries. Evaluate all sixteen Walsh monomials independently and use planted direct, nonlinear and count-only score tables.",
+  "denominators": "One pilot and eighteen reserved vocabulary groups. Each group contains two partitions and two sides, six unordered edited-key pairs and two balanced backgrounds. This gives 48 pilot or 864 held-out exchanges per model, with 528 or 9,504 displaced comparisons, and four times as many single-order exchanges. The new checkpoints each score 1,024 pilot and 18,432 held-out unique texts. Models, prompts, rotations and orders are fixed with no sampling or fitting across vocabulary groups. Report variation across groups without treating shared edges as independent.",
+  "hypotheses": {
+    "H1": "Qwen identifies both keys on at least 50% of held-out balanced exchanges and beats the 11-way displaced control in at least 12/18 groups. LFM2 meets the corresponding 25% threshold and the same group criterion. Judge each checkpoint separately.",
+    "H2": "For Qwen and LFM2 separately, the anchor predictor explains at least 25% of held-out centered exchange energy and beats the displaced-anchor mean squared error in at least 12/18 groups. Zero energy leaves the fraction unresolved.",
+    "H3": "On the same reserved text and tokenizer, SmolLM2-135M-Instruct identifies both edited keys at least 10 percentage points more often than the base release and wins in at least 12/18 groups. Retain sign reversals and null results."
+  },
+  "verification": "Recover swapped keys directly from printed endpoint records and check equal word counts. Verify the 10/6 disjoint assignment split. Hash raw source logits, tokens, corpus, model releases and per-query order. For SmolLM2 compare ordinary batched predictions with 64 uncached queries and individually replay 256 pilot or 768 held-out prompts from study 166. Recompute a full table of swaps on these independently captured prompts. Independently reconstruct all balanced response vectors from the Boolean coefficients. Replay scoring in fresh directories and compare bytes.",
+  "sources": [
+    "https://arxiv.org/abs/2105.10386",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/166",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/151"
+  ]
+}

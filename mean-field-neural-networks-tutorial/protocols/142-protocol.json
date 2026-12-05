@@ -1,0 +1,122 @@
+{
+  "study": 142,
+  "question": "Does a word-derived edit produce an unusually large punctuation-dependent shift when competing directions have the same length and the same two signed baseline responses?",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0,
+      "seed_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2,
+      "seed_index": 1
+    },
+    "smollm2-135m-instruct": {
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "block_index": 0,
+      "seed_index": 2
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "contexts": [
+    "00",
+    "01",
+    "10"
+  ],
+  "sites": [
+    "word",
+    "punctuation"
+  ],
+  "banks": [
+    "length_only",
+    "baseline_matched"
+  ],
+  "draws": 255,
+  "finite_draws": 31,
+  "seed_prefix": [
+    142,
+    20261130
+  ],
+  "motivation": "A large alignment term for the word edit could reflect how punctuation changes the gradient field for many equally large edits. A second explanation is that the word vector was already unusually effective at the two original sites. Matching both signed baseline directional derivatives tests for information beyond that original preference.",
+  "design": "For each original template, question, marker, model and lexical combination in study 141, reuse the fixed word vector v and all six signed gradients. Change only the vector direction in the controls. Use each draw at both sites and all three texts. The earlier exclamation substitution and opening-parenthesis marker are secondary. The opening quote and later exclamation are primary. Use the same eligibility as study 141 before its detectability filter. Include all such records for both controls to avoid selecting the test set by the word vector's effect. Also show the subset where the true finite shift exceeds 0.005 logit.",
+  "statistic": "For each vector x, P_c(x)=abs(g_{c,p} dot x)-abs(g_{c,w} dot x). The statistic for either changed text is abs(P_c(x)-P_00(x)). Archive signed shifts. Define the upper-tail rank fraction as (1 + number of controls with absolute shift >= that of v)/(1 + number of controls), including exact ties conservatively. A case exceeds the control range used for the prediction when the fraction <= 0.05. This within-prompt diagnostic is conditional on the specified distribution of directions. Summarize counts per model, marker and substitution with no population-level significance claim.",
+  "construction": "Draw a matrix of 255 independent standard normal rows with NumPy PCG64 and SeedSequence([142,20261130,model seed_index,target index,donor index,template,question,marker]). Reuse each normal row for both controls. For the first bank normalize each row to norm(v). For the matched bank let S be the span of both original signed gradients and Q the orthogonal projection off S. Keep the exact projection of v on S, add a random direction uniform in its perpendicular subspace of length norm(Qv). This preserves the norm and the separate baseline signed derivatives at the word and punctuation. Use a thin SVD with tolerance max(matrix.shape)*float64 epsilon*largest singular value. If the residual radius is zero, all conditional draws equal v. Coincident statistics within 1e-12 logit of the observed statistic count as ties in both banks.",
+  "predictions": {
+    "H1": "In at least half of all eligible held-out quote prompts per checkpoint, the nearby punctuation shift for the word direction falls in the upper 5% relative to the length-only bank.",
+    "H2": "In at least half of those same eligible prompts per checkpoint the word direction still falls in the upper 5% relative to the baseline-matched bank. Passing H1 alone would be consistent with much of the apparent specificity coming from baseline sensitivity. Missing both targets would limit evidence for an unusual punctuation response in this direction.",
+    "secondary": "Report the four possible combinations of the two rank decisions, median tail fractions, median absolute word and random shifts, and results per word substitution. Show matched earlier changes and both answer markers. Stratify additionally by the original finite detection threshold, reporting all denominators."
+  },
+  "validation": "Check equal norms for every draw and check both signed baseline projections for every matched draw. For template 0 question 0 quote and template 15 question 1 parenthesis per checkpoint and word combination, verify the conditional mean and covariance of the six signed projections by exact symmetric coordinate quadrature in an independently constructed orthonormal complement. Analytic mean is H v_parallel and covariance r_perp^2 H Q H^T/(dimension-rank), including the length-only case with rank zero. Reconstruct central summaries from raw draws, and separately replay seeded controls and rank counts. On the same two records, run the actual model at the original vector and the first 31 directions in each bank, at both sites in all three texts. Compute finite and gradient tail ranks on those same 31 draws, report all disagreements and the resolution 1/32; compare the native and original-vector scores against study 140 within 0.002 per output logit. Include full-vocabulary single-text checks at the input of the next block on the original and first control from each bank. Archive per-draw signed gradient shifts, all finite logits, replay scores, checkpoint files and parent hashes. The primary outcome is a gradient-space comparison. Finite checks test its interpretation on the fixed replay subset.",
+  "sources": [
+    "https://doi.org/10.1145/377939.377946",
+    "https://doi.org/10.2202/1544-6115.1585",
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://arxiv.org/abs/2502.02737",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/141"
+  ],
+  "parent": {
+    "registration_sha256": "b550a32ee4038bd73fc9d2a40f7a6125869bbd61961387a1b168c5d7d720c1b6",
+    "pilot_commit": "2d393538e375872b64ab35b92b2b0487755835b4",
+    "held_out_commit": "0d13bd7be0fa37434595db2d14cfd85b222f931f",
+    "known": "The sign of the observed nearby shift was recovered in 140/145 Qwen, 144/149 LFM2 and 96/96 SmolLM2 held-out detectable quote prompts. Magnitude accuracy was 101/145, 96/149 and 94/96. Alignment had the larger contribution in 122/145, 119/149 and 77/96. The gradients and true finite scores for all six word combinations are known. Effects for the new random and baseline-matched direction banks have not been measured."
+  },
+  "source_captures": {
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "b846d07da84825afd48db5a59d54aa89e5bac98c5ccef882764d4d66147428c5",
+      "edge-3-4": "a69e7d8796d77f2caa2d5fd286dc62fa17bc8a9729681c0c431cac1e628db6ac",
+      "edge-4-5": "dc9bcf8535652d79af4c24a10bf5528d2855370a004d80453567f3517c78d0af",
+      "edge-5-2": "503a590a249515db621d5be779d6125dc1ef75164521073f91abb891e4bff282",
+      "edge-2-4": "568f61a2d41fc041c1655b9a4d0ac892ed9bb0faf1351e97de9130fb77a8394f",
+      "edge-3-5": "9394bb542667f1e118a78081c6c51e9b87b2a434f3e16de22692fbc420b27cc3"
+    },
+    "lfm2-350m": {
+      "edge-2-3": "e7e9bd40535bbbdc4c9383f4e96e09fd1223a1bc16e4fb380157b859b61b3ec8",
+      "edge-3-4": "5b24e606c6e3ebe2de2b7bb1256c82f03f37652d5ae9204877f7d01216a0ba92",
+      "edge-4-5": "cf79e7a96b14f4b7e02806f7b0fe949d41fde983f4a722045b7d077554ad4c12",
+      "edge-5-2": "d8e176422b7c9d2ada3b3035b55d9fa3eba2d3ef003ac218118c2914f2acf019",
+      "edge-2-4": "d603ef5858d3547d9bcf5456b7a245aaa088eb44d3d5c045dfa277bb4f0a02fe",
+      "edge-3-5": "c2955e5414975b451360f3bf74b47c0728eaa38edf9f67ad3afb79d12ddf1085"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "a66a006b144f1ad5b0e24e07a8f9a5798ec07eaad3fc7a3ed7ba1299e52e7bf7",
+      "edge-3-4": "40af05bd3ed1424d364aacb974ade048e6a8c1985ea435e7c1f12f24e499872a",
+      "edge-4-5": "d2c8af0377041dd25ce2437671aa23497b6e8c9739016270955bcbb93e908716",
+      "edge-5-2": "b2b8399834e30eccda6f5d2f6a23c0e72e5e4d4fd2617ccaf5894fecc189bf3d",
+      "edge-2-4": "181ff1b439244fcf6fcc824b68aae9f359a1096d025a555e7de7ed278bd77904",
+      "edge-3-5": "d32e1c63aeb8379b4fb11bdf0aa2c81f20328a61aa9f989f9637fa7989cfceac"
+    }
+  }
+}

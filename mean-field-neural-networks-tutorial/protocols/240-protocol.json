@@ -1,0 +1,42 @@
+{
+  "study": 240,
+  "question": "Do interactions measured between two restored record words predict the header-order response when a third word is restored?",
+  "design": "Reuse study 239's 32 physical tables, 128 source questions, two word lists, two layouts, two record orders and eight blocks. Restore each of the four possible three-word subsets. Score each body at the identity and twelve odd header orders. Index subsets by the one omitted word. Within each omission and word list, use NumPy PCG64 seed 240021 to order two groups of 32. Across four single-prompt replays per omission, three questions have their correct answer listed and one does not, matching the full panel. The absent-answer replay alternates word lists across omissions. Verify that exactly three factual tokens change from the empty and one from the genuine original; every prospective winner and margin uses the same four listed next-token candidates.",
+  "forecast": "At each fixed source question, header and candidate let F(S) be the changed-minus-identity candidate margin with S restored. With d_i=F(i)-F(empty) and I_ij=F(ij)-F(i)-F(j)+F(empty), freeze the singleton-only forecast B(T)=F(empty)+sum_{i in T} d_i and the pair forecast P(T)=B(T)+sum_{ij subset T} I_ij. Fix all coefficients at one. The control C(T) retains B(T) and uses the mean pair interaction over the three possible pairs that contain the correct answer for each included pair containing it, and the mean over the three pairs that omit it for each included pair omitting it. Control averages use the exact same source, header and candidate. When T omits the correct answer, the three included pairs exhaust their class and C(T)=P(T) identically. Only answer-listed triples distinguish pair identities beyond this control.",
+  "primary": "Use the 6,144 fixed-position margins and G=1-SSE_forecast/SSE_singletons. Predict G(P)>=0.25 pooled and G(P)>0 on both word lists. On the 4,608 answer-listed margins separately predict (SSE_C-SSE_P)/SSE_singletons>=0.05 and a positive matched-control advantage on each vocabulary. Report both decisions separately, both vocabularies, both layouts, both presentation orders and both answer-availability strata. Tabulate SSE denominators, signed mean, absolute mean and RMS residual. The fresh triple scores decide both predictions.",
+  "endpoint": "The four fresh triple observations complete the 16 possible subsets for each source question and header. Calculate the alternating fourth difference K=F(all)-sum F(triples)+sum F(pairs)-sum F(singletons)+F(empty). Compare the singleton, pair and triple expansions on the already measured all-four endpoint on 1,536 fixed margins. Archive per-candidate third and fourth differences and verify full reconstruction. These endpoint comparisons are descriptive and within the same tables. A near-zero average of signed differences can coexist with large RMS error.",
+  "interpretation": "A large reduction against singleton error supports transfer of pair effects to triples. The matched control determines whether knowing which pairs occur adds information beyond their answer availability. Failure of either test leaves that prediction unresolved or contradicted at the chosen effect size. This is a finite intervention on one fixed checkpoint with two word lists.",
+  "checks": "Decode the words in all prompts and identify the queried record independently. Reconstruct every frozen forecast directly from empty, singleton and measured pair logits. Test exact cancellation on synthetic functions of degree two, isolate planted third- and fourth-order coefficients, replay every 32nd body separately, and independently recompute triple metrics and all-four inclusion-exclusion on the measured outputs.",
+  "denominators": {
+    "physical_tables": 32,
+    "source_questions": 128,
+    "triples": 4,
+    "triple_bodies": 512,
+    "headers": 13,
+    "new_prompts": 6656,
+    "candidate_logits": 26624,
+    "single_replays": 208,
+    "replayed_logits": 832,
+    "fixed_margins": 6144,
+    "fixed_listed": 4608,
+    "fixed_unlisted": 1536,
+    "endpoint_fixed_margins": 1536
+  },
+  "row_seed": 240021,
+  "synthetic_seed": 240043,
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3d2c2c7dcd0a5cc4c5f5de4287a9e5391144c5d7/reports/header-order-with-two-listed-words/README.md",
+    "https://doi.org/10.1287/moor.25.2.157.12225",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ],
+  "study_239": {
+    "protocol.json": "1315e4c2f79c11eef5167467f78315e6fe8d25c46988c96230ab62ce44f61780",
+    "inputs.json": "c5899ff3a82651574435f05c12d187838f09aca5cba39b2526419058c3034c4a",
+    "design.npz": "de1b88c70e276941eff4c7960978ccb5e9dcf17c5aa0dd632c9bc4dd721d92b8",
+    "predictions.npz": "c7d76a461ca3e5aa56d072f8e9de444ea23ca6d34309641bbcbe76d51e2153c6",
+    "results.json": "8062532d5aafc8085fab43a6d8839fd37ff0eb4f67ec254bc5aec0eb6def731e",
+    "interactions.npz": "9928fdd8463ad9b134d0a2ff3866b3e4ffb14028e48464f640d2487ea9931917"
+  },
+  "base_revision": "3d2c2c7dcd0a5cc4c5f5de4287a9e5391144c5d7"
+}

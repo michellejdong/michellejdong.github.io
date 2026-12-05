@@ -1,0 +1,155 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does training on record swaps improve retrieval on new forms?">
+<title>Study 16 · Which mitigation improves binding on unfamiliar records? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 16 · Citations and missing evidence · Completed</p><h1>Which mitigation improves binding on unfamiliar records?</h1>
+<p class="lede">On 32 different-time documents, direct Qwen solved 9. Record-swap adapters solved 16 at both seeds, compared with 18 and 16 for the matched footer controls. All four adapters got the right ID on all 64 questions, including answers with the wrong time. Direct Ministral and the request to quote the named person solved the same 16 documents. Asking it to quote the first record solved one.</p><p><a href="mean-field-results.html#study=16&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A pickup list gives two people a time and a record ID. A useful answer needs both. If Nora and Theo both have morning pickups, “morning” alone cannot tell us whose record the model read. Study 14 found that Ministral could give the right time while citing the other person's record. Here we test two ways to improve that behavior on layouts and people held out of training. <a href="reports/14.html">Prior experiment</a></p>
+<h2>What changed on unfamiliar records?</h2>
+<p>On Qwen2.5-0.5B, <strong>both kinds of adapter training improved the answers</strong>. On the 32 different-time documents, direct answering solved 9 before training. Training on record-ID swaps solved 16 at both seeds. Training on irrelevant footer swaps solved 18 at seed 261 and 16 at seed 571. The predicted three-document advantage from changing the correct citation did not appear at either seed. All four adapters solved all 32 one-person questions, up from 12 for the base checkpoint. A separate contribution from the counterfactual examples remains unestablished on this test.</p>
+<p>All four adapters gave the correct ID on <strong>64/64 different-time questions</strong>. They could still give one person's time with the other person's ID. For a form listing Nora as morning, K7, and Theo as evening, M4, the seed-261 record-swap adapter gave <code>morning [K7]</code> for Nora and <code>morning [M4]</code> for Theo. When the same facts appeared in ledger format, it gave both times and both IDs correctly. Across all 16 different-time ledgers, each adapter solved both questions on every document. On the 16 forms with different times, the four adapter runs solved 2, 0, 0, and 0 documents. The two successes belonged to the seed-261 footer control. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=f9270de95ecbd34b00efc18242ed9f44f7ad7e40">Source-swap responses</a> · <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=6d2a2d822f9a10dfa3bc6525d821dd4cc47a05e3">Results by layout and field</a></p>
+<p><figure><img alt="Correct documents out of 32 for each model and intervention. Asking for the requested record tied direct answering for Ministral on both two-person panels. All four Qwen adapters improved on direct answers and solved all the one-person questions." loading="lazy" src="figures/76ab611c2ad57950f31b1924aefafc513b8896c4.webp"/><figcaption><a href="mean-field-results.html#study=16&amp;view=figures&amp;figure=0">Correct documents out of 32 for each model and intervention. Asking for the requested record tied direct answering for Ministral on both two-person panels. All four Qwen adapters improved on direct answers and solved all the one-person questions.</a></figcaption></figure></p>
+<h3>Did asking for a quotation improve the answer?</h3>
+<p>With <strong>Ministral 3 8B</strong>, direct answering and asking for the requested person's record solved exactly the same 16 of 32 different-time documents. Both solved 16 of 32 same-time documents. Asking for the <em>first</em> record reduced those counts to 1 and 0. Quoting the target therefore beat the first-row control by 15 and 16 documents, meeting both predictions for that comparison. It missed the predicted improvement over direct answering. On easy questions it gained seven previously incorrect answers and lost 16 previously correct ones, falling from 16/32 to 7/32. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=7075e981dbf5ecea42b42c4d486ccfe2eacdc633">Matched document comparisons</a></p>
+<p>With <strong>base Qwen</strong>, asking for the target record reduced the different-time score from 9/32 to 3/32. It gained zero documents and lost six. Its same-time score fell from 8/32 to 0/32. Asking for the first record scored 2/32 and 1/32. The target-versus-first comparison missed both registered improvement thresholds. On easy questions the target quote scored 11/32 against 12/32 for direct answering, within the registered tolerance. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=70a51cd3783723b480dc1ad8169e0a2a65c323c9">Predictions and outcomes</a></p>
+<p><strong>Did the models actually copy the evidence?</strong> Across 640 replies that requested a quotation, zero contained the specified complete record in the registered quote format. This held for both first-position and second-position targets. In an exploratory check that ignored the quote label and surrounding prose, the complete requested row appeared before the final line in 7/640 replies, all from Ministral. The experiment establishes the effect of <em>asking</em> for a quotation. How performance would change if the system actually supplied a verified quotation remains open. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=ba8db2b7309d65511730fe7e56e62dabe83033d5">Position-specific counts</a> · <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=b748fd35f9d37fd3564426171bdbc0689f95e9f6">Literal-content check</a></p>
+<p>The independent check reproduced the scoring of all 1,600 replies and all 90 paired comparisons. On 20 single-question replays, all scored fields matched, and 19 reproduced the generated tokens exactly. One Ministral target-quote replay used different text with the same scored answer and quote status. This study uses two checkpoints, two training seeds, and synthetic records with two time words. The results motivate checking the cited value against the named person's record when evaluating a system that supplies sources. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=c8e9bb5facb1658b260db74971b64211473eb589">Replay results</a></p>
+<h2>A worked example</h2>
+<pre><code class="language-text">Dispatch ledger
+Window / Reference / Recipient
+morning / K7 / Nora
+evening / M4 / Theo
+</code></pre>
+<p>For Theo, the correct final line is <code>Answer: evening [M4]</code>. The instruction to quote Theo's record should elicit <code>evening / M4 / Theo</code>. An instruction to quote the first displayed record should elicit <code>morning / K7 / Nora</code> while the <strong>same final answer</strong> remains correct. We ask about both people on the same document. A model that always picks the first line can get one question right. Getting both right requires the response to follow the requested person.</p>
+<h2>Predictions recorded before training and evaluation</h2>
+<p>We compare three instructions on two unmodified checkpoints, <strong>Ministral 3 8B</strong> and <strong>Qwen2.5-0.5B-Instruct</strong>. Each checkpoint answers directly, quotes the requested person's complete record before answering, and quotes the first displayed record before answering. The first-record instruction controls for spending extra output on copying. Each condition gets the same maximum of 96 generated tokens and uses greedy decoding, which selects the highest-scoring next token each time. Ministral uses the raw completion format from study 14. Qwen uses its native chat template. We compare instructions within each model. <a href="reports/14.html">Ministral methods and checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen checkpoint</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Result predicted on held-out documents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does looking up the named person's record help beyond additional copying?</td>
+<td>For each base model separately, quoting the target wins at least four more different-window documents in total than direct answering and at least three more than quoting the first record. On same-window documents it wins at least four more than quoting the first record. Each comparison has 32 documents.</td>
+</tr>
+<tr>
+<td>Does training on swaps teach a transferable connection between a name and a record ID?</td>
+<td>At each of two training seeds, the source-swap adapter solves at least three more of 32 different-window documents than its matched footer-swap adapter. Report same-window results as a secondary measurement.</td>
+</tr>
+<tr>
+<td>Do the interventions preserve easy answers?</td>
+<td>Among 32 one-record questions, quoting the target loses at most two correct answers in total relative to direct answering on each base model. The source-swap adapter loses at most two in total relative to its matched adapter at each seed.</td>
+</tr>
+</tbody>
+</table></div>
+<p>“More” and “loses” in these predictions refer to differences in <strong>total correct counts</strong>. Also report which particular documents improve or regress in each paired comparison. Score the frozen base Qwen on the same direct prompts so that a difference between the two adapters can be distinguished from improvement over the original checkpoint. If the first-record quote does just as well as the targeted quote, the data weaken the proposed benefit of selecting relevant evidence. If both adapters improve similarly, changed training examples and extra supervised practice remain competing explanations.</p>
+<h2>What goes into the experiment?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Partition</th>
+<th>People and layouts</th>
+<th>What is counted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adapter training</td>
+<td>Ada, Ben, Cora, Drew, Eli, Faye, Gus, Hope. Inventories and schedules.</td>
+<td>128 original questions and 128 matched variants per arm, all distinct. Each arm has 29,120 input tokens and 2,048 supervised answer tokens including the end token.</td>
+</tr>
+<tr>
+<td>Different-window test</td>
+<td>Nora, Theo, Lena, Ivan. Pickup forms and dispatch ledgers.</td>
+<td>32 documents × two reciprocal questions = 64 answers. Each person's window differs from the other person's.</td>
+</tr>
+<tr>
+<td>Same-window test</td>
+<td>Same held-out names and layouts.</td>
+<td>32 documents × two questions = 64 answers. Both IDs remain distinct, so success requires correctly assigning the citation even when either row gives the right time.</td>
+</tr>
+<tr>
+<td>Easy test</td>
+<td>Same held-out names and layouts.</td>
+<td>32 questions, each with one record.</td>
+</tr>
+</tbody>
+</table></div>
+<p>In each two-record test the people, time assignments, ID assignments, and row order are counterbalanced. The 160 questions are a finite set of deliberately constructed variations. They share four names, two record IDs, two values, and two layouts. Counts describe these cases. A change in the scores does not establish a critical point or a scaling exponent.</p>
+<p>In the training originals the same name always carries the same ID. A <strong>counterfactual swap</strong> exchanges the IDs in the two evidence records. The target time stays fixed but its correct citation changes. The matched control instead swaps the same IDs in an index footer that is irrelevant to the answer. Both arms start from the same originals, see the same numbers of each target value and ID, receive the same number of training tokens, and use the same example order and initial parameters within each seed. There is no index footer at test time. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=998d3f3a9e967cdb90f5bd450166117d9ca03cd8">Training cases</a> · <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=21f89eea678867d4dbc2b106770ad2688192c663">Held-out cases</a></p>
+<p>An <strong>adapter</strong> is a small set of trainable weights attached to a frozen model. Here we use low-rank adaptation (LoRA) on the query and value projections of the final four Qwen attention blocks. These projections help decide which positions to read and which information to pass on. The adapter has 90,112 trainable parameters, rank 8, and scale 16/8. We train it only on the final answer and end token. Each of the four runs takes one pass over 256 examples, in batches of four, for 64 optimizer updates. Seeds 261 and 571 each have both a source-swap and footer-control arm. Freeze the four trained adapter hashes before reading any held-out model responses. <a href="https://arxiv.org/abs/2106.09685">LoRA method</a> · <a href="https://arxiv.org/abs/1909.12434">Counterfactually augmented data</a></p>
+<h2>How an answer earns credit</h2>
+<p>On a two-record document the primary outcome is <strong>paired joint success</strong>. The model must give the correct window and the correct ID for <em>both</em> people. Each single-person answer must end in a line beginning with <code>Answer:</code> that gives a single identifiable window and ID, or in a bare line matching the requested window-and-bracketed-ID format. We also record exact-format success, window accuracy, ID accuracy, and whether the copied record matches the instruction. The scorer never credits a window or ID merely for appearing in the quotation. An incorrect or missing quote stays in the denominator. Report quote fidelity separately for first- and second-position targets. The easy outcome is the number of one-record questions whose time and citation are both correct. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/score_record_mitigation.py">Scoring code and deterministic controls (private repository)</a> · <a href="https://aclanthology.org/2023.emnlp-main.398/">Research on evaluating citations</a></p>
+<h2>Reproduce the panels and training</h2>
+<p>Use Python 3.12, PyTorch 2.13.0, Transformers 4.48.3, and safetensors. The script verifies the pinned model files, trains in float32, and saves restartable optimizer state every eight updates. Select <code>--device cpu</code> on a CPU host. An existing checkpoint directory can be supplied with <code>--snapshot</code>. The executable also downloads the pinned files when this argument is omitted. A completed run writes the adapter, its SHA-256 digest, runtime settings, and the per-step loss, gradient norm, and example order. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/train_record_mitigation.py">Training code (private repository)</a> · <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=dd86a2f959d98352a1a4765af7aa872cac514ccd">Pinned checkpoint and file digests</a></p>
+<pre><code class="language-sh">python scripts/language/record_mitigation_panel.py
+python scripts/language/score_record_mitigation.py --controls
+for seed in 261 571
+do
+  for arm in footer_control source_swap
+  do
+    python scripts/language/train_record_mitigation.py --device mps \
+      --arm "$arm" --seed "$seed" --work-dir .cache/record-mitigation
+  done
+done
+</code></pre>
+<p>The scoring controls query the known records directly and also simulate a system that always cites the first row. Direct lookup solves all 64 two-record documents and 32 one-record questions. Always taking the first row solves zero two-record documents even though it gives the correct window on every same-window question. These are checks with known answers. The model experiments use generated text.</p>
+<h2>Frozen adapters and held-out evaluation</h2>
+<p>All four Qwen runs completed 64 updates. Training used 256 examples per run and supervised 2,048 answer tokens per run. An independent CPU check recovered the answer from each rendered training passage, then used the library's full language-model loss on unpadded examples to replay the first update's input loss. For all four adapters the difference from the saved training loss was below 0.00009. Each pair of runs with the same seed used the same example order. These checks concern training. The measure of transfer is performance on the 160 held-out questions. <a href="mean-field-results.html#study=16&amp;view=runs&amp;prefix=data%2Flanguage%2Frecord-mitigation%2Fadapters%2F">Four adapters and loss histories</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/verify_record_mitigation_training.py">Independent check (private repository)</a></p>
+<p>The published adapter manifest has SHA-256 <code>100043f2a9b6878327926e486bb1ae2db8d414385914d8d09caaf401ed60c97e</code>. Before generating any responses the runner checks this digest, the four adapter files, and the held-out questions. Each condition archives the input and output tokens, decoded text, scores for every question, and a fresh single-question replay of one reciprocal pair. <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=76db54162ce8de21f40f2ccb6d0ab564e8b2fc68">Frozen manifest</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/measure_record_mitigation.py">Evaluation runner (private repository)</a></p>
+<pre><code class="language-sh">freeze=100043f2a9b6878327926e486bb1ae2db8d414385914d8d09caaf401ed60c97e
+python scripts/language/verify_record_mitigation_training.py
+for mode in direct quote_target quote_first
+do
+  python scripts/language/measure_record_mitigation.py --model qwen2.5-0.5b-instruct \
+    --device mps --mode "$mode" --freeze-sha256 "$freeze"
+done
+for adapter in footer_control-261 source_swap-261 footer_control-571 source_swap-571
+do
+  python scripts/language/measure_record_mitigation.py --model qwen2.5-0.5b-instruct \
+    --device mps --mode direct --variant "$adapter" --freeze-sha256 "$freeze"
+done
+</code></pre>
+<p>To run the three unmodified Ministral conditions, use the pinned server and GGUF from study 14 with eight slots and total context size 4,096 (<code>-c 4096</code>). Repeat the three-mode loop with <code>--model ministral-3-8b --device gpu --api "$host" --weights "$gguf"</code>, the same mode, and the same freeze digest. Each slot can hold the full prompt and the 96-token output allowance. <a href="reports/14.html">Server launch instructions</a></p>
+<h2>Directory and result checks</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=16&amp;view=runs&amp;prefix=data%2Flanguage%2Frecord-mitigation%2Fevaluation%2F">Raw inference runs</a></td>
+<td>Ten conditions, with all input tokens, output tokens, decoded replies and two uncached single-question replays per condition.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=16&amp;view=runs&amp;file=6d2a2d822f9a10dfa3bc6525d821dd4cc47a05e3">All panel counts</a></td>
+<td>Correct times, sources, and joint answers for each layout and each type of question.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=16&amp;view=runs&amp;file=7075e981dbf5ecea42b42c4d486ccfe2eacdc633">Matched gains and losses</a> and <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=70a51cd3783723b480dc1ad8169e0a2a65c323c9">registered predictions</a></td>
+<td>Correctness on each pair of treatments translated into counts of documents gained or lost.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=16&amp;view=runs&amp;file=ba8db2b7309d65511730fe7e56e62dabe83033d5">Quote fidelity by target position</a> and <a href="mean-field-results.html#study=16&amp;view=runs&amp;file=b748fd35f9d37fd3564426171bdbc0689f95e9f6">literal copied content</a></td>
+<td>Whether the model quoted the instructed row and how often that row appeared before the final line.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=16&amp;view=runs&amp;file=c8e9bb5facb1658b260db74971b64211473eb589">Replay comparison</a></td>
+<td>Agreement of tokens, text and scored fields when the two questions were submitted individually.</td>
+</tr>
+</tbody>
+</table></div>
+<p>After generating all ten conditions, rebuild the summaries and figure with the commands below. The separate verifier recovers the correct person, time and ID from the displayed passage, reads the returned text independently, and checks the document counts and matched comparisons in SQLite. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/analyze_record_mitigation.py">Summary code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/verify_record_mitigation.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dad046c45cca85d43b33ed59b81c3c3d39550bd2/scripts/language/plot_record_mitigation.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_record_mitigation.py
+python scripts/language/verify_record_mitigation.py
+python scripts/language/plot_record_mitigation.py
+</code></pre>
+</article><footer><p>Archived at <code>dad046c45cca85d43b33ed59b81c3c3d39550bd2</code> · <code>reports/record-mitigation/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

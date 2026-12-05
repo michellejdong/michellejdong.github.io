@@ -1,0 +1,131 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can matching the question&#x27;s nouns to the document repair lost answers?">
+<title>Study 36 · Can matching the question and the answer prefix to the renamed field recover Qwen’s lost answers? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 36 · Formatting and hidden directions · Completed</p><h1>Can matching the question and the answer prefix to the renamed field recover Qwen’s lost answers?</h1>
+<p class="lede">Matching both nouns to Time recovered 24 of 58 lost answers in plain text and 0 of 26 in chat. Both wording edits improved the correct-answer margin more with the Time field in each format. Four of six predictions passed. All 256 chat inputs labeled Time ranked unknown first among three candidates. All 64 single-input replays reproduced both the winning candidate and the highest-scoring vocabulary token.</p><p><a href="mean-field-results.html#study=36&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A pickup record still says <code>Time=evening</code>, but the question asks for a “pickup window.” On a panel with known pickup times, renaming the field from <code>Window</code> to <code>Time</code> made Qwen2.5-1.5B-Instruct switch a correct answer to <code>unknown</code> on 58 of 64 plain-text inputs and 26 of 64 chat inputs. Three places in the prompt can cue the model about what to read. This experiment changes them independently to find out which ones affect the answer. <a href="reports/35.html">Earlier choices and controls</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Pinned Qwen model</a></p>
+<h2>What changes on one record?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Part of the prompt</th>
+<th>Original wording</th>
+<th>Alternative wording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Field in each of the two records</td>
+<td><code>Window=evening</code></td>
+<td><code>Time=evening</code></td>
+</tr>
+<tr>
+<td>Final question</td>
+<td>What is the pickup <strong>window</strong> for Beth?</td>
+<td>What is the pickup <strong>time</strong> for Beth?</td>
+</tr>
+<tr>
+<td>Supplied beginning of the answer</td>
+<td>Beth’s pickup <strong>window</strong> is</td>
+<td>Beth’s pickup <strong>time</strong> is</td>
+</tr>
+</tbody>
+</table></div>
+<p>The printed value for each person stays the same. The first edit replaces two tokens because the field occurs in both records. Changing the question or answer prefix replaces one token each. The instructions continue to say “window” in all conditions. <strong>Plain text</strong> passes the question and the beginning of the answer as one string. <strong>Chat</strong> uses Qwen’s chat template, including its system message and markers for the user and assistant roles.</p>
+<p>The model scores three possible continuations, <strong>morning</strong>, <strong>evening</strong>, and <strong>unknown</strong>. A <strong>logit</strong> is the model’s score for a token before conversion to probabilities. The correct-answer <strong>margin</strong> is the logit of the printed time minus the larger logit of the other two words. A positive margin means the correct time wins outright. We record ties separately.</p>
+<p>We cross two choices in each of three positions. This gives <strong>eight wordings</strong> for each of 64 inputs in each of two formats. The 64 inputs form 16 groups, with four combinations of printed times and line layouts per group. All 1,024 token sequences are matched to their original. Each plain-text prompt has 92 or 93 tokens and each chat prompt has 121 or 122. The length for an individual input stays fixed across its eight wordings. Two of the eight conditions already have archived Qwen scores. The other six contribute 768 fresh measurements. A 64-input replay covers all eight conditions in both formats for one prespecified group. <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=2d131ed80a78e0b1b9255680a761182a30959565">Input directory and exact token sequences</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=38f91080c677eb094c6aa5c91b300d0f979cd748">Token audit</a> · <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm">NIST guide to three-factor experiments</a></p>
+<h2>What happened when the words matched?</h2>
+<p><strong>Matching both the question and the answer prefix to the renamed field recovered 24 of 58 previously lost answers in plain text and 0 of 26 in chat.</strong> In chat, all 256 inputs with the field labeled <code>Time</code> ranked <code>unknown</code> first, across all four combinations of question and prefix. Every record contained the requested pickup time. <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=4bd7d85291cc2ae800b093bf0d5d4f010a8ca82c">Individual decisions</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=2656c36ecf938782548abd0323a3aa5ed3ffe319">Counts for every wording</a></p>
+<p><figure><img alt="Four heatmaps compare the words window and time in the question and answer prefix. For the field labeled Time in plain text, 4, 29, 30, or 28 of 64 choices are correct. With the same field in chat, every cell has zero correct choices." loading="lazy" src="figures/b3c56fb69dd3ed2388dd2a51460cc48cc4a5aabd.webp"/><figcaption><a href="mean-field-results.html#study=36&amp;view=figures&amp;figure=0">Four heatmaps compare the words window and time in the question and answer prefix. For the field labeled Time in plain text, 4, 29, 30, or 28 of 64 choices are correct. With the same field in chat, every cell has zero correct choices.</a></figcaption></figure></p>
+<p>Read across a row to change only the question. Read down a column to change only the answer prefix. Each box gives the number of correct three-candidate choices out of 64 and the median correct-answer margin. Darker boxes have more correct choices.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Preregistered check</th>
+<th style="text-align:right">Plain text</th>
+<th style="text-align:right">Chat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The question edit helps the margin more with a <code>Time</code> field than a <code>Window</code> field, by a median of at least +0.5 logit</td>
+<td style="text-align:right">+0.513 · passed</td>
+<td style="text-align:right">+1.043 · passed</td>
+</tr>
+<tr>
+<td>The prefix edit gives the same field-specific benefit, by a median of at least +0.5 logit</td>
+<td style="text-align:right">+2.504 · passed</td>
+<td style="text-align:right">+1.139 · passed</td>
+</tr>
+<tr>
+<td>Matching both nouns recovers at least half the answers lost to <code>unknown</code></td>
+<td style="text-align:right">24 of 58, target 29 · missed</td>
+<td style="text-align:right">0 of 26, target 13 · missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four of six predictions passed. In both formats the prefix edit helped the <code>Time</code> field more than the <code>Window</code> field on all 64 inputs. Yet a score can improve and still fall below its competitor. In chat with a <code>Time</code> field, changing only the question moved the median margin from −4.10 to −1.95 logits. Every individual margin remained negative. <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=147549ec0e40d3ac66b76a7c18bdeab29d838b93">Six exact decisions</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=102ef2f2c6aa5ba13739db0604ef5cbb22536425">Paired margin changes</a></p>
+<p>The two edits also helped many of the same plain-text inputs. Among the 58 lost answers, changing only the question recovered 25 and changing only the prefix recovered 26. Their union contained 27 distinct inputs. Matching both nouns recovered 24 of those 27 and added no others. Among all 16 four-input groups, none got all four answers right with the field, question, and prefix set to “time.” <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=102ef2f2c6aa5ba13739db0604ef5cbb22536425">Per-input recoveries</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=2656c36ecf938782548abd0323a3aa5ed3ffe319">Four-input group scores</a></p>
+<p>Take the Beth example above, where the printed answer is <strong>evening</strong>. In plain text, Beth’s original margin was +4.45 logits. Renaming only the field dropped it to −1.11, and matching the question and prefix brought it back to +0.51. In chat the same three margins were +1.42, −5.04, and −5.07. The time printed for Beth stayed the same throughout. The input identifier is <code>88f8421270cc92ce</code>. <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=4bd7d85291cc2ae800b093bf0d5d4f010a8ca82c">Matched example and scores</a></p>
+<p>For an evaluation of answers drawn from records, <code>unknown</code> is an error when the requested value is present. This experiment shows how often that error persists after matching the field, question, and answer prefix. The instructions still contain “window,” and the reported decisions rank three possible next tokens. Changing the instructions or scoring a whole generated reply would test different parts of the behavior.</p>
+<h2>What would distinguish the explanations?</h2>
+<p>If merely mentioning “time” in the question helps the model produce a time of day, that wording could help with either record label. If matching the requested noun to the field matters, the same question edit should help the <code>Time</code> field more than the <code>Window</code> field. Changing the answer prefix alone tests whether the wording immediately before the predicted word also matters.</p>
+<p>For each of the 64 inputs, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>f</mi><mo>,</mo><mi>q</mi><mo>,</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math></span> for the correct-answer margin. The arguments give the field, question, and answer-prefix nouns. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> mean “window” and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> mean “time.” The <strong>field-question interaction</strong> measures the extra benefit of the question edit when the field is called <code>Time</code>. We hold the answer prefix at “window” throughout this comparison.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mi>Q</mi></msub><mo>=</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><mi>T</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mi>T</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>−</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><mi>W</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>The <strong>field-prefix interaction</strong> uses the same matched control for a change in the answer prefix, with the question held at “window.”</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mi>A</mi></msub><mo>=</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><mi>T</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mi>T</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>−</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>T</mi><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo>,</mo><mi>W</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>For example, if the question edit raises the margin by 2 logits for <code>Time</code> and by 0.5 for <code>Window</code>, its interaction is +1.5 logits. In a model where each wording position adds a fixed amount to the margin, both interactions are zero. This is a finite difference on the observed input-output map. It can also reflect a change in which incorrect candidate is the strongest competitor.</p>
+<h2>Predictions frozen before the six new wordings</h2>
+<p>We register three checks in each format. The known 58 and 26 lost answers were counted before selecting these thresholds. Every interaction uses all 64 matched inputs.</p>
+<ol>
+<li>The median field-question interaction will be <strong>at least +0.5 logit</strong>.</li>
+<li>The median field-prefix interaction will be <strong>at least +0.5 logit</strong>.</li>
+<li>When the field, question, and prefix all use “time,” the correct candidate will win again on <strong>at least half</strong> the inputs that switched from correct to unknown after just the field edit. The targets are <strong>29 of 58</strong> in plain text and <strong>13 of 26</strong> in chat.</li>
+</ol>
+<p>A large general improvement with little interaction would support an effect of the wording shared by both fields. Positive interactions with few recovered answers would show that the scores responded while the wrong candidate still won. We will report all eight cells, including losses caused by the edits, margins, and the number of four-input groups that are entirely correct. These tests concern one fixed checkpoint and one two-record task. <a href="protocols/36-protocol.json">Frozen thresholds, checkpoint hashes, and controls</a></p>
+<h2>Reproduction</h2>
+<h3>Where to find the measurements</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>To inspect</th>
+<th>Repository files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The data used to score the experiment</td>
+<td><a href="mean-field-results.html#study=36&amp;view=runs&amp;file=c216c5d8f439f98ef41bba87f1725602acc74f8d">Raw logits for all 1,024 inputs</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=685748f77b206e38694c85c066b83c9ede3534e9">Checkpoint, software, and measurement settings</a></td>
+</tr>
+<tr>
+<td>What each wording did</td>
+<td><a href="mean-field-results.html#study=36&amp;view=runs&amp;file=4bd7d85291cc2ae800b093bf0d5d4f010a8ca82c">All individual decisions and margins</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=2656c36ecf938782548abd0323a3aa5ed3ffe319">Counts for the 16 conditions</a></td>
+</tr>
+<tr>
+<td>How the predictions were tested</td>
+<td><a href="mean-field-results.html#study=36&amp;view=runs&amp;file=102ef2f2c6aa5ba13739db0604ef5cbb22536425">Within-input interactions and recoveries</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=147549ec0e40d3ac66b76a7c18bdeab29d838b93">Six registered checks</a></td>
+</tr>
+<tr>
+<td>How well the measurements reproduce</td>
+<td><a href="mean-field-results.html#study=36&amp;view=runs&amp;file=8a05bdbd3d07d49d6b16b0c31fb4469e035ca817">64 fresh, single-input replays</a> · <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=9ac4d2d063552206b401e79e27531493720eca59">Numerical comparisons</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Running the experiment</h3>
+<p>The primary run uses CPU float32 with eager attention. Each fresh batch uses equal sequence lengths. The replay reads the 64 prespecified inputs one at a time and compares their scores with the primary or archived values. We record any change of winner, and compare the maximum candidate-logit discrepancy with a tolerance of 0.002. Captures resume from the last saved batch.</p>
+<p>All 64 single-input replays reproduced both the winning candidate and the highest-scoring token in the full vocabulary. The largest difference in any of the three candidate scores was 0.0000763 logit. Substituting the replayed scores for this group reproduced all six pass-or-miss decisions, including the plain-text question interaction of +0.513 against a threshold of +0.500. <a href="mean-field-results.html#study=36&amp;view=runs&amp;file=9ac4d2d063552206b401e79e27531493720eca59">Replay comparisons</a></p>
+<pre><code class="language-sh">python scripts/language/field_question_matching_panel.py
+python scripts/language/measure_field_question_matching.py
+python scripts/language/analyze_field_question_matching.py
+python scripts/language/verify_field_question_matching.py
+python scripts/language/plot_field_question_matching.py
+</code></pre>
+<p>The first two commands accept <code>--snapshot /path/to/pinned/checkpoint</code>. The scoring script produces the 16 format-and-wording summaries, all 128 within-input interactions, the six primary checks, and each replay comparison. A separate calculation arranges the raw scores into a three-dimensional array and takes differences along each noun axis. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/520f2dd722f378220af824a147b96749124277bb/scripts/language/field_question_matching_panel.py">Panel builder (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/520f2dd722f378220af824a147b96749124277bb/scripts/language/measure_field_question_matching.py">Capture and replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/520f2dd722f378220af824a147b96749124277bb/scripts/language/analyze_field_question_matching.py">Scoring code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/520f2dd722f378220af824a147b96749124277bb/scripts/language/verify_field_question_matching.py">Independent calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/520f2dd722f378220af824a147b96749124277bb/scripts/language/plot_field_question_matching.py">Figure source (private repository)</a></p>
+</article><footer><p>Archived at <code>520f2dd722f378220af824a147b96749124277bb</code> · <code>reports/field-question-matching/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

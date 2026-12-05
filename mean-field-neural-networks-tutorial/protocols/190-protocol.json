@@ -1,0 +1,41 @@
+{
+  "study": 190,
+  "question": "Does listing the four allowed labels help instruction-tuned Qwen choose the requested record, or mainly keep its next word inside the list?",
+  "model": "qwen2.5-0.5b-instruct",
+  "release": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "files": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    "model_type": "qwen2",
+    "width": 896,
+    "blocks": 24
+  },
+  "design": "Use only the exact double-negative raw-text questions from study 189. Cross a neutral list prefix ('These are the four labels:') and an explicit constraint ('Use only these four labels:') with two orders of the same four labels. The two cue stems both contain six tokens under the pinned tokenizer. Follow each stem by a space, the four comma-and-space-separated words, a period, and two newlines before the entire unchanged source prompt. No restrictions are applied to the output vocabulary, no sampling and no chat wrappers.",
+  "assignment": "Within each vocabulary and fact frame the source has twelve assignments, four fact presentations, two query orders and four requested cells. Rotate the canonical quartet by (assignment index + fact presentation index) mod 4 for the forward list. Reverse these four entries for the other order. The same original input appears under both orders and both cues. For a particular assignment and target the four presentations put every word in every position. Verify exact suffix token IDs, matched token lengths for the two cues and reversals, equal list word-token multisets, unchanged truth, and reversal for every row. All thresholds are frozen before running the new prefixes.",
+  "primary": "Predict that showing the neutral list reduces the share of unrestricted winners outside the four source label tokens by at least ten percentage points relative to the exact archived no-list inputs, with a reduction in at least five of six held-out vocabulary-by-frame groups. Average the two list orders equally and count every original input twice in the no-list comparison. Separately predict that the explicit constraint raises requested-label next-token accuracy by at least five points relative to the neutral list, with higher requested-label accuracy in five groups. Treat a change in admissibility alone as a separate outcome.",
+  "control": "On the neutral cue compare two reversal patterns on identical facts: the model chooses the last listed word under both orders versus the first under both orders. Each pattern requires two different labels because reversal exchanges the endpoints. Predict last-tracking more often by at least five percentage points of all paired inputs and in at least five of six groups. Archive both patterns and order-invariant choices including outside tokens. Report both cues by order, raw and four-candidate choices, probability mass on the four printed labels, and opposite-vs-requested counts. A top gap at most 1e-7 is an unresolved case in the denominator.",
+  "counts": {
+    "pilot": {
+      "source_queries": 384,
+      "query_presentations": 1536,
+      "individual_replays": 128
+    },
+    "reserved": {
+      "source_queries": 2304,
+      "query_presentations": 9216,
+      "individual_replays": 768
+    }
+  },
+  "verify": "Parse the list prefix independently, parse assignment and target from the untouched printed facts, and reproduce every counted next token and paired reversal from raw token IDs. The prior unrestricted baseline is fixed by revision and exact token hashes. Use CPU FP32, the archived source individual-row index set, an independent single-input NumPy sort and log-normalizer, and a per-input audit of context length and candidate positions.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/189",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://arxiv.org/abs/2412.15115"
+  ],
+  "source_revision": "54f5fdb95e59bea0a5712459a1aab6a834ef129c",
+  "known": "On these double-negative held-out inputs, the unrestricted next token was an unprinted word on 479/2,304 prompts (20.8%); it was the requested word on 405 and the diametrically opposite word on 519. The affirmative counterparts had 117 unprinted wins. The proposed list-prefix inputs have not been evaluated. Tokenization of the two cue stems was checked before registration."
+}

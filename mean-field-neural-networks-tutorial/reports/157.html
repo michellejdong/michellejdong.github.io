@@ -1,0 +1,87 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is a second reading helpful because the words or the order changes?">
+<title>Study 157 · Does exchanging the two printed label words at inference recover more correct assignments than a cost-matched second look at the same facts? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 157 · Reading order and exchanges · Completed</p><h1>Does exchanging the two printed label words at inference recover more correct assignments than a cost-matched second look at the same facts?</h1>
+<p class="lede">On 192 matched held-out joint lists, Qwen solved 37 from one reading, 44 with the word exchange and 140 with reversed-order averaging. The new LFM2-350M run solved 18, 20 and 22. None of six checkpoints met the registered five-point gain over the stronger control. On the larger Qwen panel, mirroring a random original prediction gives 122 expected exact pairs out of 1,152, close to the 125 observed with word exchange.</p><p><a href="mean-field-results.html#study=157&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Qwen’s fitted decoder recovered more joint assignments and fewer container assignments in the previous study. Here we change the prompt at inference time. We make one additional copy of each lookup with the two label words exchanged everywhere in the four facts. We subtract its candidate margins from the original ones, divide by two and rank the four cells. A matched control spends the same number of queries on the original facts in reversed order. A second control averages the two exchanged presentations. <a href="reports/156.html">Previous held-out calibration study</a></p>
+<p>We measure accuracy on each four-query list before counting pairs. The transformation forces opposite predictions when the words exchange, so paired accuracy could rise simply because the two predictions have become consistent. Our test asks whether the method recovers more correct individual lists than both ordinary ranking and the order-reversal control.</p>
+<p>The matched test used the same natural-language prompts for Pythia-70M and 160M, SmolLM2-135M base and Instruct, Qwen2.5-0.5B base, and LiquidAI’s LFM2-350M hybrid model. The first five already have archived logits. We evaluated LFM2 on the same texts. The pilot has two word pairs in one context. The held-out design has six new word pairs in each of four other contexts. Four printed orders balance each cell across positions. A larger sensitivity panel uses all twelve held-out word pairs and all 24 orders at the five archived checkpoints. <a href="protocols/157-protocol.json">Registered tests and decoding rules</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/data/language/two-cue-binding">Archived model outputs (private repository)</a></p>
+<h2>Six checkpoints on the same held-out records</h2>
+<p>Each table entry is the number of completely correct four-answer lists on the joint rule, out of <strong>192</strong>. All six models saw the same words, questions and record orders as plain text. The counts for the new LFM2-350M run come from a released hybrid model evaluated locally.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Original</th>
+<th style="text-align:right">Reverse records and average</th>
+<th style="text-align:right">Exchange words and subtract</th>
+<th style="text-align:right">Exchange words and average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">140</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2 recovered 18/192 joint lists from one view, 22/192 from averaging the two orders and 20/192 from subtracting the word-exchanged view. Its color, container and joint counts with subtraction were 98, 124, 20, each out of 192. Its equally weighted accuracy over the three rules was 42.0% with subtraction and 16.5% with the unsigned average. Across all six checkpoints, 0/6 passed the five-point joint improvement with preserved overall accuracy and 5/6 passed the ten-point comparison against the unsigned average. For the joint rule, LFM2 reached 10/96 exactly correct pairs with subtraction. Simply mirroring one randomly chosen original prediction would give 9/96 in expectation. The matched panel repeats six word pairs over four contexts and four orders. Architecture and training history both vary across checkpoints. <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=61b3fe963bccb2a5364115d63ead75552fcb4904">New held-out LFM2 scores</a> · <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=7e72d861d638bc72278ee206b4194ccd6ea58d99">The same cases at the five archived checkpoints</a></p>
+<p><figure><img alt="Joint and all-rule exact-list accuracy at six checkpoints under the four ways to score a reading." loading="lazy" src="figures/72da704581f1d46f4e69943b6fbc979acecc4e7e.webp"/><figcaption><a href="mean-field-results.html#study=157&amp;view=figures&amp;figure=0">Joint and all-rule exact-list accuracy at six checkpoints under the four ways to score a reading.</a></figcaption></figure></p>
+<p>The fresh LFM2 evaluation covered 2,496 primary lookups and 240 single-prompt replays across the pilot and held-out sets. The pilot gave 0, 0 and 0 fully correct joint lists out of 16 for original, reversed order and signed word exchange. On 24 standard full-vocabulary lookups, the largest difference from the native candidate projection was 1.90735e-06 logits. The exhaustive scorer checked 1,852,992 assignment scores across analysis panels and numerical readouts, including repeated cases. The individual and native float32 readouts agreed on every LFM2 choice. On the larger archived panel two SmolLM2 Instruct unsigned-average predictions changed in native float32, with no paired successes affected. A clean run reproduced 22 result and prediction files and the figure byte for byte. <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=13215ef89ac889e4fab46b717d6ea9ca715ef50b">Pilot capture manifest</a> · <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=62581a98d41f656ba825b931360ead194b4bdb01">Held-out capture manifest</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned checkpoint files</a></p>
+<h2>What the archived checkpoints show</h2>
+<p>On six held-out word pairs across four contexts, Qwen2.5-0.5B base solved <strong>37/192</strong> joint lists from the original presentation, <strong>44/192</strong> after exchanging the words and <strong>140/192</strong> after reversing the four records and averaging the scores. Every success requires all four answers. The last two methods both use eight model queries per original list. On the larger panel of twelve word pairs and all 24 orders, the same three counts were <strong>244, 250 and 756 of 2,304</strong>. Reversing the records had a larger effect in the four selected orders than over the full set.</p>
+<p>None of the five archived checkpoints reached the registered five-point increase over the stronger control with preserved all-rule accuracy on either held-out panel. Four of five passed the comparison with the unsigned word-exchange average on both panels. Pythia-160M missed it on both. The unsigned method assigns the same words after the prompt labels change, so it can recover at most one of two opposite lists. The signed method forces the two answers to exchange. Its paired success rate therefore equals its single-list success rate. The registered comparison against ordinary and reversed-order single lists tests whether it found additional correct answers. <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=7e72d861d638bc72278ee206b4194ccd6ea58d99">Matched held-out scores</a> · <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=522c79a6a94806f58e8f08e5985f20538a455223">All 24 orders</a> · <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=1cee60d1a3b905762d2962cb35bd887afae4f756">Pilot scores</a></p>
+<p>On the large Qwen panel the signed method appears to raise the number of correct joint pairs from 24 to 125 of 1,152. A simple comparison explains most of that change. Pick one of the two ordinary predictions at random and force the other one to mirror it. Because 244 of the 2,304 original single lists were correct, this rule gives exactly <strong>122 expected correct pairs</strong>. The signed method added three pairs above that expectation. Fixed reversal, which has no requirement to mirror predictions, solved 222 actual pairs. <a href="mean-field-results.html#study=157&amp;view=runs&amp;file=522c79a6a94806f58e8f08e5985f20538a455223">Single and paired outcomes for all methods</a></p>
+<p>We found each companion by rewriting the printed facts and keeping the question fixed. An independent calculation parsed the correct answers from the text, found the companions by their cell coordinates, and added the eight raw logit contributions for each of the six assignments in every two-pass method. Both calculations gave the same choices. In a synthetic panel with a strong color bias, the signed exchange recovered all 48 planted answers to four-query lists. It also abstained on all 48 exactly tied lists. All 18 archived analysis files reproduced byte for byte in a fresh directory. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b0ab8dc66f2086ba9f6cf6c681e372c4c556b38e/scripts/language/measure_counterfactual_label_swap.py">Scoring code (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root. The default source directory contains the original five models’ token and logit archives from study 152. Pass <code>--source</code> to use a separate checkout of those inputs. The LFM2 capture uses the standard released weights, CPU float32, three threads and eager attention. Supplying <code>--weights-root</code> uses an existing copy of the pinned release. The wider sensitivity analysis reuses the five archived checkpoints. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b0ab8dc66f2086ba9f6cf6c681e372c4c556b38e/scripts/language/capture_counterfactual_lfm.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b0ab8dc66f2086ba9f6cf6c681e372c4c556b38e/scripts/language/measure_counterfactual_label_swap.py">Companion selection and scoring (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b0ab8dc66f2086ba9f6cf6c681e372c4c556b38e/scripts/language/plot_counterfactual_label_swap.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved; do
+  python scripts/language/capture_counterfactual_lfm.py --split "$split"
+  python scripts/language/measure_counterfactual_label_swap.py --split "$split" --group lfm
+  python scripts/language/measure_counterfactual_label_swap.py --split "$split" --group archived
+done
+python scripts/language/measure_counterfactual_label_swap.py --split wide --group archived
+python scripts/language/plot_counterfactual_label_swap.py
+</code></pre>
+</article><footer><p>Archived at <code>b0ab8dc66f2086ba9f6cf6c681e372c4c556b38e</code> · <code>reports/counterfactual-label-swap/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

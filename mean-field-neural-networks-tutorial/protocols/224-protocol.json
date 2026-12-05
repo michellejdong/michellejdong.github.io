@@ -1,0 +1,144 @@
+{
+  "study": 224,
+  "question": "How much of the measured change in unprinted-word log odds can the displayed-word scores predict using the overlap of their output directions or a relation calibrated on different contexts?",
+  "motivation_revision": "e1f9b2cad042ff9c91ad5f42b53d46e1ab437265",
+  "protocol_223": "6b13e822f564a01e8b087eb358c6d3a566b8ee510e3087b9c5372869735e83eb",
+  "model_revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "weight_sha256": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+  "output_words": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "output_ids": [
+    [
+      9029,
+      2643,
+      7980,
+      11603
+    ],
+    [
+      24563,
+      36387,
+      36649,
+      5934
+    ]
+  ],
+  "seed": 224,
+  "design": "Use study 223's centered two-note, single-negation interaction contrasts. Predict the other four words at the same wording. The previous Set-first marginal energies motivated this test. No predictor uses a held unprinted-word response. For each printed roster train the affine maps only on dog/cat Set-first at four of the complementary rotation/printed-address pairs. Reserve the other four for two balanced validation panels (dog/cat and dog/coin, each wording). A third dog/cat panel uses the eight original rotation/address pairs with newly recorded outputs and normalized final hidden states. Report decisions on each panel and require agreement on all three for generalization.",
+  "training_context_indices": [
+    0,
+    3,
+    4,
+    7
+  ],
+  "training_contexts": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      3
+    ]
+  ],
+  "held_context_indices": [
+    1,
+    2,
+    5,
+    6
+  ],
+  "held_contexts": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      0
+    ]
+  ],
+  "original_contexts": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "external_selection": "For each of the 32 ordered blocks (printed table, fact order and original context), partition the canonical 24 permutations of four word indices into six orbits under cyclic relabeling of every index modulo four. Sort orbits by their lexicographically smallest member. Using NumPy PCG64(224), sample two distinct orbits per block without replacement. Take all eight members, in original archive row order. Within each selected block each word appears twice on each fact line. Freeze the 256 source row ids and use them for all 16 original dog/cat layouts. Independently replay the first selected row of every block unbatched (32 per layout).",
+  "geometry": "Center the four checkpoint output rows for each roster in word space. With A the displayed and B the other centered row matrix, fix G=B pinv(A) by float64 SVD (rcond 1e-12). Geometry predicts Gx, where x is the centered displayed contrast. The output-row contribution perpendicular to span(A) is B-GA. Verify (B-GA)A^T=0 and, on external normalized hidden states, y-Gx=(B-GA)h. Report three principal-angle cosines, singular values, and explicit cross terms. Orthogonality of weight directions does not impose uncorrelated responses.",
+  "calibration": "Within each printed roster fit affine least squares on the 192 dog/cat Set-first training assignments, with a centered four-word representation and SVD cutoff 1e-12. Freeze the input mean, output mean and slope before evaluating any held prediction. Controls are zero, the training output mean, Euclidean geometry with the same frozen mean offset, and 23 affine fits with the target cyclically shifted through the other assignments in canonical lexical order within each 24-assignment training block. Report the mean squared error of the 23 separate fits. For Euclidean geometry compare all 23 nonidentity permutations of its four output word names; they preserve per-question prediction energy.",
+  "prediction": "Predict that Euclidean row overlap alone does not account for a majority of unprinted margin energy on all panels. Its sufficiency rule requires at least 50% lower MSE than zero for each printed roster (both wordings combined) and positive gains that beat the mean wrong-output-name loss in each of the four printed-roster by wording cells. Predict that the frozen affine map improves held prediction beyond the controls: at least 10% reduction from zero pooled, positive gains in every roster by wording cell, and smaller error than the training mean, mean-offset geometry and mean wrong-training-pair loss both pooled and in every cell. If these rules fail retain the null. Ratios with zero denominators are undefined and cannot pass the respective gain test.",
+  "counts": {
+    "training_matches_per_roster": 192,
+    "calibration_wordings": 1,
+    "held_matches_per_roster_per_wording": 192,
+    "original_matches_per_roster_per_wording": 128,
+    "held_margins_per_panel": 4608,
+    "original_margins": 3072,
+    "unique_new_readouts_and_hidden_vectors": 4096,
+    "unbatched_original_replays": 512,
+    "hidden_width": 1024
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/e1f9b2cad042ff9c91ad5f42b53d46e1ab437265/reports/crossed-vocabulary-readouts/README.md",
+    "https://proceedings.mlr.press/v235/park24c.html",
+    "https://arxiv.org/abs/1608.05859",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/docs/transformers/model_doc/lfm2",
+    "https://github.com/michellejdong/mean-field-neural-networks/tree/ac82a61969710628e09489b8cf8c8827858212e1/data/language/mixed-query-note-interactions",
+    "https://github.com/michellejdong/mean-field-neural-networks/tree/8265e5339cf7264cabd46e85ac454d4e06c133e3/data/language/query-clause-order-transfer"
+  ]
+}

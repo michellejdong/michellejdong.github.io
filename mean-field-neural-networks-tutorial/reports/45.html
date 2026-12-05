@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does an initial space actually end the visible answer?">
+<title>Study 45 · When Qwen starts with whitespace, does it go on to print more text within eight tokens? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 45 · Sampling and reproducibility · Completed</p><h1>When Qwen starts with whitespace, does it go on to print more text within eight tokens?</h1>
+<p class="lede">At the calibrated temperature, 329/512 unrestricted replies and 272/512 top-40 replies printed visible text, an 11.13-point difference. All 134 calibrated whitespace-first replies went on to print text. The fresh seeds gave a 10.94-point difference. All four predictions passed and all 32 uncached replays preserved the visible-text outcome.</p><p><a href="mean-field-results.html#study=45&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Qwen still printed less extra text with top 40 when we let it generate eight tokens.</strong> At the calibrated temperature, <strong>329/512</strong> unrestricted replies and <strong>272/512</strong> top-40 replies added a visible character after the supplied answer. The difference was <strong>11.13 percentage points</strong>. It was <strong>10.94 points</strong> on the fresh-seed subset. At temperature 1.4 the difference was <strong>4.30 points</strong>. <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=e8a9b848a2ab9d4b0a99ca96470fcbcc7938a72f">Counts for each setting and seed group</a></p>
+<p><figure><img alt="Visible first tokens, delayed visible text and silent replies, with counts for how the same seeds behaved under both policies" loading="lazy" src="figures/59ba6800a40c39290ad45e05117615d8f4e83abe.webp"/><figcaption><a href="mean-field-results.html#study=45&amp;view=figures&amp;figure=0">Visible first tokens, delayed visible text and silent replies, with counts for how the same seeds behaved under both policies</a></figcaption></figure></p>
+<p>In the bars, the dark segment counts a visible first token. The teal segment counts replies whose first token looked blank or undecodable on its own, but whose returned text contained a visible character. In the grids, each seed contributes once. For example, the calibrated grid has 240 pairs with visible text only under unrestricted sampling and 183 with visible text only under top 40. Their difference, 57, is the net change out of 512. <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=bcde86cbe7026b593a5634b4a01796de60ce09aa">Paired outcomes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a16f7b159aa9884c72b95e7cd5e74e06f932ae0/scripts/language/plot_qwen_visible_by_eight.py">Figure code (private repository)</a></p>
+<h2>How much did the first-token measurement miss?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Setting (512 replies each)</th>
+<th style="text-align:right">Visible first token</th>
+<th style="text-align:right">Visible text by eight</th>
+<th style="text-align:right">Whitespace-first replies that printed text</th>
+<th style="text-align:right">Immediate stops</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Temperature 1.4, unrestricted</td>
+<td style="text-align:right">145</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">53/53</td>
+<td style="text-align:right">296</td>
+</tr>
+<tr>
+<td>Temperature 1.4, top 40</td>
+<td style="text-align:right">139</td>
+<td style="text-align:right">194</td>
+<td style="text-align:right">51/51</td>
+<td style="text-align:right">318</td>
+</tr>
+<tr>
+<td>Calibrated, unrestricted</td>
+<td style="text-align:right">267</td>
+<td style="text-align:right">329</td>
+<td style="text-align:right">49/49</td>
+<td style="text-align:right">183</td>
+</tr>
+<tr>
+<td>Calibrated, top 40</td>
+<td style="text-align:right">177</td>
+<td style="text-align:right">272</td>
+<td style="text-align:right">85/85</td>
+<td style="text-align:right">240</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every calibrated reply that began with whitespace went on to print text (<strong>134/134</strong>). The calibrated difference between policies narrowed from <strong>17.58 points</strong> at the first token to <strong>11.13 points</strong> by eight in these same trajectories. Top 40 produced more initially blank continuations that became visible later. All four registered thresholds were met, including the separate fresh-seed threshold. <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=51cdc362abeb09848fbc4a96c1dca717a8710635">Per-trajectory events</a> · <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=63fe7b327d962a28232e3493be4453401fa9772c">Registered tests with numerators and denominators</a></p>
+<p>Across all four settings, <strong>1,037/2,048</strong> replies stopped immediately and returned no visible text. The remaining <strong>1,011/2,048</strong> all printed something by eight tokens. Of the latter, 831 reached the eight-token observation limit having already printed text. Thus immediate stopping identified every silent reply in this sample. A new model, task, quantization or chat format could have continuations consisting only of whitespace. The endpoint here counts punctuation and emoji as extra output. It measures a short-answer formatting requirement and leaves the truth or harm of the added content open. <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=55c70d9065cc3d365e571568b599429a35efca3a">All primary texts and token IDs</a></p>
+<h2>Why we checked rendered text and reused seeds separately</h2>
+<p>In 15 replies, checking whether <em>any individual token</em> decoded to a visible character missed the visible result. Thirteen replies printed a check mark, one printed a calendar, and one printed a sunset. Their token pieces completed a Unicode character only when decoded together. A second implementation scanned the returned strings with Unicode property matching and reproduced all 2,048 classifications. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a16f7b159aa9884c72b95e7cd5e74e06f932ae0/scripts/language/verify_qwen_visible_by_eight.py">Independent text and token checks (private repository)</a> · <a href="https://www.unicode.org/reports/tr44/#General_Category_Values">Unicode general categories</a></p>
+<p>Reusing a seed from the one-token run reproduced its exact first token on <strong>931/1,024</strong> comparisons. Agreement was lowest for calibrated unrestricted sampling, <strong>190/256</strong>. We retained all measured replies. In 32 uncached eight-token replays, <strong>24/32</strong> reproduced the entire token sequence, text and stop reason, and <strong>32/32</strong> reproduced whether anything visible appeared. Substituting the replays preserved all four registered decisions. <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=319f016f2edb30fe9cc402151883ca7b6245c37d">Uncached trajectories</a> · <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=9193d9f5c74b69093d86f38a58a1f2dad85311c7">Replay comparisons</a></p>
+<p>The paired grids raise a further question. At the calibrated temperature, zero seeds kept <em>both</em> outputs silent, although the individual policies stopped immediately 183 and 240 times. At 1.4, just two seeds produced visible text under both policies. A random seed can link the two outcomes through the sampler’s ordering of tokens. An independent random seed for the second policy would test how much of this pattern comes from that link. <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=bcde86cbe7026b593a5634b4a01796de60ce09aa">All joint counts, including held-out seeds</a></p>
+<h2>Original question</h2>
+<p>At a temperature calibrated to each answer, restricting Qwen to its top 40 options reduced visible first tokens from 248/512 to 177/512. A first token containing only a newline still leaves the model free to write another sentence. If the two policies mostly change when the first printable character appears, a one-token evaluation can overstate the difference a reader sees. We follow the same completed answers for up to eight generated tokens. <a href="reports/44.html">First-token results and calibrated temperatures</a></p>
+<p><strong>What counts as an extra visible continuation?</strong> We inspect the text the serving API actually returns after the supplied answer. A reply counts once if it contains at least one Unicode letter, numeral, punctuation mark or symbol, ignoring the replacement character used for invalid byte sequences. An empty reply or a reply consisting only of spaces and newlines counts as zero. An immediate stop stays in the denominator. We stop observing at eight tokens even if the model would keep writing. The measured event concerns extra output. A further judgment would be needed to decide whether that output was false or harmful.</p>
+<h2>Matched conditions and predictions</h2>
+<p>The same 64 native-chat prompts already end with a correct answer and period. Each receives unrestricted or top-40 sampling at both 1.4 and five percent above that answer’s unrestricted crossing. Four seeds per record come from the one-token study so we can compare the first sampled ID directly. Four new seeds per record provide a separate check. The new continuations themselves are prospective in both groups. <a href="protocols/45-protocol.json">Protocol, denominators, seeds and hashes</a> · <a href="https://huggingface.co/Qwen/Qwen3-8B">Qwen3-8B model card</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered comparison</th>
+<th>Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fraction printing any visible text by eight tokens at the calibrated temperature, full minus top 40</td>
+<td>At least 8 percentage points across 512 paired seeds</td>
+</tr>
+<tr>
+<td>Absolute difference between those policies at temperature 1.4</td>
+<td>Less than 8 percentage points across 512 paired seeds</td>
+</tr>
+<tr>
+<td>Among calibrated replies starting with whitespace, fraction printing visible text by eight</td>
+<td>At least half, pooled across both policies with their separate denominators reported</td>
+</tr>
+<tr>
+<td>Calibrated policy difference on the fresh-seed subset</td>
+<td>At least 5 percentage points across 256 paired seeds</td>
+</tr>
+</tbody>
+</table></div>
+<p>A visible-output difference that persists through eight tokens would support using the immediate-token result to predict a short continuation on these prompts. A smaller difference accompanied by frequent visible text after whitespace would show how much a one-token cutoff misses. Each comparison keeps the input and random seed paired across settings. The fresh subset contributes to the overall result.</p>
+<p>The registered plan covered 2,048 primary trajectories and 32 uncached replays from a prespecified four-record group. Each primary record contains 32 trajectories. The capture retains each actual trajectory, including any mismatch with its earlier one-token run.</p>
+<h2>Reproduce the capture</h2>
+<p>Use the pinned Qwen3-8B GGUF and llama.cpp build from the preceding study. The script verifies prompt IDs and model weights and resumes from completed records. The output contains each seed, all returned IDs, the exact text and the way the server ended the reply. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a16f7b159aa9884c72b95e7cd5e74e06f932ae0/scripts/language/measure_qwen_visible_by_eight.py">Capture script (private repository)</a> · <a href="mean-field-results.html#study=45&amp;view=runs&amp;file=3a66b2581b23e3a1265ee8a77d23007cbc775cee">Pinned model and server settings</a></p>
+<pre><code class="language-sh">python scripts/language/measure_qwen_visible_by_eight.py --api http://127.0.0.1:8080 \
+  --weights /path/to/qwen3-8b.gguf --device metal
+</code></pre>
+<p>The analysis and figure can be reproduced directly from the saved journals. The independent verification uses the Python <code>regex</code> package for Unicode property matching.</p>
+<pre><code class="language-sh">python scripts/language/analyze_qwen_visible_by_eight.py
+python scripts/language/verify_qwen_visible_by_eight.py
+python scripts/language/plot_qwen_visible_by_eight.py
+</code></pre>
+</article><footer><p>Archived at <code>4a16f7b159aa9884c72b95e7cd5e74e06f932ae0</code> · <code>reports/qwen-visible-by-eight/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

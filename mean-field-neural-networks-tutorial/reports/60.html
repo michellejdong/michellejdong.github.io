@@ -1,0 +1,130 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How far is the nearest change of winning token?">
+<title>Study 60 · How far is the nearest final-state decision boundary, and do common perturbation directions find it? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 60 · Hidden edits and decision boundaries · Completed</p><h1>How far is the nearest final-state decision boundary, and do common perturbation directions find it?</h1>
+<p class="lede">The median shortest edit was 1.189% of the state length in Qwen2.5-0.5B Instruct, 0.608% in Qwen2.5-1.5B Instruct, and 0.639% in LiquidAI LFM2-350M. All 96 reserved cases crossed at the predicted boundary. None of 384 equal-length uniform or random controls changed the winner. The runner-up error was less frequent than predicted in all three checkpoints.</p><p><a href="mean-field-results.html#study=60&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 32 reserved prompts per model, the median distance from the last hidden state to a change of winning token was <strong>1.19% of the state’s length</strong> in Qwen2.5-0.5B Instruct, <strong>0.61%</strong> in Qwen2.5-1.5B Instruct and <strong>0.64%</strong> in LiquidAI’s LFM2-350M. Along the closest of four uniform or random directions, the corresponding median distances were <strong>79.8%, 19.6% and 20.8%</strong>. Choosing the direction of an edit made a large difference even when the length and checkpoint were fixed. <a href="protocols/60-protocol.json">Registered comparisons</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=1cd8d4aac8c3b9b82f5955f23b5f7e6594f5f946">Results by checkpoint and prompt split</a></p>
+<p><figure><img alt="A circle touches a nearer competing decision boundary in a two-feature example. In three real checkpoints, the first change along four ordinary directions usually requires a much larger edit than the closest boundary over all directions." loading="lazy" src="figures/42215dce15f2769ebd51cb6d437808ecbb624635.webp"/><figcaption><a href="mean-field-results.html#study=60&amp;view=figures&amp;figure=0">A circle touches a nearer competing decision boundary in a two-feature example. In three real checkpoints, the first change along four ordinary directions usually requires a much larger edit than the closest boundary over all directions.</a></figcaption></figure></p>
+<p>Each dot on the right represents one held-out prompt. Green gives the shortest edit over all feature directions. Orange gives the shortest among four prespecified rays, formed by adding or subtracting either a uniform vector or one fixed random vector. Diamonds mark the median of each set of 32 distances. The horizontal scale is logarithmic. <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=ade87506bafd91bd94cae7c8db6dde0048f1ef50">All individual distances</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=e2543897e269bc4dabc4c9b0d4e9187aca3133f4">Each signed ray</a></p>
+<h2>Why the distance can be calculated exactly</h2>
+<p>The <strong>final residual state</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> is the last prompt token’s vector after the last block and before the output normalization. A <strong>vocabulary head</strong> converts this vector to one real score, or <strong>logit</strong>, for each possible next token. At this one site all three checkpoints use root-mean-square normalization followed by a linear head without a bias term. The learned scale <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>γ</mi></mrow></math></span> multiplies individual features. The positive normalization denominator is the same for every vocabulary token. With <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> features, head row <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>j</mi></msub></mrow></math></span> for token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> and stabilizer <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϵ</mi></mrow></math></span>, its score is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msubsup><mi>v</mi><mi>j</mi><mo>⊤</mo></msubsup><mi>x</mi></mrow><mrow><msqrt><mrow><mo fence="false" stretchy="false">‖</mo><mi>x</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mi>d</mi><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msub><mi>v</mi><mi>j</mi></msub><mo>=</mo><msub><mi>w</mi><mi>j</mi></msub><mo>⊙</mo><mi>γ</mi><mo>.</mo></mrow></math>
+</div>
+<p>The symbol <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⊙</mo></mrow></math></span> means coordinate-by-coordinate multiplication. Dividing every score by the same positive number preserves their ranking. The regions of constant winning token are therefore intersections of linear inequalities in the terminal state. This statement applies to the output of a six-attention-block hybrid as well as to a dense Transformer because the argument begins after their final blocks. LFM2-350M combines six attention blocks and ten gated short-convolution blocks. <a href="https://arxiv.org/abs/1910.07467">RMSNorm</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 report</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint and architecture</a></p>
+<p>Suppose token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> currently leads. It ties rival <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> on the hyperplane <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>y</mi><mo>=</mo><mn>0</mn></mrow></math></span>. A <strong>hyperplane</strong> is the higher-dimensional version of the straight line in the figure. Perpendicular distance to it is the current score difference in numerator units divided by the length of its normal, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub></mrow></math></span>. Dividing once more by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span> expresses the edit as a fraction of the original state. The distance to the first boundary is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mo>*</mo></msub><mo>=</mo><msub><mo>min</mo><mrow><mi>j</mi><mo>≠</mo><mi>i</mi><mo>,</mo><mtext> </mtext><msub><mi>v</mi><mi>j</mi></msub><mo>≠</mo><msub><mi>v</mi><mi>i</mi></msub></mrow></msub><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>x</mi></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><mo fence="false" stretchy="false">‖</mo><mspace width="0.167em"></mspace><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo fence="false" stretchy="false">‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>For a uniquely winning state, every edit shorter than <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mo>*</mo></msub><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span> keeps the winning token in exact arithmetic. At the boundary a tie is possible. We test points on both sides using the released model’s floating-point arithmetic. This is the multiclass hyperplane-distance calculation applied to the effective weights of these language-model heads. <a href="https://openaccess.thecvf.com/content_cvpr_2016/papers/Moosavi-Dezfooli_DeepFool_A_Simple_CVPR_2016_paper.pdf">Affine multiclass decision geometry, section 3.1</a></p>
+<p>If only a fixed unit direction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> is allowed, the state travels along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>+</mo><mi>t</mi><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo fence="false" stretchy="false">‖</mo><mi>u</mi></mrow></math></span>. Rival <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> can catch the winner at positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> only if its score rises faster. Its crossing is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>x</mi></mrow><mrow><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo fence="false" stretchy="false">‖</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>v</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>u</mi></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mo stretchy="false">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>v</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>u</mi><mo>&gt;</mo><mn>0</mn><mo>.</mo></mrow></math>
+</div>
+<p>The first crossing along that ray is the smallest such <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>j</mi></msub></mrow></math></span>. A ray with no faster rival has infinite crossing distance. All 384 reserved rays in this experiment had finite crossings.</p>
+<h3>A two-feature example</h3>
+<p>Take <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span> and three distinct output rows <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span>. Their scores are 4, 0 and 2. The third row is in second place, but its tie line with the first is at feature 1 equal to zero, two units away. The second row can tie at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>, only <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow></math></span> units away. A smaller score gap can still correspond to a more distant boundary when the difference between output vectors points in a different direction. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bc4d82296e2e8f8df596fcd744d9863c94a6b49d/scripts/language/verify_terminal_decision_radius.py">Exact arithmetic and independent example (private repository)</a></p>
+<h2>What the native models actually did</h2>
+<p>The clean states came from the same 64 ticket and tag prompts used in the preceding study. We reused the hashed Qwen states and ran LFM2 on each original prompt. All vocabulary rows participated, including special tokens. The 32 tag prompts determined the five registered criteria for each model. The first four passed in all three checkpoints. <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=407f28587d8cd453b3ee8298d4b50e888cb2e904">Prompt text</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=870a42ecccf5687d04b07295ad49bb358ce6add0">Checkpoint and tokenizer hashes</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved tag prompts</th>
+<th style="text-align:right">Qwen 0.5B Instruct</th>
+<th style="text-align:right">Qwen 1.5B Instruct</th>
+<th style="text-align:right">LFM2-350M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median nearest boundary, percent of state length</td>
+<td style="text-align:right">1.189%</td>
+<td style="text-align:right">0.608%</td>
+<td style="text-align:right">0.639%</td>
+</tr>
+<tr>
+<td>Median closest of four prespecified rays</td>
+<td style="text-align:right">79.78%</td>
+<td style="text-align:right">19.62%</td>
+<td style="text-align:right">20.81%</td>
+</tr>
+<tr>
+<td>Kept winner just inside and switched just outside predicted nearest boundary</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">32/32</td>
+</tr>
+<tr>
+<td>Switched on the four matched-direction edits of the same outside length</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/128</td>
+</tr>
+<tr>
+<td>Correct winning token at three new fixed amplitudes along four rays</td>
+<td style="text-align:right">384/384</td>
+<td style="text-align:right">384/384</td>
+<td style="text-align:right">384/384</td>
+</tr>
+<tr>
+<td>Runner-up-only distance at least 5% too large</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>“Just inside” means 99% of the calculated distance. “Just outside” means 101%. At the outside point every native head selected the predicted nearest rival. The analytic winner was also correct at 7.5%, 30% and 55% of state length along each signed fixed ray. Predictions and source states were committed before these new endpoint measurements. <a href="mean-field-results.html#study=60&amp;view=runs&amp;prefix=data%2Flanguage%2Fterminal-decision-radius%2F">Frozen prediction revision</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=4a0f96cad6ea3ce910fb2f884f3e57d01b972939">Native fixed-amplitude outcomes</a></p>
+<p><strong>The runner-up prediction failed.</strong> We expected that consulting only the second-place token would overestimate the distance by at least 5% on at least 10% of reserved prompts. None of the three checkpoints reached that frequency. In 1.5B Instruct the nearest rival differed from the runner-up on five prompts, but only three discrepancies exceeded 5%. One runner-up-only distance was 1.68 times the actual minimum. The earlier ticket wording gave 11/32 discrepancies of at least 5% for Qwen 0.5B. Exhaustive geometry quantifies exactly when the shortcut works and how far it can miss. <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=1cd8d4aac8c3b9b82f5955f23b5f7e6594f5f946">Both prompt panels</a></p>
+<h2>Does a different token mean a different action?</h2>
+<p>After evaluating the registered tests, we decoded the actual winners on either side of the nearest boundary. On the 32 reserved Qwen 0.5B prompts every switch reversed yes versus no. In Qwen 1.5B, 11 switches reversed yes versus no, and 21 kept the same answer word with a different token. In LFM2 all 32 switches changed whether the greedy token was an official end-of-sequence token. A change of winner can therefore mean a different answer, a different rendering of the same word, or a decision to end generation. These are first-token observations from plain text. <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=b9e64803ea29dbb6643a855fb74985f1243cac84">Decoded winners</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=4e4dc2227f322d158dbeee5f81a7231c31a0d93a">Stop IDs and counts</a></p>
+<p>For a robustness audit, the radius answers a precise question about the trained readout. It measures how far this continuous <em>internal state</em> can move before its exact top token changes. A safety evaluation concerned with stopping, refusing, or answering correctly needs a boundary for that outcome and an account of which edits can occur in actual use. A critical exponent would require a separate limiting experiment.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/60-protocol.json">Protocol and predictions</a></td>
+<td>Model revisions, scope, fixed rays, split and five criteria</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=60&amp;view=runs&amp;prefix=data%2Flanguage%2Fterminal-decision-radius%2Fqwen2.5-0.5b-instruct%2F">Qwen 0.5B</a>, <a href="mean-field-results.html#study=60&amp;view=runs&amp;prefix=data%2Flanguage%2Fterminal-decision-radius%2Fqwen2.5-1.5b-instruct%2F">Qwen 1.5B</a>, <a href="mean-field-results.html#study=60&amp;view=runs&amp;prefix=data%2Flanguage%2Fterminal-decision-radius%2Flfm2-350m%2F">LFM2</a></td>
+<td>Actual input IDs and states, source hashes, calculated radii, nearest rivals, directions, raw native input vectors and the two highest vocabulary scores</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bc4d82296e2e8f8df596fcd744d9863c94a6b49d/scripts/language/terminal_decision_radius.py">Distance calculation and native tests (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bc4d82296e2e8f8df596fcd744d9863c94a6b49d/scripts/language/analyze_terminal_decision_radius.py">Summary and figure (private repository)</a></td>
+<td>Full-vocabulary enumeration, native endpoint comparisons and both prompt panels</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bc4d82296e2e8f8df596fcd744d9863c94a6b49d/scripts/language/verify_terminal_decision_radius.py">Independent replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bc4d82296e2e8f8df596fcd744d9863c94a6b49d/scripts/language/decode_terminal_choices.py">Token decoding (private repository)</a></td>
+<td>A direct coordinate-difference calculation, ordinary token-ID forwards and released stop-token definitions</td>
+</tr>
+</tbody>
+</table></div>
+<p>On reserved card 49 in each checkpoint, subtracting vocabulary rows coordinate by coordinate independently recovered the nearest rival and the signed positive-uniform crossing. The largest relative discrepancy in the nearest radius was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span>. A full model replay starting from the ordinary token IDs matched all nine clean, inside and outside winners across the three checkpoints. The 64 prompts define a finite panel and all distances refer to one intervention site. <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=55a8a81bcb2349b3fe2c6b4b503a5ff129af7c19">Qwen 0.5B verification</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=7aec22a426ad2595687f74ef2f6300aff5522a5c">Qwen 1.5B verification</a> · <a href="mean-field-results.html#study=60&amp;view=runs&amp;file=c227d33ed345450e6d431dc74c04ed128bdd1adb">LFM2 verification</a></p>
+<p>The recorded CPU environment used Transformers 5.24.1 and PyTorch 2.13.0. Install NumPy, Matplotlib, Safetensors and Hugging Face Hub alongside them. From the repository root, download the pinned snapshots and run the stages in order.</p>
+<pre><code class="language-sh">python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+from huggingface_hub import snapshot_download
+manifest = json.loads(Path("data/language/terminal-decision-radius/checkpoints.json").read_text())
+for name, spec in manifest.items():
+    snapshot_download(spec["repo"], revision=spec["revision"],
+                      allow_patterns=list(spec["files"]), local_dir=Path("weights") / name)
+PY
+python scripts/language/terminal_decision_radius.py states --weights-root weights
+python scripts/language/terminal_decision_radius.py predict --weights-root weights
+python scripts/language/terminal_decision_radius.py measure --weights-root weights
+python scripts/language/verify_terminal_decision_radius.py --weights-root weights
+python scripts/language/analyze_terminal_decision_radius.py
+python scripts/language/decode_terminal_choices.py --weights-root weights
+</code></pre>
+</article><footer><p>Archived at <code>bc4d82296e2e8f8df596fcd744d9863c94a6b49d</code> · <code>reports/terminal-decision-radius/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

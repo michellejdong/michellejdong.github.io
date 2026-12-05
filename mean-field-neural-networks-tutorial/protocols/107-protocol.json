@@ -1,0 +1,61 @@
+{
+  "study": 107,
+  "question": "Does the opposition between first-token and complete developer-name effects transfer from Qwen2.5-0.5B Instruct to the larger Qwen2.5-1.5B Instruct with the same tokenizer?",
+  "prior": "Across the 64 original-word lookups in study 106, the 0.5B model at full depth showed a first-token increase above one doubling and a whole-name decrease below minus one doubling in both synthetic system orientations. The tail outweighed the first token. No 1.5B scores for this contrast were inspected in selecting the predictions.",
+  "parent": {
+    "study": 106,
+    "registration": "34a1f6f9faa26e7de033996091ea425fb8ab8d27d01d773574f09bb77fe64a59",
+    "source_verification_sha256": "d4d20f97221150aa5cb2f891da254073fc311bb0e5c8946b2fed8cde90d9dd99"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "depths": [
+        0,
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "qwen2.5-1.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "depths": [
+        0,
+        7,
+        14,
+        21,
+        28
+      ]
+    }
+  },
+  "manifest": "qwen-depth-amplitude/checkpoints.json",
+  "manifest_sha256": "0988a13fe521cb8ea5dceeb66d345121f41d5c33a6818dad361ef16db7c9f6cb",
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "tokenizer_config_sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583",
+  "sample": "Reuse all 64 original prompts and all 64 reserved prompts, the Ruby Hill and Cedar Grove system orientations and the two supplied prefixes for Qwen and SmolLM. Reuse and verify the smaller checkpoint scores from study 106. The two models share the exact rendered text, every input and candidate token ID, the chat template, and relative depths in quarters. Enumerate cases deterministically without a seed.",
+  "metrics": "A is the complete-name effect on log odds of Alibaba Cloud versus Hugging Face when changing the supplied prefix identity from SmolLM to Qwen. F uses just the first token. T uses all subsequent tokens of the candidate in its own teacher-forced history. A=F+T for every case. Compute all three in both models at fractions 0, 1/4, 1/2, 3/4 and 1 of total depth using each model's own final normalization and output head. Each token uses the complete vocabulary.",
+  "controls": "At zero contextual blocks A=F=T=0 because both prefixes end in the same token. Cross-check whole scores against the sum of first and tail stages, and verify the smaller checkpoint from its archived outputs. Independently replay the first lookup of each wording in each orientation through a network explicitly truncated to each depth, for both prefixes and providers. This catches an incorrect depth or a missing candidate-specific normalizer. Include the Qwen and SmolLM prefix variants even if either provider has low absolute probability.",
+  "guard": "Use g=max(0.005,8 times the largest absolute discrepancy between independently replayed A, F or T and the bulk scores, the small-model first-token projection error from study 106, or the additive-closure error). Report near-boundary cases and count only cases satisfying every strict condition with the guard.",
+  "predictions": {
+    "H1_opposition": "At least 48/64 reserved lookups in 1.5B have F_full > ln(2)+g and A_full < -ln(2)-g in both system orientations. The two checkpoints would share endpoint opposition at this scale.",
+    "H2_midpoint": "At least 48/64 reserved lookups in 1.5B have A_half > ln(2)+g and A_full < -ln(2)-g in both orientations. This tests transfer of the halfway-to-end whole-name reversal at matched relative depths.",
+    "H3_numeric_transfer": "At least 32/64 reserved lookups have |A_full(1.5B)-A_full(0.5B)| < ln(2)-g in both system orientations. Matching the size of the response to within one doubling is a stronger condition than sharing a sign."
+  },
+  "threshold_counts": [
+    48,
+    48,
+    32
+  ],
+  "scope": "The two checkpoints differ in trained weights, width, depth and possibly training details. Matching token IDs and depth fractions removes tokenization differences. A comparison of two checkpoints does not identify a causal parameter-count effect or a scaling exponent.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2303.08112"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "study": 186,
+  "question": "Can a model that systematically reads the wrong Set or Zone still identify a pair of swaps perfectly, and does correcting that target coordinate predict the other record movements?",
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "model_type": "qwen2",
+      "width": 896,
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      }
+    },
+    "lfm2-350m": {
+      "repository": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "files": {
+        "chat_template.jinja": "5504d163d879bfb6fd4135b7fa3d56768b2e69dd718338f7b146750289f46ab0",
+        "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+        "generation_config.json": "0f678f07a00ae4bdeb2b2bd5f37988a4b33a87686d9103fefe08de7a46522373",
+        "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+        "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4",
+        "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+        "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835"
+      },
+      "model_type": "lfm2",
+      "width": 1024
+    },
+    "pythia-70m-step143000": {
+      "repository": "EleutherAI/pythia-70m",
+      "revision": "de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+      "step": 143000,
+      "model_type": "gpt_neox",
+      "width": 512,
+      "files": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "737de0ce1e32a9559925b452921cdea0b12d3932133b6b0b70b61a351b9f6272",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    }
+  },
+  "known": "The earlier Qwen experiment found 310/324 paired swaps with highest alignment, 8/1,728 three-cycles with highest and 694/1,728 with lowest. For the new odd movements neither fixed sign passed at Qwen, even though the true move was one of the two extremes on 762/1,296 single swaps and 1,500/2,592 four-cycles. These patterns motivate a shared coordinate error. No allocation-level mask estimates or calibrated-movement endpoints have been inspected before registration. The final LFM2 held-out comparison in study 185 gave 499/1,296 single swaps and 980/2,592 four-cycles at highest alignment. The between-checkpoint difference in four-cycle sign gains was 20.2 points. These are prior outcomes. The coordinate fits and corrected movement outcomes are unmeasured at registration.",
+  "theory": "Index the four requested records AX,AY,BX,BY by 0,1,2,3. The four fixed coordinate recodings are sigma_u(i)=i XOR u, with u=0,1,2,3 (none, flip Zone, flip Set, flip both). If readout row i reports the word at sigma_u(i) and the true move maps old record j to new g(j), the maximal row-matching move is sigma_u^-1 g sigma_u. The three nonidentity XOR masks are exactly the three double swaps; all commute. For each nonzero mask and each three-cycle, the resulting conjugate has a different stationary record and relative to the actual move has no coincident record destinations. Numerically check every movement with exact planted one-hot matrices, all masks and explicit candidate scores. Also enumerate ties at the minimum on the idealized model. For one-hot rows, the normalized score equals (matching destinations minus one)/3. Check the equality for every candidate.",
+  "calibration": "Use only the original pilot (one vocabulary and frame, twelve allocations, four fact orders and two query orders), separately for each of the three polarities. With unit-Frobenius double-centered matrices R and printed assignment a, maximize the mean of R[i,a(i XOR u)] over the twelve tables and four requested records. Four candidate masks, no movement labels. An upper gap at most 1e-7 gives identity. For a calibration control rotate the pilot answer assignments forward by one of the twelve full allocations within each polarity and apply the identical fit. Freeze both sets of masks before reading test movement results. All mask estimates and their four objectives are saved. A flat original-pilot table contributes a zero matrix and remains in the denominator.",
+  "test": "For candidate g at fixed polarity, use the conventional high-alignment score of sigma^-1 g sigma. For matched comparisons record identity-high, identity-low, calibrated-high and sham-calibrated-high. Within-parity changes use the fresh opposite-parity grid for double swaps and three-cycles. Between-parity changes use the same original/fresh tables as study 185. Per group, test 54 unordered double swaps, 288 directed three-cycles, 216 unordered single swaps and 432 directed four-cycles. Six reserved vocabulary-by-frame groups; every directed pair is read both ways, with paired orientations. Nine destination-word derangements, a 1% margin across that family's scores, 5% sensitivity and a 1e-7 minimum range and norm. Ties remain in all denominators. Double-swap candidate scores, including the word controls, are algebraically unchanged for every mask.",
+  "primary": "Predict that Qwen's pilot-fitted correction recovers at least 25% of the eight-way held-out three-cycles and exceeds both uncorrected highest alignment and its own scrambled-word accuracy by at least ten points. It must beat chance, both benchmarks and the sham scoring rule in at least five of six groups. Report the known lowest-alignment comparator descriptively. Failure with the double-swap invariance intact limits a stable query-polarity-specific coordinate error as an explanation of the model results.",
+  "odd_test": "For each model, ask whether calibrated-high recovers at least five percentage points more than the better uncorrected sign on each odd family, beating both signs in at least five groups per family. Both families must pass for this secondary claim. Distinguish any family-specific improvement.",
+  "prospective": "Apply the same preregistered pilot fit to the final Pythia-70M release, and collect its previously unused opposite-parity grid in FP64 with candidate logits stored as FP32, following study 183's numerical validation. Predict at least five points more three-cycle recovery than uncorrected high, with five of six group wins over uncorrected high, chance and the corrected scrambled control. Compare LFM2 descriptively. This is a checkpoint-specific test and the pilot uses only one vocabulary.",
+  "verify": "A separate solver parses the printed facts and recomputes the pilot objectives. It reindexes both endpoint row arrays by the fitted mask before summing four row-to-row dot products and evaluates every word control, margin and decision. Confirm every known number from studies 184 and 185 that overlaps an identity comparison. Pythia receives the same literal text packs as Qwen and LFM2; compare original and fresh token files rowwise under the fitted vocabulary substitution and independently replay the frozen individual inputs. No random draws or fitted sign choices.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/184",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/185",
+    "https://arxiv.org/abs/2304.01373",
+    "https://huggingface.co/EleutherAI/pythia-70m/tree/de3e4e2d6cbb3b1a51f90fe153ea51fcd8c7c852",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404"
+  ],
+  "source_revision": "a3bbb44539723ebab01f9d98c61a725f8d39aed6"
+}

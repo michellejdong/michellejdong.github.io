@@ -1,0 +1,79 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is a position rule better than starting with the word being scored?">
+<title>Study 244 · On unseen swaps, does choosing a starting word by position improve the forecast beyond restoring the candidate being scored? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 244 · Word identity and position · Completed</p><h1>On unseen swaps, does choosing a starting word by position improve the forecast beyond restoring the candidate being scored?</h1>
+<p class="lede">Across 6,144 margins the focal rule reduced uniform squared error by 29.75%, position by 25.26% and word identity by 11.22%. Neither registered position prediction passed. Position beat focal by 9.83 points on the cloud list and lost by 21.08 on the brick list. Focal beat the equally frequent other fixed word by 36.14 points pooled. All 448 replays agreed.</p><p><a href="mean-field-results.html#study=244&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing the order of the four header words favored a forecast that followed their positions. The position rule beat the word-identity rule by 11.72 percentage points of the uniform squared error across three reordered references. One rotation gave essentially a tie, and reversing the list accounted for most of the difference. A simpler explanation is that the position rule often restores the word whose margin it is predicting. <a href="reports/243.html">Study 243 measurements and figure</a></p>
+<p>I keep the 32 record tables and use the six other reference orders that move all four words. In each of these orders, a single four-cycle moves the words around the four slots. I swap two entries and retain the resulting orders that fix exactly one original slot. Each reference contributes four swaps. None of those 24 pairs of headers appeared in the earlier comparison in either direction. The six reference orders and all fully restored targets were measured previously. The new measurements supply fourteen partial-restoration patterns for each of the eight changed orders.</p>
+<p>The <strong>focal-word rule</strong> always starts from the word whose margin I want to predict. Its matched control starts from the other word left in place by the same swap. For example, if <em>cloud</em> and <em>glass</em> stay in place, I score both <em>cloud</em> and <em>glass</em>. Each rule then uses each starting word once. A difference between these controls measures the benefit of matching the anchor to the candidate, even if one of the two words is generally a better starting word. Each forecast uses the same seven measurements.</p>
+<p>I predict that the frozen position rule beats both the word-identity rule and the focal-word rule by at least five percentage points of uniform squared error, with a positive advantage on each vocabulary. I score the two predictions separately. Beating word identity alone would leave open how much the position rule adds beyond restoring the focal word. The matched focal-versus-other comparison also measures whether the two words left in place are interchangeable as anchors. <a href="protocols/244-protocol.json">Registered predictions, denominators and source revisions</a></p>
+<p>The comparison covers 6,144 candidate margins and 14,336 new prompts on one checkpoint. The same tables appear in each reference order, so the test evaluates transfer to different header swaps. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2-135M checkpoint</a> · <a href="https://aclanthology.org/2024.findings-naacl.130/">Earlier work on option order</a></p>
+<h2>The focal-word control on the earlier reorderings</h2>
+<p>After registering the test, I applied the two training-free rules to the archived study-243 measurements. Starting from the focal word gave an SSE of <strong>1,254.06</strong> on 4,608 margins. Starting from the other fixed word gave <strong>1,674.73</strong> on exactly the same margins. The difference was 26.07 percentage points of the uniform error. Each rule used the two eligible words equally often.</p>
+<p>The trained position rule had an SSE of <strong>1,161.59</strong>. It beat the focal word alone by 5.73 points pooled, but the two lists differed. Position gained 11.80 points on the <em>cloud</em> list, and the focal rule gained 2.41 points on the <em>brick</em> list. These are retrospective measurements on the three earlier reference orders. <a href="mean-field-results.html#study=244&amp;view=runs&amp;file=014be0166a3f8d62d1b7ac2c29c2df4c9319366e">All archived risks and disagreements</a></p>
+<p>On the six prospective references, the position and focal rules choose different starting words for 2,560 of the 6,144 margins. As a check before inference, I enumerated the swaps from the printed word strings, verified that both fixed candidates are represented on each edge, and matched all 14,336 prompt texts and 57,344 candidate continuations against the pinned records and tokenizer. <a href="mean-field-results.html#study=244&amp;view=runs&amp;file=26090773cec9bc7f2281a69c797b71448a2d8396">Frozen choices</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5b8506d7b15b825e979fb76fa81a58e6a3f86e41/scripts/language/verify_focal_word_forecasts.py">Independent verifier (private repository)</a></p>
+<h2>Results on the new swaps</h2>
+<p>Restoring the candidate being scored reduced squared error by <strong>29.75%</strong> relative to a uniform starting word. The trained position rule reduced it by <strong>25.26%</strong> and the word-identity rule by <strong>11.22%</strong>. The two registered predictions each required a five-point pooled advantage for position and improvement on both word lists. <strong>Neither prediction passed.</strong> <a href="mean-field-results.html#study=244&amp;view=runs&amp;file=1a1bee2ca99e85173c17ffcc3e2b8270e4e5c9cb">Error sums, denominators and decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>New header swaps</th>
+<th style="text-align:right">Margins</th>
+<th style="text-align:right">Uniform SSE</th>
+<th style="text-align:right">Word-identity SSE</th>
+<th style="text-align:right">Position SSE</th>
+<th style="text-align:right">Focal-word SSE</th>
+<th style="text-align:right">Other fixed word SSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both lists</td>
+<td style="text-align:right">6,144</td>
+<td style="text-align:right">1,984.77</td>
+<td style="text-align:right">1,762.16</td>
+<td style="text-align:right">1,483.44</td>
+<td style="text-align:right">1,394.21</td>
+<td style="text-align:right">2,111.45</td>
+</tr>
+<tr>
+<td>List containing <em>cloud</em></td>
+<td style="text-align:right">3,072</td>
+<td style="text-align:right">1,064.96</td>
+<td style="text-align:right">1,056.27</td>
+<td style="text-align:right">746.78</td>
+<td style="text-align:right">851.48</td>
+<td style="text-align:right">1,196.99</td>
+</tr>
+<tr>
+<td>List containing <em>brick</em></td>
+<td style="text-align:right">3,072</td>
+<td style="text-align:right">919.81</td>
+<td style="text-align:right">705.89</td>
+<td style="text-align:right">736.66</td>
+<td style="text-align:right">542.73</td>
+<td style="text-align:right">914.46</td>
+</tr>
+</tbody>
+</table></div>
+<p>Position beat word identity by <strong>14.04 percentage points</strong> pooled. It gained 29.06 points on <em>cloud</em> and lost 3.35 on <em>brick</em>. Compared with the focal word, position gained <strong>9.83 points</strong> on <em>cloud</em> and lost <strong>21.08 points</strong> on <em>brick</em>. The pooled advantage for the focal rule was 4.50 points. That also fell short of the registered reversal threshold. On the 2,560 margins where position and focal chose different words, focal led by 9.70 points of the uniform error for those margins.</p>
+<p><figure><img alt="Earlier and new comparisons on both lists. Position beats the focal word on cloud and loses on brick. The focal word beats the equally frequent other fixed word on both lists." loading="lazy" src="figures/b243a3f9464cb16787c5c0b55bdbeb04510de562.webp"/><figcaption><a href="mean-field-results.html#study=244&amp;view=figures&amp;figure=0">Earlier and new comparisons on both lists. Position beats the focal word on cloud and loses on brick. The focal word beats the equally frequent other fixed word on both lists.</a></figcaption></figure></p>
+<p>Matching the starting word to the candidate beat starting from the other fixed word by <strong>36.14 points</strong> pooled, with gains of 32.44 on <em>cloud</em> and 40.41 on <em>brick</em>. Both controls used each eligible word equally often within every swap and query. This identifies a benefit from the match between the starting word and the output being forecast on these tables. A separate question is whether choosing position on <em>cloud</em> and focal on <em>brick</em> carries over to fresh factual assignments. Both the earlier and new header comparisons used the same 32 tables and one checkpoint.</p>
+<p>The eight newly measured orders supplied 14,336 prompts and 57,344 candidate logits. All 448 single-prompt replays agreed with the batched choices for both the best listed word and the unrestricted top token. The largest absolute discrepancy among 1,792 replayed candidate logits was 0.000023. An independent calculation reconstructed the seven-term forecasts from raw candidate margins and verified all four rules, the uniform baseline and every registered comparison. <a href="mean-field-results.html#study=244&amp;view=runs&amp;prefix=data%2Flanguage%2Fforecasting-from-the-focal-word%2Fcaptures%2F">Raw captures</a> · <a href="mean-field-results.html#study=244&amp;view=runs&amp;file=b867bc4e7109560dff699def444477fc4092a41a">Forecast errors</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/5b8506d7b15b825e979fb76fa81a58e6a3f86e41/scripts/language/verify_focal_word_forecasts.py">Independent calculation (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Use the complete study branch or point the four directory arguments to the pinned parent measurements. Capture reads the checkpoint under <code>WEIGHTS_ROOT</code> and can resume at the last validated batch.</p>
+<pre><code class="language-sh">set -- --study-235 "$STUDY235" --study-238 "$STUDY238" --study-242 "$STUDY242" --study-243 "$STUDY243" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/focal_word_restoration_forecasts.py prepare "$@"
+python scripts/language/verify_focal_word_forecasts.py inputs "$@"
+python scripts/language/focal_word_restoration_forecasts.py retrospective "$@"
+python scripts/language/verify_focal_word_forecasts.py retrospective "$@"
+python scripts/language/capture_focal_word_forecasts.py capture "$@"
+python scripts/language/capture_focal_word_forecasts.py verify "$@"
+python scripts/language/focal_word_restoration_forecasts.py evaluate "$@"
+python scripts/language/verify_focal_word_forecasts.py results "$@"
+python scripts/language/plot_focal_word_forecasts.py
+</code></pre>
+</article><footer><p>Archived at <code>5b8506d7b15b825e979fb76fa81a58e6a3f86e41</code> · <code>reports/forecasting-from-the-focal-word/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,218 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the path of an edit explain the missing curvature?">
+<title>Study 95 · Does restoring the length of each changing word vector explain the shift in a model’s yes/no score? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 95 · Rules, tags and calibration · Completed</p><h1>Does restoring the length of each changing word vector explain the shift in a model’s yes/no score?</h1>
+<p class="lede">On star/heart and oak/pine, neither model met the three predictions. LFM2’s local error fell 17.2% relative to the straight path, but restoring the values improved on an equal-size key edit by only 3.34% of the common response amplitude, below the 10% target. On midpoint decisions, SmolLM2 tied its key control at 53/256 and LFM2 reached 5/256 versus 13/256 for the key control.</p><p><a href="mean-field-results.html#study=95&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A model reads a word as a list of numbers, its <strong>embedding vector</strong>. Halfway between two words, we can give the model their average vector. Averaging changes both its direction and its length. If most of the observed score change comes from losing length, we should be able to reduce it by restoring the length and keeping exactly the same direction. This experiment uses printed rules with opposite correct answers on the same card. <a href="reports/94.html">Previous experiment and its findings</a></p>
+<h2>What is lost when we average two words?</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> be the two word vectors that can occupy a particular position. At slider position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span> we give the model <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mi>w</mi><mi>u</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mi>v</mi></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>s</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The endpoints are the real words. A vector of width <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> has <strong>second moment</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo fence="false" stretchy="false">‖</mo><mi>x</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mi>d</mi></mrow></math></span>, the mean squared value of its coordinates. This quantity appears in neural-network mean-field theory as a measure of signal size. Here we measure it directly on a finite, trained model. <a href="https://arxiv.org/abs/1611.01232">Deep Information Propagation</a></p>
+<p>Take two perpendicular vectors of length one. Their midpoint has squared length <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math></span>. Multiplying that midpoint by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow></math></span> restores its length to one while keeping its direction. For general words define the target squared length <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mn>2</mn></msup><mo>=</mo><mi>w</mi><mo fence="false" stretchy="false">‖</mo><mi>u</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="false">‖</mo><mi>v</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. Expanding the square gives the energy lost along a straight path,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mn>2</mn></msup><mo>−</mo><mo fence="false" stretchy="false">‖</mo><mi>x</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>=</mo><mi>w</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="false">‖</mo><mi>u</mi><mo>−</mo><mi>v</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>.</mo></mrow></math>
+</div>
+<p>We change the two relevant rule rows together. Each row has a <strong>key</strong> on the left and a <strong>value</strong> on the right. In “circle means cat,” circle is the key and cat is the value. Three paths connect the same real-word endpoints.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What the model receives between the endpoints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Straight line</td>
+<td>Each changing value receives its original mixture <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Restore value length</td>
+<td>Each changing value receives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mi>x</mi><mo>/</mo><mo stretchy="false">|</mo><mi>x</mi><mo stretchy="false">|</mo></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Move the key by the same amount</td>
+<td>Each value keeps its mixture. On the same table row, we increase the length of the key vector by exactly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>−</mo><mo stretchy="false">|</mo><mi>x</mi><mo stretchy="false">|</mo></mrow></math></span>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The key control matches the size of the movement in the input and uses the same cards and rule rows. The two positions play different roles in the sentence, and moving two different vectors the same distance can add different amounts of squared length. The curved paths are synthetic inputs. Only their endpoints are ordinary printed rules. Straight-line neural attribution motivates comparing paths between common endpoints. Here the measured outcome is a finite change in a model’s answer score. <a href="https://proceedings.mlr.press/v70/sundararajan17a.html">Axiomatic Attribution for Deep Networks</a></p>
+<h2>What would support the explanation?</h2>
+<p>The score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math></span> is the natural logarithm of the ratio of probability assigned to four forms of “yes” and four forms of “no.” The <strong>even shift</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span> is the part of the response shared by both rule directions. We call its average absolute size <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math></span>. Each model faces 256 rule pairs per vocabulary, with 64 in each of four wordings. The ordinary straight-line measurements are already public within the project for both vocabularies. We registered the new interventions before measuring either vocabulary. Each prediction is tested separately in each model on star/heart and oak/pine.</p>
+<ol>
+<li>Restoring the values reduces <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> by at least 25% relative to the straight line.</li>
+<li>Define the local prediction error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> as the average of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>E</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><mo>−</mo><mn>4</mn><mi>E</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></span> over cards. Restoring the values reduces <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> relative to <strong>each</strong> control by at least one-tenth of the straight-line <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math></span>. A shared denominator keeps the three paths comparable.</li>
+<li>At least 13 more rule pairs, out of 256, have a midpoint score strictly between their no-correct and yes-correct endpoints in the expected order when values are restored, compared with each control.</li>
+</ol>
+<p>A decline in error unique to restoring value length would help explain why a quadratic approximation missed individual prompts. If the input lengths are restored and the model’s scores still miss the prediction, the loss of length alone gives an incomplete explanation. The experiment measures how the internal score responds to the reference input. Accuracy on printed rules depends on the endpoints, which all three paths share. <a href="protocols/95-protocol.json">Frozen design, controls, and checkpoint revisions</a></p>
+<h2>Original-word results</h2>
+<p><strong>We restored the missing length in both checkpoints. The local quadratic prediction got worse in both.</strong> Relative to the straight-line path, its mean absolute error rose by 19.5% in SmolLM2 and 42.7% in LFM2. Moving the key word the same distance had a smaller effect on the error in each model. These are the initial measurements on circle/square and cat/dog. The registered predictions use the reserved vocabulary.</p>
+<h3>How much energy did the midpoint lose?</h3>
+<p>The table gives the midpoint’s squared length as a percentage of its target. A value of 79.2% means the ordinary average retained about four-fifths of the target energy. Each percentage summarizes 128 cards that reuse the <strong>same two word vectors</strong>. There are two distinct word pairs per checkpoint in this vocabulary.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Changing table values</th>
+<th style="text-align:right">Cards per checkpoint</th>
+<th style="text-align:right">SmolLM2 135M</th>
+<th style="text-align:right">LFM2 350M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cat / dog</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">79.2%</td>
+<td style="text-align:right">65.4%</td>
+</tr>
+<tr>
+<td>circle / square</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">66.3%</td>
+<td style="text-align:right">62.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The restoration brought the edited values to their target lengths. The largest discrepancy across the norm identity, restored lengths, matched displacements, and direction checks was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></math></span> on their dimensionless scales. The input change therefore occurred as designed. <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=17254484f0f9831be29242e779c18ba50d0b7aeb">SmolLM2 measurements by word pair and wording</a> · <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=54ea83c53ea04572b18e595473c9aae14c4d810d">LFM2 measurements by word pair and wording</a></p>
+<h3>What happened to the answers?</h3>
+<p>The first two numeric columns below use natural log-odds units. Smaller errors mean a more accurate prediction of individual rule pairs. The final column counts pairs whose no-correct endpoint scored below the midpoint and whose yes-correct endpoint scored above it.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Path</th>
+<th style="text-align:right">Mean absolute full-swap even shift</th>
+<th style="text-align:right">Local quadratic error</th>
+<th style="text-align:right">Midpoint between rule scores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2</td>
+<td>Straight line</td>
+<td style="text-align:right">0.02385</td>
+<td style="text-align:right">0.001658</td>
+<td style="text-align:right">26 / 256</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Restore values</td>
+<td style="text-align:right">0.02535</td>
+<td style="text-align:right">0.001981</td>
+<td style="text-align:right">29 / 256</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Move keys</td>
+<td style="text-align:right">0.02391</td>
+<td style="text-align:right">0.001721</td>
+<td style="text-align:right">27 / 256</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Straight line</td>
+<td style="text-align:right">0.15371</td>
+<td style="text-align:right">0.011114</td>
+<td style="text-align:right">23 / 256</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Restore values</td>
+<td style="text-align:right">0.21961</td>
+<td style="text-align:right">0.015859</td>
+<td style="text-align:right">14 / 256</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Move keys</td>
+<td style="text-align:right">0.18123</td>
+<td style="text-align:right">0.011030</td>
+<td style="text-align:right">22 / 256</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Mean even shift, local prediction error, and correctly ordered midpoint counts for three paths. Restoring value length raises the shift and the error in both checkpoints." loading="lazy" src="figures/2adffa71f142d32615179f8e27a8caab24bfde3d.webp"/><figcaption><a href="mean-field-results.html#study=95&amp;view=figures&amp;figure=1">Mean even shift, local prediction error, and correctly ordered midpoint counts for three paths. Restoring value length raises the shift and the error in both checkpoints.</a></figcaption></figure></p>
+<p>Restoring length also increased the average full-swap shift by 6.3% in SmolLM2 and 42.9% in LFM2. In LFM2, the predicted and observed local even shifts had opposite signs on 4/256 straight-line pairs and 36/256 restored pairs. Even after restoration, most of the absolute error came from predicting the wrong magnitude, contributing 0.014864 out of 0.015859 log-odds units. The straight-line input clearly loses energy, but correcting that loss alone did not stabilize the answer score on these cards. Strict midpoint straddling and the local quadratic error also measure different properties. In SmolLM2, three additional pairs straddled after restoration even as the prediction error grew. <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=2c15f3e9ee9c392ca363e6373947fda53808b701">SmolLM2 individual cards</a> · <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=52f220efc3bda539e777ddc1f82a45858dff2067">LFM2 individual cards</a></p>
+<p><strong>Verification.</strong> The two new paths produced 5,120 model inputs and 40,960 answer-token scores across the two checkpoints. Independent prefix runs reproduced 2,560 new scores within 0.000046. Recreating the straight path on the same 32 anchor pairs reproduced 1,280 earlier scores within 0.000050. Independent calculations recovered the stored log odds within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. Across all three paths and distances, both models agreed with the independent replay on every checked ordering and straddling decision. The next comparison applies the frozen interventions to star/heart and oak/pine. <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=898afa6248664ff9eb43844d8ff1d842011415b2">Independent verification and data checksums</a></p>
+<h2>Reserved-word results</h2>
+<p><strong>On star/heart and oak/pine, restoring the value lengths met none of the three predictions in either model.</strong> LFM2 did show a reduction in local prediction error. The matched control explains why that reduction gives only limited evidence about which word matters.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Path</th>
+<th style="text-align:right">Mean absolute full-swap even shift</th>
+<th style="text-align:right">Local quadratic error</th>
+<th style="text-align:right">Midpoint between rule scores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2</td>
+<td>Straight line</td>
+<td style="text-align:right">0.01822</td>
+<td style="text-align:right">0.004626</td>
+<td style="text-align:right">52 / 256</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Restore values</td>
+<td style="text-align:right">0.01909</td>
+<td style="text-align:right">0.004587</td>
+<td style="text-align:right">53 / 256</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Move keys</td>
+<td style="text-align:right">0.01726</td>
+<td style="text-align:right">0.004515</td>
+<td style="text-align:right">53 / 256</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Straight line</td>
+<td style="text-align:right">0.20076</td>
+<td style="text-align:right">0.099130</td>
+<td style="text-align:right">9 / 256</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Restore values</td>
+<td style="text-align:right">0.20119</td>
+<td style="text-align:right">0.082085</td>
+<td style="text-align:right">5 / 256</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Move keys</td>
+<td style="text-align:right">0.18665</td>
+<td style="text-align:right">0.085363</td>
+<td style="text-align:right">13 / 256</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Reserved word results. In LFM2, both the length restoration and the matched key edit reduce local quadratic error. Only five of 256 restored midpoints lie between their oriented rule scores." loading="lazy" src="figures/903eac8eb010b62095f4a6d97783d26509326d75.webp"/><figcaption><a href="mean-field-results.html#study=95&amp;view=figures&amp;figure=0">Reserved word results. In LFM2, both the length restoration and the matched key edit reduce local quadratic error. Only five of 256 restored midpoints lie between their oriented rule scores.</a></figcaption></figure></p>
+<ol>
+<li><strong>Full-swap shift.</strong> The predicted reduction was at least 25%. Restoring the values increased the shift by 4.8% in SmolLM2 and 0.2% in LFM2.</li>
+<li><strong>Local prediction.</strong> In LFM2 the error fell from 0.099130 to 0.082085 log-odds units, a 17.2% reduction relative to the straight line. Moving the key produced an error of 0.085363. The extra improvement specific to restoring the value was 0.003278 units, or 3.34% of the straight-line quarter-distance response. The registered minimum was 10% against each control. SmolLM2’s error fell by 0.8% relative to the straight line. Moving the key did slightly better there.</li>
+<li><strong>Midpoint between rule scores.</strong> The target was 13 additional pairs relative to both controls. SmolLM2 tied the key control at 53/256. LFM2 reached 5/256, compared with 9 on the straight line and 13 when moving the key.</li>
+</ol>
+<p>The straight midpoint retained 60.6% of target squared length for heart/star and 83.1% for oak/pine in SmolLM2. LFM2 retained 57.2% and 66.1%, respectively. Each word pair appeared on 128 cards per model. The geometry checks confirmed that restoration reached its target on both word pairs, with dimensionless discrepancies below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></math></span>. In LFM2 the prediction and observation had opposite signs on 87 straight-line cards, 55 restored cards, and 70 key-control cards. In SmolLM2 the respective counts were 41, 54, and 41. <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=6b7ea2d66171b7728eb1065c19474bbac2c29f7e">SmolLM2 results and both error components</a> · <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=20a188452b00ba0a902dd4b44e98f2094698d288">LFM2 results and both error components</a></p>
+<p>The original words and the reserved words gave opposite directions for LFM2’s local error change. Input energy loss occurs on both vocabularies, so its presence alone gives little guidance about whether a particular prompt’s answer becomes easier to predict after restoration. This motivates changing the two table rows separately to test how they interact.</p>
+<p>Across both vocabularies the study evaluated 10,240 inputs on the new paths and archived 81,920 answer-token scores. On the reserved panel, 2,560 independently replayed scores agreed within 0.000046. Another 1,280 straight-line scores agreed with the earlier experiments within 0.000042. All pooled amplitudes cleared the registered numerical floor. No independently replayed pair changed its ordering or midpoint classification at any tested distance. <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=8df84a6a8b5f08d2ece66eb7ec7d3e7180972c14">Reserved-word verification</a> · <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=62fefb5766e038d0dcb044718c3946772fa9a931">SmolLM2 card-level results</a> · <a href="mean-field-results.html#study=95&amp;view=runs&amp;file=008ef7792bbd27e1a4de33876f304d5954a42cfd">LFM2 card-level results</a></p>
+<h2>Reproducing the measurement</h2>
+<p>Each archive contains the eight answer-token scores for every new model input, the two edited word positions on both sides of the table, and the measured lengths and dot products. For each rule pair we run two new paths at five slider positions <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>/</mo><mn>8</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>/</mo><mn>8</mn><mo>,</mo><mn>1</mn><mo>/</mo><mn>4</mn></mrow></math></span>. We reuse the real-word endpoint scores, where both edits have zero size. We include all pairs, with no random seed or fitting. <a href="protocols/95-protocol.json">Frozen experimental design</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<p>To see where a prediction goes wrong, call the measured quarter-distance shift <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span> and its quadratic prediction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mn>4</mn><mi>E</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mo stretchy="false">)</mo></mrow></math></span>. On a particular card with matching signs, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>X</mi><mo>−</mo><mi>Y</mi><mo stretchy="false">|</mo></mrow></math></span> is just the difference in their magnitudes. On a card with opposite signs, the error includes an additional <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>min</mo><mo stretchy="false">(</mo><mo stretchy="false">|</mo><mi>X</mi><mo stretchy="false">|</mo><mo>,</mo><mo stretchy="false">|</mo><mi>Y</mi><mo stretchy="false">|</mo><mo stretchy="false">)</mo></mrow></math></span>. We archive both contributions and the count of sign reversals. To guard against rounding error we compare direct scoring with an independent run that stores the prefix and scores the last token separately. The secondary implementation reconstructs the opposite word assignment by swapping rows and derives the target length from the norm-deficit identity. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/423e5379dbacf2df646765c306d887a583ec4c08/scripts/language/capture_rule_embedding_energy.py">Capture and replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/423e5379dbacf2df646765c306d887a583ec4c08/scripts/language/analyze_rule_embedding_energy.py">Statistics and grouped measurements (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/423e5379dbacf2df646765c306d887a583ec4c08/scripts/language/check_rule_embedding_energy.py">Independent checks (private repository)</a></p>
+<p>Set the environment variable <code>WEIGHTS_DIR</code> to a folder containing the pinned snapshots in subdirectories named <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code>. Inference uses PyTorch 2.13.0 on the CPU in float32, Transformers 5.24.1, Tokenizers 0.23.3, and NumPy 1.26.4. Matplotlib 3.9.2 draws the figure. Completed capture groups resume after checksum verification. To rerun all model inputs, use a separate checkout with an empty output directory for that phase.</p>
+<pre><code class="language-sh">export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 VECLIB_MAXIMUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+python scripts/language/capture_rule_embedding_energy.py --phase source --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_embedding_energy.py --phase source
+python scripts/language/check_rule_embedding_energy.py --phase source
+python scripts/language/plot_rule_embedding_energy.py --phase source
+python scripts/language/capture_rule_embedding_energy.py --phase fresh --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_embedding_energy.py --phase fresh
+python scripts/language/check_rule_embedding_energy.py --phase fresh
+python scripts/language/plot_rule_embedding_energy.py --phase fresh
+</code></pre>
+</article><footer><p>Archived at <code>423e5379dbacf2df646765c306d887a583ec4c08</code> · <code>reports/rule-embedding-energy/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

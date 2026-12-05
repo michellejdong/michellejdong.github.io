@@ -1,0 +1,73 @@
+{
+  "study": 217,
+  "question": "Does the direction of the printed-line correction predict two-note scores on a table with four different label words?",
+  "registered_parent": "dfff4caf6d0f53a7f051693ed876007272bebd2e",
+  "parent_protocol_sha256": "51cb31e5d4a3ef1eca13bd756436c2e9e023b02fbc1bcd6ef2ba844f617defb8",
+  "model": "LiquidAI/LFM2-350M",
+  "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "source_panels": {
+    "pilot": [
+      "fork",
+      "spoon"
+    ],
+    "reserved": [
+      "cat",
+      "dog"
+    ]
+  },
+  "table_order": [
+    [
+      "bread",
+      "lamp",
+      "clock",
+      "leaf"
+    ],
+    [
+      "horse",
+      "bell",
+      "snow",
+      "drum"
+    ],
+    [
+      "chair",
+      "rope",
+      "flame",
+      "pipe"
+    ]
+  ],
+  "design": "For every target use its own AF+FB−FF baseline. A source interaction is AB−AF−FB+FF in physical line coordinates. Average the 23 other abstract assignments on the chosen source table, excluding the same permutation index for every donor. Apply the fixed strength one half. Hold common note nouns, polarity, wording, factual field order, rotation, query address, and source-to-target rearrangement fixed. Use all three source vocabularies for every target vocabulary.",
+  "methods": [
+    "additive",
+    "own",
+    "foreign_plus",
+    "foreign_minus",
+    "matched_plus",
+    "matched_minus"
+  ],
+  "donor_offsets": [
+    1,
+    -1
+  ],
+  "scale": "Compute each centered four-line correction's RMS over its six unordered pairwise margins. Multiply each foreign correction by own RMS divided by foreign RMS before adding the target baseline. This uses original-table interactions only. Use zero correction for an undefined normalization and count each target having any own or foreign RMS at most 1e-12. That stratum cannot qualify for the matched-direction decisions.",
+  "endpoints": "Score each foreign donor individually on all six margins. Average their losses with equal weight. E0, Eown, Eforeign and Ematched denote the mean squared errors of additive, own, and the two cross-table controls. Define foreign gain as 1−Eforeign/E0, matched gain as 1−Ematched/E0, and directional penalty as (Ematched−Eown)/E0. Also give both foreign offsets separately, four-word winner counts, source-only cosine similarities, and the corresponding unnormalized penalty. A zero additive error gives undefined relative effects.",
+  "prediction": "After matching the correction magnitude, the directions from the other tables will retain useful predictive power with little loss relative to the target table's own source.",
+  "criteria": {
+    "portable_direction": "Matched foreign gain >= 0.10 AND absolute directional penalty <= 0.05, with valid normalization and E0 > 0.",
+    "vocabulary_specific_direction": "Own gain >= 0.10 AND directional penalty > 0.05, with valid normalization and E0 > 0.",
+    "portable_unscaled": "Raw foreign gain >= 0.10 AND absolute raw penalty <= 0.05, with E0 > 0.",
+    "replication": "For a joint claim require the corresponding rule on the pooled questions under both polarities for both noun pairs, and on at least two of the SAME three target vocabularies under all four combinations. Otherwise retain the partial or null result. Pooled losses give each target equal weight."
+  },
+  "denominators_per_split": {
+    "per_polarity_targets": 2304,
+    "per_table_polarity_targets": 768,
+    "per_polarity_word_pairs": 13824,
+    "foreign_forecasts_per_control_per_polarity": 4608
+  },
+  "seed": 217,
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/dfff4caf6d0f53a7f051693ed876007272bebd2e/reports/common-note-roster-transfer/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/21bfcb416cedb55fe5d164582d88ad32cfdf878e/reports/printed-line-assignment-control/README.md",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

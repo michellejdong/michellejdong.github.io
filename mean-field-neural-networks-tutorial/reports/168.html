@@ -1,0 +1,152 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do four readings work better when every record gets every position?">
+<title>Study 168 · At a fixed cost of four readings, does placing each of four records in each serial position once improve identification of both exchanged words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 168 · Reading order and exchanges · Completed</p><h1>At a fixed cost of four readings, does placing each of four records in each serial position once improve identification of both exchanged words?</h1>
+<p class="lede">Across 864 held-out exchanges and 18 groups per checkpoint, Qwen identified both records on 97.73% of position-balanced trials and 73.27% of the other four-reading trials. SmolLM2 scored 78.23% and 58.63%. Squared error fell by 72.8% for Qwen and 19.5% for SmolLM2. Only Qwen met the predicted 50% reduction. On SmolLM2’s 52 exchanges with a uniquely wrong 24-order answer, balance increased recovery of the printed pair.</p><p><a href="mean-field-results.html#study=168&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 167, Qwen identified both word-swapped records 860 times in 864 exchanges after averaging four printed orders. At individual orders it identified 1,167 of 3,456. Each of the original four orders put a given record in a different serial position. Averaging more readings and canceling a preference for particular positions can both improve the result. We can distinguish them by spending four readings in both conditions and varying which orders they use. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/167">Preceding exchange experiment (private repository)</a></p>
+<p>We keep the four fact lines, both word counts, and each question fixed. There are 24 ways to order the lines. Of the 10,626 possible subsets of four orders, 24 place every record once in each serial position. We compare these 24 schedules with the remaining 10,602. We use the change in the preference for word one when it moves from one record to another. The predicted gain and loss are the largest and smallest changes across the four queried records. <a href="protocols/168-protocol.json">Registered predictions and controls</a></p>
+<h2>Held-out exchanges across eighteen groups</h2>
+<p>Each checkpoint sees six word pairs in three object contexts. The schedule comparison uses the same 864 word exchanges in both conditions, with four readings per schedule. The error column measures squared distance to the centered 24-order response. A ratio of 0.5 is the registered threshold for halving that error.</p>
+<p>With four readings in either condition, both checkpoints identified the swapped records more often when each record appeared once in each position. The squared-error prediction separated the models. Qwen exceeded the predicted 50% reduction, and SmolLM2 reached 19.5%. Each percentage averages the same finite set of word exchanges over all schedules in its class.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both records identified with position balance</th>
+<th style="text-align:right">Both identified with other schedules</th>
+<th style="text-align:right">Gain</th>
+<th style="text-align:right">Balanced error / other error</th>
+<th style="text-align:right">Original four orders</th>
+<th style="text-align:right">All 24 orders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">20,266/20,736 (97.73%)</td>
+<td style="text-align:right">6,711,970/9,160,128 (73.27%)</td>
+<td style="text-align:right">+24.46 pp</td>
+<td style="text-align:right">0.272</td>
+<td style="text-align:right">860/864</td>
+<td style="text-align:right">864/864</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">16,222/20,736 (78.23%)</td>
+<td style="text-align:right">5,370,775/9,160,128 (58.63%)</td>
+<td style="text-align:right">+19.60 pp</td>
+<td style="text-align:right">0.805</td>
+<td style="text-align:right">732/864</td>
+<td style="text-align:right">807/864</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qwen2.5-0.5B.</strong> Balancing positions raised joint identification in 18/18 groups. The gain ranged from 20.70 to 27.19 percentage points. It reduced squared error by 72.8% overall and reduced it in 18/18 groups. The checkpoint met the registered error threshold and met its joint identification criterion. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=ace75368793aa8107aef35b4e90520657d16588e">Group counts and individual replays</a></p>
+<p>The capture contains 27,648 fresh and 13,824 token-identical archived prompts. Running 1,728 inputs individually changed 5 of 382,536 four-order decisions in the checked halves, including 0 among the position-balanced schedules. The individual replay changed 0/36 decisions made from all 24 orders. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=e41e29c3291eb3e0e86d3715bcb04cca985c9753">Raw-score provenance</a> · <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=dbe19bf86de8758687dbad270eec84304a7d3ca6">Independent squared-error check</a></p>
+<p><strong>SmolLM2-135M base.</strong> Balancing positions raised joint identification in 18/18 groups. The gain ranged from 14.76 to 23.55 percentage points. It reduced squared error by 19.5% overall and reduced it in 16/18 groups. The checkpoint missed the registered error threshold and met its joint identification criterion. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=a8e7db90a6288ec1d44acdc1db1046da38628113">Group counts and individual replays</a></p>
+<p>For <em>horse/bell</em> and <em>chair/rope</em> in the tin/can, farm/mill context, SmolLM2’s error increased even as it identified both records more often. Selecting the correct largest and smallest changes can improve while the four numerical changes move farther from their 24-order means.</p>
+<p>The capture contains 34,560 fresh and 6,912 token-identical archived prompts. Running 1,728 inputs individually changed 7 of 382,536 four-order decisions in the checked halves, including 0 among the position-balanced schedules. The individual replay changed 0/36 decisions made from all 24 orders. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=8121372d1264698d6153889c2d265ce89e5f41fb">Raw-score provenance</a> · <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=55a35af33b4441f9d69ed8c81c37fe4f365d3f49">Independent squared-error check</a></p>
+<p><figure><img alt="Cumulative accuracy across all four-order schedules on the held-out exchanges" loading="lazy" src="figures/7b2795032c969f04b03f2f3e3a2a9a66069a1d5f.webp"/><figcaption><a href="mean-field-results.html#study=168&amp;view=figures&amp;figure=1">Cumulative accuracy across all four-order schedules on the held-out exchanges</a></figcaption></figure></p>
+<p>We independently recovered each balanced-schedule hit directly from the raw word logits. For the squared errors, center each single-order response around the 24-order mean, then take the matrix of inner products across orders. Weighting each entry by how often the two orders occur together in a balanced schedule gives its class error. The finite-population identity gives the average over all schedules. Subtracting the balanced class contribution recovers the error of the other 10,602 schedules. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9e426e3516058c849356d62140ef9618c51eb287/scripts/language/verify_record_order_balance.py">Independent calculation (private repository)</a></p>
+<h2>Results on the train/moon pilot</h2>
+<p>At the same cost of four readings, Qwen identified both edited records on 98.70% of exchanges averaged over the position-balanced schedules and 73.40% averaged over the other schedules. SmolLM2 base gained 13.47 percentage points under the same comparison. All the schedules use the same 48 exchanges. The percentages describe the complete set of possible schedules on this pilot.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Correct with position balance</th>
+<th style="text-align:right">Correct with other schedules</th>
+<th style="text-align:right">Gain</th>
+<th style="text-align:right">Balanced error / other error</th>
+<th style="text-align:right">Correct with all 24 orders</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">1,137/1,152 (98.70%)</td>
+<td style="text-align:right">373,519/508,896 (73.40%)</td>
+<td style="text-align:right">+25.30 pp</td>
+<td style="text-align:right">0.224</td>
+<td style="text-align:right">48/48</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">814/1,152 (70.66%)</td>
+<td style="text-align:right">291,016/508,896 (57.19%)</td>
+<td style="text-align:right">+13.47 pp</td>
+<td style="text-align:right">0.560</td>
+<td style="text-align:right">38/48</td>
+</tr>
+</tbody>
+</table></div>
+<p>Of Qwen’s 24 balanced schedules, 19 identified all 48 exchanges and the lowest identified 44. Among the other 10,602 schedules, 565 also identified all 48 and the lowest identified 15. SmolLM2’s balanced schedules ranged from 28 to 39 correct and the other schedules from 12 to 42. Balancing positions improved the average for both checkpoints. On this word pair its reduction in squared error exceeded one half for Qwen and reached 44.0% for SmolLM2. The registered hypotheses are judged on six other word pairs in three contexts. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=2b4c9f95c9f4bc32651134adbadd268aa13889bf">Qwen results</a> · <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=93584f027d4b62482af41137bc88b9cf83e2727f">SmolLM2 results</a></p>
+<p><figure><img alt="Distribution of accuracy over every schedule of four orders for the train/moon pilot" loading="lazy" src="figures/2140092972f1851b5ffcd96e44ded0bfe056310d.webp"/><figcaption><a href="mean-field-results.html#study=168&amp;view=figures&amp;figure=0">Distribution of accuracy over every schedule of four orders for the train/moon pilot</a></figcaption></figure></p>
+<p>The figure applies the same four relative orders to all four record halves and asks how often each schedule identifies the correct gain and loss across the resulting 48 exchanges. At 100% accuracy, the vertical step includes every schedule that gets all exchanges right. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9e426e3516058c849356d62140ef9618c51eb287/scripts/language/plot_record_order_balance.py">Figure code (private repository)</a></p>
+<p>We verified 2,304 distinct input texts per model. Qwen reused 768 previously scored, token-identical prompts and scored 1,536 new ones. SmolLM2 reused 384 and scored 1,920 new ones. The original four orders reproduced study 167’s individual signed changes, joint identifications and four-word decisions. Running 576 prompts individually checked 127,512 schedule decisions in one half per checkpoint. Seven Qwen decisions and three SmolLM2 decisions crossed the 0.002-logit tie tolerance. All ten belonged to the unbalanced schedules. All balanced-schedule and 24-order decisions in that replay agreed. The result files record both response vectors for each discrepancy. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=7429891692591e33566efee43d0db449899501fb">Qwen capture</a> · <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=4848dd860e8d94b5b3a39ef903c8d18bfa837195">SmolLM2 capture</a></p>
+<h2>Why a balanced set of four can work</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>o</mi></msub></mrow></math></span> be the four-query change vector at order <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>o</mi></mrow></math></span>, centered across the four queries. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>μ</mi></mrow></math></span> for its mean over all 24 orders. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>o</mi></msub><mo>=</mo><mi>a</mi><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>b</mi><mrow><mi>i</mi><mo>,</mo><msub><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mi>o</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msub></mrow></math></span>, then averaging a balanced schedule gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>b</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>μ</mi></mrow></math></span>. The argument applies component by component. Two neighboring records may interact, so the additive calculation leaves an empirical question about these models. Latin square designs use the same balance to control additive row and column effects. Lu and colleagues measured order sensitivity for few-shot demonstrations in text classifiers. Here the intervention permutes the printed facts within a single lookup problem. <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3321.htm">NIST on Latin squares</a> · <a href="https://aclanthology.org/2022.acl-long.556/">Lu et al.</a></p>
+<p>The exhaustive calculation has an independent check. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mrow><mn>24</mn></mrow></mfrac><msub><mo>∑</mo><mi>o</mi></msub><mo fence="false" stretchy="false">‖</mo><msub><mi>v</mi><mi>o</mi></msub><mo>−</mo><mi>μ</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>, the mean squared error of a uniformly chosen four-order average is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>23</mn></mrow></math></span>. One draw contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>σ</mi><mn>2</mn></msup></mrow></math></span> to its own squared deviation. Two different draws contribute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>/</mo><mn>23</mn></mrow></math></span> in expectation because all 24 deviations sum to zero. Averaging the four diagonal and twelve off-diagonal terms gives the factor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><mo>/</mo><mn>23</mn></mrow></math></span>. If the four chosen orders instead predict the mean of the other twenty, the error vector grows by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>24</mn><mo>/</mo><mn>20</mn></mrow></math></span>. Both comparisons give exactly the same ratio of balanced to unbalanced squared error.</p>
+<h2>What would change the interpretation?</h2>
+<p>On the eighteen held-out groups, we predict that balancing positions at least halves the mean squared error for each checkpoint and improves that error in at least twelve groups. The separate prediction for identifying both records requires Qwen to reach 90% accuracy with at least a twenty-point lead over other four-order schedules. For SmolLM2 base, the thresholds are 65% and ten points. We judge the error and identification predictions separately. Every schedule uses the same twelve exchanges in a record half. We report differences across word-pair/context groups.</p>
+<p>The source pilot uses <em>train</em> and <em>moon</em>. The held-out panel has six other word pairs in three contexts. Each model contributes 48 pilot or 864 held-out exchanges. The order sets are enumerated exhaustively. Both models use their pinned base releases and the same plain text. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Qwen2.5-0.5B</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M">SmolLM2-135M</a></p>
+<h2>When the 24-order answer is wrong</h2>
+<p>The 24-order average supplies a numerical reference. The printed labels supply the answer key. To see where identification gains came from, we split the 864 exchanges according to whether the full average identified the true pair, identified a different pair, or abstained. After seeing SmolLM2’s aggregate results and before counting outcomes within these classes, we registered a prediction for the uniquely wrong cases. We expected position balance to increase agreement with the same wrong pair and to reduce recovery of the true pair. Qwen’s held-out capture was still running at registration. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=ea6f3a97372a45e8038575d09a130d2e79ded45d">Conditional prediction and denominators</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Full reference correct / wrong / abstained</th>
+<th style="text-align:right">True pair, balanced schedules</th>
+<th style="text-align:right">True pair, other schedules</th>
+<th style="text-align:right">Same wrong pair, balanced schedules</th>
+<th style="text-align:right">Same wrong pair, other schedules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">864 / 0 / 0</td>
+<td style="text-align:right">No eligible trials</td>
+<td style="text-align:right">No eligible trials</td>
+<td style="text-align:right">No eligible trials</td>
+<td style="text-align:right">No eligible trials</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">807 / 52 / 5</td>
+<td style="text-align:right">255/1,248 (20.43%)</td>
+<td style="text-align:right">47,799/551,304 (8.67%)</td>
+<td style="text-align:right">636/1,248 (50.96%)</td>
+<td style="text-align:right">275,699/551,304 (50.01%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The four rate columns include only exchanges with a uniquely wrong 24-order pair. Every eligible exchange contributes 24 balanced schedules and 10,602 other schedules. Several schedules can succeed on the same exchange.</p>
+<p><strong>Qwen2.5-0.5B.</strong> No held-out exchange had a uniquely wrong 24-order answer. The conditional prediction is unresolved for this checkpoint. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=33c9ea7869a989b03662bb287cc3b9c1c842f145">Counts by class</a></p>
+<p>Of the overall +24.46-point change, the correct-reference exchanges contributed +24.46 points, the wrong-reference exchanges +0.00, and the abstentions +0.00. Each contribution weights the change within that class by its share of all 864 exchanges.</p>
+<p><strong>SmolLM2-135M base.</strong> On 52 wrong-reference exchanges, balancing positions increased true-pair recovery by 11.76 percentage points and increased agreement with the wrong pair by 0.95 points. The checkpoint missed the two-part prediction. Six pairwise logit gaps independently reproduced all 552,552 schedule decisions about true-pair recovery and agreement with the wrong pair. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=f1d434e6dd08062d00f0f524f6a52b8e1fa3a81e">Conditional counts by class</a></p>
+<p>Of the overall +19.60-point change, the correct-reference exchanges contributed +18.80 points, the wrong-reference exchanges +0.71, and the abstentions +0.09. Each contribution weights the change within that class by its share of all 864 exchanges.</p>
+<p>We can bound the contribution from correct-reference exchanges using only the overall gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> and the fraction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> with a correct reference. With both expressed as proportions, the other exchanges can contribute at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>f</mi></mrow></math></span> to the gain. The correct-reference exchanges must therefore contribute at least <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>f</mi><mo stretchy="false">)</mo></mrow></math></span>.</p>
+<p>There is also a per-exchange check on agreement. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> be the smaller of the reference vector’s top-two and bottom-two gaps, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>τ</mi><mo>=</mo><mn>0.002</mn></mrow></math></span> be the tie tolerance. For a resolved reference, any centered error vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>e</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub><mo>&lt;</mo><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow></math></span> preserves the two extrema and their separation from the runners-up. Indeed, any pairwise gap changes by at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt><mo fence="false" stretchy="false">‖</mo><mi>e</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub></mrow></math></span>. Moving the two nearest coordinates equally toward each other reaches that boundary. The archive records the radius and number of certified agreements for every exchange, checks every certified decision, and reproduces the primary hit and abstention totals. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9e426e3516058c849356d62140ef9618c51eb287/scripts/language/measure_order_reference.py">Calculation and boundary check (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>From the repository root, these commands regenerate the exact order check and score the archived Qwen pilot. The compressed measurements include the four-word margins for all 24 orders and the results for each four-order schedule.</p>
+<pre><code class="language-sh">replay_dir=$(mktemp -d)
+python scripts/language/four_record_order_balance.py --fixtures --directory "$replay_dir"
+python scripts/language/four_record_order_balance.py --split pilot --directory "$replay_dir"
+python scripts/language/measure_record_order_balance.py --split pilot --model qwen2.5-0.5b --output "$replay_dir"
+python scripts/language/verify_record_order_balance.py --split pilot --model qwen2.5-0.5b --output "$replay_dir"
+python scripts/language/measure_order_reference.py --split pilot --model qwen2.5-0.5b --directory "$replay_dir" --output "$replay_dir"
+cmp "$replay_dir/pilot/qwen2.5-0.5b/results.json" data/language/four-record-order-balance/pilot/qwen2.5-0.5b/results.json
+</code></pre>
+<p>For a fresh capture, prepare a second directory and run the checkpoint from its pinned weights. The script checks the weight files and reuses source prompts after verifying their text and token IDs. The same commands accept the reserved split. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9e426e3516058c849356d62140ef9618c51eb287/scripts/language/four_record_order_balance.py">Order enumeration and corpus checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9e426e3516058c849356d62140ef9618c51eb287/scripts/language/capture_record_order_balance.py">Capture code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9e426e3516058c849356d62140ef9618c51eb287/scripts/language/measure_record_order_balance.py">Scoring and replay (private repository)</a></p>
+<pre><code class="language-sh">capture_dir=$(mktemp -d)
+python scripts/language/four_record_order_balance.py --split pilot --directory "$capture_dir"
+python scripts/language/capture_record_order_balance.py --split pilot --model qwen2.5-0.5b --directory "$capture_dir"
+python scripts/language/measure_record_order_balance.py --split pilot --model qwen2.5-0.5b --capture-directory "$capture_dir" --output "$capture_dir"
+</code></pre>
+<p>Two independent enumerations found the 24 balanced schedules. A planted additive position effect gave zero error for every balanced schedule. A directed adjacency effect left positive error. Across all 10,626 schedules, the measured variance of a seeded four-vector table matched the finite-population formula. On the pilot data, the largest absolute discrepancy in that identity was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> squared logits. <a href="mean-field-results.html#study=168&amp;view=runs&amp;file=72a7a723446db34d4d67194d1e3b51bcf5609995">Numerical checks and seed</a></p>
+</article><footer><p>Archived at <code>9e426e3516058c849356d62140ef9618c51eb287</code> · <code>reports/four-record-order-balance/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

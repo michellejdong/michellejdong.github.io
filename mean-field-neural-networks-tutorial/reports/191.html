@@ -1,0 +1,91 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="If a list and a fact disagree, which supplies the answer word?">
+<title>Study 191 · When the list and a queried record disagree about a word, which placement controls Qwen and SmolLM2, and does asking about the edited record change the effect? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 191 · Lists, negation and record addresses · Completed</p><h1>When the list and a queried record disagree about a word, which placement controls Qwen and SmolLM2, and does asking about the edited record change the effect?</h1>
+<p class="lede">Qwen favored list placement in 1,152/1,152 held-out contexts and chose the list-only word on 2,083/2,304 questions about the edited record, with zero edited-record answers. SmolLM2 favored list placement in 650/1,152 contexts and chose the correct record word on 676/2,304 questions. Neither met the registered test for a stronger record effect when queried. All 768 held-out replays and the independent reconstruction passed.</p><p><a href="mean-field-results.html#study=191&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A list sharply reduced Qwen’s tendency to output an unprinted word in the preceding pilot. Every listed word in that study also appeared in a record. That agreement left open whether putting a word in the list matters more than putting it in the record named by the question. We compare Qwen2.5-0.5B-Instruct and SmolLM2-135M-Instruct on the same double-negative questions. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/190">Source experiment (private repository)</a> · <a href="protocols/191-protocol.json">Frozen design and checkpoint revisions</a></p>
+<p>We start with a neutral list of four words, followed by four records. For example, suppose “moon” appears in the list and in the requested record. In one version we replace “moon” with “salt” in the record. In the other we replace it in the list. Each version now contains one “moon” and one “salt.” We ask about the edited record, then use the same list and facts to ask about the diagonally opposite record. We cycle the edit through each record, list slot, and fact position.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> be the next-token logit for the replacement word minus the logit for the original. We compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>δ</mi><mi>q</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mtext> </mtext><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mtext> </mtext><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><msub><mi>d</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mtext> </mtext><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mtext> </mtext><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> for question <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>. If changing the two positions leaves the output distribution unchanged, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>δ</mi><mi>q</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span>. Any fixed bias between the two words cancels. A positive value means the model gives a word more relative weight when it occupies the record. The within-context difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>δ</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><msub><mi>δ</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub></mrow></math></span> measures whether naming the edited record changes that relative weight.</p>
+<p>We predict that the list wins on at least 60% of edited-cell questions, and that asking about the edited record moves the contrast toward the record in at least 60% of contexts. Each prediction requires a strict majority in five of six held-out groups. We apply both criteria separately to Qwen and SmolLM2. The held-out panel contains 1,152 edited-record contexts, each presented with two placements and two questions per model. <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 technical report</a></p>
+<h2>Held-out outcome</h2>
+<p>Qwen gave a word more relative weight in the list than in the requested record in <strong>1,152/1,152 contexts</strong>. The result also appeared on <strong>1,151/1,152</strong> matched questions about the opposite record. For SmolLM2, list placement won <strong>650/1,152</strong> edited-record comparisons (56.4%). Four of its six groups favored the list. SmolLM2 fell short of the registered 60% and five-group transfer criterion. Each context contributes a pair of word exchanges and includes both query targets. <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=4bb8a488acabbd4280ae88fa366ed8dd3f2eb44d">Qwen paired odds and counts</a> · <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=e2ffdb5d39fc379d29b82f0eec7287bf79effb56">SmolLM2 paired odds and counts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out measurement</th>
+<th style="text-align:right">Qwen2.5-0.5B-Instruct</th>
+<th style="text-align:right">SmolLM2-135M-Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median placement effect on the edited-record question (logits)</td>
+<td style="text-align:right">−4.856</td>
+<td style="text-align:right">−0.271</td>
+</tr>
+<tr>
+<td>Median placement effect on the opposite-record question (logits)</td>
+<td style="text-align:right">−4.629</td>
+<td style="text-align:right">−0.144</td>
+</tr>
+<tr>
+<td>Contexts shifting toward the record when it was requested</td>
+<td style="text-align:right">401 / 1,152</td>
+<td style="text-align:right">387 / 1,152</td>
+</tr>
+<tr>
+<td>List-only word wins when the edited record was requested</td>
+<td style="text-align:right">2,083 / 2,304</td>
+<td style="text-align:right">713 / 2,304</td>
+</tr>
+<tr>
+<td>Correct edited-record word wins when it was requested</td>
+<td style="text-align:right">0 / 2,304</td>
+<td style="text-align:right">676 / 2,304</td>
+</tr>
+<tr>
+<td>List-only word wins when the unchanged opposite record was requested</td>
+<td style="text-align:right">2,075 / 2,304</td>
+<td style="text-align:right">695 / 2,304</td>
+</tr>
+<tr>
+<td>Correct opposite-record word wins when it was requested</td>
+<td style="text-align:right">79 / 2,304</td>
+<td style="text-align:right">315 / 2,304</td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither checkpoint met the prediction that naming the edited record would usually increase its relative influence. In both models the majority of paired contexts shifted the other way in each of the six groups. The raw predictions also differ substantially. On edited-record questions Qwen chose one of the three shared words in the remaining 221 cases. SmolLM2 chose a shared word in 888 cases and an unprinted token in 27. Both checkpoints used their entire output vocabulary. <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=49b4c1e1161d08f6fed590b349614219bee90ebb">Qwen per-context measurements</a> · <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=8c0c3c77a0b8eeec472be14294fa4af15f26d005">SmolLM2 per-context measurements</a></p>
+<p><figure><img alt="Signed word placement effects under the edited and opposite questions" loading="lazy" src="figures/789fd9d4c40a6e7d85dd97d3aca0d5839f37166e.webp"/><figcaption><a href="mean-field-results.html#study=191&amp;view=figures&amp;figure=0">Signed word placement effects under the edited and opposite questions</a></figcaption></figure></p>
+<p>In the first held-out context, Set A, Zone X had “bell” and the list had “lamp.” Qwen answered “lamp.” After swapping those two words it answered “bell.” The bell-minus-lamp logit margin changed from −6.85 with “bell” in the record to +6.56 with “bell” in the list, giving <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>δ</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mo>−</mo><mn>6.70</mn></mrow></math></span>. Both prompts used exactly the same input tokens in different positions. Qwen also followed the list on both versions of the opposite-record question, whose correct answer was “clock.” <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=bcafaa4329ae0faa5410eef370db0a4204a2240c">Printed prompts</a> · <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=a72797d15bb9833296ff09f25c8ddabf0dc1263d">Qwen raw logits</a></p>
+<p>The list-only word was the sole listed word missing from all four records. This design leaves open whether Qwen responds to absence from the record labels or to a word that never recurs anywhere after the list. The result covers three held-out word sets, each in two fact frames, for these two checkpoints. Each of the 768 held-out single-input replays recovered the same greedy token and five candidate ranks as its batch. An independent calculation reconstructed every category and margin, and a second tokenizer implementation reproduced all 10,752 pilot and held-out input sequences across both models. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/verify_list_record_exchange.py">Literal and numerical verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/plot_list_record_exchange.py">Figure script (private repository)</a></p>
+<h2>Pilot outcome</h2>
+<p>On all 192 edited-record contexts, exchanging the two words shifted Qwen’s relative odds toward whichever word appeared only in the list. That word also won the unrestricted next-token comparison on 377/384 edited-record presentations and 373/384 opposite-record presentations. Qwen selected the edited record’s word on 0/384 questions requesting it. Asking for the edited record shifted the placement contrast toward that record in 65/192 contexts. <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=6487be271ed9c753d19f7518c3e1544d28771034">Qwen pilot counts and odds</a></p>
+<p>SmolLM2 favored list placement in 92/192 contexts and showed a shift toward the requested record in 71/192. On the 384 questions asking for the edited record, its unrestricted winner was the list-only word 116 times and the record-only word 76 times. All 128 independent pilot replays across the two checkpoints passed. These counts come from one vocabulary and one fact frame. The six held-out groups determine the registered comparisons. <a href="mean-field-results.html#study=191&amp;view=runs&amp;file=5ffecb0f0c37087356765f4c6d0c39230b64972f">SmolLM2 pilot counts and odds</a></p>
+<h2>Reproduce the comparison</h2>
+<p>The archive contains every prompt and its token IDs under both models. Each matched pair differs at exactly two token positions. The two tokens trade positions, and all input token counts match. Each held-out group contains 192 edited-record contexts with 48 edits at each fact position and each list position. The model evaluates a completion after “has the label” with the full output vocabulary available. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/list_record_panels.py">Panel generator (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/verify_list_record_panels.py">Literal input checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/capture_list_record_exchange.py">Full-vocabulary capture (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/list_record_panels.py --split "$split"
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct
+  do
+    python scripts/language/list_record_panels.py --split "$split" --model "$model"
+  done
+  python scripts/language/verify_list_record_panels.py --split "$split"
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct
+  do
+    for arm in foil_in_record foil_in_list
+    do
+      python scripts/language/capture_list_record_exchange.py --model "$model" --split "$split" --arm "$arm" --threads 3
+    done
+    python scripts/language/list_record_exchange.py --model "$model" --split "$split"
+    python scripts/language/verify_list_record_exchange.py --model "$model" --split "$split"
+  done
+done
+</code></pre>
+<p>To replay on locally downloaded checkpoints, pass <code>--weights-root</code> with the parent directory of the two model folders in the tokenization and model-capture commands. The capture records the exact model-file checksums and runtime versions. Single-input replays independently sort the output vocabulary and recompute the normalizing constant. The analysis also checks three constructed examples in which the words have different baseline preferences and the effect of placement is known. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/list_record_exchange.py">Scoring (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d36818724dd1f996db4fba04aea8ddc2dc19adaa/scripts/language/verify_list_record_exchange.py">Independent reconstruction (private repository)</a></p>
+<p>Generate the held-out figure with <code>python scripts/language/plot_list_record_exchange.py</code>.</p>
+</article><footer><p>Archived at <code>d36818724dd1f996db4fba04aea8ddc2dc19adaa</code> · <code>reports/list-record-exchange/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

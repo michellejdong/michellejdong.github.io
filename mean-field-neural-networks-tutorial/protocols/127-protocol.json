@@ -1,0 +1,139 @@
+{
+  "study": 127,
+  "question": "How much of the correction from unused-color questions depends on seeing the actual pair of label words in the facts?",
+  "basis": "Study 126 found that a single last-word offset missed all three prospective predictions in both SmolLM2 checkpoints. The original same-word probe and reversed-order endpoints for SmolLM2 and Qwen are already known. No cross-word probe scores have been calculated for this study, and no LFM2 outputs on these questions have been measured. Tokenizer checks alone determined the common word panel.",
+  "parent": {
+    "study": 126,
+    "revision": "bf3558701f3ad0591602b7b8802d957b6b94d8bc",
+    "verification_sha256": "54443b91bc0169b6677417604f8d4637490ff69e498c851132dc706174d3624e",
+    "registration_sha256": "7e932df0064d2e3920ebe836cb0a989f1d8457f96f5830d3ee19f05fd57de52e",
+    "noun_amendment_sha256": "c34545133d40c4d615a40e9a47db8ea49fbc8994212b2b5f1a964f856c37acd4"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/126",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://aclanthology.org/2023.acl-long.783/",
+    "https://arxiv.org/abs/2511.23404",
+    "https://huggingface.co/LiquidAI/LFM2-350M",
+    "https://arxiv.org/abs/2502.02737",
+    "https://arxiv.org/abs/2412.15115"
+  ],
+  "known_models": [
+    "smollm2-135m",
+    "smollm2-135m-instruct",
+    "qwen2.5-0.5b",
+    "qwen2.5-0.5b-instruct",
+    "qwen2.5-1.5b-instruct"
+  ],
+  "new_model": {
+    "name": "lfm2-350m",
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b"
+    },
+    "width": 1024,
+    "layers": 16,
+    "attention_layers": [
+      2,
+      5,
+      8,
+      10,
+      12,
+      14
+    ],
+    "special_tokens": false
+  },
+  "panel": {
+    "words": [
+      [
+        "horn",
+        "vest"
+      ],
+      [
+        "roll",
+        "mark"
+      ],
+      [
+        "yard",
+        "rust"
+      ],
+      [
+        "shore",
+        "clip"
+      ],
+      [
+        "fur",
+        "loop"
+      ],
+      [
+        "van",
+        "wash"
+      ]
+    ],
+    "parent_word_indices": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "exclusions": {
+      "sheet/beam": "LFM2 splits bare sheet into two tokens at both markers.",
+      "cart/boot": "LFM2 splits bare cart into two tokens at both markers."
+    },
+    "contexts": [
+      [
+        "box",
+        "red",
+        "blue"
+      ],
+      [
+        "locker",
+        "red",
+        "blue"
+      ],
+      [
+        "box",
+        "red",
+        "black"
+      ],
+      [
+        "locker",
+        "red",
+        "black"
+      ]
+    ],
+    "assignments": 2,
+    "orders": 2,
+    "configurations": 96,
+    "queries": [
+      "target_u",
+      "target_v",
+      "green",
+      "gray"
+    ],
+    "markers": [
+      "quote",
+      "parenthesis"
+    ],
+    "marker_text": [
+      " \"",
+      " ("
+    ],
+    "seed": "Exhaustive, deterministic panel. All five other disjoint word pairs serve as controls for every target."
+  },
+  "prediction": "If printing the actual competing labels contributes to the order-sensitive probe correction, probes on the same words will outperform otherwise identical probes that print other words. A general score preference shared across inputs predicts transfer even when the probe facts never contain either target word.",
+  "stages": "Use the six tokenizer-compatible word pairs on the archived SmolLM2 and Qwen box/locker states as reference checks. Collect new four-query states on the same 96 records from the held-out LFM2-350M family. Primary predictions are evaluated separately on LFM2 after a supplied opening quote. The five previously measured checkpoints and the parenthesis are descriptive comparisons. Fixed rules and thresholds apply to all panels. No parameter is fitted.",
+  "matching": "For each target and each other label pair, keep noun, colors, mapping of first/second candidate to color, fact order, neutral question, punctuation and token positions fixed. For both unused colors verify that the displayed prompts differ only in their two printed label words and their token IDs differ at exactly those two positions. Repeat with fact order reversed. The output word IDs and both genuine target margins always belong to the target pair. A donor is one of the five other pairs, which shares neither word with the target.",
+  "methods": "For each target form the difference of the two output-weight rows w and take its dot product with the average final normalized hidden state on green and gray for each presentation of each donor. Compare zero offset, own words, own words reversed, every other pair separately, every other pair separately reversed, the mean of their five offsets in each order, and the midpoint of the two genuine scores as an oracle. All offsets have coefficient one. One matched donor and the own condition each use two probe questions. The averaged foreign offset uses ten. Count strict successes m_target_u > offset > m_target_v, with ties failing. Preserve actual success denominators and paired gains/losses. The 480 individual donor comparisons reuse 96 targets and are dependent.",
+  "predictions": {
+    "H1": "At the quote in LFM2 the paired success rate with own-word probes exceeds the average paired success rate using one other word pair by at least 10 percentage points. With N=96 and K=5 this is 10*(K*own_count - other_count) >= K*N. The comparison counts every one of the 480 matched donor applications, without selecting the best donor.",
+    "H2": "At the quote in LFM2, averaging across the 48 fact-order pairs, the squared midpoint error disadvantage from reversing the probe facts for the five other pairs is at most half the corresponding disadvantage for the own words. If the mean own-word disadvantage is at most 0.10 squared logits the ratio is unresolved. Report both signed disadvantages and the difference in all cases."
+  },
+  "identity": "Let B_o be half the difference between the target genuine midpoint in the two fact presentations and a_o the analogous half-difference between probe offsets. On each matched pair, the increase in mean squared midpoint error from swapping the probe order is 4*B_o*a_o. Check this from squared errors for the own probe and all five other word pairs. Their difference isolates the component along w contributed by changing the printed words. A second identity is own offset minus mean foreign offset equals w dotted with the difference of their averaged hidden states. These identities concern two-word scores at the final readout.",
+  "verification": "Archive every offset, donor identity, genuine margin, correctness indicator, registered decision and sensitivity to removing each target word pair while holding the donor bank fixed. Compute a second time by separately multiplying the two candidate rows by each of the two probe states, using the exact printed facts to recover the correspondence. Cross-check counts with simple scalar decisions. On the new LFM2 capture rerun all four queries and both markers for the first and last records individually with native input IDs and the full vocabulary. Check all twelve candidate words on those 16 inputs, including foreign words, against the readout of the batched states. Archive discrepancies and report strict preference disagreements."
+}

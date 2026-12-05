@@ -1,0 +1,59 @@
+{
+  "study": 83,
+  "parent_commit": "ef32c8469dbc09faf2ca152355644695181abeab",
+  "question": "Does an unqueried lookup-key entry placed first suppress Qwen's preference for the first of the two entries whose partners can change?",
+  "known": "In study 82 Qwen ranked 32/32 first-listed queries and 0/32 second-listed queries correctly in both a source vocabulary and a separately frozen replacement. SmolLM2's original preference did not transfer. No checkpoint has seen a three-entry prompt for this study. A tokenizer-only preflight found that triangle and fox each occupy one leading-space token in both checkpoints.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "parent_input_manifests": {
+    "source": "6dd0a082f9338a9cecafbd03138654e1d19ea0b93156f142bfd9ba4230b37438",
+    "transfer": "6d9b5505a0985c8f213de3b90d518360dd4e36a31e905e55d811f73fd52c07c8"
+  },
+  "vocabularies": {
+    "source": [
+      [
+        "circle",
+        "square"
+      ],
+      [
+        "cat",
+        "dog"
+      ]
+    ],
+    "transfer": [
+      [
+        "oval",
+        "diamond"
+      ],
+      [
+        "sun",
+        "moon"
+      ]
+    ]
+  },
+  "third_entry": "Key entry: triangle means fox.",
+  "placements": [
+    "first",
+    "middle",
+    "last"
+  ],
+  "competing": "An absolute-first strategy always uses the physical first line. If it is triangle/fox, flipping the partners on the other two lines has no effect on this strategy. A strategy that skips the invariant entry and uses the first of the two competing lines retains its earlier directional preference in all three placements. A fully rule-following score uses the line named by the query in all placements. Intermediates are allowed.",
+  "design": "Use only the disjoint inputs frozen for studies 81 and 82. Insert the identical third entry before, between, or after the existing key lines. Neither test tag names triangle or fox. The relative order of the two other entries, all tag facts, the question, answer instruction and native chat template are unchanged. For every physical card all three placements must have identical token counts and token multisets. For a given placement reversing the two original mappings changes exactly two token IDs in the key and reverses the correct answer. Check the truth labels by reading the printed key.",
+  "denominators": "32 physical cards × two display orders of the changeable entries × two rule mappings = 128 prompts per placement, vocabulary and checkpoint. There are 64 rule-flip comparisons, with 32 in each queried-position stratum. Three placements × two vocabularies × two checkpoints = 1,536 evaluated prompts when completed. The two-entry baseline remains available as a historical control.",
+  "measures": "Use the native pooled yes/no score from the same eight first-token spellings. Let a and b identify the two tag values, o code the relative order of the two changeable lines, and r code their rule. For each placement j report P_j=mean(o b r s) and T_j=mean(a b r s), exact averages across the 128 prompts. G_j is the difference between correct rule-flip counts for queries naming the first vs second changeable entry, out of 32 each. Report both-answer preference counts and ties separately. Positive differences greater than 1e-10 count as correct. If the last-placement P is not positive, relative-amplitude predictions fail. No comparison treats reused prompts as independent random draws.",
+  "predictions": [
+    "In Qwen, putting the unqueried entry last preserves the two-entry effect in each vocabulary: P_last>0 and G_last>=16.",
+    "For each Qwen vocabulary the absolute-first explanation predicts |P_first| <= 0.5 P_last and G_last−G_first >= 12. Preserve the two outcomes separately. Evidence for skipping the invariant entry would instead be P_first >= 0.8 P_last and G_first >= G_last−4, given a successful last-placement control. Intermediate outcomes stay unresolved.",
+    "With the unqueried entry in the middle, the top physical line is still a changeable entry. Predict P_middle>=0.5 P_last in each Qwen vocabulary given positive P_last. Report SmolLM2 as a matched comparison without a predicted threshold."
+  ],
+  "sequence": "Publish this protocol and freeze all inputs before inference. Analyze the source words first and publish the per-placement raw scores and counts before evaluating the second vocabulary. Check the result with the alternate vocabulary, an independent grouping by the printed lookup key, and direct reconstruction of the eight output logits. Use deterministic eager float32 inference.",
+  "ideal_controls": "Run three exact score models on the actual printed input grid. A perfect rule follower gives T=1, P=0. Following the first changeable entry gives P=1, T=0 for all placements. Following the absolute first entry gives P=0 and tied rule flips with the unqueried entry first, and P=1 in the other two placements.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ef32c8469dbc09faf2ca152355644695181abeab/reports/key-entry-binding/README.md",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+    "https://www.cs.cmu.edu/~odonnell/boolean-analysis/"
+  ]
+}

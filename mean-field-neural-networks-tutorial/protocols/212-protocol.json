@@ -1,0 +1,100 @@
+{
+  "study": 212,
+  "model": "lfm2-350m",
+  "question": "Does the two-slot interaction on record answers survive when otherwise identical notes mention two different unlisted nouns, and does repeating the original word specifically suppress its own incremental response?",
+  "competition": "In study 211 both notes repeated the entire sentence and its noun. The interaction could be specific to repeating the identical noun, or it could persist with two distinct nouns in the shared note frame. An additional possibility is that the original noun loses its second gain through lexical repetition while the four listed record words respond to both kinds of two-note context.",
+  "symbols": {
+    "F": "The ink is dry.",
+    "A": "The note mentions ORIGINAL.",
+    "B": "The note mentions PARTNER."
+  },
+  "replacements": {
+    "fork": {
+      "word": "spoon",
+      "token": 45360
+    },
+    "horse": {
+      "word": "sheep",
+      "token": 20806
+    },
+    "chair": {
+      "word": "desk",
+      "token": 26862
+    },
+    "bread": {
+      "word": "cake",
+      "token": 29411
+    }
+  },
+  "design": "The two slots immediately follow fact lines two and three. Use all nine ordered cells from F, A, B in those two slots. Reuse FF, AF, FA and AA. Collect BF, FB, BB, AB and BA. Each partner is a different unlisted, one-token, concrete noun in a related semantic category. All four noun pairs are fixed before inference. A and B use the identical five-token sentence frame, with one substituted interior ID. Compare AA and BB against AB and BA; averaged across the two cells on either side, each noun occurs equally often at each position. All four factual clauses, fact-word and query positions, total token count, punctuation and sentence frames agree across the four two-note cells. One word pair per roster limits the scope of a lexical interpretation.",
+  "units": "Use all four physical rotations, all 24 record-word assignments, four printed queries, two query wordings and both affirmative and doubly negated questions from the predecessor. The pilot uses one word roster and one factual field order. The held panel uses three other word rosters, each in both factual field orders. A question and polarity is matched across nine layouts. There are two mixed-noun targets and four one-token edge comparisons per matched question. The saved single-input replay indices apply to every new arm. Synthetic validation uses seed 212.",
+  "readouts": "The four factual words and the original unlisted noun A were scored in every historical layout. Capture the partner noun B as a sixth candidate in every new layout. Analyze the six pairwise log odds between the four factual words and, separately, R_A = log P(A) minus the mean log probability of those four words. Historical inputs have no general sixth-candidate readout. Full-vocabulary winning token IDs remain comparable in all nine cells. Candidate scores, ranks, top two tokens, normalizers and independent replays are archived.",
+  "derivation": "For a given log-odds readout define I_xy = L_xy−L_xF−L_Fy+L_FF. Let S=(I_AA+I_BB)/2, M=(I_AB+I_BA)/2 and O=(I_AB−I_BA)/2. S−M=(L_AA+L_BB−L_AB−L_BA)/2 cancels every separate effect of each noun at either position. Applying S to predict the mixed targets gives mean squared error <(M−S)^2>+<O^2>. Omitting the interaction gives <M^2>+<O^2>. Averaging the two shared-interaction predictions also gives exactly (L_AA+L_BB)/2. Thus improvement over simply predicting the repeated midpoint for both targets measures useful information about which noun is early. Brackets average across the six unordered record-word pairs and matched questions.",
+  "forecasts": {
+    "schedule": "Capture BF, FB and BB on each split, combine them with four archived cells, then serialize all forecasts and hashes before collecting AB or BA. Every mixed-target certificate must carry that manifest hash. The pilot and held splits use identical formulas and no fitted coefficients.",
+    "repeated_interaction": "Predict L_xy = L_xF + L_Fy − L_FF + S for xy=AB,BA.",
+    "no_interaction": "Apply the same two one-note changes on an ink background with zero interaction.",
+    "repeated_midpoint": "Use (L_AA+L_BB)/2 for both mixed-noun targets.",
+    "original_interaction": "Add only I_AA to each no-interaction prediction instead of the average correction S. This is a descriptive comparison against the original-word intervention."
+  },
+  "scores": "E_same is the average of I_AA² and I_BB² over six record-word pairs and all matched questions. E_mixed similarly averages I_AB² and I_BA²; report the ratio E_mixed/E_same and the cosine of S and M across those gaps. The RMS of S−M gives the size of the balanced same-versus-mixed contrast. Normalize each forecast-error improvement by the measured error of the no-interaction forecast. Use natural logarithms. Denominators at most 1e−12 make an affected ratio undefined and prevent a test from qualifying.",
+  "choices": "Compare four-word forecasts to the observed winner separately for AB and BA. Require a winning margin above 1e−7; an observed or forecast tie scores zero correct. All questions contribute to denominators. Record additive-baseline errors repaired and hits spoiled. Enumerate the four one-token edges AA to AB, AA to BA, BB to AB and BB to BA. A switch requires two unique endpoints; keep ties in the denominator. Count full-vocabulary switches directly from token IDs, including changes between unlisted tokens.",
+  "predictions": {
+    "noun_reaches_winner": "Across the four single-noun substitutions the RMS change in pairwise record odds is at least 0.25 log units and at least 5% of the four-word winners switch.",
+    "repetition_specific": "The repeated-noun interaction RMS is at least 0.50, mixed interaction energy is at most half of repeated energy, and the balanced contrast RMS is at least 0.50 log units.",
+    "persists_with_different_nouns": "The competing prediction requires repeated interaction RMS at least 0.50, at least 75% as much interaction energy with different nouns, and cosine of S and M at least 0.75. Intermediate ratios, opposing directions and polarity differences can leave both predictions unresolved.",
+    "score_transfer": "The shared repeated-noun correction reduces mean squared error on prospective mixed targets by at least 25% relative to no interaction and beats the repeated midpoint by at least 5% of no-interaction loss.",
+    "winner_transfer": "The shared-correction forecast improves four-word accuracy by at least three percentage points on the two mixed targets pooled, and improves accuracy on each target order individually.",
+    "original_word_saturation": "For R_A, mean I_AA is at most −0.25. Replacing the other note’s noun with B makes the marginal effect of adding A at least 0.25 log units larger at each position. The early and late relief measurements are mean(I_AB−I_AA) and mean(I_BA−I_AA).",
+    "stability": "Apply every numerical cutoff of a test jointly to both polarities in the pooled held panel, under each query wording, and in at least five of six roster-by-factual-order groups. Pilot tests are descriptive. Related assignments, queries and the two factual orders of a roster do not supply independent sampling units."
+  },
+  "verification": "Check every new literal question and every token against old layouts. Verify the four two-note edge distances and the balanced counts of each noun at each position. Independently map words from literal records to their raw logits, reconstruct all six pairwise log odds, derive the mixed forecasts from the repeated midpoint and antisymmetric marginal changes, and reproduce all counts, tests and orthogonal sums of squares. Rebuild the forecast and the numerical archive, and compare the new captures with fixed single-input replays.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "new_questions": 7680,
+      "reused_questions": 6144,
+      "total_questions": 13824,
+      "matched_questions_per_polarity": 768,
+      "mixed_targets_per_polarity": 1536,
+      "new_single_replays": 640,
+      "historical_questions": 28128
+    },
+    "reserved": {
+      "groups": 6,
+      "new_questions": 46080,
+      "reused_questions": 36864,
+      "total_questions": 82944,
+      "matched_questions_per_polarity": 4608,
+      "mixed_targets_per_polarity": 9216,
+      "new_single_replays": 3840,
+      "historical_questions": 168768
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8ac813712dccb91a54af5d484dc823a53c0907c5/reports/occupied-sentence-factorial/README.md",
+    "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_results_sha256": {
+    "pilot": "47f3565fa2e1496c68a116720fcc3bfe0f1867172d0c0f4f3b2f820b0db385b4",
+    "reserved": "869f07483e5315f5781ceb23ce31e548ab3e0c63eac45496ece056ca3bf76bc2"
+  },
+  "source_revision": "8ac813712dccb91a54af5d484dc823a53c0907c5",
+  "motivation": "Across three held rosters, the first note raised its unlisted noun’s mean log odds against the four listed words by 2.994 for affirmative queries and 4.120 under double negation. The second copy changed them by −0.395 and +0.537. This diminishing response passed the registered test in all six roster and factual-order groups. Both the complete sentence and its noun repeated. Would the response change if the same sentence frame named two different nouns?"
+}

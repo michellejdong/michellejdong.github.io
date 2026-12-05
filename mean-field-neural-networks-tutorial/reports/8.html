@@ -1,0 +1,121 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a measured two-layer rule predict four layers?">
+<title>Study 8 · Which fixed points survive grouping layers together? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 8 · Signals through depth · Completed</p><h1>Which fixed points survive grouping layers together?</h1>
+<p class="lede">Applying the fitted two-layer erf map twice predicted the observed four-layer gap within 0.00570 on all 27 width-512 held-out cases. At width 64 and the critical slope the largest error was 0.02322. Holding the starting angle fixed while changing variance from 1 to 4 shifted the mean gap by 0.06989.</p><p><a href="mean-field-results.html#study=8&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>At width 512, applying a fitted two-layer rule twice predicted the measured four-layer gap to within 0.00570 across all 27 held-out cases.</strong> That worked when both inputs started with the same prescribed signal variance, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow></math></span>. Changing their starting variance from 1 to 4 while keeping the gap fixed changed the mean four-layer gap by 0.06989.</p>
+<p><figure><img alt="Held-out errors across widths and gains, fixed-point slopes near equal inputs, and the effect of changing the starting variance" loading="lazy" src="figures/adb6cad92f663e75e685565b4617e1c7e57feb2a.webp"/><figcaption><a href="mean-field-results.html#study=8&amp;view=figures&amp;figure=0">Held-out errors across widths and gains, fixed-point slopes near equal inputs, and the effect of changing the starting variance</a></figcaption></figure></p>
+<p>In the upper left, a point above zero means that four layers pushed the inputs farther apart. A crossing from above to below marks an attracting fixed point. In the lower left, the dotted lines connect the exact slopes and the error bars show 95% bootstrap intervals. The lower right holds the input angle fixed while changing the signal amplitude.</p>
+<p>Imagine recording a network only every second layer. From those observations we estimate how a <strong>correlation gap</strong> changes over a two-layer block. Applying that estimated rule twice predicts the gap four layers later. We compare this prediction with a four-layer rule fitted independently and with measurements on input gaps that neither fit saw.</p>
+<p>We start with a fully connected network whose activation is the error function, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϕ</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mo>erf</mo><mo stretchy="false">(</mo><mi>h</mi><mo>/</mo><msqrt><mrow><mn>2</mn></mrow></msqrt><mo stretchy="false">)</mo></mrow></math></span>. Its exact infinite-width covariance map gives us a reference for each comparison. The <strong>gap</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>c</mi></mrow></math></span> is one minus the correlation between two preactivation vectors. Equal inputs have zero gap. <strong>Blocking</strong> groups successive layers into a longer step. A <strong>state fixed point</strong> is a gap that a block maps to itself. The slope at that point tells us whether a small displacement shrinks or grows. <a href="reports/F03.html">Exact erf map and critical blocking rule</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/1996/file/ae5e3ce40e0404a45ecacaaf05e5f735-Paper.pdf">Williams's Gaussian covariance formula</a> · <a href="https://arxiv.org/abs/1611.01232">Deep Information Propagation</a></p>
+<h2>Predictions recorded before sampling</h2>
+<p>Fix the starting variance at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow></math></span> for the main comparison. Choose the weight variance factor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo>=</mo><mi>χ</mi><mi>π</mi><msqrt><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mi>q</mi></mrow></msqrt><mo>/</mo><mn>2</mn></mrow></math></span> and the shared bias variance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mi>q</mi><mo>−</mo><mo stretchy="false">(</mo><mn>2</mn><mi>w</mi><mo>/</mo><mi>π</mi><mo stretchy="false">)</mo><mi>arcsin</mi><mo stretchy="false">(</mo><mi>q</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></span>. This makes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow></math></span> stationary at infinite width. The one-layer slope at zero gap is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi></mrow></math></span>. Test <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>0.9</mn><mo>,</mo><mn>1.0</mn><mo>,</mo><mn>1.1</mn></mrow></math></span> at widths 64 and 512 with 512 independent realizations per input gap in each cohort.</p>
+<ul>
+<li>Fit the two-layer map and the four-layer map on separate random cohorts at input gaps 0, 0.01, 0.025, 0.05, 0.10, 0.18, 0.30, 0.45, 0.65, 0.82, and 1. Interpolate ensemble means with piecewise cubic Hermite interpolation (PCHIP). Use the identical-input anchor (0, 0) and no extrapolation. Different cohorts and nine intermediate gaps test the fit. The held-out gaps are 0.018, 0.038, 0.075, 0.14, 0.24, 0.37, 0.55, 0.73, and 0.91.</li>
+<li><strong>Composition.</strong> At width 512, predict that for each of the three values of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi></mrow></math></span>, the largest absolute difference on the nine held-out gaps is at most 0.02 both between the composed and directly fitted rules and between the composed rule and the held-out four-layer observations. An out-of-domain intermediate value counts against the prediction. Apply the same tests at width 64 and report the results separately.</li>
+<li><strong>Fixed points and slopes.</strong> If composition passes at a given <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi></mrow></math></span> and width, test its two- and four-layer state fixed points. At width 512, predict that the pointwise 95% intervals for the fitted slope at zero lie below one at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>0.9</mn></mrow></math></span> and above one at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1.1</mn></mrow></math></span>, for both block lengths. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1.1</mn></mrow></math></span>, predict an attracting interior fixed point for both fits, with the two locations and the exact wide-network location agreeing within 0.04 pairwise. Report all interior roots between 0.005 and 0.98, their slopes, and the critical estimates without imposing a slope of one. In the exact scalar map a fixed gap with one-layer slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi></mrow></math></span> has slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>λ</mi><mi>B</mi></msup></mrow></math></span> under a block of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> layers.</li>
+<li><strong>An omitted variable.</strong> The same initial gap can accompany different signal variances. At width 512, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1</mn></mrow></math></span>, and gap 0.55, hold the weights' distribution fixed and change both inputs' initial variance from 1 to 4. Predict that the mean four-layer gap at variance 4 exceeds the value at variance 1 by more than 0.03, with the paired 95% interval excluding zero. Compare with the exact recursion that carries both variance and covariance through depth. This tests where one scalar gap stops predicting the outcome.</li>
+</ul>
+<h2>Measurement and uncertainty</h2>
+<p>For each two-input problem, condition on the two marginal variances and the covariance from the previous layer. The next layer consists of independent bivariate Gaussian neuron pairs with these moments. Apply erf, form the empirical second moments, then add the shared-bias contribution. This samples a pair's finite-width covariance trajectory exactly under Gaussian weights. The observable is the average of each realization's normalized gap. <a href="reports/5.html">Finite-width calibration</a></p>
+<p>Use seed 8192611. Within each cohort reuse Gaussian draws across starting gaps and across the paired variance control to reduce Monte Carlo variation. Each width, phase, and training or evaluation cohort has its own stream. For uncertainty, resample 512 whole realizations 2,000 times, independently across the three cohorts and jointly across inputs within each cohort. Report pointwise 95% bootstrap intervals, both held-out error comparisons, and the number of successful root estimates. Check the sampler against an explicit dense Gaussian layer, including the identical-input case, and verify the infinite-width reference by independent Gaussian integration.</p>
+<h2>How well did composing two layers work?</h2>
+<p>Call the fitted two-layer rule <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mn>2</mn></msub></mrow></math></span>. For each unseen starting gap <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span>, we first predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></math></span>, feed that prediction back in, and compare <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>T</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></span> with two independent estimates of the four-layer outcome. Each entry below is the largest absolute gap error over the nine held-out starting gaps for its row. For example, an error of 0.01 means a correlation difference of one hundredth.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Width</th>
+<th style="text-align:right">One-layer slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi></mrow></math></span></th>
+<th style="text-align:right">Against the fitted four-layer rule</th>
+<th style="text-align:right">Against the observed four-layer gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">0.9</td>
+<td style="text-align:right">0.00772</td>
+<td style="text-align:right">0.00640</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">1.0</td>
+<td style="text-align:right">0.02241</td>
+<td style="text-align:right">0.02322</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">1.1</td>
+<td style="text-align:right">0.01257</td>
+<td style="text-align:right">0.00578</td>
+</tr>
+<tr>
+<td style="text-align:right">512</td>
+<td style="text-align:right">0.9</td>
+<td style="text-align:right">0.00405</td>
+<td style="text-align:right">0.00570</td>
+</tr>
+<tr>
+<td style="text-align:right">512</td>
+<td style="text-align:right">1.0</td>
+<td style="text-align:right">0.00328</td>
+<td style="text-align:right">0.00247</td>
+</tr>
+<tr>
+<td style="text-align:right">512</td>
+<td style="text-align:right">1.1</td>
+<td style="text-align:right">0.00441</td>
+<td style="text-align:right">0.00201</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three width-512 comparisons met the registered tolerance of 0.02 for both errors. At width 64 and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1</mn></mrow></math></span>, both point estimates exceeded it. The largest discrepancy in that row occurred at the largest test gap, 0.91. The 95% interval on the maximum error against observations was 0.00525 to 0.04200. It includes the tolerance, so the size of this narrow-network discrepancy is still uncertain. <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=bc2a94f289d04902352fcba023bfd955978459ea">All 54 held-out cases</a> · <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=bbafa4845f79707a919ae4195a42b466340c86b0">Maximum errors with intervals</a></p>
+<h2>Which fixed points survived blocking?</h2>
+<p>Imagine nudging two identical inputs slightly apart. A block slope of 0.81 leaves about 81% of a sufficiently small initial gap after one block. A slope above one amplifies it. If the one-layer rule has slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi></mrow></math></span> at a fixed point, the chain rule gives block slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>χ</mi><mi>B</mi></msup></mrow></math></span> there after <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> identical layers. The following estimates at <strong>zero gap</strong> come from the width-512 networks. Brackets contain pointwise 95% intervals.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi></mrow></math></span></th>
+<th style="text-align:right">Measured two-layer slope</th>
+<th style="text-align:right">Measured four-layer slope</th>
+<th style="text-align:right">Exact two / four layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0.9</td>
+<td style="text-align:right">0.814 [0.804, 0.823]</td>
+<td style="text-align:right">0.655 [0.645, 0.666]</td>
+<td style="text-align:right">0.810 / 0.656</td>
+</tr>
+<tr>
+<td style="text-align:right">1.0</td>
+<td style="text-align:right">1.008 [0.996, 1.022]</td>
+<td style="text-align:right">1.008 [0.990, 1.025]</td>
+<td style="text-align:right">1 / 1</td>
+</tr>
+<tr>
+<td style="text-align:right">1.1</td>
+<td style="text-align:right">1.216 [1.202, 1.232]</td>
+<td style="text-align:right">1.451 [1.427, 1.475]</td>
+<td style="text-align:right">1.210 / 1.464</td>
+</tr>
+</tbody>
+</table></div>
+<p>At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1.1</mn></mrow></math></span>, both block lengths also found an attracting <strong>positive</strong> gap. The two-layer estimate was 0.31295 and the four-layer estimate was 0.29667, on either side of the exact 0.30458. Their slopes were 0.851 and 0.740. The largest pairwise distance among the three locations was 0.01628, inside the registered 0.04 point-estimate criterion. Its 95% interval was 0.00314 to 0.04009. At width 64 the point-estimate distance was 0.04354. <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=29385dce04d932e0d452446d061f18427e05d846">Locations and slopes</a> · <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=3ee6ed5957f62d71f0156c450984291bbcb6092e">Pairwise comparison</a></p>
+<p>At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1</mn></mrow></math></span>, a slope of one is called <strong>marginal</strong>. The linear term alone cannot tell us how the gap changes. In the exact map, a higher-order term gradually closes a small positive gap. At width 512, the fitted curves had tiny additional crossings near 0.0115 and 0.0053. The two-layer crossing appeared in 1,574 of 2,000 resamples and the four-layer crossing in 1,041 of 2,000. These unstable counts and slope intervals spanning one leave a distinct positive critical fixed point unresolved. The fixed-point table gives intervals for locations conditional on finding the same number of roots as in the original fit. The root-count table includes every draw. <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=f468d0db3aa6a4f80bc7809917f0c62d090ef8f2">Root counts by width, gain, and block length</a> · <a href="reports/F03.html">Exact critical gap decay</a></p>
+<h2>Why starting amplitude matters</h2>
+<p>Start two inputs at the same angle, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>0.55</mn></mrow></math></span>. At width 512 and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>χ</mi><mo>=</mo><mn>1</mn></mrow></math></span>, their mean gaps four layers later were 0.29487, 0.33415, and 0.36476 for starting variances 1, 2, and 4. The paired change from variance 1 to 4 was <strong>0.06989</strong> with a 95% interval of <strong>[0.06911, 0.07068]</strong>. The exact calculation that updates variance and covariance together predicted 0.06919. The erf activation flattens for large inputs, so changing amplitude changes the part of the activation curve that each neuron samples. <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=b1aabf39eeaa329bb3d4f6dcbf3fa529a89b7ee4">Paired variance control</a></p>
+<p>For this model, grouping layers tests whether a shorter description predicts a longer step along the stationary-variance family. The exercise measures a <strong>state fixed point</strong> and its local stability. A claim about universal renormalization-group exponents would also need a specified rescaling and evidence across scales or models. For safety research, the variance control suggests a practical precaution when comparing perturbations inside a model. Measuring the signal norm alongside the angle identifies this source of variation. A behavioral test must still establish which perturbations change an answer.</p>
+<h2>Reproduce the measurements</h2>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/erf_depth_blocking.py --resume
+python scripts/analyze_erf_depth_blocking.py
+python scripts/check_erf_depth_blocking.py
+</code></pre>
+<p>Each compressed file saves the two conditional variances and their cross covariance at each recorded layer, as well as the starting gap and variance for each condition. The dimensions are realization, input condition, layer, and covariance component. Each input pair has the joint law of two inputs passed through the same network. Different conditions share Gaussian innovations for variance reduction. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/592d41cce76fc99e586bd36ec60570399f44c24c/scripts/erf_depth_blocking.py">Conditional Gaussian sampler (private repository)</a></p>
+<p>All 18 cohorts have been recorded, with 96,256 condition-level trajectories. The 512 independent realization indices within each cohort are the sampling units. In 24 comparisons with eight dense networks each, the largest discrepancy in the covariance was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span>. The largest discrepancy in 15 Gaussian integrations against the analytic kernel was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span>. A fresh replay reproduced the entire width-512 critical evaluation cohort exactly. An independent implementation rebuilt the two fits from the raw covariances and reproduced all 54 held-out cases, all isolated fixed points, 12 slope intervals, and the paired variance control. It also integrated the four-layer Gaussian kernel for each starting variance. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/592d41cce76fc99e586bd36ec60570399f44c24c/scripts/analyze_erf_depth_blocking.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/592d41cce76fc99e586bd36ec60570399f44c24c/scripts/check_erf_depth_blocking.py">Independent calculation (private repository)</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html">Interpolation formulas</a> <a href="mean-field-results.html#study=8&amp;view=runs&amp;prefix=data%2Ferf-depth-blocking%2F">Recorded measurements</a> · <a href="mean-field-results.html#study=8&amp;view=runs&amp;file=1cb0af7a1fc30f4dc64301428408726f18208375">Controls, seeds, and file hashes</a></p>
+</article><footer><p>Archived at <code>592d41cce76fc99e586bd36ec60570399f44c24c</code> · <code>notes/19-erf-depth-blocking.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

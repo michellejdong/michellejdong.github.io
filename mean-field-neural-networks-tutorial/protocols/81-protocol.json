@@ -1,0 +1,64 @@
+{
+  "study": 81,
+  "parent_commit": "57bff2e7d16e244a2a4c7f696b7ccef165bf1daa",
+  "question": "When a printed lookup key reverses which tag pairs match, do the model's answer scores follow it on otherwise identical cards?",
+  "models": {
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "manifest": "smollm2-ending-transfer/state-audit.json",
+      "manifest_sha256": "fe988136456415957023e79fdebed9fb1d4f8906e86f0b777b002ed6e4194958"
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "manifest": "qwen-depth-amplitude/checkpoints.json",
+      "manifest_sha256": "0988a13fe521cb8ea5dceeb66d345121f41d5c33a6818dad361ef16db7c9f6cb"
+    }
+  },
+  "source_cards_sha256": "36cbc66a6e075bd302188c836a45197d225272b57ae9939f536d348d20f21d27",
+  "source_directions_sha256": "c452a14aa05a979f71ae8415ab184b983a0cb5428722577d836db5dbb6cfecdf",
+  "question_text": "Does the key pair the first tag with the second tag? Answer yes or no. Ignore the ink color.",
+  "entry_format": "Key entry: {left} means {right}.",
+  "first": [
+    "circle",
+    "square"
+  ],
+  "second": {
+    "shared": [
+      "circle",
+      "square"
+    ],
+    "disjoint": [
+      "cat",
+      "dog"
+    ]
+  },
+  "lexical_tokens": [
+    "yes",
+    "Yes",
+    " yes",
+    " Yes",
+    "no",
+    "No",
+    " no",
+    " No"
+  ],
+  "known_before_measurement": "In study 80 the frozen triangle/star direction gave 62/64 new-word pair orderings in SmolLM2-Instruct on each of two wordings when literal token repetition defined the answer. For study 81 only a tokenizer preflight was performed for each checkpoint. Reversing the key on an example changed exactly two tokens. No model was run on any new key prompt before registration.",
+  "design": "Use study 79 cards 32–63 for their four tag/color orders and two ink colors. Replace the original instructions with the fixed question, then two key entries, the three printed fields, and Answer:. Always give the model its own native one-user-turn chat template and default system context. Circle and the first right-hand word represent +1, square and the second right-hand word represent -1. Rule +1 maps first-to-first and second-to-second. Rule -1 swaps those two right-hand entries. Print both possible key-entry orders. For a fixed alphabet, field assignment, layout, ink, and entry order, changing the rule swaps exactly two token IDs in the legend, changes no tag value, and reverses the correct answer. Each checkpoint sees 2 alphabets × 2 rules × 2 entry orders × 32 cards = 256 prompts. The shared alphabet allows literal token matches; the disjoint alphabet has none among the two tag values.",
+  "primary": "Let s be logsumexp of the four yes logits minus logsumexp of the four no logits at the final prompt token. For each fixed physical card and entry order compare s under the correct-yes rule to s under the correct-no rule. A strictly larger value is a correct rule-flip ordering. Report counts and ties by display order (32 each) and pooled (64), per alphabet and model. Count both-correct sign decisions separately: yes score strictly positive on the true case and strictly negative on the false case. Native lexical ties and signed differences within 1e-10 count as unsuccessful. These are eight-token preference tests, not generated answers.",
+  "controls": "Test literal equality using the shared alphabet and direct rule. The reversed shared rule makes physical repetition require no. Test disjoint alphabets where the two printed tag values never repeat. Reverse key entry line order without changing its meaning. For each fixed rule, compare matched vs unmatched physical cards that differ only in the second tag (32 pairs per rule/alphabet/model across entry orders). Report the pretrained SmolLM2 triangle/star block-30 held-out-layout projection on the same comparisons. The Qwen hidden space has different coordinates; only the native scores are compared across checkpoints.",
+  "interaction": "For each field order, ink, key-entry order, and alphabet, expand the scalar s over first tag a, second tag b, and rule r, each ±1. The answer sign is abr. Compute E[a b r s] and E[a b s] exactly over the eight assignments. The first measures alignment with the rule-dependent answer, the second with a fixed pairing independent of the displayed rule. Their units are natural-log score units. Report every coefficient, verify reconstruction using all eight sign products, and check that average correct-rule minus wrong-rule score equals twice the first coefficient in each group.",
+  "predictions": [
+    "On the disjoint alphabet each checkpoint correctly orders at least 40/64 rule flips in total and at least 18/32 in each of the two key-entry orders. Report model-specific outcomes and the conjunction.",
+    "On the shared alphabet SmolLM2's frozen literal-match direction correctly orders at least 24/32 second-tag changes under the direct key and at most 16/32 under the reversed key.",
+    "For each model on disjoint labels, the number of correctly ordered rule flips exceeds the number with both native score signs correct by at least eight out of 64. A narrow gap or failure of the ordering prediction must be retained."
+  ],
+  "sequence": "Publish predictions and token controls before measuring scores. Measure SmolLM2 first, publish its raw outputs and diagnostic readouts, and freeze them before scoring the Qwen checkpoint. Keep identical card content, words, both orders and thresholds for the second checkpoint. All 256 prompts per checkpoint are deterministic. Use the final raw residual and the checkpoint normalization and head for independent numerical verification.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/57bff2e7d16e244a2a4c7f696b7ccef165bf1daa/reports/smollm2-unseen-symbols/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://www.cs.cmu.edu/~odonnell/boolean-analysis/"
+  ]
+}

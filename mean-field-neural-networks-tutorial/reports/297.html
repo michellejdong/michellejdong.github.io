@@ -1,0 +1,220 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which words line up with the final sentence-order response?">
+<title>Study 297 · With the final state fixed, does the sentence-order response align more closely with the printed factual words than with their absent counterparts? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 297 · Attention pathways and word scores · Completed</p><h1>With the final state fixed, does the sentence-order response align more closely with the printed factual words than with their absent counterparts?</h1>
+<p class="lede">The printed words passed the registered angular-selectivity rule. Across 1,024 tuned state contrasts the mean squared cosines were 0.047107 and 0.000724, respectively. Selectivity was 0.970 on tuned and 0.965 on base. The fixed signed overlap forecast changed tuned squared error by +3.18% versus predicting zero. Both checkpoints replayed 16,384 inputs each.</p><p><a href="mean-field-results.html#study=297&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The printed factual words met the registered selectivity rule on the tuned checkpoint. Across 1,024 final-state contrasts the mean squared cosine was 0.047107 toward the printed words and 0.000724 toward their absent counterparts. Angular selectivity was 0.970 on tuned and 0.965 on base. Both directions were read from exactly the same state in each comparison.</p>
+<p>In Study 296, matching the facts and answer vocabulary gave a tuned mean squared forecast error of 0.00296, compared with 0.00592 when I matched the header. The relative advantage was κ = 0.307. That test changed the words inside the records and the words whose output scores I measured together. Here I keep the model state fixed and read it in both word directions. <a href="reports/296.html">Four-condition comparison</a></p>
+<p>Study 224 used displayed-word scores to predict unprinted-word log odds on other held panels. A projection based on the checkpoint weights reduced squared error by 1.31% to 5.14% there. Here I measure the two directions on the same signed change in the final state and exchange which words are printed across the factual panels. <a href="reports/224.html">Study 224 results</a></p>
+<h2>One factual response, two output directions</h2>
+<p>For each printed table I keep the header, records, question and checkpoint fixed. I take the final normalized hidden state at the last prompt token. I combine 16 such states across two sentence orders, four factual conditions and two reciprocal questions. With signs for the layout <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>, factual interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> and question <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>, the resulting vector is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>16</mn></mrow></mfrac><munder><mo>∑</mo><mrow><mi>s</mi><mo>,</mo><mi>k</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>l</mi><mi>s</mi></msub><msub><mi>F</mi><mi>k</mi></msub><msub><mi>Q</mi><mi>j</mi></msub><msub><mi>h</mi><mrow><mi>s</mi><mi>k</mi><mi>j</mi></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>For each answer-word bank, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is the difference of two output-weight rows. I use the original word ordering to orient both differences. The signed logit displacement is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><msup><mi>H</mi><mo>⊤</mo></msup><mi>w</mi></mrow></math></span>. A large logit displacement can come from a long vector, a large output-weight difference, or strong alignment. I divide by both lengths to obtain the cosine. Squaring it measures alignment in either sign. A constant output bias cancels in the 16-term contrast.</p>
+<p>The header lists four complementary words. In all four input panels both candidate words occur once in the facts and their two counterparts in the other vocabulary are absent throughout the prompt. For example, each original noun has a preassigned replacement, including book/frog and glass/rope. When the facts use the replacements, the old vocabulary takes its turn as the absent control. The same physical output rows are therefore used equally often in both roles. The alternative-word scores are probes of the final state. Literal answers are defined by the printed facts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input panel</th>
+<th>Header</th>
+<th>Words in facts</th>
+<th>Previously archived word directions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OO</td>
+<td>Old</td>
+<td>Old</td>
+<td>Old</td>
+</tr>
+<tr>
+<td>ON</td>
+<td>Old</td>
+<td>New</td>
+<td>Old and new</td>
+</tr>
+<tr>
+<td>NO</td>
+<td>New</td>
+<td>Old</td>
+<td>Old and new</td>
+</tr>
+<tr>
+<td>NN</td>
+<td>New</td>
+<td>New</td>
+<td>New</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Prediction and matched control</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> be the mean squared cosines with the printed and absent word directions on the same set of states. I predict positive selectivity <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mi>U</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>M</mi><mo>+</mo><mi>U</mi><mo stretchy="false">)</mo></mrow></math></span>. The primary tuned criterion is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>≥</mo><mn>0.20</mn></mrow></math></span>, equivalent to at least 1.5 times as much angular energy in the printed direction. The sign must also hold in each header vocabulary, factual vocabulary, queried pair and word family, in the diagonal and crossed panels separately, and in at least 12 of 16 matched block omissions. An equally large effect in the other direction favors the absent words. An undefined subset fails its criterion. I also compare unnormalized squared logits and record the individual vector lengths and the signs of the two projections.</p>
+<p>Each checkpoint supplies 256 matched rectangles, four final-state contrasts per rectangle and two projected displacements per state. The 16,384 inputs per checkpoint are replays of published prompts. I froze their row indices, all 16 output-weight rows and the 1,024 previously measured native displacements before collecting the full hidden vectors. <a href="protocols/297-protocol.json">Protocol and thresholds</a> · <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=c50e9963c869a7fe711f01375e28c06516478e4a">Input selection</a> · <a href="mean-field-results.html#study=297&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-the-sentence-order-response-in-two-word-directions%2Freferences%2F">Projection weights and frozen references</a></p>
+<h2>Where the final state points</h2>
+<p>Each row uses both physical output directions on every state. Each input panel contains 256 contrasts across paired sentence layouts. The pooled rows give each of the 1,024 contrasts equal weight. These contrasts reuse 16 layout pairs from eight source blocks. The block omissions show how sensitive the result is to those blocks. Squared cosine is the fraction of a unit state’s squared length along one unit direction. The squared-logit comparison also includes the lengths of the state and the output direction.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Header / factual words</th>
+<th style="text-align:right">States</th>
+<th style="text-align:right">Mean cos², printed</th>
+<th style="text-align:right">Mean cos², absent</th>
+<th style="text-align:right">Angular selectivity</th>
+<th style="text-align:right">Squared-logit selectivity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td>Old / old</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.055239</td>
+<td style="text-align:right">0.000857</td>
+<td style="text-align:right">+0.969</td>
+<td style="text-align:right">+0.986</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>Old / new</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.040632</td>
+<td style="text-align:right">0.000608</td>
+<td style="text-align:right">+0.970</td>
+<td style="text-align:right">+0.986</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>New / old</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.053340</td>
+<td style="text-align:right">0.000736</td>
+<td style="text-align:right">+0.973</td>
+<td style="text-align:right">+0.983</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>New / new</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.039217</td>
+<td style="text-align:right">0.000693</td>
+<td style="text-align:right">+0.965</td>
+<td style="text-align:right">+0.982</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>All four</td>
+<td style="text-align:right">1024</td>
+<td style="text-align:right">0.047107</td>
+<td style="text-align:right">0.000724</td>
+<td style="text-align:right">+0.970</td>
+<td style="text-align:right">+0.984</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Old / old</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.043309</td>
+<td style="text-align:right">0.000630</td>
+<td style="text-align:right">+0.971</td>
+<td style="text-align:right">+0.977</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Old / new</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.039923</td>
+<td style="text-align:right">0.000935</td>
+<td style="text-align:right">+0.954</td>
+<td style="text-align:right">+0.979</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>New / old</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.045078</td>
+<td style="text-align:right">0.000600</td>
+<td style="text-align:right">+0.974</td>
+<td style="text-align:right">+0.979</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>New / new</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">0.040535</td>
+<td style="text-align:right">0.000858</td>
+<td style="text-align:right">+0.959</td>
+<td style="text-align:right">+0.980</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>All four</td>
+<td style="text-align:right">1024</td>
+<td style="text-align:right">0.042211</td>
+<td style="text-align:right">0.000756</td>
+<td style="text-align:right">+0.965</td>
+<td style="text-align:right">+0.979</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Mean squared alignment with the printed and absent words for four combinations of header and factual vocabularies, on both checkpoints" loading="lazy" src="figures/c3b828cfa8e31d33119c87300b94ad6bfe2d2ea8.webp"/><figcaption><a href="mean-field-results.html#study=297&amp;view=figures&amp;figure=0">Mean squared alignment with the printed and absent words for four combinations of header and factual vocabularies, on both checkpoints</a></figcaption></figure></p>
+<p>On tuned, the printed direction had greater absolute alignment on 981/1,024 contrasts, with 43 favoring the absent direction and 0 ties. The two signed projections pointed in the same sign on 576 states, in opposite signs on 448, and included a zero on 0. Selectivity was 0.976 and 0.962 on the two query pairs, and 0.972 and 0.967 on the two word families. Across the 16 paired block omissions, 16 were positive (range 0.968 to 0.973).</p>
+<p>The median output-direction lengths on tuned were 2.862 and 2.717 for the old and new words. The cosine between paired output directions ranged from -0.141 to 0.069. Across panels, median hidden-contrast lengths ranged from 0.144 to 0.163. There were 0 zero state contrasts. <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=a5237e5304b639985bf11985f04f8f38ced664db">All tuned splits and vector lengths</a></p>
+<p>On base, the printed direction had greater absolute alignment on 983/1,024 contrasts, with 41 favoring the absent direction and 0 ties. The two signed projections pointed in the same sign on 512 states, in opposite signs on 512, and included a zero on 0. Selectivity was 0.986 and 0.944 on the two query pairs, and 0.967 and 0.963 on the two word families. Across the 16 paired block omissions, 16 were positive (range 0.958 to 0.970).</p>
+<p>The median output-direction lengths on base were 2.805 and 2.666 for the old and new words. The cosine between paired output directions ranged from -0.149 to 0.055. Across panels, median hidden-contrast lengths ranged from 0.139 to 0.163. There were 0 zero state contrasts. <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=a771de670ab51d28982cdfe9c3473b6694c61e80">All base splits and vector lengths</a></p>
+<h2>Does overlap between the output directions predict the absent signal?</h2>
+<p>The printed and absent output directions are slightly correlated. If the state moved only along the printed direction, the signed absent cosine would equal the printed cosine multiplied by the cosine between the two readouts. I tested this prediction against a zero forecast on the same states, without fitting either rule. I specified the test after the first tuned pilot, before inspecting either full-panel outcome. <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=80d061873d842180a94b80e32531f94adbc3f071">Supplementary prediction</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Zero-forecast MSE</th>
+<th style="text-align:right">Overlap-forecast MSE</th>
+<th style="text-align:right">Relative error reduction</th>
+<th style="text-align:right">Mean state energy in the two-direction span</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td style="text-align:right">0.0007236</td>
+<td style="text-align:right">0.0007466</td>
+<td style="text-align:right">-3.18%</td>
+<td style="text-align:right">4.79%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.0007558</td>
+<td style="text-align:right">0.0006536</td>
+<td style="text-align:right">+13.53%</td>
+<td style="text-align:right">4.29%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The signed forecast left the registered prediction unresolved on tuned. Its relative error reductions were +6.94% with old factual words and -15.56% with new words. Error fell in 4/16 block omissions. A direct orthogonal decomposition of the 576-dimensional vectors reproduced the forecast, residual, and two-direction span to within 7e-16. <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=60bc51215782d5b6200116a6fd56461dc3dba036">Signed forecasts and independent geometry</a></p>
+<p>The signed forecast passed the registered improvement rule on base. Its relative error reductions were +27.57% with old factual words and +3.90% with new words. Error fell in 16/16 block omissions. A direct orthogonal decomposition of the 576-dimensional vectors reproduced the forecast, residual, and two-direction span to within 5e-16. <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=6ab786ce192d917db75aea80604a0bf9c65e0684">Signed forecasts and independent geometry</a></p>
+<h2>Verification and scope</h2>
+<p>Each checkpoint contributed 16,384 distinct model inputs, giving 1,024 state contrasts, read twice each. Projecting individual input states before taking signed differences reproduced all 2,048 projections per checkpoint. Native word scores archived in earlier studies supplied a second check for 1,536 projections per checkpoint. Seed 297 selected one complete contrast from each of eight blocks in each of four panels, for 512 fresh single-prompt, full-vocabulary checks per checkpoint. Raw batches also contain a direct check on every 32nd input.</p>
+<p>The maximum discrepancy against historical logits was 4.9e-06 on tuned and 6.2e-06 on base. For the independently rerun full rectangles, maximum cosine discrepancies were 2.6e-06 and 2e-06. <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=a3e74d56f7d1438edb8131d579d8a1811c9ed773">Tuned replay</a> · <a href="mean-field-results.html#study=297&amp;view=runs&amp;file=e180a6f9e1c7d0a08e031be4bd5575b8b0161c30">Base replay</a> · <a href="mean-field-results.html#study=297&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-the-sentence-order-response-in-two-word-directions%2Fcaptures%2F">Raw states and batch manifests</a></p>
+<p>These measurements concern the final readout of two 135M-parameter checkpoints on two fixed vocabularies. Identifying the layers responsible would require layerwise interventions. A claim about a critical point would require a separate scaling study. The two words used for the printed direction were also the words on the records I edited. Comparing them with the other two printed words while holding the question and edit apart would distinguish those explanations.</p>
+<h2>First pair of layouts</h2>
+<p>The first matched pair of layouts accounts for 256 distinct inputs per input panel and 64 final-state contrasts. Reading each contrast twice gives 128 word-direction projections. On this pilot the mean squared cosine was 0.050329 toward printed words and 0.000528 toward their absent counterparts. Angular selectivity was 0.979. The corresponding squared-logit selectivity was 0.983. The registered decision uses all 16 layout pairs.</p>
+<p>The cosine between the old and new output-weight differences ranged from -0.141 to 0.069 in this pilot. The median output-direction lengths were 2.866 for the old words and 2.679 for the new words. The archive includes each hidden contrast’s length so the normalization can be checked directly.</p>
+<p>An independent calculation projected every row first and reconstructed all 128 contrasts. It also read 96 previously archived projections and reran 64 individual inputs using the entire vocabulary. The largest historical logit error was 4.3e-06, and the largest singleton cosine discrepancy was 8e-07. <a href="mean-field-results.html#study=297&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-the-sentence-order-response-in-two-word-directions%2Fpilot%2Finstruct%2F">Pilot geometry and independent replay</a> · <a href="mean-field-results.html#study=297&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-the-sentence-order-response-in-two-word-directions%2Fcaptures%2Finstruct%2F">Raw final states</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the pinned source revisions. Under <code>WEIGHTS_ROOT</code>, place the base checkpoint in <code>smollm2-135m</code> and the tuned checkpoint in <code>smollm2-135m-instruct</code>. The loader verifies the model and tokenizer against their recorded checksums. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_the_two_word_direction_contrasts.py freeze --weights-root "$WEIGHTS_ROOT"
+python scripts/language/freeze_the_two_word_direction_contrasts.py references --weights-root "$WEIGHTS_ROOT"
+python scripts/language/capture_the_factual_hidden_contrasts.py capture --weights-root "$WEIGHTS_ROOT"
+python scripts/language/measure_matched_answer_direction_selectivity.py
+python scripts/language/replay_matched_word_direction_selectivity.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/predict_absent_word_projection_from_readout_overlap.py
+python scripts/language/plot_printed_and_absent_direction_energy.py
+</code></pre>
+<p>For the pilot, add <code>--pilot --model instruct</code> to the capture, measurement and independent replay commands. Complete batches are verified and reused on a later full run. The model output matrix supplies the weights for both directions. Work on output embeddings and intermediate-state readouts provides context for this use of the final output head. <a href="https://aclanthology.org/E17-2025/">Press and Wolf</a> · <a href="https://arxiv.org/abs/2303.08112">Belrose et al.</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 authors</a></p>
+</article><footer><p>Archived at <code>aea1c65b9b3beb0fc1844ebee8496237dd8baef1</code> · <code>reports/reading-the-sentence-order-response-in-two-word-directions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

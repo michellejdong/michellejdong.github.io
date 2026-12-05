@@ -1,0 +1,288 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which donor words matter most for the forecast?">
+<title>Study 308 · Does replacing the two words being scored account for the change in the block-24 forecast, or does replacing the other two words have a comparable effect? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 308 · Attention pathways and word scores · Completed</p><h1>Does replacing the two words being scored account for the change in the block-24 forecast, or does replacing the other two words have a comparable effect?</h1>
+<p class="lede">Across 256 edits outside the question per checkpoint, replacing only the scored words gave edited-word forecast errors of 49.42% of target RMS on the tuned checkpoint and 50.06% on base. Replacing only their companions gave 7.26% and 8.38%, respectively. The scored-pair shares were 0.949 and 0.917. Both checkpoints met the numerical bounds on 8,416 new evaluations apiece.</p><p><a href="mean-field-results.html#study=308&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across 256 edits outside the question per checkpoint, replacing only the scored words gave edited-word forecast errors of 49.42% of target RMS on the tuned checkpoint and 50.06% on base. Replacing only their companions gave 7.26% and 8.38%, respectively.</p>
+<p>I test whether the block-24 forecast changes chiefly because the two words being scored disappear from the donor prompt. In Study 307 I changed all four factual words together. That edit could affect sensitivity to either output-word pair even when its two words stay in the prompt. Here I change each pair separately, using two substitutions in either case. <a href="reports/307.html">Study 307, including the two endpoint conditions</a></p>
+<h2>Four prompts for the same donor</h2>
+<p>Each donor has two pairs of factual words. For one original output-word difference I call its two words the <strong>scored pair</strong> and the other two words the <strong>companion pair</strong>. In every condition I read out the difference between the same two original word scores. The recipient prompt, its intervention at the last token, its inverse RMS, its physical word norm, and the identities of its four donors are fixed.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th>Scored pair in donor</th>
+<th>Companion pair in donor</th>
+<th style="text-align:right">Changed tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span></td>
+<td>Original</td>
+<td>Original</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span></td>
+<td>Replaced</td>
+<td>Original</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span></td>
+<td>Original</td>
+<td>Replaced</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span></td>
+<td>Replaced</td>
+<td>Replaced</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>The donor's header, question, record order, prompt length and punctuation are identical across each set of four prompts. The two mixed prompts substitute at complementary positions. For each one, I check the printed words, retokenize the text, and check the two changed token IDs against Study 307. I score both physical pairs on both mixed texts, so the same text can be in condition <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> for one word difference and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> for the other. Pair identity and its assigned factual positions are linked within a donor. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=c4a43bf64d11f70d41ce3813fcc2889f30b80ca1">Exact input texts, token sequences and row assignments</a> · <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=a91fbc53f522236c9d0cf8d7b1da48410a08ad3d">Unique input counts and model revisions</a></p>
+<p>For example, one donor prints the four factual labels <em>fox, shell, glass, bean</em> in that order. When I score <em>bean</em> minus <em>fox</em>, the scored-pair substitution produces <em>leaf, shell, glass, sand</em>. The companion-pair substitution produces <em>fox, lemon, rope, bean</em>. I still score <em>bean</em> minus <em>fox</em> in all four conditions. The full design uses 7,040 distinct mixed token sequences. None occurs among the 7,040 original panel inputs. Repeated use across donor tuples and readouts gives 14,336 forward evaluations per checkpoint.</p>
+<h2>How I assign the change</h2>
+<p>I use the component <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> of recipient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>'s signed block-24 attention update orthogonal to both direct word readouts. On each prompt I differentiate the original output-word difference with respect to the last-token attention output, with the final normalization held fixed. A donor forecasts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>t</mi></msub><msup><mover><mi>H</mi><mo stretchy="true">¯</mo></mover><mi>𝖳</mi></msup><msub><mi>c</mi><mi>t</mi></msub><mo>/</mo><mo>‖</mo><mi>w</mi><mo>‖</mo></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>H</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> averages the 16 raw gradients in its edit rectangle, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow></math></span> is the recipient's mean inverse RMS and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is the physical word-difference vector. I average the four forecasts under each condition. Study 307 supplies the two measured endpoints. The mixed conditions require new model runs. There is no fitted coefficient in these forecasts. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf#page=3">Hernandez et al., §3.1, on averaged Jacobians</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>P</mi></mrow></math></span> be the total change. I can remove the scored pair first, giving <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>−</mo><mi>P</mi></mrow></math></span>, or second, giving <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>−</mo><mi>B</mi></mrow></math></span>. The average of those two changes is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span>. Removing the companion pair in each order gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>. Their difference across orders measures interaction.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>S</mi><mo>−</mo><mi>P</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>C</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>B</mi><mo>−</mo><mi>P</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>S</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>N</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>S</mi><mo>−</mo><mi>B</mi><mo>+</mo><mi>P</mi><mo>.</mo></mrow></math>
+</div>
+<p>Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>+</mo><mi>C</mi><mo>=</mo><mi>T</mi></mrow></math></span> in every case. I report the signed share <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>=</mo><mi>⟨</mi><mi>T</mi><mo>,</mo><mi>L</mi><mi>⟩</mi><mo>/</mo><mi>⟨</mi><mi>T</mi><mo>,</mo><mi>T</mi><mi>⟩</mi></mrow></math></span>, retaining values outside <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span>. A share near one can coexist with a large change perpendicular to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>. I therefore also require the scored-only forecasts to be close to the fully replaced endpoint and the companion-only forecasts to be close to the original endpoint before calling the effect specific to the scored pair.</p>
+<h2>Prediction and checks</h2>
+<p>I predict scored-pair dominance for the edited word in the instruction-tuned checkpoint when the edit is outside the question. The pooled rule requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>≥</mo><mn>0.75</mn></mrow></math></span> and both endpoint distances <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>S</mi><mo>−</mo><mi>U</mi><mo>‖</mo><mo>,</mo><mo>‖</mo><mi>B</mi><mo>−</mo><mi>P</mi><mo>‖</mo></mrow></math></span> at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.25</mn><mo>‖</mo><mi>T</mi><mo>‖</mo></mrow></math></span>. I require <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>&gt;</mo><mn>0.5</mn></mrow></math></span> and both distances at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.40</mn><mo>‖</mo><mi>T</mi><mo>‖</mo></mrow></math></span> on all eight prespecified halves and at least 12 of 16 paired block omissions. I also test for a dominant companion pair, two comparable additive effects, or a large interaction. Weak endpoints and intermediate results have explicit outcomes. Both checkpoints, both edit arms and both output-word roles use the same rules. <a href="protocols/308-protocol.json">Prediction, complete thresholds and matched controls</a></p>
+<p>The full study has 256 target cases per edit arm on each checkpoint. Raw prompt-level projections and independently averaged gradient vectors let me recover each mixed-donor prediction in two ways. For the numerical check I reuse the eight recipient tuples fixed by seed 307 so the new and archived interventions use identical directions and step sizes. Those full recipient inputs were held out of the pilot. I recover <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> from clean singleton forwards and least squares on the actual output rows, retokenize both mixed texts and perturb each donor at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mi>h</mi></mrow></math></span> times the signed recipient direction for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>8</mn><mo>,</mo><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span>. I take the signed factorial contrast of the four-word scores from the full vocabulary head and compare its centered difference with the analytic derivative. I reconstruct <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> independently from the earlier perturbed word scores.</p>
+<p>Each checkpoint adds 8,416 independent sequence evaluations, including 224 clean recipient forwards. The earlier endpoint comparison supplies another 9,440 evaluations already performed. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span> every mixed context must agree within 0.002 raw logits per unit dose. The RMS discrepancies for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>L</mi><mo>,</mo><mi>C</mi><mo>,</mo><mi>N</mi></mrow></math></span> must also each be at most 2% of the direct RMS response for that arm and word. The measurement concerns a fixed local intervention in these two SmolLM2-135M checkpoints. <a href="https://arxiv.org/abs/2403.00745">Kramár et al. on checking gradient approximations</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Full equal-dose comparison</h2>
+<p>Each row uses 256 targets. Errors are normalized by the RMS measured target response. The signed share projects the scored-pair marginal effect onto the complete substitution. The interaction column gives the RMS difference between replacement orders in units of the complete substitution’s RMS.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited record</th>
+<th>Word</th>
+<th style="text-align:right">Original error</th>
+<th style="text-align:right">Scored-only error</th>
+<th style="text-align:right">Companion-only error</th>
+<th style="text-align:right">Both replaced error</th>
+<th style="text-align:right">Scored-pair share</th>
+<th style="text-align:right">Interaction</th>
+<th>Registered outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.0437</td>
+<td style="text-align:right">0.4326</td>
+<td style="text-align:right">0.0661</td>
+<td style="text-align:right">0.4681</td>
+<td style="text-align:right">0.9312</td>
+<td style="text-align:right">0.0990</td>
+<td>dominance of the scored pair</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.3592</td>
+<td style="text-align:right">0.6991</td>
+<td style="text-align:right">0.6495</td>
+<td style="text-align:right">1.1890</td>
+<td style="text-align:right">0.5017</td>
+<td style="text-align:right">0.1348</td>
+<td>a weak original-donor control</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.0466</td>
+<td style="text-align:right">0.4942</td>
+<td style="text-align:right">0.0726</td>
+<td style="text-align:right">0.5187</td>
+<td style="text-align:right">0.9487</td>
+<td style="text-align:right">0.0912</td>
+<td>dominance of the scored pair</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.4095</td>
+<td style="text-align:right">0.7454</td>
+<td style="text-align:right">0.6245</td>
+<td style="text-align:right">1.1107</td>
+<td style="text-align:right">0.5565</td>
+<td style="text-align:right">0.1785</td>
+<td>a weak original-donor control</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.0559</td>
+<td style="text-align:right">0.5005</td>
+<td style="text-align:right">0.0740</td>
+<td style="text-align:right">0.5455</td>
+<td style="text-align:right">0.9163</td>
+<td style="text-align:right">0.0528</td>
+<td>dominance of the scored pair</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.5272</td>
+<td style="text-align:right">0.9339</td>
+<td style="text-align:right">0.6745</td>
+<td style="text-align:right">1.2473</td>
+<td style="text-align:right">0.6503</td>
+<td style="text-align:right">0.1605</td>
+<td>a weak original-donor control</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.0594</td>
+<td style="text-align:right">0.5006</td>
+<td style="text-align:right">0.0838</td>
+<td style="text-align:right">0.5439</td>
+<td style="text-align:right">0.9169</td>
+<td style="text-align:right">0.0582</td>
+<td>dominance of the scored pair</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.4757</td>
+<td style="text-align:right">0.7656</td>
+<td style="text-align:right">0.6084</td>
+<td style="text-align:right">1.0480</td>
+<td style="text-align:right">0.6349</td>
+<td style="text-align:right">0.1764</td>
+<td>a weak original-donor control</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Two single-pair changes plotted against their complete change on both checkpoints" loading="lazy" src="figures/b2d9af99ab2c58befc8a0629342454467ff62ba5.webp"/><figcaption><a href="mean-field-results.html#study=308&amp;view=figures&amp;figure=0">Two single-pair changes plotted against their complete change on both checkpoints</a></figcaption></figure></p>
+<p>The dashed line marks equality with the complete change. The horizontal line marks zero change. Each dot is one edit outside the question, measured in the edited word direction. Both axes use the same scale within a checkpoint.</p>
+<p>The registered rule gave dominance of the scored pair on tuned. The distance from the scored-only forecast to the fully replaced endpoint was 0.1340 times the RMS of the complete change. The distance from the companion-only forecast to the original endpoint was 0.1042, in the same units. For the converse assignment, the two distances were 0.9528 and 0.9570. The scored-pair inner product was 0.0151198 with complete-change sum of squares 0.0159376 and target sum of squares 0.0595827. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=8edf3c809bdfb30e01b6c57318e4bb55d705f075">All secondary cells, matched effects and denominators</a></p>
+<p>8 of 8 halves and 16 of 16 paired omissions met the joint share and endpoint-distance cutoffs for scored-pair dominance. The scored-pair share on tuned ranged from 0.903 to 1.035 on the eight halves and from 0.946 to 0.953 across the 16 paired block omissions.</p>
+<p>For the unedited word on tuned, the original-donor error was 35.92% of target RMS when the edit was to the queried record and 40.95% when it was to the other record. Both exceed the 25% cutoff, leaving the word-pair attribution unresolved for these cells.</p>
+<p>The registered rule gave dominance of the scored pair on base. The distance from the scored-only forecast to the fully replaced endpoint was 0.1335 times the RMS of the complete change. The distance from the companion-only forecast to the original endpoint was 0.1247, in the same units. For the converse assignment, the two distances were 0.9221 and 0.9223. The scored-pair inner product was 0.0179444 with complete-change sum of squares 0.0195707 and target sum of squares 0.0630474. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=72a65428261251ca8d64f046d633c9e2ecf0935a">All secondary cells, matched effects and denominators</a></p>
+<p>8 of 8 halves and 16 of 16 paired omissions met the joint share and endpoint-distance cutoffs for scored-pair dominance. The scored-pair share on base ranged from 0.870 to 1.039 on the eight halves and from 0.913 to 0.921 across the 16 paired block omissions.</p>
+<p>For the unedited word on base, the original-donor error was 52.72% of target RMS when the edit was to the queried record and 47.57% when it was to the other record. Both exceed the 25% cutoff, leaving the word-pair attribution unresolved for these cells.</p>
+<h2>Does averaging the four donors hide disagreement?</h2>
+<p>I specified this additional check after the tuned pilot and before reading the full individual-donor comparisons. I paired each donor with itself in all four conditions and computed the share and distances across the individual uses. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=b939cd3184c988f842f60ccb94a462a960af0d61">Dated prediction and matched control</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Share before averaging</th>
+<th style="text-align:right">Share after averaging</th>
+<th style="text-align:right">Scored-only to fully replaced</th>
+<th style="text-align:right">Companion-only to original</th>
+<th style="text-align:right">Total-change coherence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">0.9450</td>
+<td style="text-align:right">0.9487</td>
+<td style="text-align:right">0.1562</td>
+<td style="text-align:right">0.1292</td>
+<td style="text-align:right">0.9916</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.9136</td>
+<td style="text-align:right">0.9169</td>
+<td style="text-align:right">0.1461</td>
+<td style="text-align:right">0.1456</td>
+<td style="text-align:right">0.9931</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row uses 1,024 paired donor measurements on 256 edits outside the question. Distances use the unaveraged complete change as their RMS denominator. Coherence gives the fraction of mean squared change left after averaging over the four donors. The four measurements for an edit share a recipient.</p>
+<p>On the instruction-tuned checkpoint, the individual and averaged shares differed by 0.004. The individual-donor comparison met the additional bounds. The endpoint pattern was present before averaging over donors. Its signed numerator was 0.0607548, and the complete-change sum of squares was 0.0642902. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=5a42e0affbafe86cd2ac33738cd8708633319640">Four donor slots, reciprocal distances and denominators</a></p>
+<p>On the base checkpoint, the individual and averaged shares differed by 0.003. The individual-donor comparison met the additional bounds. The endpoint pattern was present before averaging over donors. Its signed numerator was 0.0720197, and the complete-change sum of squares was 0.0788301. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=740e7512429737443088d93ca61046a57bbf628d">Four donor slots, reciprocal distances and denominators</a></p>
+<h2>Independent full-model perturbations</h2>
+<p>The tuned capture resumed from 58 saved donor groups. The final check reconstructed the forecasts from all 64 groups on each checkpoint, once from the mean gradients and once from the individual row projections.</p>
+<p>The tuned run evaluated 8,416 new sequences on 16 edit rectangles and independently reconstructed the endpoint derivatives from 9,440 earlier evaluations. At step 1/16 the worst discrepancy for one mixed donor after combining its 16 rows was 5.37e-05 raw logits per unit dose. Using direct RMS as the denominator, the largest discrepancies across arm and word were 0.146% for the scored-only forecast, 0.104% for the companion-only forecast, 0.142% for the scored marginal effect, 0.129% for the companion marginal effect, 0.233% for the interaction. <a href="mean-field-results.html#study=308&amp;view=runs&amp;prefix=data%2Flanguage%2Fwhich-word-pair-sets-the-block-24-gradient-gain%2Fcaptures%2Finstruct%2F">Per-prompt measurements</a> · <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=af3ba34841a94ae5389fd4c9b24acbf513793968">Raw numerical interventions and reconstructed effects</a></p>
+<p>The base run evaluated 8,416 new sequences on 16 edit rectangles and independently reconstructed the endpoint derivatives from 9,440 earlier evaluations. At step 1/16 the worst discrepancy for one mixed donor after combining its 16 rows was 8.12e-05 raw logits per unit dose. Using direct RMS as the denominator, the largest discrepancies across arm and word were 0.207% for the scored-only forecast, 0.183% for the companion-only forecast, 0.216% for the scored marginal effect, 0.131% for the companion marginal effect, 0.400% for the interaction. <a href="mean-field-results.html#study=308&amp;view=runs&amp;prefix=data%2Flanguage%2Fwhich-word-pair-sets-the-block-24-gradient-gain%2Fcaptures%2Fbase%2F">Per-prompt measurements</a> · <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=19a1dda3682909c181299e1c34e74add5d5b76ea">Raw numerical interventions and reconstructed effects</a></p>
+<h2>First layout group</h2>
+<p>On 16 tuned pilot edits outside the question, replacing only the scored words gave 49.52% forecast error. Replacing only their companions gave 4.62%, against 3.41% with all four words present and 52.84% with all four replaced. Errors are relative to target RMS.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Scored word</th>
+<th style="text-align:right">Scored-pair share</th>
+<th style="text-align:right">Scored-only distance from fully replaced</th>
+<th style="text-align:right">Companion-only distance from original</th>
+<th style="text-align:right">Interaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.9157</td>
+<td style="text-align:right">0.1319</td>
+<td style="text-align:right">0.0920</td>
+<td style="text-align:right">0.0917</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.6296</td>
+<td style="text-align:right">0.5080</td>
+<td style="text-align:right">0.4226</td>
+<td style="text-align:right">0.1744</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.9390</td>
+<td style="text-align:right">0.1209</td>
+<td style="text-align:right">0.0745</td>
+<td style="text-align:right">0.0812</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.5933</td>
+<td style="text-align:right">0.5709</td>
+<td style="text-align:right">0.4064</td>
+<td style="text-align:right">0.2322</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table expresses endpoint distances and the interaction in units of the RMS change between the two Study 307 endpoints. For the edited word outside the question, the scored-pair share was 0.939. The total change had sum of squares 0.00256502 in unit-word coordinates across 16 targets, and the signed scored-pair numerator was 0.00240844. The full comparison above includes these 16 pilot cases in its 256 cases per arm. <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=2872b307f685efb2f38ea3c8af921ba8731b90a3">Mixed forecasts for every donor</a> · <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=9bf86e49a15460c7dbc815c5e8dc4eb7364e04e5">Both arms, comparison words and denominators</a></p>
+<p>The analytic pilot used 3,584 forward sequences on 1,664 distinct mixed inputs, recording two word derivatives per forward. The independent comparison passed its tolerances on 1,052 new full-model sequence evaluations and reused the scores from 1,180 earlier endpoint evaluations. At step 1/16 the largest discrepancy on any mixed context was 4e-05 raw logits per unit dose. The largest RMS discrepancy over the five comparisons, two arms and two word directions was 0.132% of direct RMS. <a href="mean-field-results.html#study=308&amp;view=runs&amp;prefix=data%2Flanguage%2Fwhich-word-pair-sets-the-block-24-gradient-gain%2Fcaptures%2Finstruct%2F">Raw prompt-level projections</a> · <a href="mean-field-results.html#study=308&amp;view=runs&amp;file=073e6ea705e1f46879a2217e2ca7bd0a191e08ed">Independent mixed-donor scores and factorial effects</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the parent commits pinned in the protocol and design. Set WEIGHTS_ROOT to the directory with the pinned weights and tokenizer. For the tuned pilot, add <code>--pilot</code> to the capture, forecast, replay and verification commands. The additional individual-donor analysis uses the full panel. A captured donor supplies projections for all its predetermined recipients. The pilot scores only the first layout group. Its 16 cases per arm are included in the full 256, and the full run reuses completed capture groups. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned weights</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base weights</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_partial_word_pair_substitutions.py --weights-root "$WEIGHTS_ROOT"
+for model in instruct base; do
+    python scripts/language/capture_mixed_pair_responses.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/compare_pair_specific_gain_changes.py --model "$model" --phase predict
+    python scripts/language/compare_pair_specific_gain_changes.py --model "$model" --phase score
+    python scripts/language/replay_mixed_pair_interventions.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/verify_pair_substitution_results.py --model "$model"
+    python scripts/language/measure_individual_word_pair_changes.py --model "$model"
+done
+python scripts/language/plot_equal_dose_word_pair_changes.py
+</code></pre>
+</article><footer><p>Archived at <code>efb91fb469eb3c16c905e3b8dcb8eb9318fe1c99</code> · <code>reports/which-word-pair-sets-the-block-24-gradient-gain/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

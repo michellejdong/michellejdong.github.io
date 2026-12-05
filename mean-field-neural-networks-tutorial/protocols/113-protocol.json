@@ -1,0 +1,58 @@
+{
+  "study": 113,
+  "question": "When the winning first token stays fixed along an identity interpolation, how much coordinate mixing is needed to make another token outrank it?",
+  "parent": {
+    "study": 112,
+    "protocol_sha256": "8aa5aa0c28326eb3249955e5b2d71f624696db147fb6c2f412089ee9b3d110a4",
+    "pilot_verification_sha256": "0ccd685cc1c259594125965c7fe6fe405837cceb6ae180f483ae0cd4218a1b13"
+  },
+  "models": {
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "manifest": "smollm2-ending-transfer/state-audit.json",
+      "manifest_sha256": "fe988136456415957023e79fdebed9fb1d4f8906e86f0b777b002ed6e4194958"
+    },
+    "lfm2-350m": {
+      "repo": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "manifest": "terminal-decision-radius/checkpoints.json",
+      "manifest_sha256": "02acd95e71d5b23de18b6459ada1b05d7a20ceb2e06664d8df5e1b64be932d98"
+    }
+  },
+  "prior": "In the two-lookup pilot of study 112 the same first token won along all eight straight paths in SmolLM2 and LFM2. This does not determine what happens away from the straight line. No coordinate-mixing thresholds or masks for study 113 were measured before registration.",
+  "population": "Use the paired final states from study 112 for both checkpoints, both fictional system messages, both wordings and the original and reserved 64-lookup panels. Use its two original pilot cases for implementation and illustration. Score H1-H3 only on the reserved panel. An eligible lookup in a particular model has outcome 'same' (the identical native winner with both endpoint gaps above 0.001) in each of its two system messages. Preserve all counts and report the denominator for each model. Keep zero-event denominators undefined.",
+  "masks": {
+    "seed": 113099,
+    "independent_draws": 16,
+    "algorithm": "Serialize [phase,cell,block,query,state,mapping,order] with compact ASCII JSON. Interpret the first 16 bytes of the SHA-256 digest as four little-endian uint32 seed words. Seed NumPy PCG64 with SeedSequence([113099,width,*words]). For each draw choose the first d/2 indices of a new random permutation of the d coordinates. A plus ray uses this subset and a minus ray uses its exact complement. Use the same permutations for both fictional system messages in a given lookup and checkpoint. The source pilot and its matching full-panel rows share masks."
+  },
+  "experiment": "Let h0 and h1 denote the two native hidden states, m=(h0+h1)/2 and delta=h1-h0. For a balanced sign vector s define d_s=(s*delta)/2 component by component. Read out m+g*d_s and m-g*d_s. Both directions have exactly ||delta||/2 norm even when the hidden coordinates have very unequal magnitudes. The two scores average to the unmodified midpoint at every gain. At gain 1 each state copies half its coordinates from each native endpoint. Gains above 1 extrapolate along an artificial readout direction. Record gain 0, 0.25, 0.50, 0.75, 1, 1.25, 1.5, 1.75, 2 and 4 for the figure, and also store the uninterrupted exact first-tie and first-guard-crossing gains over the complete vocabulary. The same midpoint winner u and midpoint runner-up r are fixed per prompt before examining directions.",
+  "guard_logit": 0.001,
+  "display_gains": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    1.75,
+    2,
+    4
+  ],
+  "outcome": "Reference loss at fixed gain g means that at least one other token beats the midpoint winner u by strictly more than 0.001 in the full-vocabulary float64 affine scores. It is immaterial which of two nearly tied challengers is ahead when both beat u. For a token v with positive relative slope b_v-b_u, its first tie occurs at (z_u-z_v)/(b_v-b_u) and its first lead of 0.001 at (z_u-z_v+0.001)/(b_v-b_u). Take the earliest gain over all challengers, breaking ties by lower token ID. No positive slopes gives an infinite threshold. Make the identical calculation restricted to r, the runner-up at the smooth midpoint. Close numerical decisions are stored and inspected independently.",
+  "predictions": {
+    "H1_literal_mix": "At least one of the two checkpoints has at least 16/64 eligible reserved lookups on which each system message has at least one signed ray losing the reference at gain 1. The denominator remains 64 per checkpoint. If there are no eligible lookups in either checkpoint the test is undefined.",
+    "H2_double_gain": "In each checkpoint the full-vocabulary reference loss rate among all signed rays of eligible reserved lookups increases by at least 10 percentage points from gain 1 to gain 2. A zero eligible-ray denominator in either checkpoint makes the joint prediction undefined.",
+    "H3_two_token_misses": "Pool eligible signed rays across both reserved checkpoints on which at least one challenger beats the reference by the specified guard at gain 2. The midpoint runner-up alone fails to beat the reference by that guard on at least 25% of those rays. A zero loss denominator makes this prediction undefined."
+  },
+  "controls": "Hold endpoint states, output weights, midpoint, radius, mask seeds and model fixed between the full-vocabulary test and the runner-up-only test. Include both opposite directions per mask and both system orientations per lookup. Compare exact threshold counts with independent full-vocabulary projections of the actual mixed states at gains 1 and 2, equality of each gain-one state with its literal half-coordinate replacement, and complementary centering and norms. Replay the winning root for every finite first boundary by independent scalar projections and use a toy with a known non-runner-up crossing, a parallel competitor and an infinite exit as calculation controls.",
+  "scope": "These are finite trained checkpoints and deterministic affine decisions conditional on random directions. A gain threshold for a single direction and a rising empirical fraction do not establish a thermodynamic critical point, universal exponent or ordinary generation error rate.",
+  "sources": [
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://www.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/112"
+  ]
+}

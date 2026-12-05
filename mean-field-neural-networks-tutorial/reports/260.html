@@ -1,0 +1,113 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Must an edit forecast come from the same factual table?">
+<title>Study 260 · Does a single-edit forecast predict its own factual table better than another table asking the same four questions? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 260 · Address-specific effects and calibration · Completed</p><h1>Does a single-edit forecast predict its own factual table better than another table asking the same four questions?</h1>
+<p class="lede">On 32 disjoint tables, using the correct table reduced squared error by 59.9% on base and 70.3% on tuned. Exact paired tails were 2/65,536 and 1/65,536. All 2,048 restored word scores matched.</p><p><a href="mean-field-results.html#study=260&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 32 disjoint factual tables, the forecast from the correct table cut squared error by 59.9% on the base checkpoint and 70.3% after instruction tuning.</strong> Its partner table had the same four literal questions, word list, filler pair, header and template block. Matching the table helped on both word lists and every template block for both checkpoints. <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=70eeadd709dcef624b17d379f880369d34428714">Held-out results</a></p>
+<p><figure><img alt="Forecast errors by source table and the reduction in error for each of the 16 matched pairs per panel." loading="lazy" src="figures/ae5e46b1b38346fb49655e310cb3203650385236.webp"/><figcaption><a href="mean-field-results.html#study=260&amp;view=figures&amp;figure=0">Forecast errors by source table and the reduction in error for each of the 16 matched pairs per panel.</a></figcaption></figure></p>
+<p>An earlier experiment exchanged two filler words while keeping both words present once. Adding the effects of the two isolated edits predicted how the swap response varied across the four questions. That forecast reduced squared error by 48.0% on base and 68.2% on tuned, although the queried record's average advantage was only 0.016 and 0.065 logit. I want to know how much of the forecast's success depends on the particular table of facts. Two different tables can ask exactly the same questions. <a href="reports/259.html">Earlier experiment and figure</a></p>
+<p>I pair two tables from the same template block that print the same word list and ask the same four questions, word for word. For a given exchange, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></math></span> be table <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>'s observed change in filler log odds after subtracting its mean over the four questions. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> be the analogous forecast obtained from the two earlier isolated edits. I compare the error of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> on its own table with the error of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>j</mi></msub></mrow></math></span> from its partner. I keep the header, checkpoint, two filler words and question text fixed. The partners can differ in how the factual words and records are arranged.</p>
+<p>My prediction is that matching the forecast to its own table will reduce squared error by <strong>at least 15%</strong> relative to its partner's forecast on each checkpoint. I also require a conditional one-sided permutation value at most 0.01 and an improvement on both word lists and in at least six of eight template blocks. I exchange the two forecast identities within each matched pair and enumerate all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>2</mn><mrow><mn>16</mn></mrow></msup><mo>=</mo><mn>65</mn><mrow><mo>,</mo></mrow><mn>536</mn></mrow></math></span> assignments. This comparison treats prediction identities as exchangeable within a pair under the null. <a href="protocols/260-protocol.json">Registered protocol, controls and denominators</a> · <a href="https://arxiv.org/abs/1411.7565">Hemerik and Goeman on permutation tests</a></p>
+<p>The first comparison uses the 32 tables already reported in study 259. Its overall accuracy against zero is known. The prospective test uses 32 disjoint tables whose single-edit measurements were archived in study 257. Each panel has 16 matched pairs and 2,048 paired query outcomes per checkpoint. I use the same four filler pairs and four header orders on both panels. The prospective test uses new two-word swap measurements on both SmolLM2-135M checkpoints. <a href="reports/257.html">Single edits on the held-out tables</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned checkpoint</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 report</a></p>
+<h2>Forecasts before measuring the held-out swaps</h2>
+<p>I recovered all 16 pairs separately in each panel from the printed question strings, template blocks and word lists. The two panels have disjoint fully restored factual bodies. For each forecast I keep the 4 queries in the target table's answer order. Its partner's values are rearranged to match the exact question text. For example, a question can address the same Set and Zone on both tables even if the printed word at that address changes. <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=a8c4b1ecde519c967823d080b2670eb775896b93">Table partners and exact query strings</a></p>
+<p>The two single edits that go into each held-out forecast were reconstructed independently from literal changes to the factual lines. I froze both the own-table and partner predictions. The 2,048 held-out exchanged prompts had zero exact matches across 13 earlier input panels. Both checkpoint tokenizers agree on every prefix and all eight candidate continuations. <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=0f208900f523edc74f4ff30b38305033d684ddfa">Forecast manifests</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=0f24cf2c6d11b527ffa7e659145e862d8efcc69b">Held-out predictions</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=6d9c32745fa7ef3ee0e7d60338c70821e7e1e28f">Reference predictions</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=8589c8fafe7737dbc41ba9125db7732f0c6bf32a">Input overlap</a></p>
+<p>For an independent arithmetic check, I put both tables' query vectors in the same literal question order. For a matched pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></math></span> the sum of the two matched-other losses minus the two own losses is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>⟨</mi><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo>,</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub><mi>⟩</mi></mrow></math></span> when the inner product uses the same averaging as the squared errors. The implementation checks the squared errors against this identity and constructs the exact permutation tail again by accumulating the possible subset sums. A planted table signal, identical forecasts, complete forecast exchange and zero matched-other error check the sign, ties and zero-denominator convention. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f470252e2fd94fd3b78c072662053116ce3403f3/scripts/language/verify_table_matched_swap_forecasts.py">Statistic and independent checks (private repository)</a></p>
+<h2>Earlier 32-table panel</h2>
+<p>Matching the forecast to the correct table reduced mean squared error by <strong>57.0% on base and 67.5% on tuned</strong> relative to the partner that asked the identical questions. All 16 matched table pairs favored the original assignment at each checkpoint. Of the 65,536 possible assignments, only the original had error as low as observed. The error comparison and the independent inner-product calculation gave the same exact tail count.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Own-table MSE</th>
+<th style="text-align:right">Partner-table MSE</th>
+<th style="text-align:right">Zero MSE</th>
+<th style="text-align:right">Reduction against partner</th>
+<th style="text-align:right">Range after omitting one pair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.04327</td>
+<td style="text-align:right">0.10057</td>
+<td style="text-align:right">0.08315</td>
+<td style="text-align:right">57.0%</td>
+<td style="text-align:right">54.8% to 60.3%</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">0.05689</td>
+<td style="text-align:right">0.17496</td>
+<td style="text-align:right">0.17893</td>
+<td style="text-align:right">67.5%</td>
+<td style="text-align:right">64.1% to 69.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Own-table predictions improved on the partner on both word lists and all eight blocks for each checkpoint. On this earlier panel, the literal question text, word list, header, filler pair and shared template block alone do not account for the forecast's accuracy. The comparison leaves open which differences between the paired tables supplied the signal. The registered primary test uses the disjoint 32-table panel. <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=affb6e15f7f5aa9350bb077fdfc7dbef6bb7bd33">Reference results and exact tails</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=e7dac1f802e1797343b93c3b4e34d6752fb22131">Observed changes on the earlier tables</a></p>
+<h2>Prospective result on 32 disjoint tables</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Own-table MSE</th>
+<th style="text-align:right">Partner-table MSE</th>
+<th style="text-align:right">Zero MSE</th>
+<th style="text-align:right">Reduction against partner</th>
+<th style="text-align:right">Range after omitting one pair</th>
+<th style="text-align:right">Exact one-sided tail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.04568</td>
+<td style="text-align:right">0.11391</td>
+<td style="text-align:right">0.08429</td>
+<td style="text-align:right">59.9%</td>
+<td style="text-align:right">57.0% to 64.2%</td>
+<td style="text-align:right">2 / 65,536</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">0.05097</td>
+<td style="text-align:right">0.17136</td>
+<td style="text-align:right">0.17824</td>
+<td style="text-align:right">70.3%</td>
+<td style="text-align:right">68.1% to 72.7%</td>
+<td style="text-align:right">1 / 65,536</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each checkpoint supplied 2,048 paired query outcomes. The 16 pairs of tables are the units exchanged in the permutation test. Fifteen of 16 pairs favored the original assignment on base. The remaining pair favored the partner by 0.0000192 squared logits. All 16 pairs favored the original assignment on tuned. Both checkpoints passed the registered thresholds on error reduction, the exact tail, positive improvement on both word lists and support across template blocks. The fixed questions and shared block still left a large dependence on the table. The pair comparison permits several explanations, including which address holds each filler, its written position, and the placement of other records or intervening notes. A direct follow-up can exchange the address words on two lines while holding the filler words in place. <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=70eeadd709dcef624b17d379f880369d34428714">Per-table errors, omissions and permutation counts</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=f49617245785643da5240f3cf2b683f34284261c">Observed changes for every query</a></p>
+<p>The eight native batches yielded 34,816 word scores across 4,352 prompt evaluations, including the restored controls. All 2,048 restored scores matched the earlier captures. Replaying 136 prompts individually gave 1,088 word scores with maximum absolute difference 0.00002289 logit. Every replay preserved the four-way and unrestricted winner. Reconstructing the swaps from the literal questions, record lines and raw word scores reproduced the outcomes. The inner-product calculation recovered the error differences and both exact tails. <a href="mean-field-results.html#study=260&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-swap-forecasts-to-factual-tables%2Fswapped%2Fbase%2Fcaptures%2F">Base captures</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-swap-forecasts-to-factual-tables%2Fswapped%2Finstruct%2Fcaptures%2F">Tuned captures</a> · <a href="mean-field-results.html#study=260&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-swap-forecasts-to-factual-tables%2Fcontrols%2F">Per-header replay ledgers</a></p>
+<h2>Reproduction</h2>
+<p>Use the pinned model and source revisions in the protocol. In a full checkout the scripts find the six earlier data directories automatically. When those directories live in separate worktrees, pass <code>--study-247</code>, <code>--study-248</code>, <code>--study-251</code>, <code>--study-252</code>, <code>--study-257</code>, and <code>--study-259</code> to each command. Set <code>weights</code> to the directory containing the two local model folders. Give every command the same empty <code>--output</code> directory for a new capture.</p>
+<pre><code class="language-sh">weights=weights
+study=scripts/language/table_matched_swap_forecasts.py
+verify=scripts/language/verify_table_matched_swap_forecasts.py
+native=scripts/language/capture_table_matched_swap_forecasts.py
+python "$study" prepare --weights-root "$weights"
+python "$verify" inputs --weights-root "$weights"
+python "$verify" overlap --weights-root "$weights"
+python "$study" freeze --weights-root "$weights"
+python "$verify" forecasts --weights-root "$weights"
+python "$verify" limits --weights-root "$weights"
+python "$study" reference --weights-root "$weights"
+python "$verify" reference --weights-root "$weights"
+python "$native" capture --weights-root "$weights"
+python "$native" verify --weights-root "$weights"
+for h in 12 20 3 11
+do
+    python "$verify" controls --header-order "$h" --weights-root "$weights"
+done
+python "$study" held_out --weights-root "$weights"
+python "$verify" held_out --weights-root "$weights"
+python scripts/language/plot_table_matched_swap_forecasts.py
+</code></pre>
+<p>The native capture resumes by verifying existing batches before scoring missing ones. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f470252e2fd94fd3b78c072662053116ce3403f3/scripts/language/table_matched_swap_forecasts.py">Forecast and measurement code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f470252e2fd94fd3b78c072662053116ce3403f3/scripts/language/capture_table_matched_swap_forecasts.py">Native inference and replay (private repository)</a></p>
+</article><footer><p>Archived at <code>f470252e2fd94fd3b78c072662053116ce3403f3</code> · <code>reports/matching-swap-forecasts-to-factual-tables/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

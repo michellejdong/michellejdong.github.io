@@ -1,0 +1,156 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the effect of an output swap reverse as an edit grows?">
+<title>Study 76 · At what edit length does the Qwen readout effect change sign, and does the direction of the edit matter? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 76 · Hidden edits and decision boundaries · Completed</p><h1>At what edit length does the Qwen readout effect change sign, and does the direction of the edit matter?</h1>
+<p class="lede">At the original negative projection the base-state effect switched sign between one-quarter and one-half of the earlier length on both prompt halves. On 393,216 held-out decisions, all 12 rank changes agreed with the forecasts within 1.61 paired standard errors. At positive projection the ending won less often at half and full length, while its average rank improved only at full length. Four of five predictions held. The native replay matched 96/96 winners and ranks.</p><p><a href="mean-field-results.html#study=76&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>For an unedited base hidden state, replacing Qwen’s base readout with the Instruct readout pushed end-of-text down by about four places on average. In a previous experiment using larger edits on the same prompts, the same readout change moved the ending up by roughly 1,458 places. Where between those settings does the sign change? The answer matters if we use an internal perturbation test to predict whether a model will stop. <a href="reports/75.html">Matched Qwen experiment</a></p>
+<h2>How to read the sign diagram</h2>
+<p>The <strong>readout</strong> is the model’s final normalization and vocabulary scoring matrix. A <strong>rival</strong> is any other output token. Our vertical measurement is the change in the mean number of rivals above end-of-text when we use the Instruct readout. A negative value moves the ending closer to first place on average. A positive value moves it farther away. We measure this separately on the hidden state from each checkpoint, which lets us look for a negative change on base states together with a positive change on Instruct states.</p>
+<p>We vary two quantities. <strong>Relative length</strong> is the distance moved in hidden-state space, expressed here as a multiplier <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi></mrow></math></span> of the previous experiment’s prompt-specific edit length. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi><mo>=</mo><mn>0</mn></mrow></math></span> the state is unchanged. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow></math></span> the previous lengths ranged from 0.45 to 2.72 times the clean state norm. <strong>Projection</strong> controls the share of that edit pointing along an axis that favors end-of-text over the average ordinary token. The plotted projection is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mi>d</mi></msqrt></mrow></math></span> times the signed axial component of a unit edit, with width <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>896</mn></mrow></math></span>.</p>
+<p>For the primary grid we keep the Instruct axis and vary both length and projection. We use an axis computed by the same rule from the base checkpoint for a matched comparison. In a second control the direction is <strong>isotropic</strong>, meaning that all directions are equally likely and its projection can vary freely. Both hidden states, both readouts, and the raw prompt IDs stay paired throughout. <a href="protocols/76-protocol.json">Registered grid, direction controls, and test cases</a></p>
+<h2>Calculating the map</h2>
+<p>For one rival let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> be the target output row minus the rival row after applying the final normalization gain. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> be the unit projection axis, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> the normalized clean state, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> the relative edit length, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi></mrow></math></span> the unscaled projection. Each possible turn around the axis corresponds to a point on a sphere. The fraction of turns on which the rival wins is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></msub><mspace width="negativethinmathspace"></mspace><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mo>−</mo><mfrac><mrow><mi>c</mi><mi>·</mi><mi>n</mi><mo>/</mo><mi>R</mi><mo>+</mo><mi>z</mi><mo stretchy="false">(</mo><mi>a</mi><mi>·</mi><mi>n</mi><mo stretchy="false">)</mo></mrow><mrow><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></msqrt><mspace width="0.167em"></mspace><mo>‖</mo><mi>n</mi><mo>−</mo><mo stretchy="false">(</mo><mi>a</mi><mi>·</mi><mi>n</mi><mo stretchy="false">)</mo><mi>a</mi><mo>‖</mo></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mi>m</mi></msub></mrow></math></span> is the cumulative probability for one coordinate of a uniformly chosen unit vector in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> dimensions. Summing these fractions over rivals gives the expected rival count. We also compute the count directly on the clean state. The map identifies sampled intervals in which the sign changes for these finite trained checkpoints. Measuring a critical exponent would require a scaling limit and a corresponding observable. <a href="https://stacks.cdc.gov/view/cdc/191858">Spherical cap derivation</a> · <a href="https://dlmf.nist.gov/8.17">Incomplete beta function</a></p>
+<p>We froze the map before scoring the independent direction bank. Six validation settings tested both the predicted change in mean rival count and how often the ending actually wins. The earlier experiment found that on base states, a higher average finishing position could coincide with fewer first-place finishes. Each new direction was shared across the two readouts so we could measure both differences directly. <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/0d3bfb005b161fb64cdb014377ffa23b69c51fb9">Frozen map revision (private repository)</a></p>
+<h2>Where the readout effect changes sign</h2>
+<p>On the original axis at scaled projection −0.25, switching to the Instruct readout added <strong>3.95</strong> rivals on base states at one-quarter of the earlier edit length and removed <strong>69.56</strong> at one-half. On Instruct states it added <strong>6.52</strong> and <strong>62.28</strong> rivals at those same lengths. The first sampled reversal on base states fell in <strong>(¼, ½)</strong> for the full panel and for both 16-prompt halves. The endpoints bracket a zero of the continuous expected difference. The grid alone does not locate the zero more precisely or establish that it is unique. <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=4cc923de8309faff195dbc2469cc49507ee286ba">All sign-change brackets and endpoint values</a></p>
+<p><figure><img alt="Each tile shows the sign of the change in rivals for base and Instruct states. At larger edit lengths the first sign turns negative. The curves show the underlying counts on the original axis." loading="lazy" src="figures/91f460eb27ddc58e373a01b47d889a983f371050.webp"/><figcaption><a href="mean-field-results.html#study=76&amp;view=figures&amp;figure=0">Each tile shows the sign of the change in rivals for base and Instruct states. At larger edit lengths the first sign turns negative. The curves show the underlying counts on the original axis.</a></figcaption></figure></p>
+<p>The left panel gives each sampled length its own column. Read a green <strong>− / +</strong> tile as “the ending moves up on base states and down on Instruct states, on average.” The right panel shows how large those two changes are. Its vertical scale is linear near zero and logarithmic farther away. Lines join sampled settings as a reading aid. The figures describe two fixed, trained 896-dimensional models and this panel of 32 prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Direction rule</th>
+<th>First sampled bracket on base states</th>
+<th style="text-align:right">Base-state change at the earlier length</th>
+<th style="text-align:right">Instruct-state change at the earlier length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct axis, −1</td>
+<td>⅛ to ¼</td>
+<td style="text-align:right">−5,444.22</td>
+<td style="text-align:right">+2,428.31</td>
+</tr>
+<tr>
+<td>Instruct axis, −0.25</td>
+<td>¼ to ½</td>
+<td style="text-align:right">−1,400.46</td>
+<td style="text-align:right">+670.01</td>
+</tr>
+<tr>
+<td>Instruct axis, 0</td>
+<td>¼ to ½</td>
+<td style="text-align:right">−689.17</td>
+<td style="text-align:right">+344.36</td>
+</tr>
+<tr>
+<td>Instruct axis, +0.5</td>
+<td>½ to 1</td>
+<td style="text-align:right">−109.31</td>
+<td style="text-align:right">+72.24</td>
+</tr>
+<tr>
+<td>Instruct axis, +1</td>
+<td>½ to 1</td>
+<td style="text-align:right">−7.42</td>
+<td style="text-align:right">+14.37</td>
+</tr>
+<tr>
+<td>Base axis, −0.25</td>
+<td>¼ to ½</td>
+<td style="text-align:right">−1,235.53</td>
+<td style="text-align:right">+869.20</td>
+</tr>
+<tr>
+<td>Isotropic</td>
+<td>⅛ to ¼</td>
+<td style="text-align:right">−2,023.51</td>
+<td style="text-align:right">+961.87</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three registered map predictions held. The primary crossover appeared by half length. At the earlier length the opposing signs occurred at all three new primary projections and in both controls. The odd and even intervals were identical. The two readout-derived axes had cosine similarity 0.99662, where 1 would mean identical directions. The isotropic control also removed the projection constraint entirely. The shift in the interval across the rows shows that the direction still affects when the reversal appears. <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=8d79614eac77ed5418426743dbaa552f5eb2b4aa">Signed differences for the full panel and both halves</a></p>
+<h2>Checking the calculation</h2>
+<p>The seven rows share the same unedited baseline, so 56 labeled cells represent 50 distinct settings. We archived 7,168 prompt-level arm means. An independent Student's <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> calculation checked 29,779,260 rival probabilities on prompt 49. The largest absolute difference was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.30</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></span> per rival. The interpolation bound is 0.000958 rivals per mean, or less than 0.00192 for a difference between readouts. Even the smallest absolute signed change across the three prompt panels exceeded one rival. The 128 unedited ranks agreed exactly with the preceding study, and all 256 earlier per-prompt means agreed within 0.000535 rivals. <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=849b6318c46f39b518db865042c2ec3842e1c18b">Per-prompt forecasts</a> · <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=8c9a9dd96357d58f0e985080c5fb97373ac3d110">Numerical bounds and checkpoint checks</a></p>
+<p>From the repository root, the commands below recreate the map and figure using the two pinned checkpoints. The source manifest records the revisions for both readouts. The first command uses the frozen prompt states and lengths archived on this branch.</p>
+<pre><code class="language-sh">python scripts/language/qwen_readout_crossover.py --weights-root "$WEIGHTS"
+python scripts/language/plot_qwen_readout_crossover.py
+</code></pre>
+<h2>What happened on fresh edits?</h2>
+<p>We drew 512 independent random vectors and reused each vector across all 32 prompts, both checkpoints, both readouts, and the six settings. That gives <strong>16,384 decisions per readout and state in each setting</strong>, and 393,216 decisions in total. The table shows how many more or fewer tokens scored above end-of-text after switching from the base to the Instruct readout. The ± values are paired standard errors across the 512 directions. The prompts are fixed. <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=172d340aa532a087583b34973493a3c7d7e53a7a">Every forecast, denominator, count, and paired standard error</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Direction</th>
+<th style="text-align:right">Length</th>
+<th style="text-align:right">Base states, forecast</th>
+<th style="text-align:right">Base states, observed</th>
+<th style="text-align:right">Instruct states, forecast</th>
+<th style="text-align:right">Instruct states, observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct axis, −0.25</td>
+<td style="text-align:right">⅛</td>
+<td style="text-align:right">+3.67</td>
+<td style="text-align:right">+3.67 ± 0.07</td>
+<td style="text-align:right">+4.77</td>
+<td style="text-align:right">+4.81 ± 0.08</td>
+</tr>
+<tr>
+<td>Instruct axis, −0.25</td>
+<td style="text-align:right">½</td>
+<td style="text-align:right">−69.56</td>
+<td style="text-align:right">−70.67 ± 2.53</td>
+<td style="text-align:right">+62.27</td>
+<td style="text-align:right">+61.23 ± 3.71</td>
+</tr>
+<tr>
+<td>Base axis, −0.25</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−1,235.53</td>
+<td style="text-align:right">−1,241.13 ± 35.62</td>
+<td style="text-align:right">+869.20</td>
+<td style="text-align:right">+853.57 ± 58.12</td>
+</tr>
+<tr>
+<td>Isotropic</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−2,023.51</td>
+<td style="text-align:right">−2,241.76 ± 154.27</td>
+<td style="text-align:right">+961.87</td>
+<td style="text-align:right">+804.84 ± 97.77</td>
+</tr>
+<tr>
+<td>Instruct axis, +1</td>
+<td style="text-align:right">½</td>
+<td style="text-align:right">+2.93</td>
+<td style="text-align:right">+2.84 ± 0.16</td>
+<td style="text-align:right">+3.93</td>
+<td style="text-align:right">+3.93 ± 0.18</td>
+</tr>
+<tr>
+<td>Instruct axis, +1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">−7.42</td>
+<td style="text-align:right">−7.88 ± 0.84</td>
+<td style="text-align:right">+14.37</td>
+<td style="text-align:right">+13.88 ± 1.05</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Four of the five registered predictions held.</strong> The fresh rank measurements met the three-standard-error rule in all 12 comparisons. The largest miss was 1.61 standard errors. The fifth prediction said that at positive projection +1 on base states the readout switch would lower both the average number of rivals and the ending frequency at half and full length. At half length the average number of rivals <strong>rose</strong> by 2.84. The ending won 4,752 times with the base readout and 1,928 with the Instruct readout, a decline of 17.24 ± 1.08 percentage points. At full length the average number of rivals <strong>fell</strong> by 7.88, while endings fell from 2,579 to 1,321, a decline of 7.68 ± 0.59 points. Each of those four ending counts has denominator 16,384. <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=d69321b9a95b037eba8157c0c9471f48acfaa022">Registered outcomes and audit summary</a></p>
+<p>An average rank uses every prompt and edit, including cases where many tokens beat the ending. A greedy ending happens only when <strong>zero</strong> tokens beat it. These two measurements can therefore move in opposite directions, as they did at full length. For a stopping diagnostic, the directly relevant measurement is the fraction of times the ending wins. Here we measured the single end-of-text ID on synthetic filler prompts. Real chat stopping can also use other tokens, templates, and decoding rules.</p>
+<p>For an independent check we sorted the complete vocabulary by score and replayed the checkpoint's own final normalization and output layer in float32 on prompt 49. All 96 audited winning IDs and all 96 ending ranks matched. The raw batches preserve the scores' resulting ranks and winners, the source revisions, and the hashes of the shared directions. <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=323bccfa882371bb918b83384569547b15e2743f">Native replay</a> · <a href="mean-field-results.html#study=76&amp;view=runs&amp;file=898d89b3af32a6f9d4f0bd9a9b1e1c46e89c57f8">Batch checksums</a> · <a href="mean-field-results.html#study=76&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-readout-crossover%2Fbatches%2Fbase%2F">Base batches</a> · <a href="mean-field-results.html#study=76&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-readout-crossover%2Fbatches%2Finstruct%2F">Instruct batches</a></p>
+<pre><code class="language-sh">python scripts/language/measure_qwen_readout_crossover.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_qwen_readout_crossover.py
+</code></pre>
+</article><footer><p>Archived at <code>9e21df80d3e945c66a58e7d9d5372ec682e4f7fc</code> · <code>reports/qwen-readout-crossover/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

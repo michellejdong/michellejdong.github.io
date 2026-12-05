@@ -1,0 +1,97 @@
+{
+  "study": 54,
+  "question": "At what width, depth and residual gain does a small shift in a Transformer's answer representation change a fixed binary decision? Compare input perturbations that change direction and length by matched Euclidean distances.",
+  "prior_evidence": "The earlier four-head causal Transformer doubled energy near gain 0.103 at depth 1024, while its normalized answer-token perturbation contracted at the tested gains. Recent language-model studies showed that exact output variability can depend strongly on the readout procedure. Here the readout and paired weights are fixed by design. No new perturbation run or readout outcome was measured before this registration.",
+  "architecture_revision": "0bf4c2593639640db9ba7d329f6fb3ab9d7930ba",
+  "files": {
+    "cards.py": "64d5369e644d03f765a828be1147c001dbf15efe1f0a14cdea83b84ae22d2d51",
+    "small.py": "4a046a409d5a5babb4b25e0ec41e5a1087a13e47d7dc9e77b5533cda41a8d173",
+    "transformer_gain_sweep.py": "67bd80f56061638578b2eb61c558b6b6f780f4aaeeb5475fcae110b9a9857952"
+  },
+  "widths": [
+    32,
+    64,
+    128
+  ],
+  "gains": [
+    0,
+    0.125,
+    0.25,
+    0.5,
+    1,
+    2,
+    4
+  ],
+  "depths": [
+    0,
+    8,
+    32,
+    64,
+    128,
+    256
+  ],
+  "seeds": [
+    901,
+    902,
+    903,
+    904,
+    905,
+    906,
+    907,
+    908,
+    909,
+    910,
+    911,
+    912,
+    913,
+    914,
+    915,
+    916
+  ],
+  "decision_seeds": [
+    909,
+    910,
+    911,
+    912,
+    913,
+    914,
+    915,
+    916
+  ],
+  "cards": [
+    0,
+    11,
+    20,
+    31
+  ],
+  "epsilon": 0.1,
+  "readouts": 4096,
+  "readout_seed": "54000 + 1009*width + network_seed",
+  "bootstrap": {
+    "seed": 54002,
+    "replicates": 4000,
+    "coverage": 0.95
+  },
+  "model": "Use the existing untrained four-head causal pre-layer-normalized Transformer, its default independent per-block weights, fixed token and positional embeddings, and eight-token cards. Residual gain multiplies the attention update and the feedforward update. The final measured state is the answer token before any terminal normalization or trained head. Keep the clean card and four edited views in the same batch. A binary head is the sign of a zero-bias Gaussian projection. No training or categorical decoding is performed.",
+  "perturbations": "Use the published orthogonal probe directions at the four ordinary final-token embeddings h. Compare h ± epsilon*||h||*u (u unit, perpendicular to h) with h ± epsilon*h (radial). Both plus/minus endpoint separations equal 2*epsilon*||h|| at input. All earlier card tokens, block weights, seeds and readout directions are shared across gains and both perturbations. Gain zero is an exact identity control. A positive rescaling of either final state preserves every zero-threshold sign in exact arithmetic.",
+  "measurement": "At each checkpoint retain the clean and all four edited answer vectors for every card and gain. Draw 4096 iid standard Gaussian readout vectors with NumPy PCG64 for each width and seed, reused across all cards, depths, gains and edit types. Record the paired sign-flip bits for every direction. The exact probability for an isotropic random head is theta/pi, with theta the angle between the two output vectors. Compute theta with a unit-vector chord to retain precision near zero. Energy is the mean squared channel activation of the clean answer vectors, averaged over the four cards. Use a per-card ratio to its own depth-zero energy and average cards then seeds. All weights run float32 on CPU; compute geometry and readout scores in float64.",
+  "hypotheses": "A bulk rise in signal energy can coexist with decisions that are insensitive to a directional change. A radial input edit initially leaves zero-bias heads unchanged, but residual additions can turn radial change into angular separation as depth grows. A competing explanation is that an initial turn and stretch of the same size produce equally large decision effects in deep residual blocks.",
+  "tests": {
+    "max_pooled_empirical_minus_angle_absolute_error": 0.0125,
+    "min_turn_to_radial_flip_ratio_at_256_gain_1": 2,
+    "min_radial_flip_at_32_gain_1": 0.005,
+    "min_energy_gain1_over_gain0125_at_256": 2,
+    "max_turn_flip_gain1_over_gain0125_at_256": 0.8
+  },
+  "decision_rules": "Use seeds 909–916 for all five thresholds and report 901–908 separately. Pool four cards equally within each seed and seeds equally. The first rule uses the worst absolute discrepancy over every width, depth, gain and edit type. The next four use the worst width for each inequality. Except for the direct-readout calibration rule, flip rates for threshold decisions use the exact probabilities over Gaussian heads. The energy and angular parts of the final comparison are measured separately.",
+  "phase_criterion": "For the turning input, report log depth rates for 64→128 and 128→256 layers. Per seed use log(mean probability across cards at 2L / mean at L)/L. Resample whole decision seeds with replacement, using the same 4000 seed draws across the study. A common finite-gain candidate requires the same adjacent positive gain pair with a strict sign reversal in the same orientation across all three widths and both windows, with pointwise 95% percentile intervals excluding zero at all endpoints. Otherwise report that there is no resolved common crossing on this finite grid. Any candidate needs another independent sweep before estimating a critical exponent.",
+  "checks": "Use an exact two-dimensional sign geometry control, gain-zero identity, equal input distances and an independent full-model replay of one reserved network at the first eight layers. Retain packed per-head decisions and answer vectors for independent reconstruction. Treat the network initialization seed as the independent experimental unit; the many shared heads serve to integrate a random readout, not as independent networks.",
+  "denominators": "48 network initializations, 7 gains, 6 depth measurements, 4 cards and 2 paired perturbations. This gives 16,128 conditional angle/flip measurements, each integrated independently in closed form and checked using 4,096 shared random binary readouts per initialization. Physical network layers are shared among gain comparisons.",
+  "interpretation": "This is a finite-width, finite-depth phase diagram of a specified observable. A random readout predicts a decision flip; an interpretation about the actual correctness or safety of a trained answer needs a task-sensitive head and evaluation.",
+  "sources": [
+    "https://courses.compute.dtu.dk/02289/2022/approxds/charikar.pdf",
+    "https://arxiv.org/abs/1712.08969",
+    "https://arxiv.org/abs/1706.03762",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/6ec3017fdf8cf75bcb8df413e55611f24c7ccc82/notes/15-transformer-depth-holdout.md"
+  ]
+}

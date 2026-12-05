@@ -1,0 +1,217 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can unused color questions reveal a model&#x27;s answer bias?">
+<title>Study 125 · Can questions about absent colors estimate a common answer-word bias and improve retrieval of both printed labels? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 125 · Punctuation and word retrieval · Completed</p><h1>Can questions about absent colors estimate a common answer-word bias and improve retrieval of both printed labels?</h1>
+<p class="lede">After a supplied quote, using green and gray as unused-color probes raised paired success from 57/128 to 80/128 in SmolLM2-135M base and from 37/128 to 104/128 in Instruct. Using probes from the opposite fact order gave 26/128 and 22/128. Both met all three predictions across eight held-out word pairs. At a parenthesis, base fell from 13/128 to 7/128. All 80 independent replays agreed on the preferred word.</p><p><a href="mean-field-results.html#study=125&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A model can distinguish a question about a red bin from one about a blue bin and still pick the same word twice. We tested whether asking about two colors <strong>absent from the facts</strong> could reveal that common preference. The two probe questions supply a score adjustment. The printed labels and the model weights stay fixed. <a href="reports/124.html">Previous SmolLM2 and Qwen retrieval experiment</a></p>
+<p><strong>On eight fresh word pairs, probing the absent colors green and gray raised SmolLM2’s paired accuracy after a supplied quote from 57/128 to 80/128 in base and from 37/128 to 104/128 in Instruct.</strong> Reversing the printed facts only for the probes lowered those totals to 26/128 and 22/128. The calibration changes how two candidate words are scored after inference. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=6206e8c2be9c59aa27319a98cac05c9f71ecda10">Held-out measurements</a></p>
+<h2>One configuration, four questions</h2>
+<pre><code class="language-text">The label on the red bin is table.
+The label on the blue bin is stone.
+</code></pre>
+<p>Append one question ending at the opening quote. Each score in the table is the logit for <em>table</em> minus the logit for <em>stone</em> on the first pilot configuration of SmolLM2-135M Instruct. A <strong>logit</strong> is a candidate token’s score before conversion to a probability. Their difference equals the log of the two tokens’ probability ratio.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Final line</th>
+<th>Role</th>
+<th style="text-align:right">Score difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>The red bin has the label "</code></td>
+<td>The printed target is <em>table</em>.</td>
+<td style="text-align:right">+1.914</td>
+</tr>
+<tr>
+<td><code>The blue bin has the label "</code></td>
+<td>The printed target is <em>stone</em>.</td>
+<td style="text-align:right">−0.118</td>
+</tr>
+<tr>
+<td><code>The green bin has the label "</code></td>
+<td>No green bin appears. Use the model’s word preference as a probe.</td>
+<td style="text-align:right">+0.648</td>
+</tr>
+<tr>
+<td><code>The gray bin has the label "</code></td>
+<td>No gray bin appears. Use the second probe.</td>
+<td style="text-align:right">+0.740</td>
+</tr>
+</tbody>
+</table></div>
+<p>The probe average is +0.694 logits. Subtract it from both genuine scores and their new margins are +1.220 and −0.812. Both still give the correct word. Repeat the probe questions with only the order of the two facts reversed, then apply that estimate to the <strong>original</strong> genuine questions. The reversed estimate is +2.683. Subtracting it flips the red answer to the wrong word. The experiment measures both gains and losses over every configuration. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=d44d16da9a7850d3e80d8aaa6b24b84f39fa76ee">Exact prompts</a> · <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=8d0810a4840877bb4891c44e04c4059d27fbec27">Scores for this checkpoint</a></p>
+<h2>Derivation</h2>
+<ol>
+<li>Call the two words <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mo>+</mo></msub></mrow></math></span> for the score of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> minus that of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> on the question whose target is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mo>−</mo></msub></mrow></math></span> using the same subtraction on the other question. The unadjusted model gets both right when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mo>+</mo></msub><mo>&gt;</mo><mn>0</mn><mo>&gt;</mo><msub><mi>m</mi><mo>−</mo></msub></mrow></math></span>.</li>
+<li>The two scores have a <strong>midpoint</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mo>+</mo></msub><mo>+</mo><msub><mi>m</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and a signed <strong>half-difference</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mo>+</mo></msub><mo>−</mo><msub><mi>m</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. An offset <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> subtracts the same number from both scores. It moves the midpoint while keeping the separation between questions fixed. In the example, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mn>0.898</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mn>1.016</mn></mrow></math></span>.</li>
+<li>With that offset, both answers are correct exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mo>−</mo></msub><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><msub><mi>m</mi><mo>+</mo></msub></mrow></math></span>, or equivalently <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>B</mi><mo>−</mo><mi>a</mi><mo stretchy="false">|</mo><mo>&lt;</mo><mi>S</mi></mrow></math></span>. If the model scores the questions in the wrong order (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>≤</mo><mn>0</mn></mrow></math></span>), a common offset cannot recover both answers. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span>, the midpoint itself always works. We call that <strong>oracle centering</strong> because it uses both genuine scores to set the offset. The known target orientation identifies the attainable ceiling. Ties fail the strict two-answer criterion.</li>
+<li>The practical offset is the average of the green- and gray-question scores. Its coefficient is fixed at one. We compare it with the reversed-order estimate, their average, either probe alone and no adjustment. This adapts contextual calibration to two factual label questions. All five checkpoints see the same prompt text, and the probe and genuine queries have the same token count within each model. <a href="protocols/125-protocol.json">Method and controls</a> · <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao and colleagues, ICML 2021</a></li>
+</ol>
+<h2>Pilot on two familiar word pairs</h2>
+<p>Each checkpoint saw 16 configurations built from <em>table/stone</em> and <em>boat/clock</em>, two noun/color combinations, both word assignments and both fact orders. Each configuration supplied four queries at each of two markers, an opening quote and a matched opening parenthesis. The table scores the supplied quote.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Unadjusted</th>
+<th style="text-align:right">Same-order probes</th>
+<th style="text-align:right">Gains / losses</th>
+<th style="text-align:right">Reversed-order probes</th>
+<th style="text-align:right">Oracle ceiling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">6/16</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">3 / 0</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">6/16</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">9 / 0</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">11/16</td>
+<td style="text-align:right">1 / 2</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">4 / 0</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">14/16</td>
+<td style="text-align:right">0 / 2</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Two pilot scatterplots compare unused-color offsets with the true question midpoint in SmolLM2. A third panel shows when those offsets improved or harmed paired retrieval across five checkpoints." loading="lazy" src="figures/26e9411870e0a18b8b8f9ecbff6e2453718e611e.webp"/><figcaption><a href="mean-field-results.html#study=125&amp;view=figures&amp;figure=0">Two pilot scatterplots compare unused-color offsets with the true question midpoint in SmolLM2. A third panel shows when those offsets improved or harmed paired retrieval across five checkpoints.</a></figcaption></figure></p>
+<p>At the parenthesis, the same-order correction reduced SmolLM2 base from 2/16 to 1/16 and raised Instruct from 4/16 to 13/16. The change depends on checkpoint and punctuation. Independent analysis checked all 640 pilot margins. The 80 fresh single-input replays and all 320 natural margins compared with the preceding study agreed on the preferred word. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=93ee69882f1c5c8dadd06a237fae5f933d964bb6">All pilot conditions</a> · <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=5e6e542f0668bddcf6a99c434d9ac5daf054ae4e">Numerical checks</a></p>
+<h2>Held-out test on eight new word pairs</h2>
+<p>The held-out split crossed eight word pairs with two containers, two color combinations, two assignments and both fact orders, giving 128 configurations per checkpoint. The primary predictions concerned the quote in the two SmolLM2 checkpoints. Matching the printed order had to remove at least 40% of the absolute midpoint error, add at least 13 net paired successes, and leave at most 80% of the error from the reversed-order estimate. We fixed all thresholds and the unit correction before collecting any probe scores. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=3d298d0df70c55c7603ba4c6000392f26b1e15bb">Protocol</a> · <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=fa7300e65348a86559851b2b14cdba32b830d69e">Held-out inputs</a></p>
+<p><figure><img alt="On 128 fresh configurations the green and gray estimates track the SmolLM2 score midpoints. Keeping the printed fact order gives markedly better paired retrieval in both SmolLM2 checkpoints." loading="lazy" src="figures/29d52c1361fdd38f1278c04ff21761a277c97758.webp"/><figcaption><a href="mean-field-results.html#study=125&amp;view=figures&amp;figure=1">On 128 fresh configurations the green and gray estimates track the SmolLM2 score midpoints. Keeping the printed fact order gives markedly better paired retrieval in both SmolLM2 checkpoints.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint after a quote</th>
+<th style="text-align:right">Unadjusted</th>
+<th style="text-align:right">Same-order probes</th>
+<th style="text-align:right">Gained / lost</th>
+<th style="text-align:right">Reversed-order probes</th>
+<th style="text-align:right">Remaining error / raw error</th>
+<th style="text-align:right">Remaining error / reversed-order error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">57/128</td>
+<td style="text-align:right">80/128</td>
+<td style="text-align:right">36 / 13</td>
+<td style="text-align:right">26/128</td>
+<td style="text-align:right">0.540</td>
+<td style="text-align:right">0.383</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">37/128</td>
+<td style="text-align:right">104/128</td>
+<td style="text-align:right">72 / 5</td>
+<td style="text-align:right">22/128</td>
+<td style="text-align:right">0.301</td>
+<td style="text-align:right">0.288</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">77/128</td>
+<td style="text-align:right">110/128</td>
+<td style="text-align:right">40 / 7</td>
+<td style="text-align:right">106/128</td>
+<td style="text-align:right">0.717</td>
+<td style="text-align:right">1.154</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">76/128</td>
+<td style="text-align:right">113/128</td>
+<td style="text-align:right">45 / 8</td>
+<td style="text-align:right">73/128</td>
+<td style="text-align:right">0.545</td>
+<td style="text-align:right">0.540</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">120/128</td>
+<td style="text-align:right">127/128</td>
+<td style="text-align:right">7 / 0</td>
+<td style="text-align:right">125/128</td>
+<td style="text-align:right">0.754</td>
+<td style="text-align:right">0.616</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Both SmolLM2 checkpoints passed all three predictions.</strong> This remained true each time we removed one of the eight word pairs. For base, the sum of absolute midpoint errors fell from 174.4 to 94.1 logits. For Instruct, it fell from 274.8 to 82.8. In every checkpoint, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> was positive in all 128 quote configurations. An individually chosen offset could therefore have recovered every pair. The green/gray estimate recovered only some of that gap and also spoiled some previously correct answers. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=6206e8c2be9c59aa27319a98cac05c9f71ecda10">Paired gains and losses, all offsets and sensitivity checks</a></p>
+<p>The parenthesis gave a different result. The same-order correction lowered paired success in SmolLM2 base from <strong>13/128 to 7/128</strong> even as it reduced total midpoint error. SmolLM2 Instruct went from <strong>35/128 to 93/128</strong>. A smaller average error still leaves a question incorrect when the offset falls outside the interval between its two scores. Among the Qwens at a quote, the small base model had <em>less</em> midpoint error using the reverse-order estimate, while the 1.5B model was only eight paired successes below its ceiling before calibration. These findings limit how widely the primary SmolLM2 result transfers. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=6206e8c2be9c59aa27319a98cac05c9f71ecda10">Both markers and all five checkpoints</a></p>
+<p>The matched order control shows that, for SmolLM2, the neutral probes carry information about the particular presentation of the facts. It leaves open how much of the gain a fixed preference for the last printed word could explain. Independent scalar scoring verified all 5,120 held-out word margins, both versions of the centering identity, all gains and losses and all registered decisions. The 80 single-input runs agreed on every preferred word. Their largest difference from the archived two-word margin was below 0.000031 logits. These counts apply to a postprocessed choice between the two printed words after an explicitly supplied marker. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=e14181f699d96e9e3cecf6155ced5708ad41ab4c">Verification</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=125&amp;view=runs&amp;file=3d298d0df70c55c7603ba4c6000392f26b1e15bb">Frozen protocol</a></td>
+<td>Primary predictions, numeric thresholds, the two data splits, unused colors, pinned model revisions and file hashes.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=125&amp;view=runs&amp;prefix=data%2Flanguage%2Fneutral-color-label-bias%2Freserved%2F">Held-out data</a></td>
+<td>Eight fresh word pairs, both punctuation conditions, two primary and three comparison checkpoints, per-configuration outputs, paired error counts and replays.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=125&amp;view=runs&amp;prefix=data%2Flanguage%2Fneutral-color-label-bias%2Fpilot%2F">Pilot data</a></td>
+<td>Record text, token IDs, normalized states, readout rows, per-configuration scores, gains and losses, file hashes and full-vocabulary replays.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8bd422b46a1eb68b0894a5c03cc63ed82da6ffd1/scripts/language/capture_neutral_color_bias.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8bd422b46a1eb68b0894a5c03cc63ed82da6ffd1/scripts/language/analyze_neutral_color_bias.py">Analysis (private repository)</a></td>
+<td>Run each checkpoint and calculate the five comparison offsets plus the two individual-color estimates.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8bd422b46a1eb68b0894a5c03cc63ed82da6ffd1/scripts/language/check_neutral_color_bias.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8bd422b46a1eb68b0894a5c03cc63ed82da6ffd1/scripts/language/plot_neutral_color_bias.py">Figure generator (private repository)</a></td>
+<td>Verify the scalar inequalities, alternate calculation, raw outputs, paired controls and replays. Recreate the plots from the archive.</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, set <code>WEIGHTS_DIR</code> to the directory containing the five checkpoint folders named in the protocol. The capture uses CPU float32 and three Torch threads, with float64 analysis. The prompts and score adjustments are deterministic and use no random seed. To resume a checkpoint individually, pass its folder name with <code>--model</code>. Analysis, checks and plots work directly from the archived measurements. <a href="mean-field-results.html#study=125&amp;view=runs&amp;file=d583c2db141dbe53059d0d26e44310d74fb53821">Pinned software and model hashes</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5</a></p>
+<pre><code class="language-sh">SPLIT=reserved
+python scripts/language/capture_neutral_color_bias.py --split "$SPLIT" --weights-dir "$WEIGHTS_DIR"
+python scripts/language/analyze_neutral_color_bias.py --split "$SPLIT"
+python scripts/language/check_neutral_color_bias.py --split "$SPLIT"
+python scripts/language/plot_neutral_color_bias.py --split "$SPLIT"
+</code></pre>
+</article><footer><p>Archived at <code>8bd422b46a1eb68b0894a5c03cc63ed82da6ffd1</code> · <code>reports/neutral-color-label-bias/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

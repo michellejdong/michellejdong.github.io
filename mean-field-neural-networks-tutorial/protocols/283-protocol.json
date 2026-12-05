@@ -1,0 +1,73 @@
+{
+  "study": 283,
+  "question": "Can a single attenuation of the word-matched correction improve the receiver’s midpoint and the full transfer on held-out questions and a second permutation?",
+  "source_pilot": "326a256a482e5875531efc6bc31c3f62c6ab741b",
+  "forecast_revision": "33868ef4d624adb7161b9806d6ce6132a5386ea0",
+  "donor_study": "c32f30e94c501d014209039e743984c6bc7b2a73",
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "row_seed": 248021,
+  "planted_seed": 283,
+  "orders": [
+    "rotated",
+    "original"
+  ],
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "generic_calibration": "82a003ba038b9a11b21a1d3e67b0e72f39e2c9c0"
+  },
+  "primary_model": "instruct",
+  "primary_order": "rotated",
+  "pilot": "Fit one coefficient on the published 32-group, 1,536-margin rotated instruction-tuned pilot only. For e=y−B and c=W−B, fit λ=clip(sum(e*c)/sum(c*c),0,1), with λ=0 for zero denominator. Use the identical coefficient for both permutations, checkpoints, record orders, correction modes, families and omissions. Verify against the published moment calculation and against a literal dot product.",
+  "pilot_values": {
+    "groups": 32,
+    "margins": 1536,
+    "baseline_mse": 0.010652922336604458,
+    "full_word_mse": 0.01054565132220997,
+    "full_position_mse": 0.02694542185256399,
+    "correction_energy": 0.009421442537425051,
+    "twice_alignment": 0.009528713551819536,
+    "coefficient": 0.5056929187843777
+  },
+  "forecast": "Retain the receiver midpoint B, the unscaled word transfer B+c, the pilot-weighted word transfer B+λc, the fixed equal-weight average B+c/2 and the size-matched printed-position control B+λc_position. All weights and controls are fixed before opening the unused Study 282 outcomes. All five arrays for the new layout will be published after measuring its six local anchors and before measuring its four triple headers.",
+  "matched_control": "The word and printed-position versions permute the same four centered donor corrections per literal question. The same-word full and attenuated versions differ only in the multiplier. λ=0 and λ=1 are the endpoint forecasts. Report whether estimating λ improves on fixing it at one half.",
+  "holdout": "In each Study 282 checkpoint and record order use the three remaining balanced waves (96 groups, six per factual pair), excluding all 32 groups in that order’s first wave. The initial fit uses one order and one checkpoint only. These are held-out combinations of familiar factual pairs. Some native rows were already being recorded under Study 282 at registration. Only the previously published pilot outcomes informed the forecasts.",
+  "cycle": "Rotate the original Study 281 printed list one position to the left, permuting zero-based slots [1,2,3,0]. Hold facts and questions fixed. Use the second balanced wave of Study 282 (wave index 1), 32 groups including both partner tables from each of the 16 factual pairs, in both record orders. Measure natural, four singleton and fully changed headers first. Reuse the donor corrections derived from Study 281. Lock the five numeric triple forecasts on both checkpoints, then measure all four triple headers. The new layout shares groups with a subset of the first holdout. Report the same 32 groups on the first permutation for a like-for-like sensitivity check.",
+  "estimand": "Average squared prediction error in squared logits over each group’s two factual assignments, four omitted words, three record edits and two target questions, then equally over groups. Apply the target-minus-average-of-two-off-target correction to measurements and forecasts. Also report raw and generic-corrected margins.",
+  "decision": "For each permutation separately, call attenuation beneficial on the rotated tuned panel if the pilot-weighted word forecast lowers MSE by at least 10% relative to the better of B and B+c, both word families favor it over both endpoints, and at least 12 of 16 paired block omissions favor it over both. If it raises MSE over the better endpoint by at least 10% with the corresponding family and omission consistency against that endpoint, call attenuation harmful. Otherwise mark unresolved. A claim that the benefit transfers to a second permutation requires both registered primary panels to pass. Report all sensitivities, including equal-weight and slot controls, regardless of decision.",
+  "derivation": "MSE(g)=L0−2gA+g²V, with A=mean((y−B)c), V=mean(c²), L0=mean((y−B)²). If V>0 the unconstrained minimum is at A/V. Use each held-out A/V only as a descriptive diagnostic. Check the loss identity on every group for the word and slot controls. Reconstruct results independently from literal target words and individual logits or explicit response gaps, with a separate route for the pilot coefficient.",
+  "denominators": {
+    "pilot_groups": 32,
+    "pilot_margins": 1536,
+    "holdout_groups_per_panel": 96,
+    "holdout_margins_per_panel": 4608,
+    "holdout_physical_rows_per_checkpoint": 23040,
+    "cycle_groups_per_panel": 32,
+    "cycle_margins_per_panel": 1536,
+    "cycle_question_contexts_per_order": 960,
+    "cycle_anchor_strings": 11520,
+    "cycle_target_strings": 7680,
+    "cycle_unique_strings": 19200,
+    "cycle_checkpoint_prompt_evaluations": 38400,
+    "cycle_roster_logits": 307200,
+    "cycle_individual_reruns_per_checkpoint": 600,
+    "cycle_hidden_projections_per_checkpoint": 150,
+    "paired_block_omissions": 16
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/326a256a482e5875531efc6bc31c3f62c6ab741b/reports/following-a-header-word-across-positions/README.md",
+    "https://doi.org/10.1057/jors.1969.103",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://arxiv.org/abs/2309.03882",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

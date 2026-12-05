@@ -1,0 +1,45 @@
+{
+  "study": 74,
+  "parent": "4e4d8ad5acee65d8ebe0fadc02b3cce7599542dc",
+  "question": "How many output tokens outrank the ending on the very same edit, and can an independent-competitor model reproduce both the average rank and the frequency of ending?",
+  "prior_evidence": "Study 73 counted cases that passed two selected rivals and still lost at the negative projection: 5,852 in Qwen 0.5B, 3,395 in Qwen 1.5B, and 6,585 in LFM2. Archived winner IDs and the five comparison flags cannot distinguish one additional rival from hundreds on the same edit. No all-vocabulary marginal sum, independence product, target ranks, or rank-variance results for the present panel have been evaluated before this registration.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "seed": 202611290740
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "seed": 202611290741
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "seed": 202611290742
+    }
+  },
+  "latitudes_scaled": [
+    -0.25,
+    1
+  ],
+  "directions": 2048,
+  "directions_per_batch": 64,
+  "panel": "Reuse the 32 reserved filler prompts, checkpoint-specific four-times reference edit lengths, target IDs, axis, and fixed real-rival pair from studies 72–73. Each checkpoint receives a fresh independent bank with PCG64 SeedSequence children (batch,) of 64 tangents. A unit tangent is shared across all prompts and both latitudes within its checkpoint. All other vocabulary IDs, including an alternative ending ID, are eligible rivals. Break equal scores by lowest token ID. Compare 65,536 decisions per checkpoint per latitude.",
+  "observables": "K is the number of other vocabulary rows scoring above the target or winning a tie with it. The target's rank is K+1 and it is chosen exactly at K=0. Record every edited rank, greedy ID, and the two previously frozen real-rival pass flags. On edits that pass both rivals but lose overall, report K=1, K>=10, its median, and its distribution. Use all edits for the unconditional mean, within-prompt variance, and ending frequency.",
+  "competition": "Several interchangeable rivals could win across edits even if each individual edit is a narrow race. Alternatively many rival tokens could clear the target on the same edit. The distribution of K conditional on passing the fixed pair and losing overall distinguishes these possibilities. Positive covariance among rival indicators could generate both unusually easy and unusually hard edits even when each competitor’s marginal frequency is fixed.",
+  "matched_control": "For each model, prompt, and latitude, compute the exact marginal q_j that rival j outranks the target from the one-cap geometry. Compare the model with a hypothetical set of independently drawn Bernoulli rivals having those same q_j. It has the same expected count sum(q_j), independent count variance sum(q_j*(1-q_j)), and zero-count probability product(1-q_j). The common tangent in the real checkpoint couples the rows. Compute all products and variances within each prompt before taking equal-weight prompt averages. Retain per-prompt log zero probabilities and counts of exactly constant competitors. Use +1 as the matched positive-projection control.",
+  "predictions": [
+    "For each model at both latitudes, the empirical mean of K across directions and fixed prompts lies within three direction-clustered standard errors of the exact sum-of-marginals mean. Report each observed error and its uncertainty.",
+    "At the negative latitude, among edits that pass the fixed real-rival pair and lose overall, at least half have K>=10 in each Qwen model. Fewer than half of these edits have K>=10 in LFM2. Score each checkpoint separately and report an empty denominator as inconclusive.",
+    "At the negative latitude, the average of the empirical within-prompt sample variances of K is at least twice the average independent-rival variance in each checkpoint. Report both moments and the ratio at both latitudes.",
+    "At the negative latitude, LFM2's empirical ending frequency exceeds the per-prompt independence forecast, averaged across the panel, by at least two percentage points. Report the comparison everywhere, including the sampling floor in Qwen."
+  ],
+  "verification": "Freeze the all-rival marginal summaries before scoring any new tangent. Reconstruct every rival marginal on prompt 49 at both latitudes by the independent Student-t formula. Match the previously frozen first, second and frequency-control marginal probabilities in all 192 cells and check that every observed zero count passes the actual two-rival intersection. The independence product must be at most the product of the first two individual passing probabilities. For the fresh bank verify K=0 iff the target wins on every edit, check integer ranges and the pair flags, and compare ranks and winners on prompt 49 for the first eight directions per latitude through the model’s actual normalization and output head. Archive both integer ranks and any native-precision mismatches. Record rates and conditional fractions with standard errors using directions as independent units. Use the per-prompt sample variance (ddof=1) before averaging across prompts, and report prompt-level denominators, rank histograms, seeds, and source hashes.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/4e4d8ad5acee65d8ebe0fadc02b3cce7599542dc/reports/ending-token-rival-mixtures/README.md",
+    "https://stacks.cdc.gov/view/cdc/191858",
+    "https://dlmf.nist.gov/8.17",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

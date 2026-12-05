@@ -1,0 +1,56 @@
+{
+  "study": "Probability of a complete greedy Ministral reply",
+  "parent_study": "ministral-free-replies",
+  "selection": "All 64 original-wording prompts in both formats, matched by source_id. Only continuations that reached the end token in the parent study are eligible. All 128 are required.",
+  "model": "ministral-3:8b-instruct-2512-q4_K_M",
+  "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "upstream_revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "server_build": "b1-f5e6915c2",
+  "original_tokens_sha256": "80e6d17165482d127aa51878b3e69f9b89a4869b02d903855b9da039f24b9b18",
+  "n_by_mode": 64,
+  "seed": 881,
+  "sample_seed": "First four bytes (big endian) of SHA-256 of 881/mode/prompt_id, masked to 31 bits. One unrestricted draw per prompt.",
+  "temperature": 1,
+  "max_tokens": 64,
+  "primary_cache": true,
+  "logprob": "For each token in the archived reply, including EOS, read its natural-log probability at unit temperature from pre-sampling scores given the original input and the preceding archived tokens. The product is the probability of that exact token sequence.",
+  "score_depths": [
+    1,
+    32,
+    512,
+    4096,
+    32768,
+    131072
+  ],
+  "controls": "Identical facts and answer prefix in plain text and native chat. Subtract first-token surprise before comparing the remaining tokens. Match sample prompts to their own probability.",
+  "checks": [
+    {
+      "name": "median exact path probability in plain text",
+      "threshold": 0.5,
+      "comparison": "at_least",
+      "n": 64
+    },
+    {
+      "name": "median exact path probability in chat",
+      "threshold": 0.5,
+      "comparison": "at_least",
+      "n": 64
+    },
+    {
+      "name": "larger surprise after the first token in chat than in matched plain text",
+      "threshold": 48,
+      "comparison": "at_least",
+      "n": 64
+    },
+    {
+      "name": "number of independent seeded samples reproducing the archived token path lies in the central 95% Poisson-binomial prediction interval",
+      "n": 128,
+      "coverage": 0.95
+    }
+  ],
+  "replay_group": "0bd096f97db33403",
+  "replay_method": "Generate freely and greedily with per-step raw log probabilities on one original-wording quartet in each format, sequentially with prompt reuse off. Compare the emitted IDs and probabilities to teacher-forced scoring. Preserve divergences.",
+  "secondary": "For each draw, record and independently score its first word and complete one-word answer, count exact-token matches, and retain the reply and its stop reason. Exact-path probability is a lower bound on the probability of any correctly formatted complete answer when the reference qualifies.",
+  "parent_commit": "532afc6dd126b4f072d5a44c7bee66851aa6a13f",
+  "greedy_responses_sha256": "899aa6f9237492cb04d19df0250e0defbe467386af097159ada059983a9cbc91"
+}

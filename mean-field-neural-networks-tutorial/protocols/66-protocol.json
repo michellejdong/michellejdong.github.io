@@ -1,0 +1,42 @@
+{
+  "study": 66,
+  "parent": "f02992c89a5035d370cb0f0c6b1246f08356530b",
+  "model": "lfm2-350m",
+  "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "width": 1024,
+  "stop_id": 7,
+  "cells": [
+    "both_filler",
+    "prefix_only"
+  ],
+  "candidate_count": 16,
+  "question": "Does the angle between two competing output rows explain the end token's extra losses with a native opening and a filler closing?",
+  "prior": "Study 65 supplied the discovery result. On 32 tag prompts with only a native opening, 9,548 of 22,338 strongest-rival crossings still failed to stop. No runner-up candidate search, pair geometry, or new directions for study 66 were measured before this protocol.",
+  "competing_explanations": "Two suitably oriented rival boundaries account for most of the gap. Alternatively, many different rivals each exclude a small set of directions, or ranking the top two by their individual thresholds already works as well as searching by angle.",
+  "panel": "Use the original 64 fixed prompts, keeping both-ends-filler and opening-only variants at the exact same positions and relative edit lengths as study 65. Tickets 0–31 remain descriptive; evaluate the thresholds on the 32 previously used tag prompts. Hold out a new direction bank. The same tag prompts motivated the question and are not new wording.",
+  "prediction": "On the tag prompts with only a native opening, a second continuing token should exclude at least half the edits that passed the strongest single token but still failed to stop. The two-token crossing should leave at most 2 percentage points of excess crossings in each format.",
+  "selection": "Rank all distinct continuing output rows by descending normalized threshold to the end token, breaking ties by token ID. Fix the strongest rival as the first member. Among ranks 2 through 16 choose the second that minimizes the numerically integrated joint crossing probability. If within 1e-12 of the minimum, use the lowest threshold-rank index. The selected pair is best among this shortlist to this tolerance. A lower-ID identical end row makes stopping impossible. A higher-ID identical row adds no constraint. Study 65 found only the end token identical to itself.",
+  "controls": "Compare the selected pair with the single strongest rival, the first and second rivals by threshold alone, the product of the two individual crossing probabilities for the selected pair, and the true full-vocabulary end-token win. The product is an independence approximation. Use the same states, directions, edit sizes, and model weights across controls. Freeze candidate IDs, thresholds, angles, and all forecasts on a remote commit before drawing the new directions.",
+  "geometry": "For thresholds a,b and dot product rho of the normalized end-minus-competitor row differences, condition on the projection x onto the first normal. The second projection is rho*x + sqrt((1-rho^2)*(1-x^2))*z. The coordinate z is uniform-sphere marginal in dimension d-1. Integrate this conditional cap probability against the known first-coordinate density in dimension d. Allow negative thresholds. Verify using a separate radial/angle integration in the two-normal span and exact equal/opposite/orthogonal-hemisphere cases. Absolute probability tolerance for the two numerical methods is 1e-9.",
+  "directions": 2048,
+  "batches": 32,
+  "directions_per_batch": 64,
+  "seed": 20261129066,
+  "generator": "SeedSequence(seed).spawn(32) in batch order. Each child initializes PCG64, draws 64 by 1024 standard-normal float64 entries, then normalizes each row. Reuse each direction across all cards and both formats.",
+  "tests": {
+    "max_joint_crossing_calibration_error": 0.015,
+    "min_fraction_of_single_excess_removed_opening_only": 0.5,
+    "max_remaining_joint_excess_each_format": 0.02,
+    "min_angle_aware_improvement_over_product_opening_only": 0.02,
+    "min_selected_bound_improvement_over_threshold_runnerup_opening_only": 0.005
+  },
+  "decision": "Compare the two integrated pair probabilities with the measured crossing rates for both selected and threshold-ranked pairs in each format. On opening-only tags divide (single-crossing count minus selected-pair-crossing count) by (single-crossing count minus full-stop count), requiring a positive denominator. The remaining excess is selected crossings without a stop per edit. Measure angle-awareness as the absolute error of the mean product minus the absolute error of the mean selected joint forecast for the selected-pair crossing on opening-only tags. Compare the two mean analytic pair probabilities for the runner-up selection test. Report failed criteria, per-prompt counts, and Monte Carlo uncertainties using direction-level replications.",
+  "verification": "Reproduce single-rival identities and probabilities from the study 65 archive. Check both integration methods for every shortlisted candidate, including near-empty probabilities to the stated absolute tolerance. Independently replay the first eight new directions in both formats on card 49 through native normalization and the checkpoint output head. Archive directions, all compared token IDs, pass flags, and full-vocabulary winners. Every actual stop must pass both pairs.",
+  "sources": [
+    "https://felab.kaist.ac.kr/research.html",
+    "https://stacks.cdc.gov/view/cdc/191858/cdc_191858_DS1.pdf",
+    "https://dlmf.nist.gov/8.17",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/f02992c89a5035d370cb0f0c6b1246f08356530b/reports/lfm-stop-angular-bounds/README.md"
+  ]
+}

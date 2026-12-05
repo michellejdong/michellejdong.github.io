@@ -1,0 +1,126 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What happens when successive layers reuse their weights?">
+<title>Study 7 · When does the residual-network inverse-square depth scale break down? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 7 · Memory in space and time · Completed</p><h1>When does the residual-network inverse-square depth scale break down?</h1>
+<p class="lede">At gain 0.025 and width 128, mean signal energy doubled in 1,054.5 blocks with fresh weights and 36.49 with reused weights. Alignment supplied 97.09% of the added energy in the tied network. Both widths gave effective depth exponents near two for fresh weights and one for tied weights.</p><p><a href="mean-field-results.html#study=7&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>At a residual gain of 0.025 and a width of 128, the network needed <strong>1,055 blocks</strong> to double its mean signal energy when each block drew fresh weights. Repeating the same weights took <strong>36.5 blocks</strong>. Alignment between the current signal and the residual update contributed 97.1% of the added energy in the tied network. All four held-out depth forecasts were within 4.5% of the observations.</p>
+<p><figure><img alt="Measured doubling depths rise more steeply as gain decreases for fresh weights than for tied weights. At the held-out gain the alignment term supplies almost all the added energy for tied weights." loading="lazy" src="figures/6b29c03a30df1966f874cd530949999d8bb8e360.webp"/><figcaption><a href="mean-field-results.html#study=7&amp;view=figures&amp;figure=0">Measured doubling depths rise more steeply as gain decreases for fresh weights than for tied weights. At the held-out gain the alignment term supplies almost all the added energy for tied weights.</a></figcaption></figure></p>
+<p>On the left, each filled point is a measured doubling depth. Each open symbol at gain 0.025 is a forecast fitted only to the three larger gains. On the right, a positive cross term means that the update, on average weighted by its size, adds energy along the incoming signal. Shading and bars give pointwise 95% intervals from resampling complete seeds. Both tied-weight intervals are narrower than their plotted symbols.</p>
+<p>The Transformer study found a depth scale close to the inverse square of residual gain. A simple residual network lets us vary one assumption behind that result. Draw an independent random matrix for every block in one network, then reuse the first matrix at every block in its partner. We use a linear branch so we can track every contribution to energy exactly. <a href="reports/F06.html">Original residual derivations</a> · <a href="https://arxiv.org/abs/1712.08969">Mean-field residual networks</a></p>
+<h2>What can we predict before measuring?</h2>
+<p>Let a vector of width <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> start at unit mean squared amplitude. Each update adds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mi>W</mi><mi>h</mi></mrow></math></span> to the old state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> is the gain and the entries of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> are independent centered normal draws of variance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>=</mo><mo fence="false" stretchy="false">‖</mo><mi>h</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mi>n</mi></mrow></math></span> be signal energy. Expanding the square gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>q</mi><mi>ℓ</mi></msub><mo>=</mo><mn>2</mn><mi>g</mi><mspace width="0.167em"></mspace><msup><mi>h</mi><mo>⊤</mo></msup><mi>W</mi><mi>h</mi><mo>/</mo><mi>n</mi><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup><mo fence="false" stretchy="false">‖</mo><mi>W</mi><mi>h</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mi>n</mi><mo>.</mo></mrow></math>
+</div>
+<p>For a fresh matrix, conditioned on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>, the first term has zero mean and the second has mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>g</mi><mn>2</mn></msup><mi>q</mi></mrow></math></span>. Thus the exact ensemble mean energy is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup><msup><mo stretchy="false">)</mo><mi>L</mi></msup></mrow></math></span>, and its doubling depth is close to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>log</mi><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><msup><mi>g</mi><mn>2</mn></msup></mrow></math></span> at small gain. Dividing the block output by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>1</mn><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span> keeps ensemble mean energy at one for every depth in the fresh model.</p>
+<p>With a tied matrix, the exact state is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>I</mi><mo>+</mo><mi>g</mi><mi>W</mi><msup><mo stretchy="false">)</mo><mi>L</mi></msup><msub><mi>h</mi><mn>0</mn></msub></mrow></math></span>. At fixed finite width and fixed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mi>g</mi><mi>L</mi></mrow></math></span>, this matrix power tends to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>e</mi><mrow><mi>t</mi><mi>W</mi></mrow></msup><msub><mi>h</mi><mn>0</mn></msub></mrow></math></span> as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> tends to zero. A finite crossing of energy two on that time scale suggests that the tied model can double in depth proportional to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mi>g</mi></mrow></math></span>. Whether it actually reaches that crossing and how well it predicts finite gains are empirical questions. Applying the same scalar normalization changes the energy at depth <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> by the known factor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>g</mi><mn>2</mn></msup><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mi>L</mi></mrow></msup></mrow></math></span> for either weight schedule.</p>
+<h2>Registered comparison</h2>
+<p>Use 32 independent seeds at each of widths 64 and 128. Compare gains 0.025, 0.05, 0.1, and 0.2 at matched input and first-block weights. Share each fresh sequence of matrices across gains. Record both terms of the energy identity and the measured energy at every block, through <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⌈</mi><mn>2</mn><mo>/</mo><msup><mi>g</mi><mn>2</mn></msup><mi>⌉</mi></mrow></math></span> fresh blocks or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⌈</mi><mn>4</mn><mo>/</mo><mi>g</mi><mi>⌉</mi></mrow></math></span> tied blocks. Locate the first crossing of two in the <strong>mean energy across seeds</strong>, interpolating linearly between neighboring depths. When a curve never crosses, report that outcome.</p>
+<ol>
+<li>Fit log doubling depth against log gain at the three larger gains, then extrapolate to 0.025. Predict relative error below 20% for both weight schedules at both widths. Report uncertainty by resampling whole, matched seeds 4,000 times.</li>
+<li>Across gains 0.05 and 0.025, predict an effective doubling-depth exponent between 1.7 and 2.3 for fresh blocks and between 0.75 and 1.25 for tied blocks at each width. An absent crossing counts against the prediction.</li>
+<li>A competing explanation is that the branch gains energy while its alignment with the skip contributes little. Sum the cross and squared-update terms until the unnormalized mean first doubles at gain 0.025. We predict the cross term accounts for more than half the added energy in the tied model at each width. Compare the same terms for fresh weights and report normalized energy at the corresponding depths.</li>
+</ol>
+<p>Use explicit dense Gaussian weights and independently replay short prefixes by direct matrix products. Check that the two recorded terms add to the measured change in energy at each block. Verify the normalized trajectory separately on the same matrices. This experiment measures finite-depth energy accumulation. A transition in angular perturbations would require its own observable.</p>
+<h2>Could the larger gains predict the held-out depth?</h2>
+<p>We call the first depth at which the <strong>average energy over initializations</strong> reaches two the doubling depth. A fractional depth places the crossing between two actual blocks. The effective exponent is the power relating doubling depth to gain over the final measured interval, 0.05 to 0.025. For example, an exponent of two means that halving the gain quadruples the depth. An exponent of one means that halving the gain doubles the depth.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Neurons</th>
+<th>Weights</th>
+<th style="text-align:right">Forecast at 0.025</th>
+<th style="text-align:right">Measured depth</th>
+<th style="text-align:right">Forecast error</th>
+<th style="text-align:right">Effective exponent (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">64</td>
+<td>Fresh</td>
+<td style="text-align:right">1,183.1</td>
+<td style="text-align:right">1,132.6</td>
+<td style="text-align:right">+4.45%</td>
+<td style="text-align:right">1.978 (1.835 to 2.127)</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td>Tied</td>
+<td style="text-align:right">35.01</td>
+<td style="text-align:right">35.16</td>
+<td style="text-align:right">−0.43%</td>
+<td style="text-align:right">0.993 (0.992 to 0.995)</td>
+</tr>
+<tr>
+<td style="text-align:right">128</td>
+<td>Fresh</td>
+<td style="text-align:right">1,051.3</td>
+<td style="text-align:right">1,054.5</td>
+<td style="text-align:right">−0.30%</td>
+<td style="text-align:right">1.963 (1.871 to 2.088)</td>
+</tr>
+<tr>
+<td style="text-align:right">128</td>
+<td>Tied</td>
+<td style="text-align:right">36.27</td>
+<td style="text-align:right">36.49</td>
+<td style="text-align:right">−0.61%</td>
+<td style="text-align:right">0.993 (0.992 to 0.994)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both widths met the registered tolerances for the held-out forecasts and effective exponents. All 4,000 bootstrap draws crossed at each of the 16 combinations of width, gain, and weight schedule. Each resample kept the same seeds across the gains and schedules at a given width. The paired difference between the fresh and tied exponents was 0.985 (95% interval 0.841 to 1.133) at width 64 and 0.970 (0.878 to 1.095) at width 128. These exponents describe an energy crossover as gain approaches zero. <a href="mean-field-results.html#study=7&amp;view=runs&amp;file=8cddf689229a6a976e5ce04c03a54d13a7ed355e">Depth forecasts</a> · <a href="mean-field-results.html#study=7&amp;view=runs&amp;file=ef9bec6ee06899a5ca06fd0fd58c1cf80e67855a">Paired differences</a></p>
+<h2>Why did weight reuse shorten the doubling time?</h2>
+<p>Squaring the block update gives two contributions. The squared length of the added vector always increases energy. Its <strong>cross term</strong> with the incoming signal can have either sign. When each block draws fresh centered weights, that term averages to zero in the full ensemble. Reusing the matrix lets the state depend on the same weights that determine the next update.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Neurons</th>
+<th>Weights</th>
+<th style="text-align:right">Cross term as a share of added energy, gain 0.025 (95% interval)</th>
+<th style="text-align:right">Energy at the same depth with scalar normalization</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">64</td>
+<td>Fresh</td>
+<td style="text-align:right">−1.67% (−12.08% to 8.55%)</td>
+<td style="text-align:right">0.986</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td>Tied</td>
+<td style="text-align:right">97.15% (97.00% to 97.30%)</td>
+<td style="text-align:right">1.957</td>
+</tr>
+<tr>
+<td style="text-align:right">128</td>
+<td>Fresh</td>
+<td style="text-align:right">4.77% (−4.94% to 11.30%)</td>
+<td style="text-align:right">1.035</td>
+</tr>
+<tr>
+<td style="text-align:right">128</td>
+<td>Tied</td>
+<td style="text-align:right">97.09% (97.00% to 97.18%)</td>
+<td style="text-align:right">1.955</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both tied-weight intervals cleared the registered 50% threshold. The slightly negative fresh-weight estimate at width 64 means the squared-update contribution supplied 101.67% of the net gain and the cross term canceled the excess. Scalar normalization kept the fresh sample close to its starting energy. In the tied networks energy was still close to two. We interpolated both the cumulative contributions and the normalized energy between the same two block endpoints. <a href="mean-field-results.html#study=7&amp;view=runs&amp;file=125a122a10bb4471aa4cd44964111adddb486df6">All 16 decompositions and intervals</a></p>
+<p>For fresh weights, the exact ensemble mean crosses at 1,109.38 blocks at gain 0.025, within the measured depth intervals at both widths. For tied weights, we separately computed the continuous-time matrix exponential at the measured rescaled time <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mi>g</mi><mi>L</mi></mrow></math></span>. It gave energies 2.0122 at width 64 and 2.0125 at width 128, close to the observed discrete energy of two. This continuous-time check uses the same 32 matrices per width and provides a second calculation of the mechanism. <a href="mean-field-results.html#study=7&amp;view=runs&amp;file=d452eca8bddef8ad55e02f3eba399bac7e2ca1f0">Independent limit calculations</a></p>
+<p>For a safety evaluation that tracks activation energy, this gives a concrete control. Holding the gain and marginal weight distribution fixed still allowed a large change in the depth where an energy alarm would trigger. Measuring the alignment term can reveal the contribution from weight reuse. Whether a model's answers change requires a paired behavioral measurement. These networks were linear and untrained.</p>
+<h2>Reproduce and verify</h2>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/residual_weight_reuse.py --resume
+python scripts/analyze_residual_weight_reuse.py
+python scripts/check_residual_weight_reuse.py
+</code></pre>
+<p>The forward sweep is recorded for all 32 seeds at each width. In each seed file, <code>fresh_i</code> and <code>tied_i</code> refer to the gain at position <code>i</code> in the saved <code>gains</code> array. Each row contains measured energy, the cross term, and the squared-update term at that block. Row zero is the initial condition. The largest recorded depth is 3,200 fresh blocks and 160 tied blocks at gain 0.025. The runner checks the energy identity and explicitly reproduces both normalized and unnormalized prefixes from the same dense matrices. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/41609a0438a89b21b89524a5d8874dd88a7ff693/scripts/residual_weight_reuse.py">Forward program (private repository)</a> · <a href="mean-field-results.html#study=7&amp;view=runs&amp;prefix=data%2Fresidual-weight-reuse%2F">Archived seeds</a></p>
+<p>The analysis uses bootstrap seed 271128 together with width. The independent checker recomputes all 16 decompositions and four forecasts, replays all 3,200 fresh blocks at seed 31 at both widths, and compares tied trajectories with direct matrix powers. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/41609a0438a89b21b89524a5d8874dd88a7ff693/scripts/analyze_residual_weight_reuse.py">Statistical analysis and figure (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/41609a0438a89b21b89524a5d8874dd88a7ff693/scripts/check_residual_weight_reuse.py">Independent verification (private repository)</a></p>
+</article><footer><p>Archived at <code>41609a0438a89b21b89524a5d8874dd88a7ff693</code> · <code>notes/18-residual-weight-reuse.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

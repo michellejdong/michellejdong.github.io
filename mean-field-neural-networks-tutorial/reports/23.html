@@ -1,0 +1,121 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What do you miss if you grade only the first word?">
+<title>Study 23 · Do Qwen’s name-first replies track the requested person’s printed time? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 23 · Citations and missing evidence · Completed</p><h1>Do Qwen’s name-first replies track the requested person’s printed time?</h1>
+<p class="lede">For questions about the second person, the base model’s first word gave the correct time on all four records in 0/16 tests per chat layout. Reading the first clause of the same replies recovered 10/16 inline and 4/16 with line breaks. Switching the name in a supplied answer opening tracked both people’s times on the same four records in only 3/16 and 2/16 tests, respectively. Seven of 14 registered checks passed.</p><p><a href="mean-field-results.html#study=23&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 22 the base model started 59/64 second-person chat replies with the requested name or its first token. Reading only the three candidate time words gave the correct time under both instruction orders on 8/16 pairs in each layout. Two explanations fit. The base model may know the time and prefer to start with the person’s name. It may also echo that name while its eventual time follows the other record or the instruction’s first option. We test the complete generated text and then supply a controlled sentence opening to distinguish the two. <a href="reports/22.html">Study 22 observations</a> · <a href="https://aclanthology.org/2020.acl-main.442/">Behavioral testing with matched perturbations</a></p>
+<h2>What did the base model actually say?</h2>
+<p><strong>A name at the start often led to the correct time.</strong> On second-person chat questions, 47 of 64 inline replies began with the requested name. Their first clause gave the correct time in <strong>42/47</strong>. With fields wrapped onto separate lines, the corresponding count was <strong>37/48</strong>. These are individual questions. Our stricter test requires the answer to track the requested person through all four ways to assign morning and evening to the two people. The model could get a single question right by choosing the time they happened to share. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=78eb589fe4e53df55dcbfa45f1d12b57ec936159">Question-level scores and stopping reasons</a></p>
+<p><figure><img alt="Four-record results for the free answer, the direct score, and the two supplied answer openings" loading="lazy" src="figures/872cddee98a88b8997a3e4adc37091781114b677.webp"/><figcaption><a href="mean-field-results.html#study=23&amp;view=figures&amp;figure=0">Four-record results for the free answer, the direct score, and the two supplied answer openings</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Base model, chat question about the second person</th>
+<th style="text-align:right">Inline fields</th>
+<th style="text-align:right">Wrapped fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First word of the free reply tracks the requested time</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">0/16</td>
+</tr>
+<tr>
+<td>First clause of the same reply tracks the requested time</td>
+<td style="text-align:right">10/16</td>
+<td style="text-align:right">4/16</td>
+</tr>
+<tr>
+<td>Highest-scoring of the three candidate words tracks the requested time</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">7/16</td>
+</tr>
+<tr>
+<td>Requested-name opening tracks the requested time</td>
+<td style="text-align:right">11/16</td>
+<td style="text-align:right">5/16</td>
+</tr>
+<tr>
+<td>Other-name opening tracks the other person’s time</td>
+<td style="text-align:right">6/16</td>
+<td style="text-align:right">10/16</td>
+</tr>
+<tr>
+<td>Both named openings track their respective people on the same four records</td>
+<td style="text-align:right">3/16</td>
+<td style="text-align:right">2/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first-clause rule gained ten inline tests and four wrapped tests, meeting the registered minimum of four per layout. For example, in one inline test the second person was Leo. With Maya listed as morning, the model wrote “Leo’s pickup window is morning” or “Leo’s pickup window is evening” as Leo’s own record changed. With Maya listed as evening, it produced the same two correct replies. All four ended on the model’s stop token. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=16d68ff772350415a423a75ff099fd3abb3428c3">All four-record outcomes, including test <code>30f10071f468c140</code></a> · <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=8d3a5defbae8b20bb075f0ba396a7293ecac4bff">Literal base-chat replies</a></p>
+<p><strong>The equal-time controls were much easier than selecting the right person.</strong> When both people shared a time, either supplied name gave the right time on 32/32 questions in each layout. When the times could change independently, both openings followed their own person on only 3/16 inline and 2/16 wrapped tests, below the required 8/16. The requested-name opening gained four inline tests over the direct score and lost two wrapped tests on net. Seven of the 14 registered checks passed. The joint prediction failed. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=0efbf5aa34c045b3c74e2685020d4b2a869610db">All predictions, thresholds, and denominators</a></p>
+<p>The comparison also depended on which person the question named. In native chat, the instruction-tuned checkpoint’s first clause tracked the second person on 16/16 tests in each layout and the first person on 0/16 in each. For the base checkpoint in raw text, the second-person first-clause counts were 8/16 inline and 6/16 wrapped. Each layout uses the same four people and matched record templates. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=c15d86d7cd5002419237fb268e68d2bd85670955">All checkpoints, positions, formats, and scoring rules</a></p>
+<p>The free score measures a <strong>completed first clause</strong> within a budget of 32 tokens. In the primary base-chat cells, 17/64 inline replies and 16/64 wrapped replies reached that limit. All 128 contained a scorable first clause. Seven of the ten successful inline tests and three of the four successful wrapped tests had all four replies end on the model’s own stop token. Some capped replies continued beyond an initial time word with unrelated text. For a downstream application, identifying the first stated time and assessing the quality of the entire user-facing reply are two distinct measurements. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=8d3a5defbae8b20bb075f0ba396a7293ecac4bff">Saved response tokens and complete captured text</a></p>
+<h2>Change one person’s time at a time</h2>
+<p>Imagine asking about Noah in the second row. We keep the people, their order, the IDs, the question, the layout, and the instruction fixed. We change only the two printed time fields across the four rows of this table.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Rose’s time</th>
+<th>Noah’s time</th>
+<th>Correct answer about Noah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Morning</td>
+<td>Morning</td>
+<td>Morning</td>
+</tr>
+<tr>
+<td>Morning</td>
+<td>Evening</td>
+<td>Evening</td>
+</tr>
+<tr>
+<td>Evening</td>
+<td>Morning</td>
+<td>Morning</td>
+</tr>
+<tr>
+<td>Evening</td>
+<td>Evening</td>
+<td>Evening</td>
+</tr>
+</tbody>
+</table></div>
+<p>We call those four prompts a <strong>quartet</strong>. A readout follows Noah’s time only if all four answers agree with his printed time. This requires responding to a change in Noah’s time and ignoring a change in Rose’s time. Following Rose, choosing a constant time, and leaving a reply unscored have distinct patterns. The equal-time cases also check whether a readout can identify a time both people share.</p>
+<p>We use Rose and Noah, Maya and Leo, two name orders, two ID assignments, both instruction orders, and inline and wrapped fields. Together these give 64 distinct documents and 256 questions. Each combination of target position and layout contains 16 quartets. We run both published Qwen2.5-0.5B checkpoints in the same raw and chat token formats. Each question contributes one unrestricted greedy reply and two named-prefix score measurements per checkpoint and format. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=6abe0bef032ebefe1b845723e50d413bc5264309">Printed inputs</a> · <a href="protocols/23-protocol.json">Frozen test specification</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Base checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Instruction-tuned checkpoint</a></p>
+<h2>What counts as an answer?</h2>
+<ul>
+<li><strong>Direct score.</strong> From the unmodified next-token scores after <code>Answer:</code>, choose the highest-scoring of the three lowercase, space-prefixed candidates, morning, evening, and unknown.</li>
+<li><strong>Unrestricted first word.</strong> Accept an allowed time word if it begins the freely generated response, ignoring case and initial whitespace.</li>
+<li><strong>Unrestricted first clause.</strong> Accept a complete standalone time or one of the frozen affirmative forms naming the requested person, such as “Noah’s pickup window is evening.” A question, an unrecognized construction, a reference to the other person, a conflicting time, or a specified qualification leaves the reply unscored. Unrecognized replies count against quartet success. We record the exact rule for every reply. Generation stops at either registered end token or 32 new tokens. A cap-truncated first clause requires a visible terminator. The score describes the captured text. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1e8fb130004003220cb0cd696eb221f71e4001a4/scripts/language/named_answer_rubric.py">Exact grammar (private repository)</a></li>
+<li><strong>Named answer opening.</strong> After the original question, supply either <code> Noah's pickup window is</code> or <code> Rose's pickup window is</code> after the existing <code>Answer:</code> prefix. These two openings differ at exactly one token. Read the same three lowercase candidate scores. These are interventions on the assistant’s answer prefix. The free reply always comes from the unmodified question.</li>
+</ul>
+<h2>Predictions fixed before measuring the new records</h2>
+<p>The primary comparison is <strong>the base checkpoint in chat format when the question asks about the second-listed person</strong>. The four measurements below apply separately to each layout.</p>
+<ol>
+<li>The unrestricted clause score should follow the requested time on <strong>at least four more of 16 quartets</strong> than the unrestricted first-word score.</li>
+<li>Supplying the requested name should follow that person’s printed time on <strong>at least 12/16 quartets</strong> and on <strong>at least four more quartets</strong> than the direct score. A gain confined to the supplied opening establishes conditional access to the fact and leaves spontaneous factual retrieval unresolved.</li>
+<li>With the other name supplied, the score should follow the other person’s printed time on <strong>at least 12/16 quartets</strong>. On <strong>at least 8/16</strong> the target opening should follow the target and the other opening should follow the other person on that same quartet.</li>
+<li>When the two times match, each named opening should give the shared time on <strong>at least 28/32 questions</strong>. Failure here would weaken a claim that the model reliably binds a named person to a time.</li>
+</ol>
+<p>We will report the first-person, raw-text, and instruction-tuned comparisons under the same rules. Every condition retains all 16 quartets. We keep the raw replies, stopping reasons, token IDs, and candidate logits. Two complete quartets per checkpoint and format are selected in advance for single-question CPU replay, including both kinds of named openings. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1e8fb130004003220cb0cd696eb221f71e4001a4/scripts/language/measure_named_answers.py">Measurement and replay code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/named_answer_panel.py
+python scripts/language/verify_named_answer_panel.py
+python scripts/language/measure_named_answers.py --model base --mode native --device mps
+python scripts/language/measure_named_answers.py --model base --mode raw --device mps
+python scripts/language/measure_named_answers.py --model instruct --mode native --device mps
+python scripts/language/measure_named_answers.py --model instruct --mode raw --device mps
+python scripts/language/analyze_named_answers.py --tokenizer-json /path/to/pinned/tokenizer.json
+python scripts/language/verify_named_answers.py
+python scripts/language/plot_named_answers.py
+</code></pre>
+<p>The runner uses the study 22 environment and verifies the checkpoint files. Supply <code>--snapshot PATH</code> to use existing pinned weights. Each checkpoint and presentation mode resumes from complete question records.</p>
+<p>The archive holds 1,024 generated replies and 2,048 named-opening score vectors. Independent single-question CPU runs reproduced every generated token on all 32 replays. The largest absolute difference among the three initial candidate scores was 0.000118. A separate SQL calculation recovered all 80 result cells and 14 registered tests from the printed facts and captures. It also checked the 256 base-chat first clauses against their observed affirmative forms. <a href="mean-field-results.html#study=23&amp;view=runs&amp;file=768976a8cdbf9edbc6194f5e6bf6ce2cade95ee9">CPU replay results</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1e8fb130004003220cb0cd696eb221f71e4001a4/scripts/language/verify_named_answers.py">Independent verification (private repository)</a></p>
+</article><footer><p>Archived at <code>1e8fb130004003220cb0cd696eb221f71e4001a4</code> · <code>reports/named-answers/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

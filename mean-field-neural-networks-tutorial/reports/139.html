@@ -1,0 +1,337 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the words themselves carry the whole-prompt effect?">
+<title>Study 139 · Can editing the later word alone reproduce the signed whole-prompt change, and is that same vector more influential at the word than at the following token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 139 · Tracing word interactions · Completed</p><h1>Can editing the later word alone reproduce the signed whole-prompt change, and is that same vector more influential at the word than at the following token?</h1>
+<p class="lede">Across five held-out word combinations, word-only removal recovered the signed whole-prompt change at the opening quote in 126/144 detectable Qwen, 93/143 LFM2 and 135/135 SmolLM2 cases. The same vector had more effect at the word than at punctuation in 95/160, 85/160 and 135/160 cases, respectively. Three opening-parenthesis preference reversals reproduced independently.</p><p><a href="mean-field-results.html#study=139&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word combinations, removing the two-word interaction at the later label reproduced the whole-prompt score change in <strong>135/135 detectable SmolLM2 cases</strong>, <strong>126/144 Qwen cases</strong>, and <strong>93/143 LFM2 cases</strong> at the opening quote. Moving the identical edit to the following punctuation tested a different question. The word itself was the stronger location in 135/160 SmolLM2, 95/160 Qwen and 85/160 LFM2 cases. Only SmolLM2 met both registered targets. LFM2’s large punctuation advantage on the pilot did not repeat across the five other word combinations. <a href="protocols/139-protocol.json">Predictions registered before measurement</a></p>
+<p><figure><img alt="The word alone recovered the signed whole-prompt effect in 126 of 144 detectable Qwen cases, 93 of 143 LFM2 cases and all 135 detectable SmolLM2 cases. Only SmolLM2 reached the registered two-thirds target for the original word being the stronger location." loading="lazy" src="figures/2419315bcfcad5e608a1249c130901a5b268e6a3.webp"/><figcaption><a href="mean-field-results.html#study=139&amp;view=figures&amp;figure=2">The word alone recovered the signed whole-prompt effect in 126 of 144 detectable Qwen cases, 93 of 143 LFM2 cases and all 135 detectable SmolLM2 cases. Only SmolLM2 reached the registered two-thirds target for the original word being the stronger location.</a></figcaption></figure></p>
+<h2>Follow one edit through the prompt</h2>
+<pre><code class="language-text">The label on the red box is yard.
+The label on the blue box is rust.
+The green box has the label"
+</code></pre>
+<p>The question asks about a color the prompt never labeled. We read the model’s next-word scores for <em>yard</em> and <em>rust</em>. A <strong>token</strong> is a piece of text the model represents as one item. In this example the later edited word is <em>rust</em>, the following token carries the period, and the opening quote is the <strong>answer marker</strong>. Qwen and LFM2 encode the period and newline together. SmolLM2 encodes the period by itself. We verified these boundaries in all 192 records. <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=e18eef7c9eba8b6f483898ce008f4a4bcbe68cf8">Exact Qwen inputs</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=6e7b72705c5ae9e37eb66875fbeb3ba1e0e32c20">LFM2 inputs</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=aa064fb8592e1d05041d5a378a4eded4f4fd4220">SmolLM2 inputs</a></p>
+<p>At each token, the model carries a vector of numbers, its <strong>hidden state</strong>. In a transformer block, <strong>attention</strong> lets the token draw on earlier positions. A <strong>feed-forward layer</strong> transforms its vector. We study the first block with attention covering the whole prefix. That is block 1 in Qwen2.5-0.5B Instruct and SmolLM2-135M Instruct, and block 3 in LFM2-350M. LFM2’s first two blocks use short convolutions, which mix nearby positions. Each <strong>checkpoint</strong> is one released set of trained weights. The three checkpoints also differ in training and tokenization, so this comparison cannot identify which architectural difference explains the results. <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 technical report</a></p>
+<p>To isolate the <strong>interaction</strong>, start with the <em>shore / clip</em> prompt and change each label separately. Imagine the two individual changes in hidden state simply adding. At position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, write the original state as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> and the two individually edited states as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>. The sum of their changes gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>=</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> denotes normalization followed by the trained feed-forward calculation, its generated interaction vector is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>N</mi><mi>p</mi></msub><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>A linear transformation would give zero. The <strong>field</strong> is the collection of these vectors at every token. On five previous word combinations, the later edited word held about 98% of the field’s squared size in Qwen and LFM2. That result suggested two separate questions. Can subtracting the vector at that word reproduce the change caused by subtracting the whole field? If so, does the same vector have less effect when applied at the following punctuation? <a href="reports/138.html">Earlier five-combination experiment</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Intervention</th>
+<th>What changes once, just after the selected block</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word alone</td>
+<td>Subtract the later word’s interaction vector at the word.</td>
+</tr>
+<tr>
+<td>Rest of prompt</td>
+<td>Subtract the field at every other position.</td>
+</tr>
+<tr>
+<td>Whole prompt</td>
+<td>Subtract both parts together.</td>
+</tr>
+<tr>
+<td>Same vector at neighbor</td>
+<td>Subtract the word’s vector one token to its right. Its direction and length stay identical.</td>
+</tr>
+<tr>
+<td>Size and direction controls</td>
+<td>At the word, separately test its vector scaled to the length of the rest, and four random perpendicular directions with its original length.</td>
+</tr>
+<tr>
+<td>Baselines</td>
+<td>Run the untouched model and a second copy with an exactly zero edit.</td>
+</tr>
+</tbody>
+</table></div>
+<p>All later blocks process the edited prompt normally. A <strong>logit</strong> is a score before conversion to a probability. The <strong>margin</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> is the <em>yard</em> logit minus the <em>rust</em> logit. A positive margin favors <em>yard</em>. For each intervention <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> we measure the signed change <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mi>a</mi></msub><mo>=</mo><msub><mi>m</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mi>a</mi></msub></mrow></math></span>. A value of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>0.02</mn></mrow></math></span> means the edit reduced <em>yard</em>’s lead by 0.02 logit. These measurements describe a preference between two supplied labels on a deliberately underspecified question. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c1440fd5edecabbe926f60a413f6bb84d7177371/scripts/language/later_word_causal_site.py">Intervention code (private repository)</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></p>
+<h2>What the five held-out word combinations showed</h2>
+<p>Each checkpoint saw 16 templates, two questions about missing colors, five changes of label pair and two markers. That is <strong>160 cases per model and marker</strong>, or <strong>960 records</strong>. All qualified. The first comparison excludes whole-prompt changes of 0.005 logit or less. The second uses every qualifying prompt and requires one location to beat the other by over 0.001 logit.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Word reproduced the full signed change</th>
+<th style="text-align:right">Word stronger</th>
+<th style="text-align:right">Punctuation stronger</th>
+<th style="text-align:right">Within 0.001</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, opening quote</td>
+<td style="text-align:right">126/144</td>
+<td style="text-align:right">95/160</td>
+<td style="text-align:right">61/160</td>
+<td style="text-align:right">4/160</td>
+</tr>
+<tr>
+<td>LFM2, opening quote</td>
+<td style="text-align:right">93/143</td>
+<td style="text-align:right">85/160</td>
+<td style="text-align:right">75/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>SmolLM2, opening quote</td>
+<td style="text-align:right">135/135</td>
+<td style="text-align:right">135/160</td>
+<td style="text-align:right">17/160</td>
+<td style="text-align:right">8/160</td>
+</tr>
+<tr>
+<td>Qwen, opening parenthesis</td>
+<td style="text-align:right">121/145</td>
+<td style="text-align:right">95/160</td>
+<td style="text-align:right">57/160</td>
+<td style="text-align:right">8/160</td>
+</tr>
+<tr>
+<td>LFM2, opening parenthesis</td>
+<td style="text-align:right">100/149</td>
+<td style="text-align:right">61/160</td>
+<td style="text-align:right">97/160</td>
+<td style="text-align:right">2/160</td>
+</tr>
+<tr>
+<td>SmolLM2, opening parenthesis</td>
+<td style="text-align:right">145/145</td>
+<td style="text-align:right">123/160</td>
+<td style="text-align:right">18/160</td>
+<td style="text-align:right">19/160</td>
+</tr>
+</tbody>
+</table></div>
+<p>The registered opening-quote targets were 75% signed recovery and two-thirds of prompts with the word stronger. Qwen reached the first target. LFM2 missed both. Its word-only change had the same <strong>direction</strong> as the whole-prompt change in 137/143 detectable cases, but came within the registered 25% tolerance in only 93. Without the 0.001-logit buffer, word wins at the quote increased from 95 to 97 in Qwen and from 135 to 140 in SmolLM2. LFM2 stayed at 85. <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=886eabbe383a0d3da06844f432a92797e4689102">Qwen measurements</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=305c52f877396082497f3f0cf7d7242aa9940c98">LFM2 measurements</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=de4ee597c3dff86ff1aa34932e60956d6b2389bb">SmolLM2 measurements</a></p>
+<p><figure><img alt="The stronger location varies by word combination. Qwen word wins range from 3 to 29 out of 32. LFM2 word wins range from 10 to 28. SmolLM2 has more word wins than punctuation wins on every combination." loading="lazy" src="figures/598f78f2985e57ad2f1e67ed096d17376ef1ddda.webp"/><figcaption><a href="mean-field-results.html#study=139&amp;view=figures&amp;figure=0">The stronger location varies by word combination. Qwen word wins range from 3 to 29 out of 32. LFM2 word wins range from 10 to 28. SmolLM2 has more word wins than punctuation wins on every combination.</a></figcaption></figure></p>
+<p>The same label pair could behave differently depending on the words it replaced. In Qwen, changing <em>fur / loop</em> to <em>shore / clip</em> gave the word the larger effect in <strong>3/32</strong> cases. Changing <em>van / wash</em> to the same <em>shore / clip</em> gave <strong>14/32</strong>. In LFM2 the pilot favored punctuation in <strong>28/32</strong> cases. In the held-out test punctuation won <strong>75/160</strong>, the word won <strong>85/160</strong> and there were no ties. The five groups reuse templates and some words, so the per-combination counts show how far this finding transferred on this panel.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Median opening-quote measurement</th>
+<th style="text-align:right">Qwen2.5</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Share of squared field size at the word</td>
+<td style="text-align:right">98.53%</td>
+<td style="text-align:right">98.23%</td>
+<td style="text-align:right">99.69%</td>
+</tr>
+<tr>
+<td>Word alone, absolute margin change</td>
+<td style="text-align:right">0.02395</td>
+<td style="text-align:right">0.04554</td>
+<td style="text-align:right">0.01219</td>
+</tr>
+<tr>
+<td>Rest of prompt</td>
+<td style="text-align:right">0.00196</td>
+<td style="text-align:right">0.00832</td>
+<td style="text-align:right">0.00018</td>
+</tr>
+<tr>
+<td>Whole prompt</td>
+<td style="text-align:right">0.02578</td>
+<td style="text-align:right">0.04967</td>
+<td style="text-align:right">0.01213</td>
+</tr>
+<tr>
+<td>Same word vector at punctuation</td>
+<td style="text-align:right">0.02028</td>
+<td style="text-align:right">0.04252</td>
+<td style="text-align:right">0.00340</td>
+</tr>
+<tr>
+<td>Word vector scaled to the size of the rest</td>
+<td style="text-align:right">0.00341</td>
+<td style="text-align:right">0.00608</td>
+<td style="text-align:right">0.00081</td>
+</tr>
+<tr>
+<td>Random directions at the original word</td>
+<td style="text-align:right">0.03738</td>
+<td style="text-align:right">0.04780</td>
+<td style="text-align:right">0.01095</td>
+</tr>
+<tr>
+<td>Absolute residual after adding the signed word and rest changes</td>
+<td style="text-align:right">0.00004</td>
+<td style="text-align:right">0.00035</td>
+<td style="text-align:right">0.00001</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three held-out prompts switched the preferred answer under one of the two site edits. All three ended in an opening parenthesis. We reran every observed switch independently. In Qwen, moving the vector to punctuation changed the <em>van</em> minus <em>wash</em> margin from +0.01812 to −0.01384. In LFM2, editing the word changed <em>fur</em> minus <em>loop</em> from +0.00225 to −0.02785 and <em>shore</em> minus <em>clip</em> from +0.00213 to −0.09255. Neither site edit switched a preference on any of the 480 opening-quote records. <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=208e48d35419045a48d18c6136636cbc1341a281">Qwen switch replay</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=eb2517f14e27d0dda05e9f417e81a1a9a53dcdd4">LFM2 switch replay</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=e13e6303db65380e1d0a7483656cc32ddb191a7a">SmolLM2 switch replay</a></p>
+<h2>What the pilot measured</h2>
+<p>Moving the same edit one token to the right gave different results in three small language models. On prompts ending in a quote, the later edited word was the more influential location in <strong>25/32 Qwen</strong> and <strong>25/32 SmolLM2</strong> cases. In <strong>28/32 LFM2</strong> cases, the following punctuation was more influential. In LFM2 the word still held a median <strong>98.05%</strong> of the measured interaction’s squared size. This pilot used a single change of word pair, <em>shore / clip</em> to <em>yard / rust</em>. The held-out test above used five other combinations. <a href="protocols/139-protocol.json">Predictions and controls recorded before the pilot</a></p>
+<p><figure><img alt="For the opening quote, the later word reproduced the full change in 21 of 23 detectable Qwen cases, 13 of 28 LFM2 cases, and all 16 SmolLM2 cases. The same edit at the word beat the neighboring site in 25, 4, and 25 of 32 cases, respectively." loading="lazy" src="figures/75feec31f0449e3a8afc1ee5a342d8b4be4a57fc.webp"/><figcaption><a href="mean-field-results.html#study=139&amp;view=figures&amp;figure=1">For the opening quote, the later word reproduced the full change in 21 of 23 detectable Qwen cases, 13 of 28 LFM2 cases, and all 16 SmolLM2 cases. The same edit at the word beat the neighboring site in 25, 4, and 25 of 32 cases, respectively.</a></figcaption></figure></p>
+<p>Each model saw 16 templates, two questions about missing colors, and two answer markers. All 32 cases per marker qualified. <strong>Signed recovery</strong> counts prompts where the word-alone change came within 25% of the whole-prompt change, with its direction preserved. Its denominator includes only prompts where the whole-prompt change exceeded 0.005 logit in magnitude. <strong>Stronger location</strong> counts a difference greater than 0.001 logit between the two absolute changes and uses every qualifying prompt. Near ties appear in the last column.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Word alone reproduced full change</th>
+<th style="text-align:right">Word stronger</th>
+<th style="text-align:right">Neighbor stronger</th>
+<th style="text-align:right">Within 0.001</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, opening quote</td>
+<td style="text-align:right">21/23</td>
+<td style="text-align:right">25/32</td>
+<td style="text-align:right">6/32</td>
+<td style="text-align:right">1/32</td>
+</tr>
+<tr>
+<td>LFM2, opening quote</td>
+<td style="text-align:right">13/28</td>
+<td style="text-align:right">4/32</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>SmolLM2, opening quote</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">25/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">7/32</td>
+</tr>
+<tr>
+<td>Qwen, opening parenthesis</td>
+<td style="text-align:right">25/25</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">8/32</td>
+<td style="text-align:right">3/32</td>
+</tr>
+<tr>
+<td>LFM2, opening parenthesis</td>
+<td style="text-align:right">7/29</td>
+<td style="text-align:right">11/32</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>SmolLM2, opening parenthesis</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">22/32</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">9/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2’s word-only edit often pointed in the same direction as whole-prompt removal, including 25 of the 28 detectable quote cases. It matched the size closely enough in 13. SmolLM2 recovered the change in all 16 detectable quote cases. In its other 16 cases the whole-prompt effect was too small for that comparison. The same templates and words recur, so the counts describe this prompt panel. <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=6a1ee57fd7e5bb52f6f543d39e2648794298e3f6">Qwen results</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=a4d443be5392cf6e4e70d9be2739ca8af264390b">LFM2 results</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=9e9f3b2da16c38e202b43bd0832cf42595bfe3f7">SmolLM2 results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opening-quote measurement</th>
+<th style="text-align:right">Qwen2.5</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Share of squared field size at the word</td>
+<td style="text-align:right">99.19%</td>
+<td style="text-align:right">98.05%</td>
+<td style="text-align:right">99.87%</td>
+</tr>
+<tr>
+<td>Word alone, absolute margin change</td>
+<td style="text-align:right">0.00649</td>
+<td style="text-align:right">0.01638</td>
+<td style="text-align:right">0.01374</td>
+</tr>
+<tr>
+<td>Rest of prompt</td>
+<td style="text-align:right">0.00085</td>
+<td style="text-align:right">0.01015</td>
+<td style="text-align:right">0.00006</td>
+</tr>
+<tr>
+<td>Whole prompt</td>
+<td style="text-align:right">0.00652</td>
+<td style="text-align:right">0.01950</td>
+<td style="text-align:right">0.01373</td>
+</tr>
+<tr>
+<td>Same word vector at neighbor</td>
+<td style="text-align:right">0.00380</td>
+<td style="text-align:right">0.05494</td>
+<td style="text-align:right">0.00235</td>
+</tr>
+<tr>
+<td>Word vector scaled to the size of the rest</td>
+<td style="text-align:right">0.00063</td>
+<td style="text-align:right">0.00210</td>
+<td style="text-align:right">0.00038</td>
+</tr>
+<tr>
+<td>Random directions of the original word vector’s length</td>
+<td style="text-align:right">0.01399</td>
+<td style="text-align:right">0.02809</td>
+<td style="text-align:right">0.00298</td>
+</tr>
+</tbody>
+</table></div>
+<p>Values are medians across the 32 prompts. Score changes are in logits. For each prompt, the random control takes the median of its four directions first. <strong>Squared field size</strong> sums the squares of the interaction’s coordinates across positions. This measures how large the edit is. Its effect also depends on how later layers use a given position and direction. In LFM2 the following punctuation gave a median shift of <strong>0.05494</strong>, over three times the <strong>0.01638</strong> at the original word, even though the vector was identical.</p>
+<p><strong>One LFM2 preference switched.</strong> In a template asking about an unlabeled gray locker, the original margin was <strong>+0.04291</strong> for <em>yard</em>. Editing the later label left <em>yard</em> ahead at <strong>+0.02716</strong>. Moving the vector to the following punctuation put <em>rust</em> ahead at <strong>−0.00819</strong>. We rebuilt that field and reran all three scores independently. Word-only edits produced zero preference switches in the 192 pilot records. <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=3463d5fe8527d863d2d7e66919067149316c8572">Independent replay and both word scores</a></p>
+<h2>What the comparison leaves open</h2>
+<p>The same vector can have different effects at neighboring positions. Across these word combinations, its original position was consistently more influential in SmolLM2. Qwen and LFM2 depended more on which words were replaced. Every neighboring token here contained a period. A direct follow-up can replace that period with an exclamation mark, then make the same substitution at the earlier statement as a control. This would test whether the identity of the local punctuation changes which site has more influence.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=139&amp;view=runs&amp;file=3a83cf213ba5f40f7aa0e2a412e9f12df486c0a3">Registered protocol</a></td>
+<td>Checkpoint revisions, controls, random seeds, prompt combinations, thresholds and denominators</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=139&amp;view=runs&amp;prefix=data%2Flanguage%2Flater-word-causal-site%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Qwen raw capture</a>, <a href="mean-field-results.html#study=139&amp;view=runs&amp;prefix=data%2Flanguage%2Flater-word-causal-site%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw capture</a>, <a href="mean-field-results.html#study=139&amp;view=runs&amp;prefix=data%2Flanguage%2Flater-word-causal-site%2Fsmollm2-135m-instruct%2Fedge-2-3%2F">SmolLM2 raw capture</a></td>
+<td>Exact prompts and IDs, the two individual logits in each arm, vector lengths at every site, selected full fields, file hashes and versions</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=139&amp;view=runs&amp;prefix=data%2Flanguage%2Flater-word-causal-site%2Fpilot%2F">Pilot summaries and switch replays</a></td>
+<td>Both markers, all comparison counts, actual signs, and independent checks by checkpoint</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c1440fd5edecabbe926f60a413f6bb84d7177371/scripts/language/later_word_causal_site.py">Experiment script (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c1440fd5edecabbe926f60a413f6bb84d7177371/scripts/language/plot_later_word_causal_site.py">figure script (private repository)</a></td>
+<td>Capture the eleven conditions, verify them, replay observed switches and regenerate the graph</td>
+</tr>
+</tbody>
+</table></div>
+<p>The held-out raw files have the same layout as the linked pilot. Use directories named for each held-out word combination under the model name. <a href="mean-field-results.html#study=139&amp;view=runs&amp;prefix=data%2Flanguage%2Flater-word-causal-site%2F">Complete data directory</a></p>
+<p>Run from the repository root. Each subdirectory under the weights path takes the model name from the protocol and holds its pinned weights, tokenizer and configuration. Capture checks their hashes. The pilot used CPU inference with three threads, PyTorch 2.13.0, Transformers 5.24.1 and NumPy 1.26.4. The graph requires Matplotlib.</p>
+<pre><code class="language-sh">python scripts/language/later_word_causal_site.py capture --split pilot --weights-dir /path/to/weights
+python scripts/language/later_word_causal_site.py check --split pilot
+python scripts/language/later_word_causal_site.py replay-switches --split pilot --weights-dir /path/to/weights
+python scripts/language/plot_later_word_causal_site.py --split pilot
+python scripts/language/later_word_causal_site.py capture --split reserved --weights-dir /path/to/weights
+python scripts/language/later_word_causal_site.py check --split reserved
+python scripts/language/later_word_causal_site.py replay-switches --split reserved --weights-dir /path/to/weights
+python scripts/language/plot_later_word_causal_site.py --split reserved
+</code></pre>
+<p>The pilot used 768 native sequences for the field and reference size, 192 local feed-forward evaluations, 384 historical score checks, and 2,112 intervention sequences. For six prespecified cases, we independently reconstructed the field inside the full model and ran all eleven interventions one at a time through the full vocabulary, for 90 additional sequences. Replayed logits differed by at most <strong>0.000036</strong>, and every checked threshold decision agreed. Historical single-word prompt scores agreed within <strong>0.000062</strong>. A further seven independent sequences reproduced the one observed word-or-neighbor switch. The archived scores and checks can be read without checkpoint weights. <a href="mean-field-results.html#study=139&amp;view=runs&amp;prefix=data%2Flanguage%2Flater-word-causal-site%2Fpilot%2F">Validation details by model</a></p>
+<p>The held-out test used <strong>3,840 native sequences</strong> to reconstruct the fields and reference sizes, <strong>960</strong> local feed-forward evaluations, <strong>1,920</strong> historical score checks and <strong>10,560</strong> intervention sequences. On 30 prespecified records, 450 independent single-sequence runs compared all eleven conditions and reconstructed the fields. Replayed scores agreed within 0.000059 logit, all tested decisions agreed, and comparisons to prior single-word prompt scores agreed within 0.000135 logit. A further 21 single-sequence runs reproduced all three word-or-neighbor switches. <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=886eabbe383a0d3da06844f432a92797e4689102">Qwen measurements</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=305c52f877396082497f3f0cf7d7242aa9940c98">LFM2 measurements</a> · <a href="mean-field-results.html#study=139&amp;view=runs&amp;file=de4ee597c3dff86ff1aa34932e60956d6b2389bb">SmolLM2 measurements</a></p>
+</article><footer><p>Archived at <code>c1440fd5edecabbe926f60a413f6bb84d7177371</code> · <code>reports/later-word-causal-site/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

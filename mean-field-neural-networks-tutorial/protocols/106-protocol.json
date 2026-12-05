@@ -1,0 +1,72 @@
+{
+  "study": 106,
+  "question": "Do the first token and its output direction explain the depth reversals in complete developer-name odds, or do the later tokens create them?",
+  "prior": "On all 64 original study 105 lookups Qwen's whole-name response was negative at block 6, positive at 12 and negative at 24 in both system orientations. In SmolLM2 the whole-name early response cleared one doubling at block 8 in both orientations on all 64. Those observations concern sums over whole names. We have not inspected first-token or tail contrasts or projected residuals for these prompts.",
+  "parent": {
+    "study": 105,
+    "registration": "10f183f2e6695a4f1419899dfb8dfce62ef3e3f2ae44f63d594065ff7341915b",
+    "source_verification_sha256": "b77d6e6d32eeb97aaa07ae01968ed7b46df1af081339aab1f3f3fe4941458ed4"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "manifest": "qwen-depth-amplitude/checkpoints.json"
+    },
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "manifest": "smollm2-ending-transfer/state-audit.json"
+    }
+  },
+  "depths": {
+    "qwen2.5-0.5b-instruct": [
+      0,
+      6,
+      12,
+      18,
+      24
+    ],
+    "smollm2-135m-instruct": [
+      0,
+      8,
+      15,
+      22,
+      30
+    ]
+  },
+  "systems": [
+    "forward",
+    "reverse"
+  ],
+  "identities": [
+    "Qwen",
+    "SmolLM"
+  ],
+  "providers": [
+    "Alibaba Cloud",
+    "Hugging Face"
+  ],
+  "selection": "Use all 64 original-word lookups to describe the curves. Score the registered tests only on the 64 reserved-word lookups. Reuse all prompts and both synthetic system orientations, both checkpoints and all five depths from 105. No sampling or averaging across orientations for the primary counts.",
+  "measurement": "A is the complete-name identity effect from 105, in natural-log units. At each depth F is the identity effect using only the first token of each provider. T uses the sum of the conditional log probabilities of every remaining token on its own provider history. Compute A, F and T directly from raw full-vocabulary token logits and log partitions. Check A=F+T. Independently run the two reply prefixes, ending immediately after by, with no candidate tokens supplied. If u is the difference of the two first-token output head rows and delta y the difference of the final-normalized last-position residuals (Qwen prefix minus SmolLM prefix), then F=u dot delta y exactly in real arithmetic. All roots, normalizers and weights are the trained model's own. Candidate strings have unequal token lengths, so compare the stages of producing these specific strings.",
+  "matched_control": "Hold the residual difference and length of the output-head difference fixed. Replace the output direction with a uniformly distributed direction in the same hidden dimension k. The absolute projection divided by ||u|| ||delta y|| has exact 95th percentile sqrt(BetaQuantile(0.95;1/2,(k-1)/2)). Archive the matched projection threshold for every lookup and depth. Check against normalized Gaussian directions with PCG64 seed 1062026 plus the hidden width. Reverse the provider order to check the sign and use the zero-block common-prefix endpoint to check F=T=A=0. An orientation effect on a positive-depth readout alone does not establish causal control at subsequent layers.",
+  "numerics": "Use g=max(0.005,8 times the maximum absolute discrepancy in F between the token calculation and independent head projection, A versus F+T, or replayed A in study 105). Compare projection excess above the matched null in natural-log units using the same guard. Count successes only when every required inequality clears g. Report near-boundary outcomes. Use full-vocabulary log probabilities for the tail. Preserve discrepancies and repeated-wording dependence.",
+  "predictions": {
+    "H1_Qwen_first_reversal": "At least 48/64 reserved Qwen lookups have F_12 > ln(2)+g and F_24 < -ln(2)-g in both orientations. The first token alone would reproduce the sign reversal at a twofold scale.",
+    "H2_Qwen_first_share": "In both orientations on at least 48/64 reserved lookups the full Qwen decline D=A_12-A_24 exceeds ln(2)+g and the first-token decline F_12-F_24 exceeds half of D by g. This signed comparison can also identify a compensating tail.",
+    "H3_SmolLM_first_transient": "At least 32/64 SmolLM2 reserved lookups have F_8 > ln(2)+g in both orientations and F_30 < ln(2)-g in at least one. This tests whether the first token alone carries the early transient at the depth implicated by the original panel.",
+    "H4_Qwen_alignment": "On at least 48/64 reserved Qwen lookups, |u dot delta y| exceeds the 95th percentile of its equal-norm isotropic control by g at both blocks 12 and 24 in both orientations. A large geometric response can coexist with a small or opposing tail."
+  },
+  "threshold_counts": [
+    48,
+    48,
+    32,
+    48
+  ],
+  "sources": [
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/2303.08112",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ]
+}

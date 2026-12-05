@@ -1,0 +1,110 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a factual table leave a signature on unprinted words?">
+<title>Study 226 · Does a clause-order mean shift learned on one printed table predict log-odds shifts of previously unscored tokens on the other table? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 226 · Notes, wording and score transfer · Completed</p><h1>Does a clause-order mean shift learned on one printed table predict log-odds shifts of previously unscored tokens on the other table?</h1>
+<p class="lede">Across 1,024 unprinted tokens and 32 held blocks per noun panel, the other-table mean reduced error by 31.56% on dog/cat and 28.76% on dog/coin. Matching the table raised those gains to 68.21% and 55.40%. All 327,680 direct logit checks agreed within 0.00000167.</p><p><a href="mean-field-results.html#study=226&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing the training means accounted for nearly all the repair to the Zone-first prediction on four panels. Those experiments read the same two rosters of four words. I want to know whether a mean change learned on one printed table predicts how clause order changes other words’ log odds on the other table. If the effect is tied to particular printed or scored words, the earlier repair could coexist with poor transfer. <a href="reports/225.html">Four-panel mean and slope results</a> · <a href="reports/224.html">Original hidden states</a></p>
+<h2>Held prediction</h2>
+<p>I select 1,024 unprinted lowercase alphabetic tokens from the pinned tokenizer before measuring their responses. Selection is balanced over four strata of sorted token IDs. Each token round-trips with a leading space. The list can include word pieces. I exclude the words in the prompts and all eight scored roster tokens. <a href="protocols/226-protocol.json">Selection rules, seeds and checkpoint</a></p>
+<p>For each matched assignment I first take the two-note interaction under Set negation minus its counterpart under Zone negation. I then subtract the Set-first hidden contrast from the Zone-first contrast. Multiplying this difference by two output rows and subtracting gives the corresponding change in log odds. The comparison takes place within the same checkpoint. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2-350M output weights</a> · <a href="https://proceedings.mlr.press/v235/park24c.html">Park, Choe and Veitch on representation geometry</a></p>
+<p>In each fold I estimate a mean hidden change on 64 dog/cat questions per printed table. I use these means to forecast four disjoint query contexts, then exchange folds. The main comparison averages the eight assignments within each held context block before scoring. I compare the same printed table, the other printed table, their pooled mean and zero. The controls rotate token names while preserving the size of the prediction, or randomly reverse the order contrast within training questions. The archive also reports individual-question losses.</p>
+<p>I predict that the other table’s mean reduces pooled block error by at least 10% and beats zero and both controls on each table. A five-point further improvement from matching the printed table would show that table identity carries additional information. I apply these rules to dog/cat and dog/coin with the dog/cat calibration fixed throughout. Each noun panel has 32 blocks and 256 matched questions. The 523,776 token pairs per response share outputs.</p>
+<h2>Frozen token sample and forecasts</h2>
+<p>There were 19,209 eligible IDs. With seed 226, I selected 256 tokens from each of four ID strata, for 1,024 in total. I froze four dog/cat mean hidden vectors, one for each training table and context fold. Each uses 64 matched assignments. An independent calculation centered the checkpoint rows before projecting the hidden changes and recovered all four forecasts and their expected random-sign energies. <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=ead0c9ea33bea4a2c8b56f9f118255cfe1d856cc">IDs, decoded strings and exclusions</a> · <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=b814afde80d3d03cde18b0344ba03cf4078a7ea1">Training rows and frozen predictions</a> · <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=c113fd01eebabe72b444aad2fe2bae38b7f972d8">Raw source hashes</a></p>
+<h2>Held dog/cat result</h2>
+<p>A change learned on the other printed table reduced pooled error by 31.56% on the 32 held block means. Using the same table reduced error by 68.21%, an additional 36.65 percentage points on the same denominator. Both registered rules passed on dog/cat. For the 256 individual assignments the other-table and same-table gains were smaller, 17.57% and 37.97%. Averaging eight assignments removes some question-specific variation. <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=68f5ebce52fb2345ff64e6a4addd494f73f8c8f8">Held results including wrong-token and random-sign controls</a> · <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=282b89e8d61d3d3366c12112d1c68ef223b3f263">Raw centered score changes and per-response errors</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed test table</th>
+<th style="text-align:right">Held blocks</th>
+<th style="text-align:right">Other-table gain</th>
+<th style="text-align:right">Same-table gain</th>
+<th style="text-align:right">Additional gain from matching</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16.37%</td>
+<td style="text-align:right">66.88%</td>
+<td style="text-align:right">50.52 pp</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">40.55%</td>
+<td style="text-align:right">69.00%</td>
+<td style="text-align:right">28.45 pp</td>
+</tr>
+<tr>
+<td>Pooled</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">31.56%</td>
+<td style="text-align:right">68.21%</td>
+<td style="text-align:right">36.65 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>I enumerated all 523,776 word-pair squared errors on every held block in a separate calculation. I also checked the average wrong-name loss using circular correlations and a direct loop over all 1,023 shifts on four prespecified blocks. Finally, I replayed four individual prompts per original layout, one per printed table and fact order. All 65,536 directly measured broad-vocabulary logits agreed with the stored-hidden-state calculation within 0.00000143 and all 64 unrestricted winners agreed. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/eb86a65388d2ded41c633c0365bff65459b7ba08/scripts/language/verify_unprinted_order_shifts.py">Independent calculations (private repository)</a> · <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=8371cb3458b1035ea822443aaf21a11a1676fc02">Direct model replays</a></p>
+<p>The dog/coin replication uses the frozen dog/cat means. The four new Set-first token packs each differ from the original in exactly one late-noun token. The four Zone-first packs are pinned to the completed coin study. Eight shared layouts reuse the dog/cat hidden states. <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=3e5d99d75366f26710ad2840bdf85250a1ac40fb">Input hashes and exact edits</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/b1fe5a71e0c36c4c4350f885faa5ce461bb15631/data/language/wording-centroid-transfer/original_coin">Source coin captures (private repository)</a></p>
+<h2>Held dog/coin result</h2>
+<p>The dog/cat forecasts also predicted the clause-order shift after replacing the late cat note with a coin note. The other-table mean reduced pooled block error by 28.76%. The same-table mean reduced it by 55.40%, improving on cross-table transfer by 26.65 percentage points. The other-table forecast beat zero, wrong token names and random signs on both printed tables. For individual assignments the pooled gains were 16.31% and 31.43%. <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=4ee767ae561dcd5dc5beea32f55a914256f573e2">Dog/coin block and assignment losses</a> · <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=696ea7622964b98d521e21d446dbf6fe0add2ddc">Per-response measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed test table</th>
+<th style="text-align:right">Held blocks</th>
+<th style="text-align:right">Other-table gain</th>
+<th style="text-align:right">Same-table gain</th>
+<th style="text-align:right">Additional gain from matching</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">14.83%</td>
+<td style="text-align:right">54.98%</td>
+<td style="text-align:right">40.15 pp</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">38.62%</td>
+<td style="text-align:right">55.70%</td>
+<td style="text-align:right">17.08 pp</td>
+</tr>
+<tr>
+<td>Pooled</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">28.76%</td>
+<td style="text-align:right">55.40%</td>
+<td style="text-align:right">26.65 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Block error reductions for cloud, brick and pooled prompts in dog/cat and dog/coin" loading="lazy" src="figures/c9f29347902966273c354a1829c95f37186e7c1c.webp"/><figcaption><a href="mean-field-results.html#study=226&amp;view=figures&amp;figure=0">Block error reductions for cloud, brick and pooled prompts in dog/cat and dog/coin</a></figcaption></figure></p>
+<p>Each point compares a forecast with predicting zero change in log odds on the same held blocks. The pooled percentages use the pooled zero-error denominator. There are eight assignments per block, with the same contexts and assignments in both noun panels.</p>
+<p>I recorded 2,048 normalized final hidden states in the eight dog/coin layouts that changed. The four layouts previously scored on eight words reproduced all 8,192 archived logits exactly. Across both noun panels, 320 unbatched model calls supplied 327,680 broad-vocabulary logits. The largest absolute difference from the output-weight calculation was 0.00000167, and all 320 full-vocabulary winners agreed. A separate scoring implementation recovered both decisions in each panel by explicitly enumerating every word pair on each block. <a href="mean-field-results.html#study=226&amp;view=runs&amp;prefix=data%2Flanguage%2Funprinted-vocabulary-order-shifts%2Fdog_coin%2F">Capture manifests and replays</a> · <a href="mean-field-results.html#study=226&amp;view=runs&amp;file=ec941d7d3731a6791163cd1ac8520ee25a82f503">Combined verification counts</a></p>
+<p>On this checkpoint and these eight contexts, clause order produced a shift that was partly shared between tables. Keeping table identity improved predictions for words absent from either prompt. The 1,024 sampled tokens share the same output matrix. The remaining question is how much of the transfer survives after removing the directions on which that matrix puts the most weight.</p>
+<h2>Reproduce the experiment</h2>
+<p>Use the original neutral and dog/cat note checkouts from studies 219 and 220, the completed hidden-state checkout from study 224, the completed coin checkout from study 225, and the verified LFM2-350M weights. The sampling command checks the tokenizer and prompt hashes. The fit checks the checkpoint hash at every extraction. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/ac82a61969710628e09489b8cf8c8827858212e1">Neutral inputs (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/8265e5339cf7264cabd46e85ac454d4e06c133e3">Original notes (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/c77f4213861c5d07d912f78dd4eead53f6a2198c/data/language/readout-subspace-transfer">Hidden-state and replay archive (private repository)</a></p>
+<pre><code class="language-sh">sc=scripts/language/unprinted_vocabulary_order_shifts.py
+ck=scripts/language/verify_unprinted_order_shifts.py
+set -- --subspace-repo "$SUBSPACE_REPO" --weights-root "$WEIGHTS_ROOT"
+python "$sc" vocabulary --mixed-repo "$MIXED_REPO" --order-repo "$ORDER_REPO" --weights-root "$WEIGHTS_ROOT"
+python "$sc" freeze "$@"
+python "$ck" freeze "$@"
+python "$sc" score --panel dog_cat "$@"
+python "$ck" dog_cat "$@"
+python scripts/language/capture_unprinted_order_shifts.py cat-replay "$@" --mixed-repo "$MIXED_REPO" --order-repo "$ORDER_REPO"
+python "$ck" replay "$@"
+python scripts/language/run_unprinted_order_shifts.py "$@" --centroid-repo "$CENTROID_REPO" --mixed-repo "$MIXED_REPO" --order-repo "$ORDER_REPO"
+python scripts/language/summarize_unprinted_order_shifts.py
+</code></pre>
+</article><footer><p>Archived at <code>eb86a65388d2ded41c633c0365bff65459b7ba08</code> · <code>reports/unprinted-vocabulary-order-shifts/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

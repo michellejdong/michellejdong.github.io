@@ -1,0 +1,214 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is a later list stronger because of position or what it can read?">
+<title>Study 311 · Does the list gain influence because its rotary positions move closer to the question, or because the factual records enter its causal prefix? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 311 · Attention pathways and word scores · Completed</p><h1>Does the list gain influence because its rotary positions move closer to the question, or because the factual records enter its causal prefix?</h1>
+<p class="lede">Each checkpoint contributed 256 matched edits outside the question. The tuned checkpoint gave rotary share 0.839 and template error 0.235 (rotary transfer). The base checkpoint gave rotary share 0.875 and template error 0.225 (rotary transfer). Removing the 16 pilot-layout cases gave shares 0.838, 0.876. Each checkpoint had 33,280 new reindexed perturbation evaluations.</p><p><a href="mean-field-results.html#study=311&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>I compared 256 matched edits outside the question per checkpoint. On the instruction-tuned checkpoint, changing rotary positions predicted the change in the edited word’s list contrast within the registered error bound (rotary share 0.839, causal share 0.161). On the base checkpoint, changing rotary positions predicted the change in the edited word’s list contrast within the registered error bound (rotary share 0.875, causal share 0.125). On the factual contrast the rotary share was 0.463 on the tuned checkpoint and 0.851 on base. The corresponding causal shares were 0.537 and 0.149.</p>
+<p>I can move the same four-word list from the beginning of a prompt to just before its question. In Study 310 the edited word’s list contrast grew from 0.215 to 0.851 on the instruction-tuned checkpoint, on a scale where the early factual contrast has RMS one. The late list had a larger contrast than the late facts on both checkpoints. Two things then change together. The model assigns later positions to the list, and each list token can attend to the preceding records. Here I vary those two properties independently and measure how much each contributes to the change in the list’s influence. <a href="reports/310.html">Matched early and late list experiment</a></p>
+<h2>Four versions of one prompt</h2>
+<p>I keep the same 100 tokens. The list, including its separator, occupies 16 slots. The records and distractors occupy 72. The final 12 tokens contain the question in slots 88 through 99 under both orders. In one printed order the list comes first. In the other it comes last. With ordinary causal attention each token can read itself and its printed predecessors. To assign rotary positions, I look up the slot that each token would occupy under a specified order. For example, the first list token gets position 0 for the list-first schedule and position 72 for the list-last schedule. The question retains exactly the same words, coordinates and set of preceding tokens throughout. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=3d65ab500cef4a5f0f2235dca3e4e8c13d253e02">Token permutations and pinned input revisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed causal order</th>
+<th>Rotary positions from list first</th>
+<th>Rotary positions from list last</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List first</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>, ordinary early prompt</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>, list can read only earlier list tokens and itself</td>
+</tr>
+<tr>
+<td>List last</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span>, list can also read records</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span>, ordinary late prompt</td>
+</tr>
+</tbody>
+</table></div>
+<p>If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>,</mo><msub><mi>k</mi><mi>j</mi></msub></mrow></math></span> are the unrotated query and key and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>R</mi><mi>p</mi></msub></mrow></math></span> is the rotation at position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, their score contains <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>q</mi><mi>i</mi><mo>⊤</mo></msubsup><msub><mi>R</mi><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></msub><msub><mi>k</mi><mi>j</mi></msub></mrow></math></span>. For the first question token reading the first token of the list stanza, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> changes from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>−</mo><mn>88</mn><mo>=</mo><mo>−</mo><mn>88</mn></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>72</mn><mo>−</mo><mn>88</mn><mo>=</mo><mo>−</mo><mn>16</mn></mrow></math></span> under the late rotary schedule. The question can attend to that list token under either causal order. For the first record token reading the first list token, changing causal order removes that edge altogether. Giving the list its late coordinates moves it closer to the question in that calculation. It changes every affected cross-section relative phase as well. Giving the list the later causal position lets it read the records and removes the list from the records’ causal prefixes. Those are the two interventions I distinguish. Both mixed schedules are deliberate counterfactuals for these finite models. <a href="https://arxiv.org/abs/2104.09864">Su et al., RoFormer</a> · <a href="https://arxiv.org/abs/1706.03762">Vaswani et al., causal attention</a></p>
+<p>In either causal order there are 5,050 allowed directed token pairs, including self-attention. Reversing the sections removes 1,152 ways for record tokens to attend to list tokens and adds 1,152 ways for list tokens to attend to record tokens. The other 3,898 keep the same mask entries. Switching only the rotary schedule changes the relative position on 2,208 allowed edges. The offset changes by 88 slots for each list/record pair, 72 for each list/question pair and 16 for each record/question pair. Positions within each section keep the same differences. I checked these counts directly on the two 100-by-100 masks.</p>
+<h2>What I measure</h2>
+<p>For each recipient I hold fixed the signed block-24 intervention direction, the dose, the output words and their normalization. The direction is the component of the final-token attention update orthogonal to the two readout vectors. I ask how changing that update would change each two-word logit difference. I transfer four donors’ local responses to the same recipient, combine the same signed factorial rows, and average the donors. At each site, the contrast is the forecast with the companion word pair retained minus the forecast with the scored pair retained. Within each site comparison I exchange the same word pairs and preserve the prompt’s token inventory. The primary outcome is the list contrast on the edited word when the changed record lies outside the question. I also measure the factual contrast, facts minus list, edits to the queried record, the other readout, and responses before donor averaging. The full study has 256 recipient cases per edit arm and checkpoint. <a href="protocols/311-protocol.json">Fixed design and decision rules</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 checkpoints and training</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mi>o</mi><mi>r</mi></mrow></msub></mrow></math></span> be the vector of contrasts across these matched recipients. The first subscript is causal order and the second is rotary order. Changing both gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. To measure the rotary contribution, I change just the rotary coordinates at both causal orders and average the two differences. I do the analogous calculation for the causal contribution,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>C</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>+</mo><mi>C</mi><mo>=</mo><mi>T</mi></mrow></math></span> term by term. Averaging the two orders gives half of the interaction to each factor relative to the list-first starting point. I also retain both conditional differences so a reader can see how this choice affects the attribution. The signed rotary share is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mi>⟨</mi><mi>P</mi><mo>,</mo><mi>T</mi><mi>⟩</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>T</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>, and the causal share is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>s</mi></mrow></math></span>. Opposing contributions can give shares outside <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span>. I record the underlying sums of squares, including zero denominators. The interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> tells me how much one factor’s effect changes with the setting of the other.</p>
+<p>A large share need not make a good prediction for either mixed prompt. If the rotary schedule alone predicts the responses, I expect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub><mo>≃</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mn>10</mn></mrow></msub><mo>≃</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. I measure both errors against the size of the ordinary prompt change. Subtracting the predicted endpoints gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>+</mo><mi>J</mi><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>−</mo><mi>J</mi><mo>/</mo><mn>2</mn></mrow></math></span> up to sign, so</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>R</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>X</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>11</mn></mrow></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>X</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>X</mi><mrow><mn>00</mn></mrow></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo fence="false" stretchy="false">‖</mo><mi>T</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><mi>C</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>J</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mn>4</mn></mrow><mrow><mo fence="false" stretchy="false">‖</mo><mi>T</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>Exchanging the roles of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> gives the causal prediction’s error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>C</mi></msub></mrow></math></span>. Subtraction gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>C</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>E</mi><mi>R</mi><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn></mrow></math></span>. I check all three identities independently from the four archived measurements. Regressing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> through the origin also recovers <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span>.</p>
+<p>I predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>≥</mo><mn>0.75</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>R</mi></msub><mo>≤</mo><mn>0.35</mn></mrow></math></span> for the instruction-tuned primary outcome. A majority must also point in the same direction on all eight design halves and at least 12 of the 16 paired omissions. Accurate transfer requires error at most 0.50 on those splits. The corresponding rule for a causal majority uses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>s</mi></mrow></math></span>. A majority with a large template error means one factor accounts for more of the signed change while the two interventions still produce appreciably different individual responses. A large interaction can contribute to that mismatch. References and all cutoffs were fixed before the new checkpoint measurements. <a href="protocols/311-protocol.json">Registered thresholds and sample</a></p>
+<h2>Independent calculation</h2>
+<p>For the main measurement I present tokens in their causal order, keep the usual triangular attention mask, and change only the model’s rotary lookup. For the independent calculation I present the tokens in the opposite order and build the attention mask from each token’s original causal rank. A query at rank <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> can read a key at rank <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></math></span>. In this ordering the hybrid’s rotary coordinates increase normally. Each labeled query meets the same labeled keys and values in both calculations. The final query token, where I apply the perturbation, stays in the same slot. I checked the equivalence at every token of a separately initialized two-layer transformer (seed 311). A common shift of 11 in all rotary coordinates also preserved those scores, as expected when only their differences enter attention. In a separate 26-layer, width-32 random network with the same seed, I ran the actual block-24 gradient and perturbation code on all four configurations. The derivative from the ordinary triangular mask agreed with a centered perturbation using the explicitly reindexed mask.</p>
+<p>I perturb the actual model on both sides at steps 1/8 and 1/16 and record four logits and the highest-scoring token from the full vocabulary. Across eight verification tuples each checkpoint adds 32,768 hybrid evaluations and 512 native controls. For a native control I reorder the token array while restoring both its causal mask and rotary positions, then compare the logits with the original archive. The replay also reuses 32,992 natural-order evaluations. I compare numerical and analytic derivatives for each donor and 40 aggregate contrasts. The 16-target tuned pilot uses a separate verification tuple. Earlier work found that token placement can affect retrieval in long contexts. Here the measured quantity is a local word-score response to a fixed intervention in a 100-token prompt. <a href="https://aclanthology.org/2024.tacl-1.9/">Liu et al., TACL 2024</a></p>
+<h2>Full crossed-position comparison</h2>
+<p>Each row uses the edited word on the 256 recipients whose changed record is outside the question. Each conditional difference compares the same recipient and donor set, with the recipient’s final normalization scale held fixed at both intervention doses. After the pilot I added two descriptive checks to the registered comparison. I excluded its layout group and calculated the same signed shares independently from the eight prespecified perturbation cases.</p>
+<h3>Instruction-tuned</h3>
+<p>Across 256 edits outside the question, rotary positions accounted for a signed share of 0.839 of the edited word’s list-contrast change, and causal order accounted for 0.161. The corresponding template errors were 0.235 and 0.856. The registered outcome was <strong>rotary transfer</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Site contrast</th>
+<th style="text-align:right">Rotary share</th>
+<th style="text-align:right">Causal share</th>
+<th style="text-align:right">Rotary error</th>
+<th style="text-align:right">Causal error</th>
+<th style="text-align:right">Interaction / natural change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.839</td>
+<td style="text-align:right">0.161</td>
+<td style="text-align:right">0.235</td>
+<td style="text-align:right">0.856</td>
+<td style="text-align:right">0.225</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">0.463</td>
+<td style="text-align:right">0.537</td>
+<td style="text-align:right">0.632</td>
+<td style="text-align:right">0.570</td>
+<td style="text-align:right">0.616</td>
+</tr>
+<tr>
+<td>Facts minus list</td>
+<td style="text-align:right">0.676</td>
+<td style="text-align:right">0.324</td>
+<td style="text-align:right">0.392</td>
+<td style="text-align:right">0.712</td>
+<td style="text-align:right">0.369</td>
+</tr>
+</tbody>
+</table></div>
+<p>The natural change had squared norm 0.00580928, or 0.312 of target RMS. Target RMS was 0.885 of direct RMS, and the unchanged-donor forecast error was 0.047 of target RMS. Across 1,024 donor uses before averaging, the rotary share was 0.833 and the causal share was 0.167. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=3c8a7c08e88f960942b75654525e6a36589212e1">All edit arms, readouts, split counts and denominators</a> · <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=3129c8671c1bc9f7c97394ccdab331a5e01826f5">Four signed contrasts for each case</a></p>
+<p>The independent calculation met the numerical bounds across 33,280 new evaluations, including 512 controls, and reused 32,992 ordinary evaluations. The largest four-word logit discrepancy in a restored natural prompt was 4.2e-05, with 0 top-token disagreements. At step 1/16 the largest donor derivative discrepancy was 6.48e-05 raw logits per unit dose. Across 40 aggregate contrasts the largest discrepancy was 0.348% of direct RMS. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=3b9db8b52c4b3b1ffbce45692d527e8a786f3489">Original scores, reindexed interventions and numerical denominators</a></p>
+<p>At the factual records, the rotary-only prediction had relative error 0.632 and the causal-only prediction had error 0.570. The registered comparison classified the factual response as mixed. The interaction had 0.616 times the norm of the natural factual change.</p>
+<p>With list-first causal order the rotary contribution projected onto the full list change with share 0.761. With list-last causal order the corresponding share was 0.917. With list-first causal order the rotary contribution projected onto the full factual change with share 0.220. With list-last causal order the corresponding share was 0.706.</p>
+<p>After excluding the 16 pilot-layout recipients, the remaining 240 gave a list rotary share of 0.838 and template error 0.236. The eight prespecified numerical cases gave a rotary share of 0.847 by differentiation and 0.847 by two-sided perturbation at 1/16. The eight-case values use their own squared-change denominator (7.787e-05 for perturbations). <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=e8375262abf91ac40e60f36371b9c7d98f20f594">Conditional effects, case counts and denominators</a></p>
+<p>The rotary share exceeded one half on 8/8 halves and 16/16 omissions. The same splits also met the error bound on 8/8 halves and 16/16 omissions.</p>
+<p>The causal share exceeded one half on 0/8 halves and 0/16 omissions. The same splits also met the error bound on 0/8 halves and 0/16 omissions.</p>
+<h3>Base</h3>
+<p>Across 256 edits outside the question, rotary positions accounted for a signed share of 0.875 of the edited word’s list-contrast change, and causal order accounted for 0.125. The corresponding template errors were 0.225 and 0.895. The registered outcome was <strong>rotary transfer</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Site contrast</th>
+<th style="text-align:right">Rotary share</th>
+<th style="text-align:right">Causal share</th>
+<th style="text-align:right">Rotary error</th>
+<th style="text-align:right">Causal error</th>
+<th style="text-align:right">Interaction / natural change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.875</td>
+<td style="text-align:right">0.125</td>
+<td style="text-align:right">0.225</td>
+<td style="text-align:right">0.895</td>
+<td style="text-align:right">0.332</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">0.851</td>
+<td style="text-align:right">0.149</td>
+<td style="text-align:right">0.335</td>
+<td style="text-align:right">0.902</td>
+<td style="text-align:right">0.402</td>
+</tr>
+<tr>
+<td>Facts minus list</td>
+<td style="text-align:right">0.875</td>
+<td style="text-align:right">0.125</td>
+<td style="text-align:right">0.242</td>
+<td style="text-align:right">0.899</td>
+<td style="text-align:right">0.343</td>
+</tr>
+</tbody>
+</table></div>
+<p>The natural change had squared norm 0.00843639, or 0.366 of target RMS. Target RMS was 0.840 of direct RMS, and the unchanged-donor forecast error was 0.059 of target RMS. Across 1,024 donor uses before averaging, the rotary share was 0.873 and the causal share was 0.127. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=395fdfdb13470d28d493a60142331d451cc965de">All edit arms, readouts, split counts and denominators</a> · <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=86254601cb34d2fad2402113131da1a55299c4bd">Four signed contrasts for each case</a></p>
+<p>The independent calculation met the numerical bounds across 33,280 new evaluations, including 512 controls, and reused 32,992 ordinary evaluations. The largest four-word logit discrepancy in a restored natural prompt was 3.91e-05, with 0 top-token disagreements. At step 1/16 the largest donor derivative discrepancy was 8.85e-05 raw logits per unit dose. Across 40 aggregate contrasts the largest discrepancy was 0.723% of direct RMS. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=f53fe6dbce1f65e5fbd504916a6f92c51b22e23e">Original scores, reindexed interventions and numerical denominators</a></p>
+<p>At the factual records, changing rotary positions also predicted the natural change within the registered bounds. Its relative error was 0.335, compared with 0.902 for changing causal order.</p>
+<p>With list-first causal order the rotary contribution projected onto the full list change with share 0.735. With list-last causal order the corresponding share was 1.015. With list-first causal order the rotary contribution projected onto the full factual change with share 0.698. With list-last causal order the corresponding share was 1.003. A conditional share above one means the positional change slightly overshot the full change in signed projection. The causal step on that path offset the excess.</p>
+<p>After excluding the 16 pilot-layout recipients, the remaining 240 gave a list rotary share of 0.876 and template error 0.228. The eight prespecified numerical cases gave a rotary share of 0.868 by differentiation and 0.869 by two-sided perturbation at 1/16. The eight-case values use their own squared-change denominator (0.0001059 for perturbations). <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=9346f6fb4dd9f7992572a1f37482284ec8dc1779">Conditional effects, case counts and denominators</a></p>
+<p>The rotary share exceeded one half on 8/8 halves and 16/16 omissions. The same splits also met the error bound on 8/8 halves and 16/16 omissions.</p>
+<p>The causal share exceeded one half on 0/8 halves and 0/16 omissions. The same splits also met the error bound on 0/8 halves and 0/16 omissions.</p>
+<p><figure><img alt="Conditional rotary and causal effects on both checkpoints" loading="lazy" src="figures/ab7577c3922d2f6ebb7f6dd23056bbf117958e55.webp"/><figcaption><a href="mean-field-results.html#study=311&amp;view=figures&amp;figure=0">Conditional rotary and causal effects on both checkpoints</a></figcaption></figure></p>
+<p>The horizontal coordinate is the complete natural change. The vertical coordinate is the effect of changing one factor while fixing the other. The two symbols for each recipient show how much this effect depends on the fixed setting.</p>
+<p>At fixed list-first causal order the full rotary switch changes 2,208 allowed attention pairs. Of these, 192 connect a question query to a list key. The follow-up switches the relative positions on those 192 pairs separately from the remaining 2,016 to test how much of the list response travels through that set of attention scores. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/312">Question-to-list phase experiment (private repository)</a></p>
+<h2>First layout group</h2>
+<p>Across 16 edits outside the question, rotary positions accounted for a signed share of 0.847 of the edited word’s list-contrast change, and causal order accounted for 0.153. The corresponding template errors were 0.222 and 0.862. The rotary contribution met the 0.75 pooled majority threshold and its template also met the 0.35 accuracy threshold in this first layout group. The full panel tests whether these findings hold across the prespecified splits.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Site contrast</th>
+<th style="text-align:right">Rotary share</th>
+<th style="text-align:right">Causal share</th>
+<th style="text-align:right">Rotary error</th>
+<th style="text-align:right">Causal error</th>
+<th style="text-align:right">Interaction / natural change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>List</td>
+<td style="text-align:right">0.847</td>
+<td style="text-align:right">0.153</td>
+<td style="text-align:right">0.222</td>
+<td style="text-align:right">0.862</td>
+<td style="text-align:right">0.163</td>
+</tr>
+<tr>
+<td>Facts</td>
+<td style="text-align:right">0.482</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.594</td>
+<td style="text-align:right">0.563</td>
+<td style="text-align:right">0.546</td>
+</tr>
+<tr>
+<td>Facts minus list</td>
+<td style="text-align:right">0.648</td>
+<td style="text-align:right">0.352</td>
+<td style="text-align:right">0.414</td>
+<td style="text-align:right">0.684</td>
+<td style="text-align:right">0.327</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing rotary positions alone accounted for a signed share of 0.808 of the list change with the list first in causal order and 0.886 with it last. The same calculation for the factual contrast gave 0.295 and 0.668. These are the two conditional effects whose mean enters each reported rotary share. The factual response depended more on which intervention came first in this pilot.</p>
+<p>The natural change had squared norm 0.000616647, or 0.257 of target RMS. Target RMS was 0.848 of direct RMS, and the unchanged-donor forecast error was 0.034 of target RMS. Across 64 donor uses before averaging, the rotary share was 0.837 and the causal share was 0.163. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=5376872591cd3955d8bb6f37c45c38b600ecdf08">All edit arms, readouts, split counts and denominators</a> · <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=c379f9bd667993914345e700110cd38f21768689">Four signed contrasts for each case</a></p>
+<p>The independent calculation met the numerical bounds across 4,160 new evaluations, including 64 controls, and reused 4,124 ordinary evaluations. The largest four-word logit discrepancy in a restored natural prompt was 2.48e-05, with 0 top-token disagreements. At step 1/16 the largest donor derivative discrepancy was 6.05e-05 raw logits per unit dose. Across 40 aggregate contrasts the largest discrepancy was 0.140% of direct RMS. <a href="mean-field-results.html#study=311&amp;view=runs&amp;file=e314bb987fdd5c230b26a70ee1f724dbcc70d402">Original scores, reindexed interventions and numerical denominators</a></p>
+<p><figure><img alt="Two conditional rotary and causal effects for sixteen matched recipient cases" loading="lazy" src="figures/a4021874b5df806407cf9fe0f75f9cfd95b1ac68.webp"/><figcaption><a href="mean-field-results.html#study=311&amp;view=figures&amp;figure=1">Two conditional rotary and causal effects for sixteen matched recipient cases</a></figcaption></figure></p>
+<p>Each case has a point for each setting of the other factor. Their vertical difference is the interaction. The dashed diagonal represents the complete change between the two ordinary prompts. Axes show thousandths of a readout-normalized score unit.</p>
+<p>The tuned pilot used 14,336 new gradient forwards and 28,672 word derivatives. These 16 recipients enter the full panel, while the pilot’s direct perturbation tuple is separate from its eight full-panel verification tuples.</p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with the pinned SmolLM2 files. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned weights</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base weights</a></p>
+<p>The first command reads the archived inputs and checkpoints by revision, re-encodes the prompts, and checks the small-transformer example. Add the pilot option to the model commands to reproduce the first instruction-tuned layout group.</p>
+<pre><code class="language-sh">weights=/path/to/weights
+python scripts/language/cross_rotary_positions_and_causal_order.py --weights-root "$weights"
+for model in instruct base; do
+  for corner in list-first list-last; do
+    python scripts/language/measure_rotary_and_causal_order.py capture --corner "$corner" --model "$model" --weights-root "$weights"
+  done
+  python scripts/language/measure_rotary_and_causal_order.py score --model "$model"
+  python scripts/language/replay_rotary_and_causal_order.py --model "$model" --weights-root "$weights"
+  python scripts/language/measure_rotary_and_causal_order.py verify --model "$model"
+  python scripts/language/replay_rotary_and_causal_order.py --verify --model "$model" --weights-root "$weights"
+  python scripts/language/check_conditional_position_effects.py --model "$model"
+done
+python scripts/language/plot_rotary_and_causal_effects.py
+</code></pre>
+</article><footer><p>Archived at <code>ada7e28aa90d65e145b5b47cc6f5ec04c6dd45ab</code> · <code>reports/separating-rotary-positions-from-section-order/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

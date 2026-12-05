@@ -1,0 +1,78 @@
+{
+  "study": 132,
+  "question": "Does the interaction between two printed words accumulate evenly as their input embeddings change, or do the four parts of the embedding grid contribute different amounts?",
+  "parent": {
+    "commit": "be22c39c34682044bd405bcc70a18fa6dd0cfbbf",
+    "registration_sha256": "da40104937dec1816ab5045c0723b36b42ad38a5b5790515e7aefdf72c99e5fb",
+    "prior_capture_registration_sha256": "de9526db370061ddaf385cfc8e443ca58991ec04bb3bbf8b556e3fa84184cdfb"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987"
+  },
+  "words": {
+    "2": [
+      "yard",
+      "rust"
+    ],
+    "3": [
+      "shore",
+      "clip"
+    ],
+    "4": [
+      "fur",
+      "loop"
+    ],
+    "5": [
+      "van",
+      "wash"
+    ]
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "known": "The integer-token corners and their readouts are published. The attribution to relative error switched from +2.5 to −2 across the two held-out replacement assignments in Qwen. Interior network evaluations on these two-label grids have not been measured. Edge means an unordered pair of two-word vocabularies. An edge occurs in exactly one split. The words themselves recur across splits.",
+  "controls": "Vary the two printed label-token embeddings independently. Only those two token positions differ between the donor and target prompts. All other token IDs, contexts, absolute positions, marker, query, model and output projection stay fixed. At s,t in {0,1/2,1}, move the first and second target identities from their donor to target embeddings using straight-line interpolation at the input to the decoder. Use the full pretrained network for every interior or edge-midpoint condition. The four actual-token corners are the matched endpoint control; one-word edge midpoints remove curvature confined to either single word. Use both neutral queries, both opening markers, both target-word readouts, every one of the 16 matched templates per edge, and no sampled tokens or training.",
+  "definitions": "a(s,t) is the unnormalized candidate-word logit difference averaged over the two absent-color questions at a fixed marker. Orientation 0 scores the target words with (0,0) the printed donor pair; orientation 1 scores the donor words on the same physical grid with both coordinate axes reversed. On each grid cell J=a(upper,upper)-a(lower,upper)-a(upper,lower)+a(lower,lower), where the bounds refer to the corresponding coordinate. The four J sum exactly to the full corner difference I. For a surface f(s)+g(t)+c*s*t, each J=I/4 even if single-word effects are nonlinear. For a twice differentiable surface J is the integral of its mixed partial derivative over that cell. This is a finite measurement along this embedding path.",
+  "predictions": {
+    "H1": "At the opening quote on the five reserved edges, D=sum_abs(J-I/4)/sum_abs(J) <= 0.35, separately for Instruct (primary) and base (replication). Sum across all four cells, the two readout orientations and all physical templates in the split, after averaging queries. A larger value rejects an approximately uniform interaction on this scale.",
+    "H2": "On the same cases, extrapolating from the quarter-cell next to the printed donor gives R=sum_abs(4*J00-I)/sum_abs(I) <= 0.50. Reversing the readout reverses both coordinates when choosing J00. A larger value rejects the local predictor.",
+    "secondary": "Report cancellation C=1-sum_abs(I)/sum_abs(J), absolute numerator and denominator for each statistic, each edge and orientation, and parenthesis results descriptively. A denominator <=1e-6 is unresolved. Do not interpret distributed values as causal interactions of discrete words in free generation."
+  },
+  "counts": "Each physical edge has 16 templates, two neutral queries, two opening markers and five new embedding grid points per query and marker. Thus 320 new network inputs and 256 archived actual-token corners per edge per model. Each edge gives 32 directed records (16 measured grids scored on two word axes) at either marker. The 160 reserved directed records reuse 80 physical grids per checkpoint.",
+  "checks": "Verify all token positions, revisions, input/output weight tying and file hashes. Save all nine grid points' four candidate logits before any averaging, all input token IDs, candidate token IDs, checkpoint revisions and software versions. On each edge independently run the first template/green/quote and last template/gray/parenthesis at all nine grid points through the full language-model output head. Use native token IDs at corners and a separate convex combination of embedding vectors at fractional locations. Compare word margins up to 0.001 logit, report all sign disagreements and resolve any beyond that tolerance. Verify quadrant sums and ratio numerators with an independent scalar calculation from raw token logits. Save null or opposite results.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/131",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+    "https://www.jmlr.org/papers/v22/20-1223.html"
+  ]
+}

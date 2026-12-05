@@ -1,0 +1,48 @@
+{
+  "study": 52,
+  "question": "With an identical final prompt, seed and number of reused tokens, does the way the server built the prompt cache change the sampled token? Does the effect transfer from Ministral to Qwen?",
+  "known_before_sampling": "Earlier Ministral score snapshots from the same text often predicted different exact IDs despite nearly equal probabilities. Those snapshots came from automatically assigned slots with different histories. Study 50's cache-count checks and Study 51's published forecasts were available when this comparison was designed. No primer-history sequence had been run on either model.",
+  "competing_explanation": "The cache count alone could explain token variability. In exact arithmetic a causal network computes the same prefix activations from the same tokens. Another possibility is that the finite-precision serving path for a short versus long prefix leaves different numerical states even after both histories reach the same full target.",
+  "inputs": {
+    "calibration_protocol": "5cccccba8b55828be471829d15598b3dea1f43d59a920bb626d60168c16236d3",
+    "reference_panel": "b9cc5e40f68e91f99856e3cc67f597dbedcf823e07335250970d50d012342408",
+    "grid_schedule": "6b8e0b990a18fd3b773f12539e7c061c3bb71fd385f03111e9c2d76fa2a938b5"
+  },
+  "base_seed": 4567,
+  "seeds_per_source": 8,
+  "repeat_indices": [
+    0,
+    2,
+    4,
+    6
+  ],
+  "build": "b1-f5e6915c2",
+  "vocabulary": {
+    "qwen": 151936,
+    "ministral": 131072
+  },
+  "models": "The model registry in inputs fixes the checkpoint revision, exact quantized weights and official stop IDs for Qwen3-8B and Ministral 3 8B Instruct 2512.",
+  "sources_per_model": 8,
+  "selection": "Take every other quartet in the sorted Study 46 panel and its second source in lexical order, yielding eight prompts unused in Study 50. Keep the model-native target tokenization. For each history swap the first adjacent, distinct pair beginning at or past L/8 or 7L/8 (integer floors), excluding token IDs that occur as the first token, final token or an official stop. Preserve the length and multiset, and publish the full target and the two swap indices.",
+  "serving": "Dedicated serial slot 0 at fixed temperature 1.4, vocabulary unrestricted, four server slots with 1024 tokens each, Metal, batch 512, microbatch 256, shared RAM cache disabled, explicit erase before every sequence. Each sequence sends the primer once, then the same target twice using the same seed. All first tokens and cache counters are recorded. Both histories contain three requests.",
+  "calibration": "For each source, model and history use one reserved calibration seed. Request the final target greedily with all pre-sampling log probabilities. Retry the entire cleared sequence once if the server omits the complete vector. Archive all attempts. Use the earliest complete profile per history. Missing profiles stay in the record. Publish geometry and all held-out exact forecasts before launching validation. Each fresh validation request draws from the full vocabulary with no scores requested.",
+  "controls": "For each source use the same eight new validation seeds across both histories and models. On draws 0,2,4,6 make an additional identical sequence for one history per source. The schedule balances which history is repeated, alternates order otherwise and rotates the position of the other history. For repeated seeds, W is the fraction of dissimilar final IDs within the identical history. B averages each comparison of the other history against the two repeats, then averages seeds. B−W estimates extra disagreement associated with changing primer history.",
+  "analysis": "For each of 64 seeds per model use the first occurrence of each history for the primary early-versus-late final ID and official-stop comparisons. Keep all enrolled cases. Also tabulate outcomes when both final requests reused exactly L−1 tokens, show source-level results and independently rederive W and B from returned ID histograms. Define a successful cache manipulation as both final counts equaling L−1 and the late first target reusing more tokens than the early first target. Report results by model separately, with eight prompts as the unit of generalization.",
+  "geometry": "For seeds with two complete calibration vectors compute expected common-uniform disagreement from token-ID intervals at T=1.4. Average across eligible sources, compare with the observed validation mismatch on those same sources, and publish seeded ID forecasts. Require at least seven of eight complete source pairs in each model to score the preregistered accuracy threshold. If unavailable, mark the corresponding test unevaluable. Raw output tests still include all sources.",
+  "tests": {
+    "min_per_model_manipulation_rate": 0.95,
+    "ministral_min_control_adjusted_disagreement": 0.1,
+    "qwen_min_final_token_disagreement": 0.05,
+    "max_per_model_geometry_absolute_error": 0.125,
+    "max_per_model_official_stop_disagreement": 0.05
+  },
+  "denominators": "Two models, eight prompts, eight fresh validation seeds per prompt. Per model, 64 primary early/late pairs and 32 additional repeats. Three calls per sequence give 960 validation requests across both models. Calibration adds at least 96 calls. The exact rational causal-attention example is a separate mathematical control.",
+  "scope": "A single-token serving intervention at one checkpoint size and decoding temperature per model. It measures numerical history dependence and its effect on the official stop decision. Establishing phase behavior, critical exponents, or safety on user tasks requires separate experiments.",
+  "sources": [
+    "https://arxiv.org/abs/1706.03762",
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md",
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp",
+    "https://huggingface.co/Qwen/Qwen3-8B",
+    "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+  ]
+}

@@ -1,0 +1,210 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the difference between two mask rotations be predicted?">
+<title>Study 257 · Can word-pair forecasts predict the difference between forward and backward mask rotations on disjoint factual tables? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 257 · Tuning and vocabulary changes · Completed</p><h1>Can word-pair forecasts predict the difference between forward and backward mask rotations on disjoint factual tables?</h1>
+<p class="lede">Predicting zero difference beat both frozen forecasts. Half-turn scaling reduced pooled MSE by 5.10% against its mean control, below 15%. Pair factors raised MSE by 9.73% against theirs. Both directional rules failed in all 32 table omissions.</p><p><a href="mean-field-results.html#study=257&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 32 held-out factual tables, predicting zero difference between the rotations had lower pooled squared error than either frozen directional forecast.</strong> Half-turn calibration improved on its mean control by 5.10%, below the registered 15%. Word-pair factors raised error by 9.73% against their own mean control. Both directional rules failed in all 32 single-table omissions.</p>
+<p>On the third 32-table panel, word-pair factors reduced pooled error by 5.16% against mean factors, below the registered 15%. Rescaled direct changes reduced error by 37.91% against the same control and 60.62% against unscaled direct changes. Both scale estimates were frozen using only donor tables. That comparison used one mask edit. I now hold out two edits on the third panel. Opposite rotations can move a score by similar amounts even if their difference is small. To test whether the direction travels with the word pairs, I forecast the difference between the forward and backward rotations before measuring either one on these tables. <a href="reports/256.html">Third-panel half-turn results</a> · <a href="reports/253.html">Both rotations on the donor tables</a></p>
+<p>The donor is the prospective panel from study 252. The target is its repeat panel. Each has 32 different factual tables in the same eight template blocks. Both panels have an original-mask and a half-turn measurement. The donor supplies both measured quarter-turn effects. The target supplies its earlier half-turn for the scalar calibration and its original components for the fractional-change forecast. For each missing target quarter-turn, I change only the filler words in masked records. With the cloud list printed, the replacements are</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mask rotation</th>
+<th>cloud</th>
+<th>book</th>
+<th>glass</th>
+<th>shell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forward</td>
+<td>fox</td>
+<td>bean</td>
+<td>star</td>
+<td>brick</td>
+</tr>
+<tr>
+<td>Backward</td>
+<td>star</td>
+<td>brick</td>
+<td>fox</td>
+<td>bean</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the brick list printed I use the inverse matching. A scoring matching selects which alternative word to read from the logits. Each mask has all 24 scoring matchings. I use twelve of opposite parity for each held forecast. <a href="reports/252.html">Original masks and scoring matchings</a> · <a href="reports/254.html">Word-pair projection</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>Y</mi><mi>P</mi><mi>m</mi></msubsup><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span> be the tuned-minus-base difference in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>R</mi><mo>−</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mi>B</mi></mrow></math></span> on panel <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span>, using mask <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> and scoring matching <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>. The listed, target-only and rivals-only squared errors are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>,</mo><mi>T</mi><mo>,</mo><mi>R</mi></mrow></math></span>. My primary outcome and its companion are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Q</mi><mi>P</mi></msub><mo>=</mo><msubsup><mi>Y</mi><mi>P</mi><mo>+</mo></msubsup><mo>−</mo><msubsup><mi>Y</mi><mi>P</mi><mo>−</mo></msubsup><mo>,</mo><mspace width="2em"></mspace><msub><mi>M</mi><mi>P</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msubsup><mi>Y</mi><mi>P</mi><mo>+</mo></msubsup><mo>+</mo><msubsup><mi>Y</mi><mi>P</mi><mo>−</mo></msubsup><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>−</mo><msubsup><mi>Y</mi><mi>P</mi><mi>I</mi></msubsup><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> denotes the original mask. A change shared by the two rotations cancels from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi></mrow></math></span>. The midpoint <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> measures their average change from the original. I report it descriptively.</p>
+<p><strong>A scale learned on the half-turn.</strong> Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> for the centered donor and target original-to-half-turn changes on the twelve training matchings. I use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>⟨</mi><mi>a</mi><mi>c</mi><mi>⟩</mi><mo>/</mo><mi>⟨</mi><msup><mi>a</mi><mn>2</mn></msup><mi>⟩</mi><mo stretchy="false">)</mo></mrow></math></span>, taking zero for a constant donor. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> be the donor training mean of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi></mrow></math></span>, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> be its additive word-pair forecast. My prediction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>+</mo><mi>s</mi><mo stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></math></span>. The unit-scale control uses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>. I calculate the scale separately for each training half and each printed-list group. It can exceed one if the target half-turn changes are larger.</p>
+<p><strong>Fractional changes in the components.</strong> For the second forecast I fit the donor changes in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>log</mi><mo stretchy="false">(</mo><mi>T</mi><mo>/</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>log</mi><mo stretchy="false">(</mo><mi>R</mi><mo>/</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span> for each checkpoint and rotation. I use the same additive word-pair weights as before, apply the factors to the target’s original components, reconstruct both target endpoints, then subtract. Its mean control uses the same starting components and only the training mean of each log factor. <a href="reports/256.html">Component forecast derivation</a> · <a href="https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf">Diaconis on ranked data</a></p>
+<p>I score the two forecasts independently. Each must reduce pooled directional MSE by <strong>at least 15%</strong> against its matched mean and beat the average error of three wrong word pairings by <strong>at least ten percentage points</strong> of the matched-mean error. It must also beat zero and its direction-reversed prediction, improve on each printed list and improve in both pooled parity directions. A separate comparison tests the value of the half-turn scale. It must beat the unit-scale forecast by at least five points of mean-shift error and improve in both folds. These are finite-panel forecasts across scoring matchings that share the same logits. <a href="protocols/257-protocol.json">Protocol, controls and denominators</a></p>
+<p>Across the two rotations and both SmolLM2-135M checkpoints, 14 header orders give 107,520 prompt evaluations and 860,160 word scores. Fully restored records allow comparison against the same original target prompts. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 research report</a></p>
+<h2>Forecasts frozen before either target rotation</h2>
+<p>For the pooled contrast, the target half-turn gave a donor-to-target scale of 0.218 on the training rows for held even matchings and 0.217 for held odd matchings. With the original scoring matching, the predicted forward-minus-backward difference is +18.17 points under the calibrated scale, +19.74 under unit scaling and +43.48 under the component factors. Their matched mean-shift and mean-factor controls give +17.73 and −0.70 points. The scaled directional forecasts span −2.50 to +36.61 points over all 24 scoring matchings. I separately reconstructed the two predicted endpoints before subtracting them. <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=69ea9bd093d5229ed733b2fa111f1567b9425c98">Frozen forecasts of both contrasts</a> · <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=b073592e7c613016158608372118ffe1d1a6b95b">Model and array order</a></p>
+<h2>Results on the held-out rotations</h2>
+<p>Both forecasts missed the registered directional rule. The half-turn-scaled pairs lowered pooled error by 5.10% against the donor mean and gained 7.69 points of that control error over the wrong word pairs. The registered minima were 15% and ten points. The factors increased error by 9.73% against mean factors, despite beating the average of the three wrong pairings by 36.60 points of control error. A forecast of zero had lower pooled error than either primary model. Unit scaling also had lower pooled error than the scale learned from the half-turn.</p>
+<p>The 24 scoring matchings reuse word scores on the same 32 factual tables. I calculated the two twelve-matching fold errors separately and averaged them with equal weight. The table uses squared differences of the tuning-shift ratio. In the figure and endpoint examples, one point is 0.01 of that ratio.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Frozen directional forecast</th>
+<th style="text-align:right">Pooled MSE</th>
+<th style="text-align:right">Cloud-list MSE</th>
+<th style="text-align:right">Brick-list MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero difference</td>
+<td style="text-align:right">1.2128</td>
+<td style="text-align:right">2.2589</td>
+<td style="text-align:right">4.9490</td>
+</tr>
+<tr>
+<td>Mean donor difference</td>
+<td style="text-align:right">1.4334</td>
+<td style="text-align:right">2.5418</td>
+<td style="text-align:right">2.6354</td>
+</tr>
+<tr>
+<td>Unit-scale word pairs</td>
+<td style="text-align:right">1.2547</td>
+<td style="text-align:right">2.1353</td>
+<td style="text-align:right">2.3388</td>
+</tr>
+<tr>
+<td>Half-turn-scaled pairs</td>
+<td style="text-align:right">1.3602</td>
+<td style="text-align:right">2.4822</td>
+<td style="text-align:right">1.9450</td>
+</tr>
+<tr>
+<td>Wrong scaled pairs 01/23</td>
+<td style="text-align:right">1.3830</td>
+<td style="text-align:right">2.5001</td>
+<td style="text-align:right">2.3998</td>
+</tr>
+<tr>
+<td>Wrong scaled pairs 02/13</td>
+<td style="text-align:right">1.5056</td>
+<td style="text-align:right">2.5902</td>
+<td style="text-align:right">4.4359</td>
+</tr>
+<tr>
+<td>Wrong scaled pairs 03/12</td>
+<td style="text-align:right">1.5228</td>
+<td style="text-align:right">2.6027</td>
+<td style="text-align:right">4.4924</td>
+</tr>
+<tr>
+<td>Mean component factors</td>
+<td style="text-align:right">1.3203</td>
+<td style="text-align:right">2.3509</td>
+<td style="text-align:right">2.3612</td>
+</tr>
+<tr>
+<td>Word-pair component factors</td>
+<td style="text-align:right">1.4488</td>
+<td style="text-align:right">2.5559</td>
+<td style="text-align:right">13.8699</td>
+</tr>
+<tr>
+<td>Wrong factors 01/23</td>
+<td style="text-align:right">1.2710</td>
+<td style="text-align:right">2.2518</td>
+<td style="text-align:right">31.1445</td>
+</tr>
+<tr>
+<td>Wrong factors 02/13</td>
+<td style="text-align:right">2.1815</td>
+<td style="text-align:right">4.0310</td>
+<td style="text-align:right">18.8003</td>
+</tr>
+<tr>
+<td>Wrong factors 03/12</td>
+<td style="text-align:right">2.3435</td>
+<td style="text-align:right">4.6227</td>
+<td style="text-align:right">23.4479</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered pooled comparison</th>
+<th style="text-align:right">Half-turn-scaled pairs</th>
+<th style="text-align:right">Word-pair factors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gain against matched mean, minimum 15%</td>
+<td style="text-align:right">+5.10%</td>
+<td style="text-align:right">−9.73%</td>
+</tr>
+<tr>
+<td>Advantage over mean wrong-pair error, minimum 10 points of control MSE</td>
+<td style="text-align:right">+7.69</td>
+<td style="text-align:right">+36.60</td>
+</tr>
+<tr>
+<td>Even-matching gain against control</td>
+<td style="text-align:right">+4.93%</td>
+<td style="text-align:right">−8.28%</td>
+</tr>
+<tr>
+<td>Odd-matching gain against control</td>
+<td style="text-align:right">+5.30%</td>
+<td style="text-align:right">−11.43%</td>
+</tr>
+<tr>
+<td>Gain on the cloud list</td>
+<td style="text-align:right">+2.34%</td>
+<td style="text-align:right">−8.72%</td>
+</tr>
+<tr>
+<td>Gain on the brick list</td>
+<td style="text-align:right">+26.20%</td>
+<td style="text-align:right">−487.40%</td>
+</tr>
+<tr>
+<td>MSE with predicted directions reversed</td>
+<td style="text-align:right">1.1469</td>
+<td style="text-align:right">1.5158</td>
+</tr>
+</tbody>
+</table></div>
+<p>The scale fitted to the target half-turn changed pooled error by −7.36 percentage points of mean-shift error compared with unit scaling. A positive value favors calibration. <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=69ea9bd093d5229ed733b2fa111f1567b9425c98">Frozen predictions</a> · <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=d98b7725cf21d551530946d5f4cd45ea84024c23">Measured endpoints and word-score contrasts</a> · <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=c080a3916041678657a68ae93ad440474d32a22d">All fold, group and control results</a></p>
+<p><figure><img alt="Predicted and measured forward-minus-backward differences for all 24 scoring matchings" loading="lazy" src="figures/a9180eb7a5424ec948f6b6c1aed78a654563568b.webp"/><figcaption><a href="mean-field-results.html#study=257&amp;view=figures&amp;figure=0">Predicted and measured forward-minus-backward differences for all 24 scoring matchings</a></figcaption></figure></p>
+<p>Under the original scoring matching, the measured forward-minus-backward difference was −39.17 points. The calibrated direct forecast was +18.17 and the pair-factor forecast was +43.48. Across all matchings, 10 had a larger tuning shift under the forward rotation and 14 under the backward rotation. The descriptive midpoint measures the change shared by the two rotations. On that midpoint the pooled gains against the two matched controls were +13.21% for the scaled forecast and +24.83% for the factors.</p>
+<h2>Why the change in squared error has that sign</h2>
+<p>Let the measured contrast be <code>y</code>, the matched control be <code>c</code>, and the model’s edit to that control be <code>e</code>. The reduction in mean squared error is <code>2 mean[(y − c)e] − mean[e²]</code>. The first term depends on agreement between the observed residual and the proposed edit. The second charges for the size of that edit. For the scaled forecast the pooled terms were 0.0827 and 0.0095. For the factors they were 0.1500 and 0.2785. Their differences reproduce the two observed MSE changes. <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=df691b0c78dbd10f03ace29364872cfc2cf33a23">Signed products and squared edits</a></p>
+<h2>Sensitivity to the factual tables</h2>
+<p>I removed each target table in turn, including its four queries in the original, half-turn, forward and backward masks. I recomputed all four error components, the target half-turn calibration, both forecasts and the held outcomes. Donor scores stayed fixed. The pooled gain against the matched control ranged from +3.57% to +7.06% for the scaled forecasts and from −39.82% to −5.46% for the factors. The full directional rule passed in 0/32 omissions for scaling and 0/32 for factors. The scale-versus-unit rule passed in 1/32. These overlapping omissions measure sensitivity within this panel. <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=a233126cf882b88d2d6e969efed4b7e9e57db370">All table omissions</a> · <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=463ce0da5cf05ea674966eb43f1acf5c6e4b9a3a">Recomputed forecasts and raw errors</a> · <a href="reports/257.html">Specification before full-panel scoring</a></p>
+<h2>Native replay and interpretation</h2>
+<p>All 56 checkpoint, rotation and header combinations finished, covering 107,520 prompt evaluations and 860,160 word scores. Of 57,344 fully restored word scores, 0 differed from the originals. On 3,360 individually replayed prompts (26,880 word scores), the largest absolute discrepancy was 0.00002480 logits. There were 0 changes across the four-way and unrestricted winners. An independent calculation parsed the literal prompts, reconstructed the measured contrasts from signed sums of word scores, and fitted the held forecasts with separate least-squares calculations. <a href="mean-field-results.html#study=257&amp;view=runs&amp;prefix=data%2Flanguage%2Fpredicting-the-direction-of-mask-rotations%2Fcontrols%2F">Replay ledgers</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/836c851a0f028c7c791fb63deaf5d858c9165fee/scripts/language/verify_mask_rotation_direction.py">Independent calculation (private repository)</a></p>
+<p>The calibrated forecast put the mean difference at +17.67 points across scoring matchings. The observed mean was −53.57. After seeing the advantage of reversing the forecast, I separated its mean bias from its error across centered matchings. Reversing lowered squared mean bias from 0.5076 to 0.1289 while increasing centered MSE from 0.8527 to 1.0180. The gain from reversal came from the overall offset. The native ratio combines many changed records and several readouts. This leaves open whether copying a particular changed filler depends on the query. The next study changes one filler on an otherwise identical table and compares that filler’s log odds when the query addresses its record and when it addresses each of the other three. <a href="mean-field-results.html#study=257&amp;view=runs&amp;file=df691b0c78dbd10f03ace29364872cfc2cf33a23">Bias and centered-error calculation</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with the two pinned snapshots in <code>WEIGHTS_ROOT</code>. The native runner uses Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and Tokenizers 0.23.3. When using separate worktrees, pass the corresponding data paths with <code>--study-235</code>, <code>--study-247</code>, <code>--study-251</code>, <code>--study-252</code>, <code>--study-253</code>, <code>--study-254</code> and <code>--study-256</code>. Each header, mask direction and checkpoint has its own capture. A restart verifies and reuses completed captures. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/836c851a0f028c7c791fb63deaf5d858c9165fee/scripts/language/mask_rotation_direction.py">Forecasts and scoring (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/836c851a0f028c7c791fb63deaf5d858c9165fee/scripts/language/verify_mask_rotation_direction.py">Independent calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/836c851a0f028c7c791fb63deaf5d858c9165fee/scripts/language/capture_mask_rotation_direction.py">Native capture (private repository)</a></p>
+<pre><code class="language-sh">set -- --weights-root "$WEIGHTS_ROOT"
+python scripts/language/mask_rotation_direction.py prepare "$@"
+python scripts/language/verify_mask_rotation_direction.py inputs "$@"
+python scripts/language/mask_rotation_direction.py freeze "$@"
+python scripts/language/verify_mask_rotation_direction.py forecasts "$@"
+python scripts/language/verify_mask_rotation_direction.py limits "$@"
+python scripts/language/capture_mask_rotation_direction.py capture "$@"
+python scripts/language/capture_mask_rotation_direction.py verify "$@"
+python scripts/language/verify_mask_rotation_direction.py controls "$@"
+python scripts/language/mask_rotation_direction.py score "$@"
+python scripts/language/verify_mask_rotation_direction.py results "$@"
+python scripts/language/mask_rotation_table_omissions.py omit "$@"
+python scripts/language/plot_mask_rotation_direction.py
+</code></pre>
+</article><footer><p>Archived at <code>836c851a0f028c7c791fb63deaf5d858c9165fee</code> · <code>reports/predicting-the-direction-of-mask-rotations/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

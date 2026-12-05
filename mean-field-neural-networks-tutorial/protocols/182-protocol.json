@@ -1,0 +1,26 @@
+{
+  "study": 182,
+  "question": "Can a model's four-word score vectors reveal which records exchanged labels, even when its absolute word mapping is wrong?",
+  "known_at_registration": "Study 181 compared strict recovery of the printed words after pooling four fact orders. These are previously seen scores for six checkpoints. Identifying an unknown movement from these score vectors has not been measured. The OPT-125M checkpoint has not seen these lookup prompts in this project. The two candidate move families and every decision rule are fixed before viewing outcomes. All sixteen candidate words were checked for single-token encoding on OPT before registration.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
+  },
+  "design": "At fixed vocabulary, frame and polarity, compare each pair of distinct word assignments among the twelve of the same parity from study 177. Pool the four fact presentations by requested record as in study 181. For words yA at source cells and yB at destination cells, truth g(t) is the destination cell that now carries yA(t). Labels supply the evaluation key only. All three possible double swaps are equally represented. Count each unordered pair once, totaling 54 pilot and 324 held-out double swaps. The eight directed three-cycles each leave one cell fixed. Use both directions, 288 in the pilot and 1,728 in the held-out panel, representing 144 and 864 distinct pairs. The family of move is supplied, the correct member is withheld. Six held-out vocabulary-by-frame groups. No random seeds or fitted coefficients.",
+  "estimator": "Center each 4-by-4 score matrix across targets and words by R = M - row_mean - col_mean + grand_mean, then divide by its Frobenius norm. Any matrix with norm <=1e-7 abstains. Given candidate target permutation g, the aligned score is sum over t,w of R_A[t,w]*R_B[g(t),w]. Select the unique best candidate only when its range exceeds 1e-7 and its lead exceeds 1% of the range across candidates. Count abstentions as misses. This cancels fixed additive target and word biases. A secondary sensitivity check uses 5% of the range.",
+  "controls": "Independently permute the second table's candidate word columns by each of the nine derangements. Each control uses the same two tables, targets, magnitudes and candidate moves but no word coordinate is paired with itself. Score each of nine decisions separately, then compare their average rate with the aligned score. A second matched decoder searches each move g over all 24 absolute word assignments p and maximizes sum_t (R_A[t,p(t)] + R_B[g(t),p(t)]), with the same relative-margin rule. Also report how often aligned displacement is correct when neither of the two absolute table assignments was recovered at study 180's fixed 0.008 logit margin, with that subset's actual class counts and majority-class baseline.",
+  "prediction": "Per checkpoint, predict that on double swaps the aligned score beats uniform choice (1/3) by >=10 percentage points and the average deranged-word control by >=5 percentage points. It must beat both in at least 5 of the 6 held-out groups. A classifier following a fixed target or word bias, or insensitive to word identity, should miss this rule. The hard absolute-assignment decoder is a separate comparison reported with exact counts.",
+  "generalization": "Freeze the same estimator on the eight directed three-cycles. Require >=5 percentage points over the 1/8 uniform rate and >=5 over the average deranged-word control, with wins over both in >=5 of 6 groups. Count both directions as related observations. OPT-125M supplies a prospective test of these same criteria using its own tokenizer on precisely the same 1,152 pilot and 6,912 held-out texts, with 96 and 576 independent one-prompt evaluations.",
+  "verification": "Check planted perfect word bindings across all permitted moves, invariance to row and column shifts and positive scale, and abstention with zero interaction. Verify displacement keys independently by matching literal printed words across the two tables, and check numeric scores with an independent calculation. Archive all decision scores, group denominators, actual input and weight hashes.",
+  "sources": [
+    "https://arxiv.org/abs/2205.01068",
+    "https://huggingface.co/facebook/opt-125m/tree/27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/181"
+  ],
+  "source_revision": "72e22cb8a5f824554bb546d31700b8d7c8b483ff"
+}

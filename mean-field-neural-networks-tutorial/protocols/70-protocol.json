@@ -1,0 +1,56 @@
+{
+  "study": 70,
+  "parent": "cab27ee96365404fa5e6b99af208738d4352627f",
+  "question": "If we select ordinary comparison tokens on different prompts with the same tag wording, do they remain as likely to win as end-of-text, and are their wins equally concentrated on the positive side of their own output vectors?",
+  "known_before_registration": "Study 69 selected controls on tickets. On tags three of the four ordinary tokens fell below half the corresponding end-of-text win rate. The almost one-sided wins were descriptive. We know those aggregate tag outcomes and the task metadata. No control has been selected with the fold rule below, and no new direction from this protocol has been scored.",
+  "competing_explanations": "Changing the wording may have caused the controls to become too rare. Alternately, even within one wording the conditions for different tokens to win may vary substantially across layouts and symbols. Even when comparability succeeds, end-of-text could have a larger positive-side share, or ordinary output rows could produce similar shares.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "seed": 202611290700,
+      "bootstrap_seed": 202611290702,
+      "paired_seed": 202611290704
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "seed": 202611290701,
+      "bootstrap_seed": 202611290703,
+      "paired_seed": 202611290705
+    }
+  },
+  "target_id": 151643,
+  "end_ids": [
+    151645,
+    151643
+  ],
+  "ordinary_controls": 2,
+  "cell": "same_length_filler",
+  "relative_scale": 4,
+  "prompt_sha256": "43b91dbd50fe2a476dc5f858d850d17ae9e45d0c3ad2ce35a785aa5ea89f6217",
+  "folds": "Use only tag cards 32 through 63. The test fold is (layout + color + first + second) modulo 2. For evaluation on fold f, fit its controls on the other fold, with 16 prompts per fold. Check balance for layout, color, first and second symbols, and yes/no label from metadata. Keep the entire prompt fixed across directions.",
+  "selection": "Use only original study 67 isotropic winning IDs at fourfold relative length on the 16 fitting cards and 1,024 prior base directions per checkpoint. Apply study 69's exact token status, >=32 fitting wins on >=8 directions, smoothed log count and centered norm ranking, and ID tie break. The two preferred controls have an unsmoothed win count in [0.5,2] times the end token and centered norm in [0.75,4/3] times its norm. Retain the top two including deterministic fallbacks and their failed calipers. If fewer than two eligible candidates exist the fold is unresolved. Freeze per-fold IDs, input hashes and unit axes on the review branch before any fresh checkpoint draw.",
+  "directions": 2048,
+  "directions_per_batch": 64,
+  "paired_directions": 256,
+  "bootstrap_replicates": 2000,
+  "randomness": "Use one invocation of PCG64(SeedSequence(seed, spawn_key=(batch,))) per batch. Draw a row-major 64 by width float64 standard-normal array and normalize each row. There are 32 fresh isotropic batches and four independent validation batches per model. Reuse a direction across all 32 test prompts and all target axes. Each model and bank has a separate seed. Record global direction indices and source hashes.",
+  "endpoint": "Use the full-vocabulary greedy first token from the pinned effective output matrix and frozen final filler states at the same lengths as study 69. For target t and test fold f, define q_tf as the number of isotropic wins of t with a_t dot U >= 0 divided by all its wins. Use the centered unit axis a_t from study 68’s common continuing-token mean. For each fold D_f=q_end-(q_ordinary1+q_ordinary2)/2. For each model D=(D_0+D_1)/2 with equal fold weight. List every numerator, denominator, direction support, and fitting and fresh frequency ratio.",
+  "balance": "For each fold require both fitting controls to meet both calipers, and both fresh isotropic win counts to be in [0.5,2] times the corresponding fresh end-of-text count. For all three targets require at least 50 fresh isotropic wins over at least eight distinct directions. Denote a fold comparable only when all checks pass. A model-wide comparison requires both folds. Retain every failed fold without replacing tokens. The fresh fold data never select its controls.",
+  "predictions": [
+    "At least three of the four model/fold comparisons meet both fitting and fresh frequency/norm balance (fresh check on frequency only).",
+    "At least one of the two models has two comparable folds including the support threshold.",
+    "At each comparable model size, the 95% interval for D lies inside [-0.10, 0.10]. A model missing either comparable fold is unresolved. An interval wholly above +0.10 supports higher concentration for end-of-text, one wholly below -0.10 supports higher concentration for ordinary tokens, and any other outcome is unresolved."
+  ],
+  "uncertainty": "For each model use 2,000 PCG64 bootstrap resamples of 2,048 whole isotropic direction indices with replacement and share the indices across both folds and every target. Report the 2.5% and 97.5% percentiles, effective counts, undefined draws, and directional standard errors for simple rates. For any undefined D draw bound the quantiles by substituting -1 then +1 before a decision. Empirical intervals can collapse when no negative-side wins are observed. The prompt panel is fixed.",
+  "validation": "Derive the identity between the positive-side share of explicitly reflected wins and the probability of positive projection conditional on winning an isotropic edit. Verify exactly with 3,600 equally spaced circle midpoints and a two-logit example whose win arc runs from 0 to 120 degrees, giving q=3/4 for the positive x hemisphere. In each checkpoint separately score 256 independent matched pairs per target per test prompt using the paired_seed. Report raw high and low wins and their share alongside the isotropic estimate. This finite-sample comparison is descriptive, and neither estimate may be selected post hoc. Verify both banks on the lowest-numbered card of each fold for the first eight bases through the original normalization and output head. Recheck summaries separately from raw winner IDs.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/cab27ee96365404fa5e6b99af208738d4352627f/reports/qwen-matched-ordinary-tokens/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/reports/qwen-stop-cap-union/README.md",
+    "https://web.stanford.edu/class/cme324/classics/householder.pdf",
+    "https://doi.org/10.1214/aos/1176344552",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

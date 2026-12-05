@@ -1,0 +1,74 @@
+{
+  "study": 296,
+  "question": "Does matching the factual label and answer vocabulary, or matching the header vocabulary, better predict how sentence order changes the question-dependent factual response?",
+  "motivation": "The old/old and new/new prompt banks move both vocabularies together. They cannot distinguish calibration by the words in the header from dependence on the words in the actual records and the output pair. Complete both missing combinations using frozen diagonal predictions. The measured response is the difference between otherwise matched sentence layouts.",
+  "design": "Use all 32 rotated groups, four header rotations, two header rosters, both assignments and both queried pairs from Studies 294 and 295. Cross only the first printed line with the rest of each paired input. ON has the old header and new factual/answer words. NO has the new header and old factual/answer words. Verify the literal mapping, every token and zero exact prompt overlap against all available parent prompt archives and between corners. Store scores for all 16 nouns and unrestricted native top two. The primary complementary roster has zero header/fact word overlap in all four cells. For the corresponding roster the two diagonals each have four common words and the off-diagonals have zero. Treat this latter roster descriptively.",
+  "forecast": "At each checkpoint, edit, roster, rotation, assignment, matched group pair and queried pair, measure layout half-difference u=(d_even-d_odd)/2. The opposed factual contrast d is the difference between the two reciprocal questions' four-corner interaction coefficients divided by two. Use the old higher-minus-lower token-ID convention throughout. The substitution reverses every token ordering, so negate the native new-word d. Obtain a=u_OO from the full pinned Study 294 archive and b=u_NN from the full pinned Study 295 archive. Check both against a fresh calculation from their raw scores. Freeze both arrays, their midpoint and both new input banks before any crossed-prompt model call. For ON, the facts/answer forecast is b and the header forecast is a. For NO, they are a and b. The two rules use exactly the same two donors once apiece across corners. No gains or intercepts are fitted.",
+  "measurement": "Let x=u_ON and y=u_NO. Put D=b-a and T=x-y. The paired mean over the two corners of header-forecast squared error minus facts-forecast squared error equals <DT>. Define kappa=sum(DT)/sum(D^2) with an undefined value for a zero denominator. The difference between the squared sizes of the marginal facts and header changes, (D+T)/2 and (D-T)/2, is DT at each rectangle. Mean-forecast loss minus facts-forecast loss is (2<DT>-<D^2>)/4. Report per-corner and pooled losses in squared logits for both donors and the midpoint. Report both marginal-effect mean squares, diagonal disagreement, positive/negative/zero products, and the mean and mean square of nonadditivity I=(a+b-x-y)/2. A common movement of both missing corners has no effect on kappa.",
+  "prediction": "Primary arm is the instruction-tuned checkpoint, complementary header list and edit to the queried pair. Predict that matching the vocabulary in the facts and the output pair wins. Require pooled kappa >= 0.10, positive kappa in each of the two queried-pair and two word-family splits, and positive kappa in at least 12/16 paired omissions of one source block per family. Also require positive header-minus-facts loss in each missing corner individually. A mirrored result on -kappa and reversed individual advantages favors the header. If the pooled and split conditions pass but either individual corner fails, classify the outcome as asymmetric and report both losses. Otherwise report unresolved. Undefined splits fail their criterion. Absolute donor amplitude beats the midpoint on average for kappa > .5 for the facts or kappa < -.5 for the header. Preserve nulls and directional asymmetry. Other header lists, unqueried edits and the base checkpoint are descriptive.",
+  "secondary": "In each crossed corner keep the measured mean of the two opposed coefficients within a matched group pair. Replace only the signed layout half-difference with the fact-matched, header-matched or midpoint forecast. Keep the target shared factual component and all other scores fixed. Compare native and intervened strict whole-vocabulary literal accuracy, ties and status disagreements. This conditional insertion uses observed target scores and answers a separate question from predicting the contrast before inference.",
+  "denominators": {
+    "native_per_corner_per_checkpoint": 12288,
+    "logical_per_corner": 14336,
+    "unique_per_checkpoint": 24576,
+    "twin_groups": 16,
+    "source_blocks": 8,
+    "families": 2,
+    "layout_rectangles_per_checkpoint": 1024,
+    "primary_layout_rectangles": 256,
+    "primary_crossed_forecasts_per_donor": 512,
+    "decisions_per_mode_per_corner": 16384,
+    "primary_decisions_per_mode_per_corner": 4096,
+    "tuned_pilot_native_per_corner": 896
+  },
+  "verification": "For each checkpoint independently reconstruct observed contrasts from the two held-out joint-corner errors. Check every paired mean squared loss, the product identities and all conditional literal statuses by direct score ranking. At least four singleton comparisons per 128 native inputs and one independent hidden-state projection per batch. Include manufactured pure-fact, pure-header, mixed, common-crossed-shift and undefined-disagreement cases. The first two groups constitute a technical pilot. The decision requires all 16 matched group pairs.",
+  "scope": "These are deterministic contrasts on two pinned checkpoints and two fixed sets of eight single-token nouns. Fact vocabulary includes both the factual inputs and the answer readout. The design measures their combined contribution. It does not separate encoding from output projection or establish a critical point.",
+  "sources": [
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://aclanthology.org/2022.emnlp-main.759/",
+    "https://arxiv.org/abs/2303.03846",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "43faf68c04df70bc07a2f8045822604e39736018",
+  "source_panel": "data/language/does-the-factual-response-transfer-to-new-label-words",
+  "original": "7ef53430ad0cc360ab4b191c0f276e4fa8859825",
+  "original_panel": "data/language/which-part-of-the-factual-response-changes-with-the-question",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "renaming": {
+    "book": "frog",
+    "glass": "rope",
+    "star": "drum",
+    "cloud": "coin",
+    "shell": "lemon",
+    "brick": "chair",
+    "fox": "leaf",
+    "bean": "sand"
+  },
+  "old_token_ids": [
+    1863,
+    4433,
+    4870,
+    6249,
+    6528,
+    14127,
+    16438,
+    20597
+  ],
+  "new_token_ids": [
+    20398,
+    18606,
+    15754,
+    13269,
+    11499,
+    9192,
+    6695,
+    4903
+  ]
+}

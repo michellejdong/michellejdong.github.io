@@ -1,0 +1,145 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How much does a second rival explain?">
+<title>Study 66 · Do two competing output tokens account for the end token’s additional losses? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 66 · Hidden edits and decision boundaries · Completed</p><h1>Do two competing output tokens account for the end token’s additional losses?</h1>
+<p class="lede">On opening-only LFM2 prompts a second rival accounted for 2,603/4,529 (57.5%) of the cases the strongest rival missed. After beating both, the end token still lost on 1,926/65,536 edits. The geometric forecast matched joint crossings within 0.251 percentage points in both formats. Three of five registered predictions held.</p><p><a href="mean-field-results.html#study=66&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On LFM2-350M, changing only the opening of a synthetic prompt left a puzzle. In an earlier experiment, a random internal edit made the end token beat its strongest single rival 22,338 times on the reserved prompts. Another token still won 9,548 of those edits. This study asks how much of that difference two continuing tokens can explain together. <a href="reports/65.html">Earlier measurement and figure</a> · <a href="protocols/66-protocol.json">Prediction recorded before the calculation</a></p>
+<h2>From one rival to two</h2>
+<p>Think of the hidden state as a point with 1,024 coordinates. We move it a fixed distance in a uniformly random direction. Each continuing token sets a hurdle for the end token. Beating the first rival requires enough of the edit to point along a unit vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>n</mi><mn>1</mn></msub></mrow></math></span>. Beating the second requires enough along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>n</mi><mn>2</mn></msub></mrow></math></span>. These vectors are perpendicular to the respective score-tie boundaries. If the hurdles face the same way, one movement can clear both. If they face different ways, fewer directions clear both.</p>
+<p>For a random unit direction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mo>=</mo><msubsup><mi>n</mi><mn>1</mn><mo>⊤</mo></msubsup><mi>u</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><msubsup><mi>n</mi><mn>2</mn><mo>⊤</mo></msubsup><mi>u</mi></mrow></math></span>, and write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi><mo>=</mo><msubsup><mi>n</mi><mn>1</mn><mo>⊤</mo></msubsup><msub><mi>n</mi><mn>2</mn></msub></mrow></math></span> for the cosine of the angle between the normals. Knowing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi><mo>=</mo><mi>x</mi></mrow></math></span> gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo>=</mo><mi>ρ</mi><mi>x</mi><mo>+</mo><msqrt><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>ρ</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></msqrt><mspace width="0.167em"></mspace><mi>Z</mi><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Z</mi></mrow></math></span> is one coordinate of a uniform unit vector in the remaining <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></math></span> dimensions. For thresholds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span>, we integrate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>Y</mi><mo>≥</mo><mi>b</mi><mo>∣</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></span> over <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>≥</mo><mi>a</mi></mrow></math></span>. The result is the area fraction of the <strong>intersection</strong> of the two spherical caps. It is an upper bound on the chance of stopping because the end token must beat every continuing token. Multiplying the two individual crossing probabilities gives a comparison that assumes independence. <a href="https://stacks.cdc.gov/view/cdc/191858/cdc_191858_DS1.pdf">Spherical cap derivation</a> · <a href="https://felab.kaist.ac.kr/research.html">Lee and Kim’s technical report on intersecting caps</a></p>
+<h2>Predictions frozen before drawing directions</h2>
+<p>We kept the 64 earlier prompts, their edit lengths, and their final states. Both formats replace the five closing tokens with periods. One also replaces the four opening tokens. The “tag” wording below uses the same 32 prompts that motivated the question. The 2,048 random directions for this experiment are new. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned LFM2-350M checkpoint</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Format on the 32 tag prompts</th>
+<th style="text-align:right">Strongest rival alone</th>
+<th style="text-align:right">Two strongest by individual threshold</th>
+<th style="text-align:right">Selected pair using the angle</th>
+<th style="text-align:right">Independence approximation for selected pair</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both opening and closing are filler</td>
+<td style="text-align:right">7.483%</td>
+<td style="text-align:right">7.452%</td>
+<td style="text-align:right">7.405%</td>
+<td style="text-align:right">7.106%</td>
+</tr>
+<tr>
+<td>Native opening, filler closing</td>
+<td style="text-align:right">16.800%</td>
+<td style="text-align:right">13.027%</td>
+<td style="text-align:right">12.741%</td>
+<td style="text-align:right">9.849%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry averages the corresponding probability over the fixed prompts. To select the pair, we kept the strongest single rival and tested each of the next 15 candidates as its partner. The angle-aware choice changed the second token on 6/32 opening-only prompts and 9/32 filler-only prompts. The opening-only ceiling fell by <strong>4.06 percentage points</strong> when we added a second token. Choosing by angle improved the ceiling by 0.286 points over picking the runner-up by threshold, short of the registered 0.5-point criterion. The measured full-vocabulary stopping rate is a separate quantity.</p>
+<p>We calculated the 1,920 candidate intersections a second way using the angle and radius in the plane of the two normals. The largest absolute difference between the two calculations was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.58</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span> in probability. Both methods also reproduced known hemisphere areas. The 128 strongest-rival identities matched the previous experiment. <a href="mean-field-results.html#study=66&amp;view=runs&amp;file=9fee0946f1b855ca1e20eda0e765e2fa0061698c">Per-prompt forecasts</a> · <a href="mean-field-results.html#study=66&amp;view=runs&amp;file=efb15ac7a19c6878a62ac6b7e81149be3f7b04c2">Independent numerical checks</a></p>
+<h2>What happened in 2,048 fresh directions</h2>
+<p>With only the native opening, the second rival <strong>accounted for 2,603 of the 4,529 edits (57.5%)</strong> that beat the strongest individual rival and still failed to stop. The estimate has a standard error of 1.2 percentage points when calculated across directions. Other tokens still won 1,926 edits even after the end token beat both selected rivals.</p>
+<p><figure><img alt="Two stacked bars showing which edits stopped after clearing one rival, and a comparison of predicted and measured two-rival crossings" loading="lazy" src="figures/025f609f8f1e7da12304954684e288ac26449871.webp"/><figcaption><a href="mean-field-results.html#study=66&amp;view=figures&amp;figure=0">Two stacked bars showing which edits stopped after clearing one rival, and a comparison of predicted and measured two-rival crossings</a></figcaption></figure></p>
+<p><strong>Reading the figure.</strong> Each left-hand bar starts with all edits that passed the strongest rival. The orange portion shows which of those the second rival eliminates. In the right panel the diamond and cross give two different forecasts for the same pair. The dot shows where the crossing rate actually landed on fresh directions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved format</th>
+<th style="text-align:right">Beat first rival</th>
+<th style="text-align:right">Beat both by threshold rank</th>
+<th style="text-align:right">Beat the selected pair</th>
+<th style="text-align:right">End token won</th>
+<th style="text-align:right">Beat the selected pair, then lost to another token</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both segments filler</td>
+<td style="text-align:right">4,737</td>
+<td style="text-align:right">4,720</td>
+<td style="text-align:right">4,689</td>
+<td style="text-align:right">4,605</td>
+<td style="text-align:right">84 (0.128%)</td>
+</tr>
+<tr>
+<td>Native opening, filler closing</td>
+<td style="text-align:right">10,847</td>
+<td style="text-align:right">8,427</td>
+<td style="text-align:right">8,244</td>
+<td style="text-align:right">6,318</td>
+<td style="text-align:right">1,926 (2.939%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row has <strong>65,536</strong> possible edits from 32 reserved prompts × 2,048 directions. The separate 32 descriptive prompts bring the full experiment to <strong>262,144</strong> full-vocabulary scores summarized by their winning token. On descriptive opening-only prompts the second rival explained 5,762/10,476 additional losses (55.0%), although the full stopping rate was lower at 3,121/65,536 (4.76%). <a href="mean-field-results.html#study=66&amp;view=runs&amp;file=f53faa4053fb45a4add7507cffb812c2dc3a1316">All per-prompt counts</a></p>
+<h3>How the predictions fared</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered criterion</th>
+<th>Reserved result</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Joint crossings for both pair choices and both formats agree with their analytic probabilities to 1.5 points.</td>
+<td>The largest absolute difference was 0.2501 percentage points.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>Adding a second rival accounts for at least half of the strongest rival’s excess crossings in the opening-only format.</td>
+<td>57.5% (2,603/4,529).</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>After passing both selected rivals, the end token loses on at most 2% of all edits in each format.</td>
+<td>0.128% with filler throughout and 2.939% with a native opening.</td>
+<td>Failed</td>
+</tr>
+<tr>
+<td>Using the angle improves prediction of the opening-only pair crossing by at least 2 percentage points over the independence approximation.</td>
+<td>The observed 12.579% joint crossing was 0.162 points from the geometric forecast and 2.730 from the product. The improvement was 2.569 points.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>Choosing the second rival by angle improves the calculated opening-only ceiling by at least 0.5 points over the two highest individual thresholds.</td>
+<td>Improvement was 0.286 points.</td>
+<td>Failed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Passing both comparisons and winning the full vocabulary answer different questions. Under the native opening, independent multiplication happened to land near the full stopping rate, 9.849% versus 9.641%. It missed the measured <em>two-rival</em> crossing rate. Inferring how often the model stops from that numerical coincidence would give the wrong account of what happened inside the readout. The measurement covers one checkpoint, one internal edit, and two formats of fixed synthetic prompts. <a href="mean-field-results.html#study=66&amp;view=runs&amp;file=bdaba2dd34dedad17b9367336b60e3da67f05d97">Decision tests and direction-level uncertainties</a></p>
+<p>Every end-token win passed both selected comparisons. We checked each geometric comparison directly against the two token scores. The native checkpoint normalization and output head reproduced the winning IDs on 16/16 held-out directions and format combinations for the prespecified prompt. This tests the output calculation on the archived hidden states.</p>
+<h2>Directory and reproduction</h2>
+<ul>
+<li>
+<p><a href="protocols/66-protocol.json">Protocol</a> gives the matched controls, five decision criteria, independent direction seed, and fixed prompt split.</p>
+</li>
+<li>
+<p><a href="mean-field-results.html#study=66&amp;view=runs&amp;file=03135bdf6c330d76513aaec8b95aaa12227fbc86">Forecast arrays</a> include token IDs, signed thresholds, cosines, both estimates for every candidate, edit lengths, and source hashes.</p>
+</li>
+<li>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/aa903b38361c2557d2721100c43988505b18fc8e/scripts/language/lfm_two_competitor_caps.py">Forecast code (private repository)</a> reconstructs the shortlist from the checkpoint. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/aa903b38361c2557d2721100c43988505b18fc8e/scripts/language/two_spherical_caps.py">Geometry code (private repository)</a> contains both integrals and the solvable test cases.</p>
+</li>
+<li>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/aa903b38361c2557d2721100c43988505b18fc8e/scripts/language/measure_lfm_two_competitor_caps.py">Measurement code (private repository)</a> computes all vocabulary winners and checks each of the three rival comparisons. <a href="mean-field-results.html#study=66&amp;view=runs&amp;prefix=data%2Flanguage%2Flfm-two-competitor-caps%2Fbatches%2F">All 32 raw batches</a> contain the directions, token IDs, and comparison outcomes.</p>
+</li>
+<li>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/aa903b38361c2557d2721100c43988505b18fc8e/scripts/language/analyze_lfm_two_competitor_caps.py">Analysis and graph (private repository)</a> reproduce every registered test by random direction and check every saved direction against its seed.</p>
+</li>
+</ul>
+<p>Set <code>WEIGHTS</code> to the parent of the pinned checkpoint directory.</p>
+<pre><code class="language-sh">python scripts/language/lfm_two_competitor_caps.py --weights-root "$WEIGHTS"
+python scripts/language/measure_lfm_two_competitor_caps.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_lfm_two_competitor_caps.py
+</code></pre>
+</article><footer><p>Archived at <code>aa903b38361c2557d2721100c43988505b18fc8e</code> · <code>reports/lfm-two-competitor-caps/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,75 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which address does a mixed affirmative and negative query favor?">
+<title>Study 198 · When just one clue is negated, does LFM2 switch to the unqueried record at the two names printed in the question? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 198 · Lists, negation and record addresses · Completed</p><h1>When just one clue is negated, does LFM2 switch to the unqueried record at the two names printed in the question?</h1>
+<p class="lede">LFM2 switched the two supplied foil words under both mixed wordings and both record states on 231/288 held-out exchanges. Among all four record words, the printed-address advantage over the intended address was 12.9 percentage points when Set was affirmative and 3.5 when Zone was affirmative. Only Set affirmative reached the ten-point threshold. All 192 new replays retained winners and ranks.</p><p><a href="mean-field-results.html#study=198&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the same 288 held-out label exchanges, naming both coordinates affirmatively raised two-word assignment recovery from 17 to 242. That comparison changed both clues together. Here we change one clue at a time, hold the intended record fixed, and ask which of the other records gains support. An earlier Set-and-Zone experiment measured single-question accuracy under mixed wording. This study tests a reciprocal prediction about the two unqueried records under an isolated exchange of labels. <a href="reports/197.html">Previous wording experiment</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/177">Earlier four-word comparison (private repository)</a></p>
+<p>Take a question whose correct record is Set A, Zone Y. “Located in Set A and not in Zone X” prints the address A,X. “Not in Set B and located in Zone Y” prints B,Y. The second question in the pair asks about the opposite record, B,X. Its two printed addresses are the first question's in reverse order. The word at A,X and the word at B,Y stay put when the two <em>correct</em> answer labels at A,Y and B,X trade places. This lets us test whether LFM2 actually switches the two unqueried words when the position of the negation changes. <a href="protocols/198-protocol.json">Registered design and decision rules</a></p>
+<h2>Predictions recorded before inference</h2>
+<ol>
+<li>Supply the two unqueried words. Sum the log probabilities for each possible assignment of those words to the two questions. We predict that the higher-scoring assignment follows the printed address for both mixed wordings, before and after the physical label exchange, in at least 144/288 exchanges and a strict majority in at least five of six groups. Repeating the same wording cannot produce the required switch.</li>
+<li>Allow all four physical record words for each question. For each mixed wording, we predict that the printed address beats the intended address by at least 10 percentage points pooled, with a positive advantage in at least five groups. This tests a stronger interpretation. A model attending to just one printed coordinate could distinguish the two supplied foil words. It would still have two eligible records when all four are available.</li>
+</ol>
+<p>Each mixed wording contains one “not in” and one “located in.” Both controls have the same number of tokens, and all four versions select the same cell under the literal Set and Zone rules. We also record the model's unrestricted top next token, including the word found only in the header and answers outside the five named words. All counts use matched finite panels at one base-model checkpoint. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned model</a></p>
+<p>Kassner and Schütze compared affirmative and negated cloze probes of stored factual knowledge. The labels here are supplied in the prompt, and the denotation stays fixed as the wording changes. <a href="https://aclanthology.org/2020.acl-main.698/">Primary paper</a></p>
+<h2>Held-out outcome</h2>
+<p>LFM2 assigned both unqueried words to the addresses printed in the two questions, switched their assignment when the negation moved, and repeated that switch after the two correct labels traded places on <strong>231/288 exchanges (80.2%)</strong>. The six group counts were 42, 38, 31, 40, 38, and 42 out of 48. All six cleared a majority. Across individual record states, the predicted switch occurred in 256/288 original and 251/288 swapped presentations of the two mixed wordings. Repeating one wording gives the same foil score twice and cannot produce the required opposite signs. <a href="mean-field-results.html#study=198&amp;view=runs&amp;file=038a9cce3d5dbb24c86477e1a209c44123d48f6e">Held-out counts by group and record state</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wording</th>
+<th style="text-align:right">Four record words, printed address</th>
+<th style="text-align:right">Four record words, intended address</th>
+<th style="text-align:right">Difference</th>
+<th style="text-align:right">Full vocabulary, printed address</th>
+<th style="text-align:right">Full vocabulary, intended address</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set affirmative, Zone negated</td>
+<td style="text-align:right">435</td>
+<td style="text-align:right">286</td>
+<td style="text-align:right">+12.9 points</td>
+<td style="text-align:right">344</td>
+<td style="text-align:right">220</td>
+</tr>
+<tr>
+<td>Set negated, Zone affirmative</td>
+<td style="text-align:right">395</td>
+<td style="text-align:right">355</td>
+<td style="text-align:right">+3.5 points</td>
+<td style="text-align:right">242</td>
+<td style="text-align:right">212</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row contains 1,152 questions, from two queries in two physical record states for each of 288 exchanges. For example, when Set was affirmative, the printed coordinate pair selected the <em>wrong</em> Zone. Its word won among the four printed record words 435 times. The intended word won 286 times. The resulting 149-question advantage exceeded ten percentage points and was positive in all six groups. When Zone was affirmative, the 40-question advantage fell short of ten points and was positive in four groups. <strong>The registered prediction that both mixed wordings would meet the four-record criterion failed.</strong> <a href="mean-field-results.html#study=198&amp;view=runs&amp;file=18d4e21b4ab1da14708138d9a4e30c7c10843027">Raw per-question choices and margins</a></p>
+<p><figure><img alt="Six held-out groups and pooled results for both foil-word assignments and four-record choices" loading="lazy" src="figures/1dabfc74e6041855f11695a2dc8672cc8a0731a5.webp"/><figcaption><a href="mean-field-results.html#study=198&amp;view=figures&amp;figure=0">Six held-out groups and pooled results for both foil-word assignments and four-record choices</a></figcaption></figure></p>
+<p>Supplying just the two foil words reveals a reliable switch. Choosing from all four records requires resolving an additional ambiguity, since either printed coordinate alone fits two records. The larger four-record advantage came when Set was affirmative, but Set also came first in every question. Reversing the two clauses while preserving every word would distinguish an effect of which coordinate is affirmative from an effect of where that clause appears. The six groups all share these four question templates per wording. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bbfee4019e6f1da5c0d2751369a19cafb75eef43/scripts/language/clause_polarity_panels.py">Experiment code (private repository)</a></p>
+<p>The batch run evaluated 2,304 new held-out questions at the pinned LFM2-350M checkpoint. All 192 individual replays retained the unrestricted winner and all five candidate ranks. The largest candidate-logit difference was 0.0000134. A separate literal parser recovered the four records, checked the two-token edit, and reproduced the assignments by enumerating both permutations of normalized log probabilities. It recovered every four-record and full-vocabulary category and each registered decision. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bbfee4019e6f1da5c0d2751369a19cafb75eef43/scripts/language/verify_clause_polarity.py">Independent calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bbfee4019e6f1da5c0d2751369a19cafb75eef43/scripts/language/plot_clause_polarity.py">Figure code (private repository)</a></p>
+<h2>Pilot outcome</h2>
+<p>When only the two unqueried words were supplied, LFM2 made the predicted switch under both mixed wordings in both record states on 37/48 exchanges. It made the opposite switch in both states on 0/48. With all four record words available, the printed and intended addresses won on 83 and 34 of 192 questions with Set affirmative, a 25.5-point difference. With Zone affirmative the counts were 71 and 60, a 5.7-point difference. The second margin fell below the registered ten-point target on this single pilot group. <a href="mean-field-results.html#study=198&amp;view=runs&amp;file=8c659f00cf8b1f67e1935d93e1db5c06fdc6cc23">Pilot counts</a></p>
+<p>The unrestricted next token was the word at the printed address on 52/192 Set-affirmative questions and 45/192 Zone-affirmative questions. It was the intended word on 19 and 30. All 32 new individual replays retained their winners and all five candidate ranks. The independent checker recovered the four physical labels from each prompt and enumerated both foil assignments using normalized probabilities. <a href="mean-field-results.html#study=198&amp;view=runs&amp;file=f32da0dabff9163e175e079e1b9f7f4bfeb8eb95">Paired measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bbfee4019e6f1da5c0d2751369a19cafb75eef43/scripts/language/verify_clause_polarity.py">Independent calculation (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>From the repository root, set <code>WEIGHTS_ROOT</code> to the directory containing the pinned <code>lfm2-350m</code> release. The preparation command constructs all four mixed-wording inputs, checks their addresses, and compares the token sequences to both archived controls.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/clause_polarity_panels.py --split "$split" --weights-root "$WEIGHTS_ROOT"
+  for arm in set_original zone_original set_swapped zone_swapped
+  do
+    python scripts/language/clause_polarity_panels.py --split "$split" --capture "$arm" --weights-root "$WEIGHTS_ROOT"
+  done
+done
+</code></pre>
+<p>From archived outputs, run the following two commands for each split. The first reconstructs the per-question choices and all paired result tables. The second independently checks the printed records, both word assignments, unrestricted choices, and replay bounds.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/clause_polarity_scores.py --split "$split"
+  python scripts/language/verify_clause_polarity.py --split "$split"
+done
+</code></pre>
+</article><footer><p>Archived at <code>bbfee4019e6f1da5c0d2751369a19cafb75eef43</code> · <code>reports/clause-polarity-swap/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

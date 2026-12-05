@@ -1,0 +1,72 @@
+{
+  "study": 117,
+  "question": "Does the shortfall from isotropic block scaling survive if we name both output tokens in advance, including in two Qwen sizes?",
+  "prior": "In the 64 original lookups of study 116, holding the first competitor fixed gave median size-four ratios of 0.773 and 0.823 relative to the isotropic benchmark for SmolLM2 and LFM2. The initial competitor was selected over the entire vocabulary at size one. Selection might favor concentrated coordinate profiles. A prespecified contrast removes this selection step. Comparing both contrasts within the same two checkpoints isolates the change of target. Two Qwen checkpoints test transfer across architectures and sizes. This protocol fixes the operational definitions before measuring the new named-token block capacities.",
+  "data_parents": {
+    "rule-provider-channel-mixing": {
+      "registration": "c793228c15977e7270ee5dfbc58e040cc13a2780c7d0b05c45f58b28655b74ff",
+      "source/pilot": "49f9f9a6da47db5b9dbc9e3f7aca9b702318e67f86dbac5ca4351cf6c6512622",
+      "source/panel": "bd4f2457acec71e7eb0e5bd1ab9175ee5d84e837d1d3e09bec9a2d7792e0abf2",
+      "fresh/panel": "17c80c8d3580dd2752bc2354c68fdcca2a2932bf0c9d3dec63e031793bb24549"
+    },
+    "rule-provider-family-crossings": {
+      "registration": "8aa5aa0c28326eb3249955e5b2d71f624696db147fb6c2f412089ee9b3d110a4",
+      "source/pilot": "0ccd685cc1c259594125965c7fe6fe405837cceb6ae180f483ae0cd4218a1b13",
+      "source/panel": "a7946a3d0af98bc1ffc618e77072c3a857b4bd1ae2bce8826d2235002c1163e6",
+      "fresh/panel": "4f5d03f1c51e7b9b79e016ba8ffd55e03a501e8fdc87c64339aac554416d68ec"
+    }
+  },
+  "earlier_geometry": {
+    "registration": "853d97d89702dc9c06231276f249afd1c30a81fed45485555bcc491367403cd7",
+    "source_revision": "babb516f8941c8e1450c05ea9d52797ca9738c48",
+    "pilot_verification": "c9298941a3cfd28e770d9ad25924d0318d1fed0207600a9299cf7450df2aa02f",
+    "source_verification": "1e21c4ff5915c60016ff9d89cd930627832586de3aa081f213999b02e3df82da"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "width": 896,
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "parent": "rule-provider-channel-mixing"
+    },
+    "qwen2.5-1.5b-instruct": {
+      "width": 1536,
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "parent": "rule-provider-channel-mixing"
+    },
+    "smollm2-135m-instruct": {
+      "width": 576,
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "parent": "rule-provider-family-crossings"
+    },
+    "lfm2-350m": {
+      "width": 1024,
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "parent": "rule-provider-family-crossings"
+    }
+  },
+  "cohort": "Use two pilot lookups, the full original 64 and the 64 reserved lookups from studies 109 and 112. Each has two system messages. Include assigned states regardless of which token wins at either endpoint. The quantity is the capacity of a named score difference, independent of its intercept. Record eligibility for the selected-pair comparison separately. Only the reserved panel tests predictions.",
+  "tokens": "Always compare the first token of ' Alibaba Cloud' to the first token of the creator printed in that system message, ' Cedar Grove' (forward) or ' Ruby Hill' (reverse), after the supplied replies ending in 'created by'. Require distinct tokens and identical next-token IDs after both reply identities in each checkpoint. Use the archived named token IDs and head rows in Qwen. In the other checkpoints tokenize both complete replies with and without each suffix and select the corresponding pinned head rows.",
+  "controls": "Use exactly the stored order and three frozen PCG64 permutations seeded with SeedSequence([115037,width,r]) for r=1,2,3. Match hidden states, block sizes, copying radius and number of copied coordinates. Compare B(1)/B(k) for the prespecified pair to the finite-width isotropic ratio C_D/(sqrt(k) C_(D/k)) from study 116. For the two earlier models also compare the same ratios to the selected token pair on identical rows and permutations. Reversing the labels or exchanging the hidden vectors separately must preserve every capacity. Independent literal scoring at each maximizing choice must recover the predicted pairwise lead above midpoint.",
+  "block_sizes": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "predictions": {
+    "H1_qwen": "For each Qwen size, median across qualified reserved states of median_shuffle[B(1)/B(4)] divided by its exact finite-width isotropic benchmark is at most 0.90. A positive singleton with zero grouped capacity gives infinity. Retain infinity and report its count. Exclude zero singleton capacities or identical named token IDs and disclose all such states. If one model has no qualifying states the joint result is undefined.",
+    "H2_within_model": "In each of SmolLM2 and LFM2, at least 75% of comparable reserved states have named-pair size-four cost between 0.90 and 1.10 times their selected-pair size-four cost. Take the median across the same three shuffles for each cost before dividing. The selected comparison requires both messages eligible in study 116 and a finite positive selected and named singleton. A single infinite grouped-median cost counts as outside the interval. Exclude two infinite grouped medians and report their count. A model with no comparable states leaves the joint result undefined."
+  },
+  "verification": "Verify all word panels and source row hashes against the pinned parent certificates. Compare the directly projected best literal copy with the midpoint margin plus capacity. Reconstruct the capacity a second way from sorted sums and test sign reversal. For Qwen compare the endpoint pair logits with the exact archived two-token projections. Preserve the full ordered raw capacities and model-specific token IDs.",
+  "scope": "Pairwise score sensitivity under synthetic edits. These measurements alone cannot identify whether either named token wins the full vocabulary, the probability of outputting the complete name, a natural error rate, or a critical exponent.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/109",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/112",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/116",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://data140.org/textbook/content/chapter-17/beta-densities-with-integer-parameters/"
+  ]
+}

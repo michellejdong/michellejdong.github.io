@@ -1,0 +1,71 @@
+{
+  "question": "Does the calibrated full-versus-top-40 difference persist for any visible continuation within eight generated tokens after a supplied correct answer?",
+  "parent_commit": "00e88f28c76fcd4ba73ae4ca1592211d0fd39f31",
+  "known_before_registration": "Study 44 found 248/512 versus 177/512 visible first tokens for full versus top 40 at the per-record calibrated temperature. At fixed 1.4 the counts were 152 and 154. Four seeds per record here reuse those runs for a first-token control. No eight-token continuations for this study have been measured.",
+  "model": "Qwen/Qwen3-8B, Q4_K_M",
+  "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "weights_sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "server_build": "b1-f5e6915c2",
+  "panel_sha256": "d8599a6dc7116ccad9d1919f5bd986a801167b92e315a4c97497814e30b80cb7",
+  "temperatures_sha256": "4ee9b774d7bb589daf98047e8d237d2addc2a335b4a107e07759c0ed639afd38",
+  "prior_draws_sha256": "476df88d6b5b759ee7efecd5ddc2d9893bf0b17e7696201c8169a41bdba42299",
+  "classes_sha256": "78bd49117801bfec498440727733c91354353da0e49413885f323bd81ba8e3bc",
+  "stop_ids": [
+    151645,
+    151643
+  ],
+  "panel": "All 64 completed, bare native-chat answers with Qwen thinking disabled. Reuse exact prompt token IDs, gold suffix and punctuation.",
+  "controls": "Same source, seed and complete prefix in all four cells. Each record uses fixed 1.4 and 1.05 times its Study 44 full crossing, full vocabulary and top 40. Keep the temperature and policy fixed throughout each sampled continuation. Stop at the first backend EOS or the eighth sampled token.",
+  "records": 64,
+  "policies": {
+    "full": 0,
+    "top40": 40
+  },
+  "fixed_temperature": 1.4,
+  "relative_factor": 1.05,
+  "max_tokens": 8,
+  "prior_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "fresh_draws": 4,
+  "fresh_seed": 2663,
+  "seed_definition": "Keep four archived Study 44 seeds (indices 0-3) and derive four new ones using draw_seed(2663, 'visible-by-eight/native/bare/{index}', prompt_id) at indices 0-3. Cohorts each contribute 256 paired seeds per cell. Fresh seeds must differ from all Study 43 and 44 seeds.",
+  "primary_trajectories": 2048,
+  "replay_quartet": "0bd096f97db33403",
+  "replay_indices": [
+    0,
+    4
+  ],
+  "replay_trajectories": 32,
+  "endpoint": "Positive if the API's complete returned text contains a Unicode letter, number, punctuation mark or symbol other than U+FFFD, through EOS or eight tokens. Count all sampled replies, including early or immediate EOS. Whitespace and empty output are negative. Count mixed strings containing both a replacement character and a legitimate visible character as positive. Treat printed markers as visible when they literally reach the returned text. Store exact text and token IDs to audit byte decoding. The prior single-ID token classes define first-visible and whitespace-first subgroup membership.",
+  "predictions": [
+    {
+      "metric": "Relative temperature, full minus top40 fraction of all outputs with visible text by eight",
+      "threshold": 0.08,
+      "direction": "at_least",
+      "denominator": "512 paired seeds per policy"
+    },
+    {
+      "metric": "Fixed 1.4, absolute full-minus-top40 difference in fraction visible by eight",
+      "threshold": 0.08,
+      "direction": "strictly_below",
+      "denominator": "512 paired seeds per policy"
+    },
+    {
+      "metric": "Relative temperature, whitespace-first outputs that print a visible character by eight",
+      "threshold": 0.5,
+      "direction": "at_least",
+      "denominator": "All whitespace-first outputs pooled across both calibrated policies; report separate cell denominators and mark unresolved if none."
+    },
+    {
+      "metric": "Relative temperature, fresh-seed-only full minus top40 fraction visible by eight",
+      "threshold": 0.05,
+      "direction": "at_least",
+      "denominator": "256 fresh paired seeds per policy; a subset of the first measurement"
+    }
+  ],
+  "verification": "Replay the first archived and first fresh seed at all four settings on the preregistered quartet, serially with prompt reuse off. Report exact text/ID matches, event agreement, immediate stops and limit hits. Independently recompute endpoints from stored text via direct Unicode character classes and compare to ordinary-token sequence diagnostics. Compare all reused-seed first IDs with their original one-token runs, report mismatches and retain them. Compare visible-at-first vs visible-by-eight for each policy and seed cohort; archive joint paired counts. Completion of eight tokens is censoring of subsequent behavior."
+}

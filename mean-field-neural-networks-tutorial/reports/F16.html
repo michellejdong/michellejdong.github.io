@@ -1,0 +1,172 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a model keep two box colors straight across a book passage?">
+<title>Foundation F16 · Facts inside a book passage | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Foundation F16 · Retrieving facts from context · Earlier experiment</p><h1>Facts inside a book passage</h1>
+<p class="lede">Two boxes have different colors. You ask about the copper box, then swap one word and ask about the silver box. A model that retrieves the right fact should switch colors. A model that always repeats the first color will look right half the time, even though it never follows the change in the question.</p><p><a href="mean-field-results.html#study=F16&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Two boxes have different colors. You ask about the copper box, then swap one word and ask about the silver box. A model that retrieves the right fact should switch colors. A model that always repeats the first color will look right half the time, even though it never follows the change in the question.</p>
+<p><strong>With a 256-token book passage between the facts and the question, Pythia-70M favored the correct color on both questions in 3 of 64 pairs, Pythia-160M in 0 of 64, and Mamba-130M in 5 of 64.</strong> When both facts gave the same color, each model preferred it on all 128 controls in this condition.</p>
+<p><a href="reports/F16.html">Experiment</a> · <a href="reports/F16.html">Results</a> · <a href="reports/F16.html">Physical interpretation</a> · <a href="reports/F16.html">Data and reproduction</a></p>
+<h2>The one-word test</h2>
+<p>We kept the earlier <a href="reports/F15.html">fact-distance experiment</a> and changed its filler. Each filler is now a different 256-token passage of continuous English prose. A <strong>token</strong> is one of the pieces of text the model reads. The passages come from <em>Emma</em>, <em>Alice's Adventures in Wonderland</em>, <em>Moby-Dick</em>, and <em>The Wisdom of Father Brown</em>. We took two passages per book before measuring any answers. The passage-selection script starts its searches at 20% and 60% of each book's indexed text units. It selects the first qualifying span with the right token count in each interval. All eight exclude the test colors and object words. Each sequence of eight consecutive tokens occurs only once within its passage. We preserved the words and punctuation and standardized the whitespace to one newline per sentence unit. <a href="https://www.nltk.org/book/ch02.html#gutenberg-corpus">NLTK's Project Gutenberg collection</a> · <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=6560cd2b6c9eb7da6d02f807af6e9cebf25a86df">Exact passages and source paragraphs</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_prose_passages.py">Selection rules (private repository)</a></p>
+<pre><code class="language-text">Facts near     Inventory notes → book passage → two facts → question
+Facts far      Inventory notes → two facts → book passage → question
+
+Question A     The copper box is …
+Question B     The silver box is …
+</code></pre>
+<p>Every prompt is 279 tokens. Near and far use the same tokens in the same quantities. The first and second colors sit 13 and 6 tokens before the last question token in the near condition, or 269 and 262 tokens before it in the far condition. Swapping the object in the question changes exactly one token. We balance both possible fact orders, both questions, both color assignments on conflicting facts, and two templates (boxes and doors). A separate set gives both objects the same color. In those controls, either object leads to the same correct answer.</p>
+<p>We tested three <strong>base checkpoints</strong>, meaning published sets of pretrained weights, using their raw next-token predictions. <strong>Depth</strong> counts successive processing blocks. <strong>Width</strong> counts features in a token's hidden representation. Pythia-70M has 6 Transformer blocks and width 512. Pythia-160M has 12 and width 768. Their attention layers let the current token combine information from selected earlier positions. Mamba-130M has 24 selective state-space blocks and width 768. Each carries a learned numerical state forward as it reads. All three checkpoints produced identical input token sequences here. Comparing the two Pythias changes width, depth, and learned weights together. <a href="https://arxiv.org/abs/2304.01373">Pythia paper</a> · <a href="https://arxiv.org/abs/2312.00752">Mamba paper</a> · <a href="https://huggingface.co/EleutherAI/pythia-70m">Pythia-70M checkpoint</a></p>
+<p>Each checkpoint saw 1,024 book-based prompts. We crossed eight passages with two placements, two sentence orders, and 32 fact-and-question combinations. The <strong>original</strong> condition preserves the passage's sentence order. A <strong>sentence-order control</strong> reverses its interior sentence units, leaving the first and last units fixed. The control keeps the same token counts, opening, ending, facts, and question. We also compare against the earlier two repeated, 256-token fillers using the same scoring rule.</p>
+<h2>What the models chose</h2>
+<p>For each question, we record which color has the higher score (<strong>binary preference</strong>) and which token has the highest score over the entire vocabulary (<strong>unrestricted prediction</strong>). Asking both questions about each pair of conflicting facts gives a stricter test. The model must favor red when asked about the red object and blue when asked about the blue one.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Facts</th>
+<th style="text-align:right">First-listed color favored (of 128)</th>
+<th style="text-align:right">Correct of two colors (of 128)</th>
+<th style="text-align:right">Both questions correct (of 64 pairs)</th>
+<th style="text-align:right">Correct over full vocabulary (of 128)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td>Near</td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">67</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">67</td>
+</tr>
+<tr>
+<td>Pythia-70M</td>
+<td>Far</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">67</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">54</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td>Near</td>
+<td style="text-align:right">119</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">39</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td>Far</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td>Near</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">40</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td>Far</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">39</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table uses the eight passages in their original sentence order. In every row, all 128 same-color controls favored the correct color. On conflicting facts, Pythia-160M's distant score of 64/128 breaks down into <strong>64/64 correct when asked about the first fact and 0/64 when asked about the second</strong>. Mamba's corresponding counts were 53/64 and 16/64. Its first-color preference varied from 8/16 to 16/16 across individual distant passages. <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=97bbcb7ec24501b5e6df7c8d22be99e179969abb">Counts by passage, including position of the requested fact</a></p>
+<p><figure><img alt="First-color preference and complete two-question retrieval for three checkpoints with facts near and far. The smaller Pythia shows a much stronger first-color preference on distant book passages than on distant repeated filler." loading="lazy" src="figures/7decd88ce66e06a097d20ea6832921bd2c815069.webp"/><figcaption><a href="mean-field-results.html#study=F16&amp;view=figures&amp;figure=0">First-color preference and complete two-question retrieval for three checkpoints with facts near and far. The smaller Pythia shows a much stronger first-color preference on distant book passages than on distant repeated filler.</a></figcaption></figure></p>
+<p>The upper row shows how often the first-listed color won the red-versus-blue comparison. The lower row asks how often <strong>both</strong> questions were right. Gray lines follow individual book passages, some of which overlap. The teal line pools eight passages (128 conflicting questions per placement), and the dashed orange line pools the two earlier repeated fillers (32 per placement). Lines connect the two tested placements. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_prose_report.py">Figure source and count verification (private repository)</a></p>
+<p><strong>The filler mattered differently across checkpoints.</strong> With faraway facts, Pythia-70M went from favoring the first color on 17/32 repeated-filler prompts (53%) to 125/128 book-passage prompts (98%). Mamba went from 31/32 (97%) to 101/128 (79%). Pythia-160M favored it every time in both conditions. These are comparisons of the particular fillers used here. <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=24c9aed96b405806d0370edb35c8af8b8e24f33e">Repeated-filler and book-passage counts</a></p>
+<p><strong>Sentence order had a smaller, measurable effect.</strong> Reversing the middle sentences changed Pythia-70M's binary choice on 0/128 near and 0/128 far prompts. For Pythia-160M the counts were 4/128 and 0/128. For Mamba they were 5/128 and 10/128. In Mamba's far condition, the number of pairs with both questions right rose from 5/64 to 9/64. The same words can give different decisions even with the opening and closing sentence held fixed. <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=48921df1bbd07fced661516a75df21c7497e9256">Per-passage order comparisons</a></p>
+<h2>How a model can register the question and still miss the answer</h2>
+<p>Consider one actual pair from Pythia-160M. The facts say the copper box is red and the silver box is blue. The first excerpt from <em>Emma</em> separates them from each question. The <strong>margin</strong> is the raw score for red minus the raw score for blue. Positive means the model favors red.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>One-word change</th>
+<th style="text-align:right">Red minus blue</th>
+<th>Highest-scoring token over the vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The <strong>copper</strong> box is …</td>
+<td style="text-align:right">+3.049</td>
+<td>red</td>
+</tr>
+<tr>
+<td>The <strong>silver</strong> box is …</td>
+<td style="text-align:right">+2.578</td>
+<td>red</td>
+</tr>
+</tbody>
+</table></div>
+<p>The question moved the score toward blue by 0.471. It would have had to move by more than 3.049 to make blue the preferred choice. We can formalize that distinction for every conflicting pair. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>R</mi></msub></mrow></math></span> be the red-minus-blue margin when the question asks for the red object, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>B</mi></msub></mrow></math></span> the margin when it asks for the blue object. <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=b5df921f11508419360849a40084e73ed8f1d458">Raw Pythia-160M scores, cards 1 and 5</a></p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mi>R</mi></msub><mo>+</mo><msub><mi>m</mi><mi>B</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>B</mi><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mi>R</mi></msub><mo>−</mo><msub><mi>m</mi><mi>B</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> measures the average preference for red across both questions. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> measures how far each question moves the margin from that average toward its correct answer. Since <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>R</mi></msub><mo>=</mo><mi>A</mi><mo>+</mo><mi>B</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>B</mi></msub><mo>=</mo><mi>A</mi><mo>−</mo><mi>B</mi></mrow></math></span>, <strong>both answers are correct exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>&gt;</mo><mo stretchy="false">|</mo><mi>A</mi><mo stretchy="false">|</mo></mrow></math></span></strong>, counting a tie as inconclusive. In the example <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mn>2.814</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mn>0.236</mn></mrow></math></span>. The report code checks the identity on every conflicting pair. <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=b602530ea08d3683e44735961405877690066e76">Paired margins and outcomes</a></p>
+<p>The <strong>hidden state</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> is the vector the model uses to score the next token. We also measured the rotation between the final hidden states for the two questions. Divide each state by its length to get a unit vector, then compute the <strong>cosine gap</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mn>1</mn><mo>−</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>R</mi></msub><mi>·</mi><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>B</mi></msub></mrow></math></span>. A gap of zero means the states point in the same direction. This is the finite-model counterpart of tracking the normalized overlap of two signals in mean-field theory. Here each pair comes from two actual forward passes of one trained checkpoint. The red-versus-blue decision depends on the projection of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> along the difference between the two colors' output-weight vectors. A question can therefore rotate the hidden state while leaving the sign of the answer margin unchanged. <a href="reports/F15.html">Mean-field intuition for memory</a></p>
+<p>For Pythia-160M, the mean query gap rose from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.0000677</mn></mrow></math></span> with nearby facts to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.000332</mn></mrow></math></span> with distant facts, about 4.9 times larger. In those same 64 distant pairs, the higher-scoring color stayed the same across both questions every time. This is a finite-checkpoint example of how a change in representation can survive to the output layer while a particular retrieval decision still fails. <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=b073e4941ba822570dfbcae8c8bb0bff83dfe96b">Readout gaps</a> · <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=24c9aed96b405806d0370edb35c8af8b8e24f33e">Pooled measurements</a></p>
+<h2>What this measures for AI safety</h2>
+<p>Pairing the questions exposes a specific error with a known answer. A system can repeat a value present in the source while assigning it to the wrong object. A test of record lookup, for example, can hold the two records fixed, ask separately about each, and check whether <strong>both</strong> answers are right.</p>
+<p>Here the records are invented and the outputs are single-token completions of two templates. Moving the passage changes the words immediately before the question as well as the distance to the facts. Replacing repeated filler with literary prose changes vocabulary, subject matter, and repetition together. The counts describe eight selected excerpts at one length and three frozen checkpoints. A critical exponent would require a scaling experiment around an independently identified transition.</p>
+<p>The next experiment isolates one of these differences. It moves only the middle six text blocks while holding the vocabulary, length, and immediate context of both the facts and question fixed. <a href="reports/1.html">Matched order experiment</a></p>
+<h2>Data and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Open</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=6560cd2b6c9eb7da6d02f807af6e9cebf25a86df">Passage manifest</a></td>
+<td>Source files, paragraph numbers, archive and file checksums, exact sentence units</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=93b99e2b8361158abe052226b759d9db20ba76ed">Card definitions</a></td>
+<td>The first 32 records map each card ID to its object names, fact order, colors, and question. The same IDs apply to every book passage.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=F16&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fprose%2Fpythia70%2F">Pythia-70M</a> · <a href="mean-field-results.html#study=F16&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fprose%2Fpythia%2F">Pythia-160M</a> · <a href="mean-field-results.html#study=F16&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fprose%2Fmamba%2F">Mamba-130M</a></td>
+<td>Per-prompt red and blue scores, full-vocabulary top token IDs, paired hidden-state gaps, pinned weight hashes, and replay checks</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=24c9aed96b405806d0370edb35c8af8b8e24f33e">Pooled counts</a> · <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=97bbcb7ec24501b5e6df7c8d22be99e179969abb">Counts by passage</a></td>
+<td>Binary and unrestricted accuracy, first-color choices, pair outcomes, and hidden-state response</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=b602530ea08d3683e44735961405877690066e76">Paired questions</a> · <a href="mean-field-results.html#study=F16&amp;view=runs&amp;file=48921df1bbd07fced661516a75df21c7497e9256">Sentence-order controls</a></td>
+<td>Individual query margins and decisions, and how often rearranging a passage changes a choice</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=F16&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2F">Repeated-filler data</a></td>
+<td>Comparison scores for all three models, including a new run of the original sweep for Pythia-70M</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run these commands from the repository root to verify the archived measurements and regenerate the figure. They work offline once the plotting dependencies are installed.</p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/language/context_prose_report.py
+</code></pre>
+<p>To reproduce model inference, install both sets of dependencies and run the commands below. The first model command reproduces the original repeated-filler comparisons for all three checkpoints. The second uses the eight archived book passages. Each command accepts <code>--snapshots /path/to/checkpoints</code> with <code>pythia70</code>, <code>pythia</code>, and <code>mamba</code> subdirectories. Published scores used CPU float32, four threads, and batches of eight. Each book run also replayed four conflicting prompts through the full language-model output in a second batch shape. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_prose.py">Model evaluation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_prose_report.py">Offline analysis (private repository)</a></p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt -r requirements-language.txt
+python scripts/language/context_distance.py --models pythia70 pythia mamba
+python scripts/language/context_prose.py
+python scripts/language/context_prose_report.py
+</code></pre>
+<p>To independently reselect the passages from the pinned corpus archive, run <code>python scripts/language/context_prose_passages.py</code>. The script also accepts a local copy via <code>--archive</code> and a local Pythia tokenizer directory via <code>--tokenizer</code>. <a href="https://raw.githubusercontent.com/nltk/nltk_data/550b6625bcef1f2abff2ff770a5a0d272c9c6b2a/packages/corpora/gutenberg.zip">Pinned corpus archive</a></p>
+</article><footer><p>Archived at <code>c8c6336bda2b94ebf05f2f685ade43631ce68a69</code> · <code>reports/context-distance/prose.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

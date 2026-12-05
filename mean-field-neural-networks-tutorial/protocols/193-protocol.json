@@ -1,0 +1,70 @@
+{
+  "study": 193,
+  "question": "Does moving the contested record across a note change the missing-word answer at a fixed note-to-query distance?",
+  "parent_input_revision": "35555ad729e1dd182a8d2bd8d9b239d3053fabef",
+  "parent_pilot_revision": "8bce2ac939ef7dd962fb751f7ad0d72c2a60323b",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "design": "Take only note_early conflicts from study 192 where the contested record is originally the second or third of four facts. The note always mentions H, the roster word missing from all four record labels, and R appears only in the contested record. Keep both original vocabulary orientations and the edited and opposite questions. Cross three note locations (before all records, between the second and third records, after all records) with two record orders (original or exchanging the second and third records). The first and fourth records and the final double-negative query remain identical. The middle note is at precisely the same token index in both orders. Verify that each matched set has the same complete token multiset, query suffix and input length for each tokenizer. Use the exact existing original early and late readouts, with identical token IDs and hashes. Collect the four other variants without duplicating those original inferences.",
+  "measure": "Let D(t) be the difference in the fraction of full-vocabulary H winners when the contested record is third versus second at note position t. Define excess = D(middle) - [D(early) + D(late)]/2. An additive contribution of note position plus record position to the aggregate win rate gives zero excess, even if the note and the record both have large main effects. Count all matched source questions and retain top-score ties within 1e-7 as unresolved. Report H/R/other printed/unprinted and requested answers separately for edited and opposite queries, and H-minus-R logit margin changes in parallel.",
+  "predictions": [
+    "On Qwen the middle-note D is at least 10 percentage points and positive in at least five of six held-out vocabulary-by-frame groups. This would indicate sensitivity to which neighboring fact follows the note, with its token position and distance from the question fixed.",
+    "The middle-note excess exceeds or equals five percentage points and is positive in at least five groups. This would show more than a common effect of moving the same contested record later. Record-order differences with the note outside the exchanged pair are the matched controls.",
+    "As a manipulation check, averaging over both fact orders, an early note produces at least 25 percentage points more H winners than a late note, with the same direction in at least five groups. A large early-late gap accompanied by small or reversed middle effects would favor overall note position as an explanation in these prompts."
+  ],
+  "transfer": "Apply all three fixed tests separately to SmolLM2-135M-Instruct on the identical source texts. Model-specific outcomes and meaningful null results remain in the report. These finite, fixed grids do not estimate population confidence intervals.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "paired_inputs": 96,
+      "edited_record_contexts": 24,
+      "new_presentations_per_model": 384,
+      "reused_presentations_per_model": 192,
+      "single_replays_per_model": 32
+    },
+    "reserved": {
+      "groups": 6,
+      "paired_inputs": 576,
+      "edited_record_contexts": 144,
+      "new_presentations_per_model": 2304,
+      "reused_presentations_per_model": 1152,
+      "single_replays_per_model": 192
+    }
+  },
+  "verification": "Use every pair where the contested fact starts in a central slot. Retain all assignments and both possible slot orientations. Re-run independent single-input scoring for assignment zero in each group and each newly captured condition. Independently reparse the text to identify the contested record, roster word, competing record word, actual fact position and semantic query target. Recover every order contrast from physical rows. Check note and query token offsets across both orders, all six token multisets, and the zero-excess additive example. Primary comparisons and sample counts are fixed before new model inference.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/192",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

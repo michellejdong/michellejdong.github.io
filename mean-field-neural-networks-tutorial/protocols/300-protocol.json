@@ -1,0 +1,47 @@
+{
+  "study": 300,
+  "question": "If I delete the sentence-order, factual and question interaction from the last prompt token after block 15 of 30, how much of the edited-word response is present at the final readout?",
+  "prediction": "On the tuned other-edit arm I predict that the final signed edited-word signal will largely survive the targeted midpoint deletion. The unchanged record tokens and remaining midpoint contrasts could supply it later. The competing prediction is selective attenuation when I erase that particular midpoint component. A null or mixed result is informative. The native final scalar is held fixed within each comparison following Study 299.",
+  "design": "Use four old/new header/factual vocabulary combinations and all 16 paired layouts. With seed 300, balance the four header rotations over groups within each of two word families. For each group, queried pair and assignment, select one rotation before measuring model outputs. Each group sees every rotation once, both query pairs and both assignments. Test 64 tuples per panel with both own and other edits. Each edit rectangle has 16 source rows. Leave all earlier sequence positions native.",
+  "intervention": "At the last token immediately after decoder block 15 (zero-based layer 14), calculate m=sum(s_i*r15_i)/16 on the native rows. Here s_i=l_i*F_i*Q_i for two layouts, four factual corners and two reciprocal questions. For targeted deletion subtract s_i*m from that token on each row and continue blocks 16–30. Use two magnitude- and direction-matched shams by adding or subtracting t_i*m, where t_i=l_i*F_i is shared between questions. The 16 signs are balanced and sum(s_i*t_i)=0. The targeted arm erases the midpoint interaction. Each sham preserves it to numerical precision. Every perturbation has the same magnitude on every matched row. Native is the fourth condition.",
+  "primary": "Use the two physical words on the edited records, ordinary equal-weight cases, and a fixed final readout with the learned coordinate gain and the rectangle’s native mean inverse RMS for all four conditions. For each case let u be the signed edited-word logit contrast divided by the length of its two-word output-weight difference. For condition k define R_k=sum(u_native*u_k)/sum(u_native²). A zero denominator is undefined. R=1 gives a unit slope through the origin across these matched cases. D=(R_plus+R_minus)/2-R_delete. Report both sham retentions individually, the targeted value, D, squared error against native, and energy. A retained slope alone can conceal new orthogonal errors.",
+  "rule": "Primary is tuned, other edit. Both pooled sham slopes must be within [0.80,1.20]. Call persistence when R_delete is within [0.80,1.20], |D|≤0.10, |D|<0.20 for each of the two query pairs, both word families and both factual and header vocabularies, and |D|<0.20 in at least 12 of the 16 paired block omissions. Call selective attenuation when R_delete≤0.80, D≥0.20, D is positive in all eight splits and in at least 12 omissions. Apply the symmetric enhancement rule for R_delete≥1.20 and D≤−0.20 with negative splits. Otherwise unresolved. Own edit, base, naturally varying final scales, and the other printed word direction are matched descriptive controls.",
+  "replay": "Confirm that removal makes the selected midpoint contrast zero and that shams leave it unchanged. Reconstruct both word directions in every full condition by subtracting a held-out fourth factual corner from native or intervened row logits. Recover the parent’s unaltered fixed and natural final projections. On a frozen one-case-per-block set balanced over the four panels, independently rerun complete rectangles as individual full-vocabulary forwards for both edit arms. Replace the last-token midpoint vector with an independently reconstructed value and enforce the reference final scale inside the model. Record top token and four word logits. Validate signs and differential retention on synthetic examples.",
+  "denominators": {
+    "input_panels": 4,
+    "matched_tuples_per_panel": 64,
+    "edit_arms": 2,
+    "rectangles_per_checkpoint": 512,
+    "prompt_evaluations_per_condition": 8192,
+    "conditions": 4,
+    "forward_sequences_per_checkpoint": 32768,
+    "direct_singleton_interventions_full": 1024,
+    "pilot_rectangles": 32,
+    "pilot_forward_sequences": 2048,
+    "pilot_direct_singleton_forwards": 128
+  },
+  "seed": 300,
+  "block": 15,
+  "total_blocks": 30,
+  "numerical_tolerance_logits": 0.0008,
+  "numerical_tolerance_cosine": 0.0001,
+  "numerical_tolerance_midpoint": 1e-05,
+  "scope": "A last-token intervention at one depth of two finite checkpoints. Retention can arise through other channels or earlier token positions available to the remaining blocks. It does not locate the unique origin of the response.",
+  "sources": [
+    "https://arxiv.org/abs/2202.05262",
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "parent": "9f1a55de6e9b3d8961a4723e3959bf31e6f214d0",
+  "source_panel": "data/language/holding-final-normalization-fixed-across-factual-edits",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

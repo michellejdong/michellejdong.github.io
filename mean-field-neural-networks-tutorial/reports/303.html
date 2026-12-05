@@ -1,0 +1,154 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does deleting a block&#x27;s attention output cost more than its direct score?">
+<title>Study 303 · Does removing the signed attention update from block 24 reduce the final edited-word response by as much as its direct projection predicts? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 303 · Attention pathways and word scores · Completed</p><h1>Does removing the signed attention update from block 24 reduce the final edited-word response by as much as its direct projection predicts?</h1>
+<p class="lede">Across 256 edits outside the question, deletion at the block-24 attention output cost 1.546 times its directly projected loss on tuned and 1.482 times on base. On tuned, the block-25 attention change restored 22.0% of the direct pattern and the remaining downstream writes changed it by -76.6%. Each checkpoint covered 7,040 distinct inputs and passed 1,760 independent full-vocabulary forward sequences.</p><p><a href="mean-field-results.html#study=303&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across 256 edits to records outside the question, the actual block-24 deletion loss along the directly removed word pattern was 1.546 times its final-only loss on the instruction-tuned model and 1.482 times on base. The tuned comparison met the amplification rule. Its two equal-length source-sham baselines gave coefficients of 1.535 and 1.558.</p>
+<p>On the instruction-tuned SmolLM2-135M checkpoint, the signed block-24 attention update had a slope of +0.780 against the final edited-word response when the edited records were outside the question. Block 25’s native attention contribution had a slope of −0.346. These two native projections have opposite signs. To find out whether the second one <em>changes in response to the first</em>, I remove the signed component at its source and let the rest of the model run. <a href="reports/302.html">Study 302 and blockwise measurements</a></p>
+<h2>Two places to remove the same vector</h2>
+<p>Each rectangle contains 16 prompts spanning two layouts, four factual corners and two reciprocal questions. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub><mo>/</mo><mn>16</mn></mrow></math></span> for the signed contrast. I measure the last-token block-24 attention output on those native inputs, after its output projection, and define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><msub><mi>A</mi><mrow><mn>24</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. I subtract <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span> from the attention output on prompt <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, before the residual addition. All earlier positions retain their native values. I run the block-24 feed-forward layer (MLP) and the six remaining blocks on the altered sequence. Two matched shams add or subtract <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span>, where the sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math></span> omits the reciprocal-question sign. Both have the same length as the deletion, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span>. The shams can still affect the final answer through later computations. <a href="https://transformer-circuits.pub/2021/framework/index.html">Additive residual streams</a> · <a href="https://arxiv.org/abs/2202.05262">Causal tracing with model interventions</a></p>
+<p>For the direct comparison I keep the entire native forward and subtract <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span> at its last-token final residual. Every condition uses the native mean inverse RMS <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>a</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> of its sixteen prompts, the learned normalization gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> and the same physical word difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> is the native signed readout in units of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>w</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi></mrow></math></span> is the result of removal at block 24, the final-only loss and actual loss are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mover><mi>a</mi><mo stretchy="true">¯</mo></mover><mspace width="0.167em"></mspace><mi>⟨</mi><mi>g</mi><mo>⊙</mo><mi>m</mi><mo>,</mo><mi>w</mi><mi>⟩</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>w</mi><mo fence="false" stretchy="false">‖</mo><mo>,</mo><mspace width="2em"></mspace><mi>T</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>V</mi><mo>.</mo></mrow></math>
+</div>
+<p>The change contributed by all later computations is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mi>V</mi><mo>−</mo><mo stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>D</mi><mo stretchy="false">)</mo><mo>=</mo><mi>D</mi><mo>−</mo><mi>T</mi></mrow></math></span>. As a secondary measurement I project the difference between the block-25 attention outputs on the deleted and native passes. Subtracting that contribution from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> gives the combined contribution of the other downstream updates. I also apply both sham signs at the final residual, where they preserve the signed response algebraically. <a href="https://arxiv.org/abs/1910.07467">RMS normalization</a></p>
+<h2>Prediction and decision</h2>
+<p>I predict that responding layers offset at least a quarter of the direct deletion pattern on the tuned other-record edit, scored in the edited-word direction. For the native baseline <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>=</mo><mi>U</mi></mrow></math></span> and for each of the two source shams, I compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>k</mi><mi>H</mi></msub><mo>=</mo><mo>∑</mo><mi>D</mi><mo stretchy="false">(</mo><mi>H</mi><mo>−</mo><mi>V</mi><mo stretchy="false">)</mo><mo>/</mo><mo>∑</mo><msup><mi>D</mi><mn>2</mn></msup></mrow></math></span>. A value of one means that the actual loss along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> equals the direct loss. Zero means there is no component of the loss along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span>. I report negative values when the loss reverses direction.</p>
+<p>The offset rule requires all three pooled coefficients to be at most 0.75, with all three below one on every registered half and at least 12 of the 16 paired block omissions. The amplification rule uses the opposite comparison and a pooled cutoff of 1.25. Near-direct agreement requires all three pooled coefficients in [0.85, 1.15], a casewise RMS mismatch of at most 25% of direct RMS, and the registered split checks. The rule also checks whether the direct reference is weak or the source shams themselves shift the readout appreciably. I report the same comparisons for base, for edits to the queried records and for the unedited word pair. <a href="protocols/303-protocol.json">Full prediction, checks and thresholds</a></p>
+<h2>Measurements and replay</h2>
+<p>I save the 16 native attention vectors, the four measured post-intervention source contrasts, each prompt’s perturbation length and normalization scale, all seven conditions’ word scores, and the following block’s attention projections. A zero-change replay runs the same suffix and checks it against the native full-network pass. In each rectangle I reconstruct the word logits independently by fourth-corner differences and compare the native final, direct block-24 and native block-25 terms against the frozen Study 302 archive. <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=ad2e564dc413d5d2abb936cbabb657652a408b63">Selection and checkpoint manifest</a></p>
+<p>The independent check retokenizes new source prompts and reruns the complete network from the beginning. It edits the attention output projection itself and applies the final-only changes inside the final normalization hook before reading the full vocabulary. Seed 303 selects 16 rectangles across all eight source blocks and four vocabulary panels. The 224 distinct full-replay prompts share no token sequences with the pilot or with the direct checks from Studies 300–302. Each checkpoint uses 224 clean singleton forwards and 256 six-condition calls, or 1,760 full-vocabulary forward sequences. These are separate from the primary native and suffix measurements. <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Full matched comparison</h2>
+<p>Each row gives the loss in the edited-word direction across 256 cases. The three coefficients compare deletion at the source with final-only subtraction along the case pattern of the direct loss. The last two columns measure RMS loss in units of the native RMS and include changes orthogonal to that pattern.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Native baseline</th>
+<th style="text-align:right">Positive sham</th>
+<th style="text-align:right">Negative sham</th>
+<th style="text-align:right">Direct RMS / native</th>
+<th style="text-align:right">Actual RMS / native</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td style="text-align:right">1.5698</td>
+<td style="text-align:right">1.5686</td>
+<td style="text-align:right">1.5726</td>
+<td style="text-align:right">0.7281</td>
+<td style="text-align:right">1.1548</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td style="text-align:right">1.5462</td>
+<td style="text-align:right">1.5348</td>
+<td style="text-align:right">1.5582</td>
+<td style="text-align:right">0.8566</td>
+<td style="text-align:right">1.3351</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">1.4746</td>
+<td style="text-align:right">1.4818</td>
+<td style="text-align:right">1.4691</td>
+<td style="text-align:right">0.8734</td>
+<td style="text-align:right">1.2993</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">1.4817</td>
+<td style="text-align:right">1.4755</td>
+<td style="text-align:right">1.4887</td>
+<td style="text-align:right">0.9683</td>
+<td style="text-align:right">1.4488</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Actual source deletion versus final-only deletion on matched edits, with equality and fitted slope lines" loading="lazy" src="figures/00160ef5d70ea0caf057d648473ccc79c6335831.webp"/><figcaption><a href="mean-field-results.html#study=303&amp;view=figures&amp;figure=0">Actual source deletion versus final-only deletion on matched edits, with equality and fitted slope lines</a></figcaption></figure></p>
+<p>Each point represents one edit to records outside the question. Both axes use the checkpoint’s native RMS. The dashed line gives equal losses at the two sites. The colored line is the pooled native-baseline coefficient.</p>
+<p>On tuned, the other-record comparison met the amplification rule. Across all three baselines and eight registered halves, coefficients ranged from 1.495 to 1.593. Across the 16 paired block omissions they ranged from 1.522 to 1.570. The pooled source-sham RMS shifts were 2.30% and 2.36% of direct RMS. The native and direct sums of squares were 0.103749 and 0.0761203. <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=7bca0b2324df88084dcfb416fd671a37e66d6970">All splits, word directions and squared denominators</a></p>
+<p>On base, the other-record comparison met the amplification rule. Across all three baselines and eight registered halves, coefficients ranged from 1.454 to 1.506. Across the 16 paired block omissions they ranged from 1.454 to 1.497. The pooled source-sham RMS shifts were 2.24% and 2.27% of direct RMS. The native and direct sums of squares were 0.0952152 and 0.0892806. <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=f4fe27a04ec684934cc927d9525d7ee5918e9b55">All splits, word directions and squared denominators</a></p>
+<h2>How the downstream writes changed</h2>
+<p>A positive entry in this table restores part of the directly removed case pattern. A negative entry increases the loss. The last two columns add to the net change, up to roundoff.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Net change along direct loss</th>
+<th style="text-align:right">Block-25 attention</th>
+<th style="text-align:right">Other downstream writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">-0.5462</td>
+<td style="text-align:right">+0.2198</td>
+<td style="text-align:right">-0.7660</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">-0.4817</td>
+<td style="text-align:right">+0.2234</td>
+<td style="text-align:right">-0.7051</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original prediction of an offset failed on both checkpoints. Block 25’s attention did change in a restoring direction. The other downstream writes changed more strongly in the opposite direction, producing a larger final loss. The fixed-scale readout and equal-length controls hold across the two interventions. Whether the same amplification occurs for infinitesimal changes along this direction is an open question.</p>
+<p>This comparison measures a finite change in two 135M-parameter checkpoints on a fixed set of prompts. The coefficients describe that readout and intervention. A critical-point claim would require a scaling prediction and measurements across model sizes.</p>
+<h2>Independent full-network checks</h2>
+<p>On tuned, 512 rectangles covered 7,040 distinct input sequences. Each layout group shared clean passes across its rectangles, giving 7,168 native forward sequences and 32,768 responsive suffix sequences. The maximum discrepancy from the parent native and block-24 direct gaps was 2.3e-15 logits. In the separate 1,760-sequence full-vocabulary replay the largest signed-gap discrepancy was 4.1e-06 logits, and the largest RMS loss discrepancy across both arms was 0.002552% of native RMS. <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=9c96c22d6022e6a25d443c8d7a283808179dfd2d">Full-vocabulary scores and held-out input IDs</a> · <a href="mean-field-results.html#study=303&amp;view=runs&amp;prefix=data%2Flanguage%2Fremoving-the-block-24-attention-update%2Fcaptures%2Finstruct%2F">Raw attention vectors and condition logits</a></p>
+<p>On base, 512 rectangles covered 7,040 distinct input sequences. Each layout group shared clean passes across its rectangles, giving 7,168 native forward sequences and 32,768 responsive suffix sequences. The maximum discrepancy from the parent native and block-24 direct gaps was 4.7e-15 logits. In the separate 1,760-sequence full-vocabulary replay the largest signed-gap discrepancy was 4.9e-06 logits, and the largest RMS loss discrepancy across both arms was 0.004014% of native RMS. <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=ba18baa8283f4a436dc159d5d599cd6126a1b17e">Full-vocabulary scores and held-out input IDs</a> · <a href="mean-field-results.html#study=303&amp;view=runs&amp;prefix=data%2Flanguage%2Fremoving-the-block-24-attention-update%2Fcaptures%2Fbase%2F">Raw attention vectors and condition logits</a></p>
+<h2>First layout group</h2>
+<p>The tuned pilot includes 16 cases on each edit arm. Each coefficient measures the source deletion loss along the direct deletion pattern. The three baselines use the native forward and the two source shams.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th style="text-align:right">Native baseline</th>
+<th style="text-align:right">Positive sham</th>
+<th style="text-align:right">Negative sham</th>
+<th style="text-align:right">RMS mismatch / direct RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">1.5253</td>
+<td style="text-align:right">1.5478</td>
+<td style="text-align:right">1.5057</td>
+<td style="text-align:right">0.5677</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">1.5488</td>
+<td style="text-align:right">1.5346</td>
+<td style="text-align:right">1.5643</td>
+<td style="text-align:right">0.5733</td>
+</tr>
+</tbody>
+</table></div>
+<p>On edits outside the question, the block-25 attention change restored 19.3% of the directly removed pattern. The combined contribution of the other downstream updates was -74.2%. The two source shams moved the final readout by 2.0% and 2.1% of direct RMS. The native and direct sums of squares were 0.00980905 and 0.0130102. The registered decision uses all 16 layout groups. <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=1bb7f4483af7359275cc9928d1b3bb4dd0c10bd4">Case measurements, controls and denominators</a></p>
+<p>The pilot used 448 full native sequences and 2,048 suffix sequences. The separate replay checked two rectangles in 220 full-vocabulary forward sequences. Its largest signed logit discrepancy was 5e-06. <a href="mean-field-results.html#study=303&amp;view=runs&amp;prefix=data%2Flanguage%2Fremoving-the-block-24-attention-update%2Fcaptures%2Finstruct%2F">Raw source edits</a> · <a href="mean-field-results.html#study=303&amp;view=runs&amp;file=69e769bbbd6887befc9969396beb9671912ae428">Independent full-vocabulary replay</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the pinned studies and source panels in the registration and design manifest. Set WEIGHTS_ROOT to the directory containing the two verified checkpoints. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base weights</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned weights</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_the_block24_attention_deletion.py
+for model in instruct base; do
+    python scripts/language/remove_the_signed_block24_attention_write.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/measure_block24_attention_loss.py --model "$model"
+    python scripts/language/replay_the_block24_attention_interventions.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+done
+python scripts/language/plot_block24_attention_loss.py
+</code></pre>
+<p>For the first tuned layout group, add <code>--pilot</code> to the three model-specific commands. The full run reuses its completed capture groups.</p>
+</article><footer><p>Archived at <code>14ae123bd788ace93c26d64f4b6d754c4b561cb8</code> · <code>reports/removing-the-block-24-attention-update/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

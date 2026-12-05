@@ -1,0 +1,78 @@
+{
+  "study": 158,
+  "question": "When we reorder four facts for a second reading, does switching the displayed word at every serial position improve recovery of the joint assignment?",
+  "timing": "Study 157 found that averaging original and reversed record orders gave Qwen 140/192 exact joint lists on four selected orders and 756/2,304 on all 24 orders. The label-conditioned comparison below has not been measured. The published reversal totals use the archived records. The separate Qwen replication uses two new word pairs and two new contexts.",
+  "source": {
+    "commit": "9ca47c53a45ccd0da6cc01417756ff0aabe5c799",
+    "protocol": "4669f594e8e0b3b263349c7d32f7c9b115b7eed72305378b0478874e523ec1b5",
+    "parent_commit": "ee24cb0cd4ce7e8e4cb85ae624b0c11fd28665bb",
+    "parent_protocol": "d27c0adee49ac34e675fb65c951e7a01660850b1991cbde10caf513b375e1bb8"
+  },
+  "orders": "For each of the 24 starting orders, use the three distinct permutations that swap two disjoint pairs of positions. They are (1,0,3,2), (2,3,0,1), and (3,2,1,0) in zero-based notation. Keep each fact's text, its label and the lookup unchanged. Across two views every record moves. Parse the last word of each printed fact. One companion preserves the printed word in every position and two exchange the printed word in every position. In the exchange condition choose uniformly between the two possible companions. Evaluate its expected success by counting each option once with equal weight. Each possible decision uses eight lookups.",
+  "controls": "The preserve condition also reads every prompt twice, changes all four record positions, and uses the same average of first-minus-second candidate logits. Across all 24 starting orders, each of the three permutations occurs equally often in each condition when normalized. This matches the distribution of record movements. Also report ordinary single-view accuracy and fixed reversal on all orders. A constant additive preference for a word across all four lookup questions already cancels when we rank those four margins. Any gain in exact assignment requires a change in their relative ordering or resolution.",
+  "readout": "For each view average its candidate margins with its companion's, rank the four cells, and assign the first word to the top two. Abstain when the middle gap is at most 0.002 logits. An exact list requires all four answers. Score three target rules separately and average their rates with equal weight. No target rule, query answer or fitted parameter is supplied to the method for forming the second order.",
+  "panels": {
+    "pilot": {
+      "source": "original pilot",
+      "groups": 4,
+      "starting_orders": 24,
+      "lists_per_rule": 192
+    },
+    "reserved": {
+      "source": "original held-out",
+      "groups": 48,
+      "starting_orders": 24,
+      "lists_per_rule": 2304
+    },
+    "prospective": {
+      "model": "qwen2.5-0.5b",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "word_pairs": [
+        [
+          "cloud",
+          "bell"
+        ],
+        [
+          "moon",
+          "sand"
+        ]
+      ],
+      "contexts": [
+        {
+          "colors": [
+            "violet",
+            "bronze"
+          ],
+          "containers": [
+            "crate",
+            "trunk"
+          ]
+        },
+        {
+          "colors": [
+            "gold",
+            "pink"
+          ],
+          "containers": [
+            "drum",
+            "cage"
+          ]
+        }
+      ],
+      "starting_orders": 24,
+      "groups": 4,
+      "lists_per_rule": 192,
+      "primary_prompts": 2304,
+      "individual_prompts": 1152
+    }
+  },
+  "H1": "In Qwen base on each of the archived held-out and prospectively recorded panels, position-wise word exchange exceeds word preservation by at least ten percentage points in exact joint-list accuracy and its equally weighted accuracy across rules is at least as high. Report both parts separately. Evaluate the same criterion separately on the other four archived checkpoints.",
+  "H2": "For Qwen, the joint advantage is at least ten percentage points within at least three of the four archived held-out contexts and within both prospective contexts. Report the contrast for each context and for each fixed permutation.",
+  "verification": "Verify the partner permutation from the reordered printed facts and unchanged query, as well as its coordinate-based identity. Independently sum both raw candidate logit tables under all six possible assignments. Compare against ranked margins, numerically verify the uniform-offset invariance, count the one/two eligible companions for every original list, and check the permutation mix in both conditions. Archive primary and native decisions, audit the individual replay supplied by the original data wherever all three companion orders exist, and check the fresh Qwen scores against the standard full-vocabulary forward.",
+  "sources": [
+    "https://aclanthology.org/2022.acl-long.556/",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ee24cb0cd4ce7e8e4cb85ae624b0c11fd28665bb/reports/counterfactual-label-swap/README.md"
+  ]
+}

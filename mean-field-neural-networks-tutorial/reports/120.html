@@ -1,0 +1,179 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does predicting an edit&#x27;s cost also predict correct word retrieval?">
+<title>Study 120 · Can a model&#x27;s grouped readout sensitivity be predictable even when it fails to retrieve a printed label? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 120 · Punctuation and word retrieval · Completed</p><h1>Can a model&#x27;s grouped readout sensitivity be predictable even when it fails to retrieve a printed label?</h1>
+<p class="lede">Across 2,048 prompts on four held-out contexts, the magnitude-only edit-cost prediction met the 5% tolerance for all 16 word pairs in every checkpoint. Directional retrieval reached only 30–57/128 per checkpoint against a 96/128 threshold. Qwen base alone ranked both answers first in the full vocabulary, in 6/256 configurations. A fresh capture reproduced all 28 held-out files. Replaying Pythia-70M individually changed its directional count from 44 to 43/128.</p><p><a href="mean-field-results.html#study=120&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Across four held-out contexts, the grouped edit cost was predictable in all four checkpoints. Retrieving the printed word was much harder.</strong> The magnitude-only prediction met the 5% tolerance for all 16 word pairs in each checkpoint. Across the 1,024 model–configuration comparisons, Qwen base alone ranked the correct word first for both questions, in six configurations. The table below gives each model its own denominator. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=f5180f9370f3b6bf0fd248983f1a04e3f562da8f">Held-out measurements</a> · <a href="protocols/120-protocol.json">Protocol recorded before the pilot</a></p>
+<p><figure><img alt="Dots show the errors of the magnitude-only prediction for 16 word pairs in each model. The bars show how often changing the query moved the scores in the correct direction under both assignments, and how often the model preferred the correct word on both queries." loading="lazy" src="figures/cda288f5a7827411757f0532e49c4807e7a11869.webp"/><figcaption><a href="mean-field-results.html#study=120&amp;view=figures&amp;figure=1">Dots show the errors of the magnitude-only prediction for 16 word pairs in each model. The bars show how often changing the query moved the scores in the correct direction under both assignments, and how often the model preferred the correct word on both queries.</a></figcaption></figure></p>
+<h2>Try one question yourself</h2>
+<pre><code class="language-text">The red bin has the label garden.
+The blue bin has the label window.
+The label on the red bin is
+</code></pre>
+<p>The next word should be <em>garden</em>. Changing <strong>red</strong> to <strong>blue</strong> in the last line makes <em>window</em> correct. We run both prompts, then swap which bin holds each word and ask again. We also reverse the order of the two facts. Swapping the labels matters because a fixed preference for the word <em>garden</em>, or a fixed preference triggered by the word <em>red</em>, can give the right answer on one version. Each pair of complementary prompts differs by exactly one input token in every tested tokenizer. The space plus each answer word is exactly one output token. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=012a4f5a1150e2beeb3f3f5dd9355c586fdd8663">All pilot prompts and token IDs in Pythia</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=5aad28d32f88e326c36be2a156ff054f5f64ba02">Qwen prompts and token IDs</a></p>
+<p><strong>The models.</strong> Pythia-70M and Pythia-160M are two sizes in EleutherAI’s suite of pretrained language models. Their hidden vectors here have 512 and 768 coordinates. Qwen2.5-0.5B and Qwen2.5-0.5B-Instruct both have width 896. The latter underwent instruction tuning. Both Qwen models read the same completion text without a chat wrapper. This lets us compare these checkpoints and keeps open how a deployment-specific prompt or chat format would affect retrieval. <a href="https://arxiv.org/abs/2304.01373">Pythia paper</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=1bd48beaad8453cd9297d5596fac23dd7fee7fd0">Exact releases and weight hashes</a></p>
+<h2>Two measurements on the same pair of hidden states</h2>
+<p>A <strong>logit</strong> is the model's numerical score for a next token. A <strong>margin</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math></span> is the logit of the first printed word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> minus the logit of the second word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> at the final hidden state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>u</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>v</mi></msub></mrow></math></span> be the states when we ask for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Coordinate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> contributes</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>u</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>v</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>u</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mi>v</mi><mo>,</mo><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math>
+</div>
+<p>to the margin change <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mo>=</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>u</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>v</mi></msub><mo stretchy="false">)</mo></mrow></math></span>. The two factors are the difference in the words' output weights and the change in the activation of that coordinate. These same contributions answer two different questions.</p>
+<ol>
+<li><strong>How predictable is a grouped edit?</strong> Imagine constructing a state halfway between the two endpoints and copying exactly half the coordinate blocks from each endpoint. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span> is the largest achievable increase in the word-pair margin with blocks of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> coordinates. The ratio <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mi>B</mi><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math></span> is the extra gain required when coordinates must move in groups of four. Our prediction keeps each actual contribution's magnitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">|</mo></mrow></math></span> and averages over fair random signs. A matched control also keeps the number of positive signs in each block. We compute each sign average exactly. Each label pair gets one vote after taking medians over 24 frozen grouping orders and then over its prompt configurations. This cost describes a finite block at a fixed checkpoint. Estimating a network critical exponent would require a separate study that varies a tuning parameter and tests a scaling limit. <a href="reports/119.html">Definitions and exact sign formulas</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b20aae56e3e625921f1d777235632433110d0913/scripts/language/analyze_retrieval_signs.py">Grouping and scoring code (private repository)</a></li>
+<li><strong>Does the model retrieve the label?</strong> A positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi></mrow></math></span> means switching the question moves the margin toward the correct word. We require this direction under both assignments of the words to colors. A stronger test asks whether the margin actually crosses zero in the correct direction so <strong>both</strong> word choices are correct. For example, margins of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>3</mn></mrow></math></span> on the <em>garden</em> query and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> on the <em>window</em> query give the right direction, yet the model still prefers <em>garden</em> both times. Finally we check whether the correct word ranks first across the model's <strong>entire output vocabulary</strong> on each query.</li>
+</ol>
+<h2>Pilot results</h2>
+<p><figure><img alt="Dots show the errors of the magnitude-only prediction for 16 word pairs in each model. The bars show how often changing the query moved the scores in the correct direction under both assignments, and how often the model preferred the correct word on both queries." loading="lazy" src="figures/7298516becd3bb3fdce6aa6c9802561818399e35.webp"/><figcaption><a href="mean-field-results.html#study=120&amp;view=figures&amp;figure=0">Dots show the errors of the magnitude-only prediction for 16 word pairs in each model. The bars show how often changing the query moved the scores in the correct direction under both assignments, and how often the model preferred the correct word on both queries.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Edit cost within factor 1.05</th>
+<th style="text-align:right">Sign counts improve cancellation estimate</th>
+<th style="text-align:right">Correct direction under both assignments</th>
+<th style="text-align:right">Both printed labels preferred</th>
+<th style="text-align:right">Both correct across full vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">8/32</td>
+<td style="text-align:right">1/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">15/16</td>
+<td style="text-align:right">2/32</td>
+<td style="text-align:right">1/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">3/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Sixteen word pairs, two assignments and two fact orders give 64 configurations per model. Every configuration contains two questions. Testing the direction under <strong>both</strong> assignments gives 32 matched comparisons per model. All geometry measurements were finite. The typical magnitude-only errors across the 16 word pairs were 3.68%, 2.98%, 2.69% and 2.85%, respectively. The fraction of pairs passing can change if fewer grouping orders are used. In Pythia-70M, for example, the three separate eight-order estimates gave 16/16, 14/16 and 13/16 within tolerance. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=3f782d65504b791b751f3a5450eab28d30bd1972">Pythia-70M</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=203c6d374bcd6b6718786e7318d66c4614ceedf9">Pythia-160M</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=3b7d48ddeda9a4a0d261f098651ed9be89579446">Qwen base</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=944bf9a3757af7427a5b7ad0535d391a986874d3">Qwen Instruct</a></p>
+<p>Across individual questions, Qwen base ranked the requested word first in 20/128 prompts and Qwen Instruct in 9/128. Neither did so for both questions in the same configuration. Both Pythia models ranked the token for “ the” first on all 128 prompts apiece. Scoring the immediate next token leaves open what a model would say if it were allowed to finish a phrase. For AI safety evaluation, this pilot gives a reason to measure both properties directly. The size of an internal score change can be predictable even on queries where the model fails to use the printed fact. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=8a17b02e3240450fe1f3f79d49fc1e5aed3b0af7">Native next-token counts</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-retrieval-signs%2Fpilot%2F">Archived output IDs and scores</a></p>
+<h2>A numerical check that changed one sign</h2>
+<p>The two Pythia models assigned large common scores to these words. In Pythia-70M, for example, the raw scores of the printed labels ranged from about 1,069 to 1,077. Subtracting two large, similar scores twice to obtain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi></mrow></math></span> can make a tiny shift sensitive to rounding. We retained the original float32 predictions for all registered outcomes. We also evaluated the same output weights and hidden states in float64, directly using the difference between the weight rows. The direct coordinate sum then agreed with the difference in high-precision margins to the arithmetic tolerance. A fresh run from the four local checkpoints reproduced all 28 pilot data and verification files byte for byte. A separate enumeration independently recovered 576 stored geometry statistics across the four models, with a maximum absolute discrepancy below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=de2671ff2e45d8cbd3810188f716988b71776442">Independent replay</a></p>
+<p>After observing the precision discrepancy, we added a diagnostic. For any checkpoint whose maximum native-to-float64 shift discrepancy exceeded 0.0005, we replayed <strong>every</strong> prompt individually. Both Pythia models triggered this check, yielding 256 additional individual forward passes. In Pythia-160M, one <em>mirror/carpet</em> comparison moved from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>0.000122</mn></mrow></math></span> in the batched native scores to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.000847</mn></mrow></math></span> in the float64 readout of the same states. The individual native replay also reversed one comparison relative to the batched native scores. Pythia-160M still had 1/32 matched directional successes, and Pythia-70M had 8/32, under all four combinations of batching and readout precision. Every full-vocabulary winner agreed between the batch and individual Pythia runs. Both Qwen checkpoints also reproduced the winners on the two prespecified single-prompt checks. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=8e090c90ab33fde31dbbce79f48879938ba41a21">Pythia-70M precision comparison</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=8b0ecd9faa2f1efa9596daccf11309e7ccbd970f">Pythia-160M precision comparison</a></p>
+<h2>Results on four held-out contexts</h2>
+<p>We replaced the red and blue bins with green and black boxes, white and pink bags, gold and gray folders, and brown and orange jars. Each model answered 512 prompts. We fixed the wording, the 16 word pairs, both label assignments, both fact orders and the thresholds before the pilot. The held-out panel changes the containers and colors. It reuses the same words and model weights, so it tests transfer to new contexts within this task. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=1bd48beaad8453cd9297d5596fac23dd7fee7fd0">Registered protocol</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=f5180f9370f3b6bf0fd248983f1a04e3f562da8f">Model-by-model outcomes</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Edit cost within factor 1.05</th>
+<th style="text-align:right">Sign counts improve estimate</th>
+<th style="text-align:right">Correct direction under both assignments</th>
+<th style="text-align:right">Both correct among the two labels</th>
+<th style="text-align:right">Both rank first in full vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">44/128</td>
+<td style="text-align:right">2/256</td>
+<td style="text-align:right">0/256</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">30/128</td>
+<td style="text-align:right">2/256</td>
+<td style="text-align:right">0/256</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">43/128</td>
+<td style="text-align:right">22/256</td>
+<td style="text-align:right">6/256</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">57/128</td>
+<td style="text-align:right">18/256</td>
+<td style="text-align:right">0/256</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first two predictions passed in each checkpoint. The thresholds were 12/16 and 10/16 word pairs, respectively. The typical errors in predicting the edit cost were 3.75%, 2.96%, 2.66% and 2.68% in table order. Each word-pair result summarizes both assignments, both fact orders, all four contexts and 24 coordinate groupings. The 5% criterion applies to that summary. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=3aa024d9a3f21053c70014e43fbf617f1439a852">Pythia-70M estimates</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=e348fa46db9f14860ac54e1aa83050e6903382d7">Pythia-160M estimates</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=8c20e8d2907ed55ebd5d690fff8e7fa5fef36f31">Qwen base estimates</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=0092bc762782c81b29932193b032ed3f74b9e3d6">Qwen Instruct estimates</a></p>
+<p>The third prediction required 96/128 comparisons to move in the correct direction under both label assignments. The highest count was 57/128. With the full vocabulary available, Qwen base put the requested label first on 131/512 individual questions, yet did so on both questions in only six configurations (four about boxes and two about folders). Qwen Instruct scored 39/512 individual questions and zero complete pairs. Pythia-160M always chose “ the” first. Pythia-70M chose “ the” 463 times and “ a” 49 times. This leaves a concrete question about the test itself. Does the model supply the requested word after an opening article, or when the question repeats the wording of the fact? <a href="mean-field-results.html#study=120&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-retrieval-signs%2Freserved%2F">Prompts, score arrays and winning token IDs</a></p>
+<p><strong>Numerical check.</strong> An independent calculation reproduced 2,304 individual geometry statistics, with maximum absolute discrepancy below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. Repeating all 1,024 Pythia prompts one at a time changed two directional signs in Pythia-70M. Its matched count moved from 44/128 to 43/128. Pythia-160M stayed at 30/128. All 1,024 full-vocabulary winners agreed between batched and individual runs. The three registered decisions survive this change in evaluation. A second capture from the pinned checkpoints reproduced all 28 held-out measurement and verification files byte for byte. <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=426e2f59a86c1f67adbb2511c035204665f3ea8b">Independent calculation</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=301b60688cd3d0e68bd819bd85b0336a77d99bfd">Pythia-70M precision replay</a> · <a href="mean-field-results.html#study=120&amp;view=runs&amp;file=952b327f3f374661f68f240973fabbf3cecdd912">Pythia-160M precision replay</a></p>
+<p><strong>AI safety relevance.</strong> An edit can produce the anticipated change in a model's score while the model still gives the wrong answer to a question with a known answer. An evaluation of an intervention can check both using complementary questions and swapped assignments. The present experiment tests immediate token choices in short, plain-text lookups. Longer answers, different formulations and deployment behavior need their own measurements.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=120&amp;view=runs&amp;file=1bd48beaad8453cd9297d5596fac23dd7fee7fd0">Protocol</a></td>
+<td>Fixed contexts, controls, checkpoint revisions and file hashes, shuffle seeds and success criteria.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=120&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-retrieval-signs%2Freserved%2F">Held-out archive</a></td>
+<td>Raw states and scores for the 2,048 held-out prompts, grouping measurements and independent checks.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=120&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-retrieval-signs%2Fpilot%2F">Pilot archive</a></td>
+<td>Prompts and token IDs, both hidden states, output rows, native logits and winners, 24 permutations, raw capacities, predictions, and precision replays.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b20aae56e3e625921f1d777235632433110d0913/scripts/language/capture_retrieval_signs.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b20aae56e3e625921f1d777235632433110d0913/scripts/language/analyze_retrieval_signs.py">Analysis (private repository)</a></td>
+<td>Generate every model output and derive the geometry and behavior measurements.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b20aae56e3e625921f1d777235632433110d0913/scripts/language/check_retrieval_signs.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b20aae56e3e625921f1d777235632433110d0913/scripts/language/check_retrieval_readout_precision.py">Precision check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b20aae56e3e625921f1d777235632433110d0913/scripts/language/plot_retrieval_signs.py">Plot (private repository)</a></td>
+<td>Reconstruct the word-pair votes, replay borderline numerical cases and render the figure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root with checkpoint folders named <code>pythia70</code>, <code>pythia160</code>, <code>qwen2.5-0.5b</code> and <code>qwen2.5-0.5b-instruct</code> under <code>WEIGHTS_DIR</code>. Archived results for either split can be analyzed, checked and plotted without downloading weights. Recapturing the model states requires the three pinned files listed for each checkpoint. The capture uses CPU float32, three Torch threads, and batches of up to 16 equal-length sequences. The reference environment had Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4, SciPy 1.13.1, Tokenizers 0.23.3, Safetensors 0.8.0 and Matplotlib 3.9.2.</p>
+<pre><code class="language-sh">SPLIT=pilot
+for MODEL in pythia70 pythia160 qwen2.5-0.5b qwen2.5-0.5b-instruct
+do
+  python scripts/language/capture_retrieval_signs.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+done
+python scripts/language/analyze_retrieval_signs.py --split "$SPLIT"
+python scripts/language/check_retrieval_signs.py --split "$SPLIT"
+for MODEL in pythia70 pythia160 qwen2.5-0.5b qwen2.5-0.5b-instruct
+do
+  python scripts/language/check_retrieval_readout_precision.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+done
+python scripts/language/plot_retrieval_signs.py --split "$SPLIT"
+</code></pre>
+<p>Use <code>SPLIT=reserved</code> for the four held-out contexts.</p>
+</article><footer><p>Archived at <code>b20aae56e3e625921f1d777235632433110d0913</code> · <code>reports/readout-retrieval-signs/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

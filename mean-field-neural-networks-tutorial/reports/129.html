@@ -1,0 +1,104 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the additive error persist across other replacement words?">
+<title>Study 129 · Does changing the replacement words change the apparent interaction between the two printed target words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 129 · Punctuation and word retrieval · Completed</p><h1>Does changing the replacement words change the apparent interaction between the two printed target words?</h1>
+<p class="lede">Every eligible replacement was tested on the same four targets. The two prospective quote error fractions were 0.765 and 0.664 for LFM2, and 0.537 and 0.546 for SmolLM2 Instruct. Relative to measuring both words, the additive estimate cost SmolLM2 22 and 24 correct records out of 64 and gained LFM2 two and five. Independent scoring verified 3,072 offsets.</p><p><a href="mean-field-results.html#study=129&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Changing the replacement words moved the size of the error. Every assignment still exceeded the predicted 50% cutoff after an opening quote in both checkpoints.</strong> For SmolLM2 Instruct, approximating the two words by adding their individual effects cost 22 or 24 correct records out of 64 on the two new assignments. For LFM2, the same approximation gained two or five. The experiment holds the genuine questions constant while changing the words used to estimate the correction. <a href="protocols/129-protocol.json">Prospective design</a> · <a href="reports/128.html">Original four-condition experiment</a></p>
+<h2>What changes in one record?</h2>
+<p>Suppose the two labels we want the model to choose between are <em>yard</em> and <em>rust</em>. The facts might say that the red box holds <em>yard</em> and the blue box holds <em>rust</em>. The two genuine questions ask about red and blue. To estimate a preexisting word preference, we ask about absent colors, green and gray. We repeat those questions with <em>shore</em> and <em>clip</em> replacing the printed labels, restore one word at a time, and finally restore both. In the next comparison we repeat the same record using <em>fur</em> and <em>loop</em> as replacements. The genuine questions and their correct answers stay fixed.</p>
+<p>An <strong>offset</strong> is the model’s next-token score for <em>yard</em> minus its score for <em>rust</em>, averaged across the two absent-color questions. Each score is a <strong>logit</strong>, the number the model assigns to a token before converting scores to probabilities. We use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> when neither target appears, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span> when just one appears, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span> when both appear.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub><mo>,</mo><mspace width="2em"></mspace><mi>R</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><mo stretchy="false">|</mo><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">|</mo></mrow><mrow><mo>∑</mo><mo stretchy="false">|</mo><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">|</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>Adding the two individual changes counts their shared baseline twice, so we subtract it once. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math></span>, this calculation exactly reconstructs the two-word change on every record in the sum. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><mn>0.50</mn></mrow></math></span>, the total absolute error is half the total absolute change. A value above one is possible. To score <strong>paired success</strong>, we subtract the offset from each genuine question’s word-score difference. Both questions must then favor their correct word. A tie counts as a miss.</p>
+<h2>All replacement pairs</h2>
+<p>The four word pairs form a ring in the order <em>yard/rust</em>, <em>shore/clip</em>, <em>fur/loop</em>, <em>van/wash</em>. A target gets its forward neighbor, the pair opposite it, or its backward neighbor. That exhausts all three possible replacements. Each assignment tests the same 64 records in each checkpoint, 16 per word pair, using two containers, two color pairs, both label assignments and both orders of the facts. LFM2-350M is a model with short convolutions and attention. SmolLM2-135M Instruct is an instruction-tuned transformer. <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 technical report</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and assignment</th>
+<th style="text-align:right">Total absolute error / total absolute change</th>
+<th style="text-align:right">Measured two-word offset, both answers correct</th>
+<th style="text-align:right">Additive estimate, both answers correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 · forward, known</td>
+<td style="text-align:right">93.23 / 130.48 = 0.715</td>
+<td style="text-align:right">45/64</td>
+<td style="text-align:right">44/64</td>
+</tr>
+<tr>
+<td>LFM2 · opposite</td>
+<td style="text-align:right">110.01 / 143.77 = 0.765</td>
+<td style="text-align:right">45/64</td>
+<td style="text-align:right">47/64</td>
+</tr>
+<tr>
+<td>LFM2 · backward</td>
+<td style="text-align:right">86.93 / 130.86 = 0.664</td>
+<td style="text-align:right">45/64</td>
+<td style="text-align:right">50/64</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct · forward, known</td>
+<td style="text-align:right">56.35 / 82.80 = 0.681</td>
+<td style="text-align:right">61/64</td>
+<td style="text-align:right">36/64</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct · opposite</td>
+<td style="text-align:right">57.39 / 106.97 = 0.537</td>
+<td style="text-align:right">61/64</td>
+<td style="text-align:right">39/64</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct · backward</td>
+<td style="text-align:right">58.62 / 107.35 = 0.546</td>
+<td style="text-align:right">61/64</td>
+<td style="text-align:right">37/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both new assignments met the registered opening-quote predictions. Each model’s relative error exceeded 0.50. Switching from the additive estimate to the measured offset gained 22 records and lost zero in SmolLM2 for the opposite assignment, and gained 24 and lost zero for the backward one. LFM2 gained four and lost six, then gained one and lost six. Its net changes were within the predicted eight records. The same records appear in each row for a checkpoint, so there are 64 target records behind each three-row comparison. <a href="mean-field-results.html#study=129&amp;view=runs&amp;file=8a200ce4fab7645ace2c6a21db905902235a11a3">LFM2 counts and absolute sums</a> · <a href="mean-field-results.html#study=129&amp;view=runs&amp;file=77c2d1089654d9f23dd2845a23043b534cb4f2ff">SmolLM2 counts and absolute sums</a></p>
+<p><figure><img alt="Two annotated four-by-four grids show the additive error for every target and every eligible replacement. In SmolLM2 Instruct the error for fur/loop is 0.41 with shore/clip and 2.03 with van/wash." loading="lazy" src="figures/9bc5fe267abc0c886f654e031277d11251918009.webp"/><figcaption><a href="mean-field-results.html#study=129&amp;view=figures&amp;figure=0">Two annotated four-by-four grids show the additive error for every target and every eligible replacement. In SmolLM2 Instruct the error for fur/loop is 0.41 with shore/clip and 2.03 with van/wash.</a></figcaption></figure></p>
+<p>Read across a row to keep the target the same. In SmolLM2, the <em>fur/loop</em> error fraction ranged from 0.41 to 2.03 depending on which words replaced it. The pooled result therefore coexists with large differences for individual target pairs. The opening marker mattered too. After a parenthesis, the SmolLM2 error fractions were 0.952, 0.627 and 0.307 in forward, opposite and backward order. Only the opening quote had a registered prediction. These results describe four word pairs in a fixed retrieval task.</p>
+<h2>Reproduction and directory</h2>
+<p>Reversing which pair is the target gives the same two mixed texts with the single-word arms exchanged. For example, keeping <em>yard</em> and printing <em>clip</em> gives exactly the same facts as keeping <em>clip</em> and printing <em>yard</em>. The model state can be reused, but scoring the new target requires its own output weights. We checked the literal prompt and token sequences before assigning a reused state. This reduced the new inference to two missing unordered pairs, or 256 marked inputs per model. The remaining 512 inputs per model were already captured in the original study.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=129&amp;view=runs&amp;file=ae8e49e8b6e0cf3658f2f27ba68c64af6748c4a1">Protocol</a></td>
+<td>Known control, checkpoint revisions, predictions, assignment maps and checks</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=129&amp;view=runs&amp;prefix=data%2Flanguage%2Freplacement-word-controls%2Fopposite_edges%2F">New inputs and states</a></td>
+<td>Prompt text, token IDs, model states, output weights, checkpoint file hashes, library versions and full-vocabulary replay scores</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=129&amp;view=runs&amp;prefix=data%2Flanguage%2Freplacement-word-controls%2Flfm2-350m%2F">LFM2 archive</a> and <a href="mean-field-results.html#study=129&amp;view=runs&amp;prefix=data%2Flanguage%2Freplacement-word-controls%2Fsmollm2-135m-instruct%2F">SmolLM2 archive</a></td>
+<td>Per-record offsets and their source rows, model summaries, separate numerators and denominators, and independent checks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/7142f0d934b442548f6ffdf3b428248af1330270/scripts/language/capture_replacement_word_controls.py">Capture (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/7142f0d934b442548f6ffdf3b428248af1330270/scripts/language/replacement_word_controls.py">analysis (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/7142f0d934b442548f6ffdf3b428248af1330270/scripts/language/check_replacement_word_controls.py">verification (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/7142f0d934b442548f6ffdf3b428248af1330270/scripts/language/plot_replacement_word_controls.py">figure (private repository)</a></td>
+<td>Executable study and independent prompt-based reconstruction</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root with the corresponding pinned weights in model-named directories. The deterministic evaluation runs on CPU in float32 with three inference threads. The scalar checker uses float64 and scores each candidate token separately. It reproduced all 1,536 offsets per model, including every original forward offset. On the newly captured prompts, all 192 replayed candidate-pair preferences agreed across both models. <a href="mean-field-results.html#study=129&amp;view=runs&amp;file=ff86de624ad75704f130afec2a42deacc2703f2e">LFM2 replay check</a> · <a href="mean-field-results.html#study=129&amp;view=runs&amp;file=1c252667ea42f2d29fbaeb2c4543f1c79be8e63f">SmolLM2 replay check</a></p>
+<pre><code class="language-sh">python scripts/language/capture_replacement_word_controls.py --weights-dir "$WEIGHTS_DIR"
+python scripts/language/replacement_word_controls.py
+python scripts/language/check_replacement_word_controls.py
+python scripts/language/plot_replacement_word_controls.py
+</code></pre>
+</article><footer><p>Archived at <code>7142f0d934b442548f6ffdf3b428248af1330270</code> · <code>reports/replacement-word-controls/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

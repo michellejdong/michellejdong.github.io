@@ -1,0 +1,190 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which map carries across changes in clause order?">
+<title>Study 224 · Can displayed-word score changes predict unprinted-word log odds from the checkpoint’s output directions or from a calibration on separate contexts? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 224 · Notes, wording and score transfer · Completed</p><h1>Can displayed-word score changes predict unprinted-word log odds from the checkpoint’s output directions or from a calibration on separate contexts?</h1>
+<p class="lede">Across three held panels, the checkpoint projection reduced pooled error by 1.31% to 5.14%. A Set-first affine fit increased pooled error by 16.24% to 23.53%, even as it improved both original dog/cat tables by more than 26% when Set came first. All 4,096 original hidden vectors reproduced their eight logits within 0.0000223 and all 512 single-prompt replays retained the winner.</p><p><a href="mean-field-results.html#study=224&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across three held panels, the checkpoint-weight projection reduced pooled squared error by 1.31% to 5.14%. The affine map trained on Set-first dog/cat increased pooled error by 16.24% to 23.53%. It generalized to new dog/cat questions with the same clause order, then lost accuracy when Zone came first. Neither predictor met its registered adequacy criterion on any panel. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=59b933a694f744c10e34d5970a62ac232a5810e4">Panel decisions and independent replay counts</a></p>
+<p><figure><img alt="Geometric and calibrated gains for each printed table, wording and held panel." loading="lazy" src="figures/8b34cb51f9f0806aa21162471fa9616e10f9d5a6.webp"/><figcaption><a href="mean-field-results.html#study=224&amp;view=figures&amp;figure=0">Geometric and calibrated gains for each printed table, wording and held panel.</a></figcaption></figure></p>
+<p>On Set-first dog/cat questions, the unprinted-word interaction had 16.87% of the displayed-word energy for cloud inputs and 15.16% for brick. Those magnitudes leave open whether the two responses point in related directions. I compare two explanations. The checkpoint’s output weights may share directions, so measuring one word set can capture part of the other. The model’s hidden states may also vary together along geometrically distinct directions, in a way that a calibration on separate prompts can learn. <a href="reports/223.html">Crossed-vocabulary source measurements</a></p>
+<h2>Two fixed predictions</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> be the contrast of the final normalized hidden vectors across the eight note and negation conditions for one wording. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> contain the four displayed and four unprinted output-weight rows after subtracting the mean row of each set. Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mi>A</mi><mi>h</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo>=</mo><mi>B</mi><mi>h</mi></mrow></math></span> are the centered score contrasts. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>=</mo><mi>B</mi><msup><mi>A</mi><mo>+</mo></msup></mrow></math></span>, the Euclidean projection of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> onto the row space of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> gives the prediction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mi>x</mi></mrow></math></span>. The remaining response is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>B</mi><mo>−</mo><mi>G</mi><mi>A</mi><mo stretchy="false">)</mo><mi>h</mi></mrow></math></span>. The weight rows in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>−</mo><mi>G</mi><mi>A</mi></mrow></math></span> are perpendicular to those in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>. Their responses on a finite collection of prompts can still covary. I report the squared size of the geometric prediction, the residual and their cross term. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Checkpoint</a> · <a href="https://arxiv.org/abs/1608.05859">Press and Wolf on output weights</a> · <a href="https://proceedings.mlr.press/v235/park24c.html">Park, Choe and Veitch on representation geometry</a></p>
+<p>For the second prediction I fit <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> with an affine least-squares map, separately for each printed roster. I use 192 dog/cat Set-first assignments per table from four context combinations, one per rotation and one per printed address. Its fitted offset is compared with the same offset convention on the geometric map. The other controls are zero, the mean training response, 23 wrong assignments during calibration and 23 permutations of the geometric prediction’s output names. <a href="protocols/224-protocol.json">Frozen design, context split and criteria</a></p>
+<h2>What would change the interpretation</h2>
+<p>I predict that the fixed Euclidean map will fall short of a majority explanation. To meet that rule it must remove at least half the squared unprinted-word error on each table and improve on zero and the wrong-name control in every table and wording. I predict that the calibrated map will remove at least 10% of pooled error with positive gains in all four table/wording cells. It must also beat the training mean, centered geometric map and wrong-assignment fits in every cell and pooled. The denominator is the squared error of predicting zero across the six unprinted word-pair margins.</p>
+<p>The first two held panels use the four complementary contexts excluded from training, in both wordings and with dog/cat or dog/coin. Their neutral and early-dog prompts overlap. A third panel uses eight original contexts disjoint from the entire calibration domain. I sample eight of the 24 assignments per block in cyclic groups, so every word appears twice on each line. It has 256 matched questions across both tables, 4,096 new eight-word readouts and 512 single-prompt replays. Saving the normalized hidden vectors here provides a direct independent check of the projection identity. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/ac82a61969710628e09489b8cf8c8827858212e1/data/language/mixed-query-note-interactions">Original neutral inputs (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/8265e5339cf7264cabd46e85ac454d4e06c133e3/data/language/query-clause-order-transfer">Original dog/cat notes (private repository)</a></p>
+<h2>Frozen maps and original-context questions</h2>
+<p>I extracted eight rows from the checkpoint’s tied input and output tensor and centered each roster. Each centered roster spans three dimensions. Their three principal-angle cosines are 0.1082, 0.0531 and 0.0099. Projecting the unprinted rows onto the displayed span retains 0.524% of their squared weight norm for cloud inputs and 0.482% for brick. These fractions describe checkpoint weights. The prediction errors also depend on which hidden states the prompts visit. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=1c22b37359f878c531c37ee1964daa4abed856ba">Geometry and calibration hashes</a></p>
+<p>I froze both affine fits and all 46 wrong-assignment controls using 192 Set-first dog/cat examples per roster. An independent calculation used three word differences and an intercept to recover every fitted prediction. A QR decomposition independently reproduced the geometric projections. Seed 224 fixes the 256 questions for the original-context test, including the 32 single-prompt replay rows per layout. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=e9a92f58dc1b5b64afe6df438a3bf646eaf7a690">Frozen maps</a> · <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=0debc493d0e49091f0289123e8c4dfff0d0d44fd">Original-context question IDs and prompt checksums</a></p>
+<h2>Dog/cat held contexts</h2>
+<p>The Set-first calibration transferred to the other Set-first contexts on both printed tables. Moving Zone first changed the result. The same calibrated map increased squared error by 41.27% on cloud and 65.38% on brick, relative to predicting zero. Across both wordings the geometric map reduced error by 1.31% and the affine map increased error by 19.72%. Both registered adequacy criteria failed on this panel. The training mean also increased error in the Zone-first cells, so the wording sensitivity includes a shift in the mean response. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=230a4a2f4af014d51ff24f436de0e72b217c2399">Per-question predictions and losses</a> · <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=2e29f8da594140264db8cda5a0922a35ccd4c525">All controls and energy terms</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed table and wording</th>
+<th style="text-align:right">Questions</th>
+<th style="text-align:right">Geometric gain</th>
+<th style="text-align:right">Affine gain</th>
+<th style="text-align:right">Training-mean gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud, Set first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+4.61%</td>
+<td style="text-align:right">+24.62%</td>
+<td style="text-align:right">+15.28%</td>
+</tr>
+<tr>
+<td>Brick, Set first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+1.07%</td>
+<td style="text-align:right">+15.45%</td>
+<td style="text-align:right">+8.31%</td>
+</tr>
+<tr>
+<td>Cloud, Zone first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">−0.19%</td>
+<td style="text-align:right">−41.27%</td>
+<td style="text-align:right">−33.99%</td>
+</tr>
+<tr>
+<td>Brick, Zone first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+0.58%</td>
+<td style="text-align:right">−65.38%</td>
+<td style="text-align:right">−64.85%</td>
+</tr>
+<tr>
+<td>Both tables and wordings</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">+1.31%</td>
+<td style="text-align:right">−19.72%</td>
+<td style="text-align:right">−21.05%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Positive gain is the reduction in mean squared six-margin error relative to zero. Each wording contributes the same 384 held assignments. An independent fit in three word differences reproduced the predictions, the 23 wrong-pair calibration controls, the 23 wrong-name geometric controls and each question’s six-margin loss. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/b785e7def4a80acfbc2e1935f34a629efe8fb414/data/language/crossed-vocabulary-readouts">Immutable eight-word captures (private repository)</a></p>
+<h2>Dog/coin held contexts</h2>
+<p>Changing the second incidental noun to coin preserved a modest geometric gain across both tables and wordings. The geometric map reduced pooled error by 5.14%, versus the registered majority threshold of 50% for each table. The dog/cat-trained affine map increased pooled error by 23.53%. It gained 21.62% on Set-first cloud, where the training mean alone gained 27.12%, and lost to zero in the other three cells. Neither registered adequacy rule passed. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=dc569776599b609e14cf00c33f78fa81da810752">All control errors and energy terms</a> · <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=25c053d1d24cb211c914c5aef48099d547ec9aed">Per-question predictions and losses</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed table and wording</th>
+<th style="text-align:right">Questions</th>
+<th style="text-align:right">Geometric gain</th>
+<th style="text-align:right">Affine gain</th>
+<th style="text-align:right">Training-mean gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud, Set first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+5.79%</td>
+<td style="text-align:right">+21.62%</td>
+<td style="text-align:right">+27.12%</td>
+</tr>
+<tr>
+<td>Brick, Set first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+5.42%</td>
+<td style="text-align:right">−38.27%</td>
+<td style="text-align:right">−36.74%</td>
+</tr>
+<tr>
+<td>Cloud, Zone first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+4.65%</td>
+<td style="text-align:right">−61.03%</td>
+<td style="text-align:right">−48.33%</td>
+</tr>
+<tr>
+<td>Brick, Zone first</td>
+<td style="text-align:right">192</td>
+<td style="text-align:right">+4.85%</td>
+<td style="text-align:right">−20.85%</td>
+<td style="text-align:right">−31.51%</td>
+</tr>
+<tr>
+<td>Both tables and wordings</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">+5.14%</td>
+<td style="text-align:right">−23.53%</td>
+<td style="text-align:right">−21.66%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two features of the design limit the generalization. Dog/cat and dog/coin share the neutral and early-dog layouts, and the calibrated map saw only Set-first dog/cat contexts. The original-context panel tests the frozen maps on eight disjoint rotation/address pairs and saves the final hidden states for a direct residual check.</p>
+<h2>First direct hidden-state checks</h2>
+<p>I collected the 1,024-component final hidden vectors and eight next-token scores on 512 original-context prompts, covering both neutral Set-first negation layouts. Multiplying these vectors by the eight saved checkpoint rows reproduced the logits within 0.0000167. The largest difference from the earlier four displayed scores was 0.0000000. All 64 unbatched replays retained the same unrestricted winner. The two-note interaction requires the remaining note conditions and both wordings. <a href="mean-field-results.html#study=224&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-subspace-transfer%2Foriginal%2Fff_set_first_set_negated%2F">Set-negated raw vectors and replays</a> · <a href="mean-field-results.html#study=224&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-subspace-transfer%2Foriginal%2Fff_set_first_zone_negated%2F">Zone-negated raw vectors and replays</a></p>
+<h2>Original dog/cat contexts</h2>
+<p>The eight original rotation/address combinations were disjoint from the calibration and the first two held panels. On Set-first questions the affine map reduced error by 26.30% on cloud and 26.85% on brick. On the same assignment set with Zone first, it increased error by 35.30% and 63.34%. The checkpoint projection reduced pooled error by only 1.55%. The four cells each contain 128 questions with six unprinted word-pair margins per question. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=2f26b5f01fdc7becddc52010aa94c4fad668b185">Original predictions and per-question losses</a> · <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=1c0c4c7740130490555ede87f7d53a4dbb1990cd">Original controls, denominators and error decomposition</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed table and wording</th>
+<th style="text-align:right">Geometric gain</th>
+<th style="text-align:right">Affine gain</th>
+<th style="text-align:right">Training-mean gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud, Set first</td>
+<td style="text-align:right">+3.99%</td>
+<td style="text-align:right">+26.30%</td>
+<td style="text-align:right">+10.83%</td>
+</tr>
+<tr>
+<td>Brick, Set first</td>
+<td style="text-align:right">−0.97%</td>
+<td style="text-align:right">+26.85%</td>
+<td style="text-align:right">+16.63%</td>
+</tr>
+<tr>
+<td>Cloud, Zone first</td>
+<td style="text-align:right">+0.93%</td>
+<td style="text-align:right">−35.30%</td>
+<td style="text-align:right">−38.16%</td>
+</tr>
+<tr>
+<td>Brick, Zone first</td>
+<td style="text-align:right">+3.11%</td>
+<td style="text-align:right">−63.34%</td>
+<td style="text-align:right">−63.70%</td>
+</tr>
+<tr>
+<td>Both tables and wordings</td>
+<td style="text-align:right">+1.55%</td>
+<td style="text-align:right">−16.24%</td>
+<td style="text-align:right">−22.48%</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 4,096 hidden vectors reproduced their eight raw logits to within 0.0000223. The 16,384 previously recorded displayed-word logits agreed exactly. All 512 separate single-prompt replays retained the unrestricted winner. Four of their 4,096 candidate ranks moved within the sorted-logit tolerance. The largest single-versus-batch margin difference was 0.0000201. <a href="mean-field-results.html#study=224&amp;view=runs&amp;file=59b933a694f744c10e34d5970a62ac232a5810e4">Per-layout hashes, ranks and residual checks</a></p>
+<p>Using the eight raw hidden states in each note-by-negation interaction, I independently reconstructed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo>−</mo><mi>G</mi><mi>x</mi></mrow></math></span> from the perpendicular output-weight component to within 0.0000162. On the six unprinted margins, the squared geometric prediction averaged 0.026465, the squared residual averaged 0.926786, and their doubled cross term averaged −0.011915. These sum to the observed energy of 0.941336 up to rounding. The identity verifies the projection calculation. Whether the two outputs are predictable from each other still depends on the distribution of hidden states induced by the prompts. <a href="mean-field-results.html#study=224&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-subspace-transfer%2Foriginal%2F">Archived original readouts and hidden vectors</a></p>
+<h2>Planted controls</h2>
+<p>I tested whether the scoring rule could distinguish the two mechanisms in data with a known answer. When both output rosters spanned the same three dimensions, the Euclidean map reproduced the held response. When the spans were perpendicular and the hidden coordinates covaried by a fixed invertible map, only the calibrated predictor passed. When all target and input contrasts were zero, the gain was undefined and both rules failed. The controls use seed 224001 and run through the same fitting and scoring code as the measured panels. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c77f4213861c5d07d912f78dd4eead53f6a2198c/scripts/language/verify_readout_subspace.py">Runnable planted controls (private repository)</a></p>
+<h2>Reproduce the measurements</h2>
+<p>Use immutable source checkouts for the crossed, held and additive paths, and the original neutral and dog/cat note checkouts linked above for the mixed and order paths. The weights root contains the pinned <code>lfm2-350m</code> directory. The original-context runner reuses signed partial batches and verifies every finished layout. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/a901b3a319a10f8599f515d21fd2ba5c13b0c7c7/data/language/crossed-vocabulary-readouts">Completed crossed-vocabulary source (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/e0d81768af3c6381c16780b94c77634bb653dd52">Complementary-context source (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/373877ad7a234967c69d4add55a3470c22a641d1">Additive-assignment source (private repository)</a></p>
+<pre><code class="language-sh">sc=scripts/language/readout_subspace_transfer.py
+ck=scripts/language/verify_readout_subspace.py
+set -- --crossed-repo "$CROSSED_REPO" --held-repo "$HELD_REPO" --additive-repo "$ADDITIVE_REPO"
+python "$sc" train --crossed-repo "$CROSSED_REPO" --held-repo "$HELD_REPO" --weights-root "$WEIGHTS_ROOT"
+python "$ck" planted
+python "$ck" train "$@"
+for panel in dog_cat dog_coin
+do
+  python "$sc" score --panel "$panel" --crossed-repo "$CROSSED_REPO"
+  python "$ck" results --panel "$panel" "$@"
+done
+python scripts/language/run_readout_subspace.py "$@" --mixed-repo "$MIXED_REPO" --order-repo "$ORDER_REPO" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/summarize_readout_subspace.py
+</code></pre>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c77f4213861c5d07d912f78dd4eead53f6a2198c/scripts/language/capture_readout_subspace.py">Capture and balanced selection (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c77f4213861c5d07d912f78dd4eead53f6a2198c/scripts/language/readout_subspace_transfer.py">Geometric and affine forecasts (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c77f4213861c5d07d912f78dd4eead53f6a2198c/scripts/language/verify_readout_subspace.py">Independent verification (private repository)</a></p>
+</article><footer><p>Archived at <code>c77f4213861c5d07d912f78dd4eead53f6a2198c</code> · <code>reports/readout-subspace-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

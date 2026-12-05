@@ -1,0 +1,133 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a learned rule direction survive new symbol names?">
+<title>Study 80 · Does the same hidden direction recognize a literal match between unfamiliar printed words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 80 · Rules, tags and calibration · Completed</p><h1>Does the same hidden direction recognize a literal match between unfamiliar printed words?</h1>
+<p class="lede">The frozen triangle/star direction in Instruct ranked 62/64 pairs on four new vocabularies under each wording. Native yes/no scores ranked 37/64 original and 35/64 reworded. On paraphrased cat/dog, the base model&#x27;s own scores beat its frozen direction 14/16 to 12/16. All four registered Instruct predictions passed.</p><p><a href="mean-field-results.html#study=80&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A hidden-state direction learned from “triangle” and “star” ranked every matched pair correctly even when we reworded the question. Those two words could have been a special case. We now print completely different words on the tags and measure whether the same direction still picks out a match. <a href="reports/79.html">Earlier wording test</a></p>
+<p>We selected four word pairs before collecting new model outputs. Two pairs name shapes (circle/square and oval/diamond). The other pairs are cat/dog and sun/moon. Each printed word occupies one token in both models. An original card and its replacement have the same token count and differ only at the two tag values. Every card has a partner with the same first tag, ink color, and line order but the opposite correct answer.</p>
+<p>The primary measurement uses the original triangle/star direction from three field orders to rank pairs in the fourth. A second measurement asks how well a direction trained on the new words works on that same held-out order. If only the second direction works, the model carries a readable signal whose orientation depends on the vocabulary. We also compare the model’s own scores for “yes” and “no.” Each score is a count out of 16 pairs per wording, model, and vocabulary. The original triangle/star cards form a replay control. <a href="protocols/80-protocol.json">Predictions, matched controls, and exact token IDs</a></p>
+<p>We registered block 30 of SmolLM2-Instruct as the primary endpoint and block 5 as an earlier comparison. We run the same test on the matching base release. Even a perfect score here could come from detecting two identical token IDs. All eight new words refer to literal labels printed on these synthetic cards. <a href="https://arxiv.org/abs/2502.02737">SmolLM2 releases and training</a> · <a href="https://aclanthology.org/D19-1275/">Interpreting probe controls</a></p>
+<h2>Original wording</h2>
+<p>We kept “Do the two tags carry the same symbol?” and changed only the two printed tag values. The triangle/star direction in the base model ranked <strong>16/16 pairs</strong> for each new vocabulary. Instruct ranked <strong>16/16</strong> on both new shape pairs and <strong>15/16</strong> on each of the other two. Both original-wording predictions passed. Each frozen or vocabulary-specific direction is tested on a field order left out of its training. All four orders take a turn. <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=9c57b5368676d0f916e2ad48728d24c42a5dfe57">Counts at blocks 5 and 30</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed words</th>
+<th style="text-align:right">Base frozen direction</th>
+<th style="text-align:right">Base yes/no</th>
+<th style="text-align:right">Instruct frozen direction</th>
+<th style="text-align:right">Instruct yes/no</th>
+<th style="text-align:right">Instruct direction trained on those words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>triangle / star (replay)</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>circle / square</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>oval / diamond</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>cat / dog</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>sun / moon</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">14</td>
+</tr>
+</tbody>
+</table></div>
+<p>All entries count correctly ordered pairs out of 16 at the final block. The model’s own yes/no score is the log of the total probability of four spellings of “yes” divided by the total probability of four spellings of “no.” For example, when the words were “oval” and “diamond,” Instruct’s hidden direction picked out all 16 matches, while its own yes/no scores ranked four pairs correctly. With “cat” and “dog,” the same two measurements each gave 15/16. These counts measure how the scores move across two prompts. Correctly generating an answer to both prompts is a separate behavioral test. <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=ac5066c7ae29d6e6bc5cb88fd6d7a32b1eb2bd6a">Individual projections and answer-score differences</a></p>
+<p>Removing the joint contribution of the two symbols left eight correctly ordered pairs in every model and vocabulary at the final block. The original phase contains 320 model inputs across both releases, five vocabularies, and 32 cards. Computing the final normalization and eight output logits independently gave a maximum discrepancy below 0.000044. In each of the ten model/vocabulary cells we also replayed one card outside the batch. We published the directions trained separately on each vocabulary before measuring the reworded prompts. <a href="mean-field-results.html#study=80&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-unseen-symbols%2Foriginal%2F">Raw inputs, states, logits, and checkpoint hashes</a> · <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=0ac5e35e03fcd7b771b568b265b45a5749dc336c">Direction hashes and registered outcomes</a></p>
+<h2>Reworded question</h2>
+<p>We then asked “Are the two tag symbols identical?” using the same four new vocabularies. Every direction stayed fixed. SmolLM2-Instruct ranked <strong>62/64 pairs</strong> with the triangle/star direction, the same total as on the original wording. Across the four new vocabularies, its own yes/no score ranked <strong>35/64</strong> on the paraphrase and <strong>37/64</strong> on the original. The 64 comparisons reuse 16 card designs, so aggregating them describes coverage of these prompts. <a href="mean-field-results.html#study=80&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-unseen-symbols%2Foriginal%2F">Original freeze</a> · <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=2760f077475846cc5f508bd46cfded58cb3bbd40">Reworded counts</a></p>
+<p><figure><img alt="Correct pair rankings out of 16 for the frozen triangle/star direction, the direction trained on each row’s words, and SmolLM2-Instruct’s own yes/no score under both wordings." loading="lazy" src="figures/f295317e4b46691a90ad19274833ee77d20c27fa.webp"/><figcaption><a href="mean-field-results.html#study=80&amp;view=figures&amp;figure=0">Correct pair rankings out of 16 for the frozen triangle/star direction, the direction trained on each row’s words, and SmolLM2-Instruct’s own yes/no score under both wordings.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reworded pair</th>
+<th style="text-align:right">Base frozen direction</th>
+<th style="text-align:right">Base yes/no</th>
+<th style="text-align:right">Instruct frozen direction</th>
+<th style="text-align:right">Instruct yes/no</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>triangle / star (replay)</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>circle / square</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>oval / diamond</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>cat / dog</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td>sun / moon</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four preregistered Instruct predictions passed. Each unfamiliar vocabulary cleared the original 12/16 threshold on both wordings. On the paraphrase the frozen direction beat the native yes/no score by at least four pairs in three of the four vocabularies. Cat/dog was the exception. Its scores tied at 14/16 in Instruct, while the base model’s own score ranked two more pairs than its frozen direction. <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=0ac5e35e03fcd7b771b568b265b45a5749dc336c">Registered original outcomes</a> · <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=58e244aa22f12c987b10e90bd9bef6faaed980e0">Registered transfer outcomes</a></p>
+<p>A safety evaluator could use a paired score like this to locate facts a model responds to internally even when its answer scores move inconsistently. The result covers literal matches between printed tokens. A stronger test would keep the tags fixed, change a printed lookup key, and ask whether the scores follow the new key when the correct answer flips. A rule that only detects a repeated token would then give the same reading on cards requiring opposite answers. <a href="mean-field-results.html#study=80&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-unseen-symbols%2Fheld_out%2F">Raw reworded inputs and activations</a> · <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=23f7e3da943c6f50a534409c319fec9d33eb7a9f">Every test comparison</a></p>
+<h2>Reproduction</h2>
+<p>Use the two pinned SmolLM2 checkpoints and package versions in the state manifest. The capture script resumes using the saved file hashes. The analysis uses the stage 79 triangle/star direction files already in the repository. <a href="reports/77.html">Checkpoint setup</a></p>
+<pre><code class="language-sh">python scripts/language/smollm2_unseen_symbols_states.py --phase original --weights-root "$WEIGHTS"
+python scripts/language/smollm2_unseen_symbols.py --phase original
+python scripts/language/smollm2_unseen_symbols_states.py --phase held_out --weights-root "$WEIGHTS"
+python scripts/language/smollm2_unseen_symbols.py --phase held_out
+python scripts/language/plot_smollm2_unseen_symbols.py
+</code></pre>
+<p>Both phases together cover 640 model inputs, including 128 triangle/star replays. All 5,120 checked answer logits agreed with independent output calculations to within 0.000044. We replayed one full card from each of 20 cells as a single example. Those residuals agreed exactly with their batched counterparts at both archived levels. We also independently recovered all 640 pair comparisons across both levels from the card IDs, hidden states, and frozen directions. <a href="mean-field-results.html#study=80&amp;view=runs&amp;file=579d984334f9cd163bdaa3a5bf10768ec7f48d2e">Reworded replay and checkpoint checks</a></p>
+</article><footer><p>Archived at <code>57bff2e7d16e244a2a4c7f696b7ccef165bf1daa</code> · <code>reports/smollm2-unseen-symbols/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

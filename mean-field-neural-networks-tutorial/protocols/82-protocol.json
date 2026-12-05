@@ -1,0 +1,54 @@
+{
+  "study": 82,
+  "parent_commit": "3658780545ee5dfb5efabed40d9e1cafc75f607d",
+  "question": "Can Qwen's mixed reaction to a changed lookup key be explained by which entry is listed first, or by a preference for the partner of a fixed first-tag word?",
+  "known_before_measurement": "The original key study is public on the study branch. Qwen ordered 32/64 disjoint rule flips, 16/32 in each display order; 22/64 pairs had both signs right. SmolLM2 ordered 34/64 with 0/64 both right. The original per-card scores and the aggregate scatter have already been seen. The split by the position of the queried first tag, the fixed-word comparison, and the position-versus-word interaction coefficients have not yet been calculated here. Novel-label outputs have not been measured. Both models' tokenizers were checked for the selected word tokens only.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "source_flip_csv_sha256": {
+    "smollm2-135m-instruct": "9bd203751d579510d1c9237c254acf02eef1f3bfeeb0ba5acc02a324ac7daf90",
+    "qwen2.5-0.5b-instruct": "60ae2a992cf0e994f366554085033d61144cb182364a8f860babc6477f0c3a91"
+  },
+  "parent_input_manifest_sha256": "6dd0a082f9338a9cecafbd03138654e1d19ea0b93156f142bfd9ba4230b37438",
+  "words": {
+    "source": {
+      "left": [
+        "circle",
+        "square"
+      ],
+      "right": [
+        "cat",
+        "dog"
+      ]
+    },
+    "transfer": {
+      "left": [
+        "oval",
+        "diamond"
+      ],
+      "right": [
+        "sun",
+        "moon"
+      ]
+    }
+  },
+  "design": "Use the disjoint alphabet only. In each phase both keys are shown for each of 32 physical cards and each display order. The 64 rule-flip comparisons per checkpoint are paired within layout, color, and first/second tag. For original scores read the archived rule-flips.csv. For transfer, replace the four words wherever they occur in the key and actual tags. Keep the question, scientific thresholds, systems, field lines, layouts, and positions fixed. Every renamed prompt must have the same length as its source, with exactly six token edits (four key words and two tag values). Check before inference that reversing the renamed key swaps exactly two token IDs and flips the correct answer.",
+  "competing": "If the model uses the partner of whichever left-hand word is listed first (or last), the rule score should be stronger when the queried left-hand tag is the favored list position, even when that tag's printed word changes. If it always uses one specific left-hand word, the same apparent asymmetry should instead follow the physical identity regardless of listing order. A truly rule-bound response follows the queried tag in both positions. A common additive yes/no bias cancels exactly in a within-card rule flip.",
+  "rank_statistic": "Code left and right identities as a,b in {+1,-1} in the order specified by words. Let o=+1 when the + left word is listed first and -1 otherwise, and r=+1 for the direct key. The queried first tag is the first displayed entry exactly when a=o. Count correctly oriented yes/no score changes (strict difference >1e-10), signed changes, and both-sign successes for all four combinations of a and o (16 comparisons each). Gpos is the count correct among a=o minus the count correct among a!=o (32 each). Gword is the count when a=+1 minus the count when a=-1 (32 each). Keep the signs. No independent-binomial error bars for reused cards.",
+  "geometry": "For each of eight backgrounds, use all 16 combinations of a,b,o,r to measure every coefficient odd in r. In particular T=mean(a b r s) measures following the requested pair, P=mean(o b r s) follows the first listed partner independent of a, and W=mean(b r s) follows the partner of the fixed + word independent of a and o. Latter two are signed and a negative P favors the last listed partner. Average across backgrounds equally. Cross-check with half the direct-key minus reversed-key score at each fixed a,b,o. Reconstruct all eight rule-sensitive differences and check the original rankings independently against the two printed key entries and archived logits.",
+  "predictions": [
+    "For Qwen on the source words, |Gpos| is at least 16 comparisons and exceeds |Gword| by at least eight. This first test is a planned reanalysis of existing scores.",
+    "Freeze the sign of Qwen's source Gpos. On the new words, that sign times Gpos must be at least 12 comparisons and exceed |Gword| by at least four. A zero source gap counts as a failure, with no sign chosen.",
+    "For Qwen in both phases, |P| exceeds both |W| and |T|. P must retain its original sign across phases. Report any case where the counts and the mean coefficients favor different explanations."
+  ],
+  "controls": "Within each physical identity compare the two key-entry orders. Holding a fixed cancels any difference in baseline prevalence of the printed words. Report both models even if either does not fit the position hypothesis. A mathematically perfect rule follower gives Gpos=Gword=0 and T=1 when s=abr. A pure first-entry or fixed-word rule gives a distinct odd coefficient (P=1 if s=obr, W=1 if s=br). Verify these ideal cases and zero response to a constant score.",
+  "sequence": "Publish the protocol before evaluating the new source strata. Publish the source strata, all eight odd coefficients, and source sign before inference on the four new words. Preserve a zero or reversed result. Archive both native models' complete tokenized transfer panels before that inference. Use deterministic eager float32 forwards; no sampled seed, new model fitting, or critical-exponent claim.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3658780545ee5dfb5efabed40d9e1cafc75f607d/reports/printed-key-transfer/README.md",
+    "https://www.cs.cmu.edu/~odonnell/boolean-analysis/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct"
+  ]
+}

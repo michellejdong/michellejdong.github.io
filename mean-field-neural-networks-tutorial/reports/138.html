@@ -1,0 +1,302 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does editing more positions help after matching edit size?">
+<title>Study 138 · Does removing the generated interaction throughout the prompt change the final word scores more than removing it at the answer marker alone when the two edits have equal total size? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 138 · Tracing word interactions · Completed</p><h1>Does removing the generated interaction throughout the prompt change the final word scores more than removing it at the answer marker alone when the two edits have equal total size?</h1>
+<p class="lede">On five held-out word combinations, whole-prompt removal exceeded marker-only removal by over 0.001 logit in 153/160 Qwen and 155/160 LFM2 opening-quote cases. With total edit size matched, the counts fell to 39/160 and 15/160. Neither model switched its preferred word at the quote. Three opening-parenthesis switches reproduced independently, one in Qwen and two in LFM2.</p><p><a href="mean-field-results.html#study=138&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word combinations, removing an early two-word signal throughout the prompt moved the final word scores more than removing it only at the answer marker in <strong>153/160 Qwen cases</strong> and <strong>155/160 LFM2 cases</strong>. With the total edit size matched, the counts fell to <strong>39/160</strong> and <strong>15/160</strong>. The whole-prompt edit passed the first prediction in both checkpoints and fell short of the second. Neither checkpoint switched its preferred word at the opening quote. With an opening parenthesis, Qwen switched once and LFM2 twice. All three switches were independently replayed. <a href="protocols/138-protocol.json">Predictions and controls recorded before measurement</a></p>
+<p><figure><img alt="On five held-out word combinations, about 98% of signal energy lies at the later edited word. Rescaling the whole-prompt edit substantially reduces its typical effect on word scores." loading="lazy" src="figures/dff1f5dd528921e2b14cf22e74fb48696b49fc79.webp"/><figcaption><a href="mean-field-results.html#study=138&amp;view=figures&amp;figure=1">On five held-out word combinations, about 98% of signal energy lies at the later edited word. Rescaling the whole-prompt edit substantially reduces its typical effect on word scores.</a></figcaption></figure></p>
+<h2>Follow the words through the model</h2>
+<p>The two original labels in the pilot are <em>shore</em> and <em>clip</em>. The replacements are <em>yard</em> and <em>rust</em>. One template assigns a label to a red box and another to a blue box, then asks about a green box. The model sees an opening quote where the answer would start. Because the text says nothing about the green box, either printed label could receive the higher score. We measure the <strong>margin</strong>, the score for <em>yard</em> minus the score for <em>rust</em>. Each score is a <strong>logit</strong>, the number assigned to a possible next token before the model converts its scores into probabilities. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=a2828852322f829b93af6af8f9366285eef7a550">Exact prompts and token IDs</a></p>
+<p>A model keeps a vector of numbers at each token position. Attention lets a position draw on earlier text, and the feed-forward layer transforms the vector at each position. We examined the first block where all earlier tokens can influence the answer marker. That is block 1 in Qwen2.5-0.5B Instruct and block 3 in LFM2-350M, whose first two blocks use short convolutions. The preceding study found that removing the generated interaction at the marker preserved the preferred word on five held-out combinations. A possible explanation is that later attention can still carry information from earlier positions. <a href="reports/137.html">Marker-only experiment</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a></p>
+<p>At position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> be the state just before the feed-forward step on the original prompt. The states <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span> come from changing each word individually. Imagine the two changes arriving independently. Adding the two separate shifts to the original vector gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>=</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> denote the trained normalization and feed-forward calculation. The difference below is the new interaction this calculation creates from the two separate shifts.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>N</mi><mi>p</mi></msub><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msup><mi>z</mi><mo>*</mo></msup><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p><strong>There is a place where we know the answer exactly.</strong> Before the later edited word appears, at least one word change is still invisible to a left-to-right model. If the second word is invisible, then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo>=</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>z</mi><mo>*</mo></msup><mo>=</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span>. Both pairs of terms cancel, giving <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>N</mi><mi>p</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span>. The same argument works when the first edited word is the later one. The experiment checks this prediction before setting that prefix to zero. <a href="https://arxiv.org/abs/1706.03762">Causal attention in the original Transformer</a></p>
+<h2>Why match the size of the edit?</h2>
+<p>We subtract the chosen vectors once from the outgoing states of that block on the actual two-edit prompt. Every subsequent layer runs normally. <strong>Marker only</strong> removes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>N</mi><mi>p</mi></msub></mrow></math></span> at the last token. <strong>Earlier only</strong> removes it at all positions before the last token. <strong>All positions</strong> removes it throughout the prompt.</p>
+<p>We measure <strong>energy</strong> as the sum of squared changes across the hidden coordinates and token positions, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><msub><mo>∑</mo><mi>p</mi></msub><mo>‖</mo><msub><mi>N</mi><mi>p</mi></msub><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span>. The total length of the whole-prompt edit is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mi>E</mi></msqrt></mrow></math></span>. To give it the same length as the marker-only edit, we multiply every position by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><msub><mi>N</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>‖</mo><mo>/</mo><msqrt><mi>E</mi></msqrt></mrow></math></span>. This preserves how the change is distributed across positions. Four additional controls keep the native edit length at every site and use random directions perpendicular to the measured signal at that site. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=9edcfa362f2c266d2383f0e24757116086382551">Intervention protocol and random seeds</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></p>
+<h2>Results on five held-out word combinations</h2>
+<p>Each model saw 16 templates, two questions about missing colors, and five changes of word pair. That gives 160 cases per answer marker in each checkpoint. All qualified. Some target words and all 16 templates recur across combinations. Each comparison below pairs interventions on the same prompt.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">All positions beat marker only</th>
+<th style="text-align:right">Matched-size edit beat marker only</th>
+<th style="text-align:right">All positions beat random controls</th>
+<th style="text-align:right">Word preference reversed under whole-prompt removal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right">153/160</td>
+<td style="text-align:right">39/160</td>
+<td style="text-align:right">57/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">155/160</td>
+<td style="text-align:right">15/160</td>
+<td style="text-align:right">84/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">155/160</td>
+<td style="text-align:right">36/160</td>
+<td style="text-align:right">70/160</td>
+<td style="text-align:right">1/160</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">157/160</td>
+<td style="text-align:right">21/160</td>
+<td style="text-align:right">82/160</td>
+<td style="text-align:right">2/160</td>
+</tr>
+</tbody>
+</table></div>
+<p>“Beat” means the size of the score change exceeded the comparator by more than <strong>0.001 logit</strong>. For the primary opening-quote comparison, the predictions required at least 107/160 cases at native size and 80/160 after matching size. As a descriptive check, removing the 0.001 buffer raises the second count from 39 to 102 in Qwen and from 15 to 42 in LFM2. Small changes close to the chosen threshold thus matter to the interpretation, particularly in Qwen. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=df7dec43bdec8a24391ab030bcb0199308ae598b">Qwen summaries</a> · <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=c8df0961ee6bf35244a96bf76daa4193b3b14ffb">LFM2 summaries</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Marker only</th>
+<th style="text-align:right">Earlier only</th>
+<th style="text-align:right">All positions</th>
+<th style="text-align:right">All positions, matched size</th>
+<th style="text-align:right">Random, native size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right">0.000289</td>
+<td style="text-align:right">0.026154</td>
+<td style="text-align:right">0.025784</td>
+<td style="text-align:right">0.000433</td>
+<td style="text-align:right">0.036580</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">0.001379</td>
+<td style="text-align:right">0.049806</td>
+<td style="text-align:right">0.049667</td>
+<td style="text-align:right">0.000545</td>
+<td style="text-align:right">0.046656</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">0.000528</td>
+<td style="text-align:right">0.031110</td>
+<td style="text-align:right">0.032007</td>
+<td style="text-align:right">0.000460</td>
+<td style="text-align:right">0.034560</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">0.001202</td>
+<td style="text-align:right">0.035563</td>
+<td style="text-align:right">0.035652</td>
+<td style="text-align:right">0.000553</td>
+<td style="text-align:right">0.044010</td>
+</tr>
+</tbody>
+</table></div>
+<p>Values are medians of the absolute change in the target-word score gap, in logits. At the quote, the later edited word held a mean <strong>98.06%</strong> of the field’s squared size in Qwen and <strong>97.77%</strong> in LFM2. The marker held <strong>0.0355%</strong> and <strong>0.0172%</strong>, respectively. Across cases, the median whole-prompt edit was <strong>62.5 times</strong> as long as the marker edit in Qwen and <strong>82.6 times</strong> as long in LFM2. The full-size comparison therefore changes both the location and the size of the intervention.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Original pair → replacement pair</th>
+<th style="text-align:right">Qwen at native size</th>
+<th style="text-align:right">Qwen at matched size</th>
+<th style="text-align:right">LFM2 at native size</th>
+<th style="text-align:right">LFM2 at matched size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur / loop → shore / clip</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>van / wash → fur / loop</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">12/32</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">2/32</td>
+</tr>
+<tr>
+<td>yard / rust → van / wash</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">7/32</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">10/32</td>
+</tr>
+<tr>
+<td>fur / loop → yard / rust</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">20/32</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">1/32</td>
+</tr>
+<tr>
+<td>van / wash → shore / clip</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">2/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cell counts opening-quote cases where whole-prompt removal beat marker-only removal by the registered buffer. The matched-size result varied with the words. Qwen reached 20/32 for one combination and 0/32 for two others.</p>
+<p><strong>Three preferences did reverse.</strong> We screened all 640 held-out records for sign changes under full removal and reran every such case one sequence at a time. At the opening parenthesis, Qwen’s margin between <em>van</em> and <em>wash</em> moved from −0.02878 to +0.00860. LFM2’s margin between <em>fur</em> and <em>loop</em> moved from +0.00225 to −0.03010, and its margin between <em>shore</em> and <em>clip</em> moved from +0.00213 to −0.09350. All three cleared the 0.001-logit buffer on both sides of the tie. The prompts ask about an unspecified color, so each switch is a change of preference between two printed words. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=d8fca37cea50a3910b70ba99a93f403e3392e002">Qwen reversal replay</a> · <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=578b927f2d6abf3e7d7b741a36b62b922af9cf21">LFM2 reversal replays</a></p>
+<p>The location of the signal’s squared size suggests a further test. Does removing the vector at the later word alone reproduce the whole-prompt change? Moving the exact same vector one token to the right offers a matched test of how much its original position matters.</p>
+<h2>What the pilot measured</h2>
+<p><figure><img alt="The original pilot shows the position of the signal and the score changes for one word combination." loading="lazy" src="figures/f38632cf8d5bee2398b288c0600c93c5716a2ea2.webp"/><figcaption><a href="mean-field-results.html#study=138&amp;view=figures&amp;figure=0">The original pilot shows the position of the signal and the score changes for one word combination.</a></figcaption></figure></p>
+<p>Each checkpoint saw 16 templates and two questions about missing colors at each marker. All 32 cases qualified in each row. The entries in the next table are median absolute changes in the final score gap, measured in logits.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and answer marker</th>
+<th style="text-align:right">Marker only</th>
+<th style="text-align:right">Earlier only</th>
+<th style="text-align:right">All positions</th>
+<th style="text-align:right">All positions, matched size</th>
+<th style="text-align:right">Random, native size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right">0.000222</td>
+<td style="text-align:right">0.006775</td>
+<td style="text-align:right">0.006518</td>
+<td style="text-align:right">0.000071</td>
+<td style="text-align:right">0.014549</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">0.001409</td>
+<td style="text-align:right">0.019038</td>
+<td style="text-align:right">0.019499</td>
+<td style="text-align:right">0.000179</td>
+<td style="text-align:right">0.029467</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">0.000128</td>
+<td style="text-align:right">0.010053</td>
+<td style="text-align:right">0.010168</td>
+<td style="text-align:right">0.000105</td>
+<td style="text-align:right">0.017087</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">0.001266</td>
+<td style="text-align:right">0.020166</td>
+<td style="text-align:right">0.022151</td>
+<td style="text-align:right">0.000278</td>
+<td style="text-align:right">0.016272</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and answer marker</th>
+<th style="text-align:right">All positions beat marker only</th>
+<th style="text-align:right">Matched-size edit beat marker only</th>
+<th style="text-align:right">All positions beat matched random directions</th>
+<th style="text-align:right">Preferred word reversed after all-position removal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">5/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">16/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">9/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">13/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>“Beat” means a larger absolute change by more than <strong>0.001 logit on the same prompt</strong>. The random comparison uses the median of four controls for that prompt. A registered reversal requires opposite preferences with each margin farther than 0.001 logit from a tie. The two predictions for the five reserved combinations require the first column of counts to reach at least two-thirds of the eligible quote cases and the second column to reach at least half. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=0a7a024c7f47e5ae9e6af8073a0dea1ade57ad24">Qwen measurements</a> · <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=0875b4e6e1b63df1a298351c7b9da0dae9de8f6a">LFM2 measurements</a></p>
+<p><strong>The later edited word contained most of the measured signal.</strong> Across opening-quote cases it accounted for an average <strong>99.17% of the squared size in Qwen</strong> and <strong>97.61% in LFM2</strong>. The answer marker accounted for <strong>0.0092% and 0.0085%</strong>, respectively. The median whole-prompt edit was about <strong>108 times as long</strong> as the marker edit in Qwen and <strong>122 times as long</strong> in LFM2. This large size difference makes the unscaled comparison easier to explain. As a descriptive check, dropping the 0.001-logit buffer lets a matched-size whole-prompt edit exceed the marker-only shift in 4/32 Qwen cases and 3/32 LFM2 cases. Those small differences disappear under the registered threshold. The pilot gives little support to the idea that distributing a fixed-size edit makes it more effective at changing these final scores. A direct intervention at the later word alone would be needed to isolate its causal contribution.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=138&amp;view=runs&amp;file=9edcfa362f2c266d2383f0e24757116086382551">Protocol</a></td>
+<td>Frozen predictions, controls, word combinations, revisions and seeds</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62305eb73421f01a07d3336f389de711cfdf0943/scripts/language/distributed_word_interaction.py">Capture and verification script (private repository)</a></td>
+<td>Reconstructs each position, removes it under the ten registered conditions, and replays selected cases independently</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=138&amp;view=runs&amp;file=1beb9f21245a7a3ccb9bff10898f6c9881650b1e">Qwen raw measurements</a> and <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=d576641edc6da3d35cfdcd20adccb48d232af7ad">LFM2 raw measurements</a></td>
+<td>Two logits per intervention and prompt, each position’s vector length, true sequence lengths, later-edit indices and full vector fields for the replay cases</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=138&amp;view=runs&amp;file=c5338581eff7f1b53af08f773069493a44a4cd20">Qwen capture record</a> and <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=cefade2e8e625bc639ec343fc6d26289d2a1dd83">LFM2 capture record</a></td>
+<td>Checkpoint and source hashes, token IDs, intervention order, software versions and sequence counts</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62305eb73421f01a07d3336f389de711cfdf0943/scripts/language/replay_distributed_word_flips.py">Preference reversal replay (private repository)</a></td>
+<td>Independently reruns every whole-prompt preference reversal found in the stored logits</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62305eb73421f01a07d3336f389de711cfdf0943/scripts/language/plot_distributed_word_interaction.py">Figure code (private repository)</a></td>
+<td>Rebuilds the location and score panels</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run these commands from the repository root. The weights directory must contain the two subdirectories named in the protocol, each with its pinned checkpoint, tokenizer and configuration. The capture used CPU inference, three threads, PyTorch 2.13.0, Transformers 5.24.1 and NumPy 1.26.4.</p>
+<pre><code class="language-sh">python scripts/language/distributed_word_interaction.py capture --split pilot --weights-dir /path/to/weights
+python scripts/language/distributed_word_interaction.py check --split pilot
+python scripts/language/plot_distributed_word_interaction.py --split pilot
+python scripts/language/distributed_word_interaction.py capture --split reserved --weights-dir /path/to/weights
+python scripts/language/distributed_word_interaction.py check --split reserved
+python scripts/language/replay_distributed_word_flips.py --split reserved --weights-dir /path/to/weights
+python scripts/language/plot_distributed_word_interaction.py --split reserved
+</code></pre>
+<p>The held-out test used <strong>1,920 native sequences</strong> to reconstruct fields, <strong>640 synthetic feed-forward evaluations</strong>, <strong>6,400 intervention sequences</strong>, and <strong>280 prespecified independent single-sequence runs</strong>. Another <strong>42 independent sequences</strong> replayed all ten interventions and reconstructed the field for the three observed switches. The largest per-logit discrepancy in the prespecified replays was 0.000041. All checked threshold decisions agreed. The largest discrepancy from the earlier native and marker-only logits was 0.000023. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=df7dec43bdec8a24391ab030bcb0199308ae598b">Qwen validation</a> · <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=c8df0961ee6bf35244a96bf76daa4193b3b14ffb">LFM2 validation</a></p>
+<p>The pilot used <strong>384 native sequences</strong> to reconstruct the fields, <strong>128 synthetic feed-forward evaluations</strong>, <strong>1,280 sequences</strong> to score the interventions, and <strong>56 independent single-sequence runs</strong>. The independent route obtains the synthetic field inside the full model, applies each intervention at the input to the following block and evaluates the full vocabulary. Across both checkpoints, replayed logits differed by at most 0.000023 logit and every tested decision agreed. The reconstructed field before the later edit was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></span> of the reference marker norm. The equal-size edits matched their target lengths within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> relative error. <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=0a7a024c7f47e5ae9e6af8073a0dea1ade57ad24">Qwen controls</a> · <a href="mean-field-results.html#study=138&amp;view=runs&amp;file=0875b4e6e1b63df1a298351c7b9da0dae9de8f6a">LFM2 controls</a></p>
+</article><footer><p>Archived at <code>62305eb73421f01a07d3336f389de711cfdf0943</code> · <code>reports/distributed-word-interaction/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

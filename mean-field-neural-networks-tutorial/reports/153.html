@@ -1,0 +1,186 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does knowing how many times each label occurs help recover a list?">
+<title>Study 153 · Can the four query rankings recover both label assignments when each word appears on exactly two of the four facts? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 153 · Training history and cue binding · Completed</p><h1>Can the four query rankings recover both label assignments when each word appears on exactly two of the four facts?</h1>
+<p class="lede">Using the known two-copy count raised Qwen’s fully correct joint lists from 11 to 244 of 2,304. It solved both assignments on 24/1,152 pairs, compared with 809/1,152 container-only pairs. On 473 of its 642 joint reversals the selected cells shared a container. SmolLM2 Instruct solved one joint pair. Both Pythia checkpoints and SmolLM2 base solved zero. All five missed the predicted five-percentage-point gain.</p><p><a href="mean-field-results.html#study=153&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The two-cue pilot found that swapping the labels could move Qwen’s scores toward the correct word on average, even though it never got all eight answers right across the original and reversed lists. Each printed list uses each word exactly twice. If a common preference for one word hides otherwise correct rankings, assigning that word to the two queries with its highest relative scores should recover both lists. <a href="reports/152.html">Parent experiment</a></p>
+<h2>Held-out replication</h2>
+<p>Using the known count of two copies per label to decode Qwen’s four answers together raised the number of fully correct joint-rule lists from <strong>11 to 244 out of 2,304</strong>. Across matched pairs of original and reversed lists, this recovered <strong>24 of 1,152</strong>, a gain of 2.08 percentage points over independent choices. Its color-only and container-only controls recovered 297 and 809 pairs with the same decoder. The table gives results for all five checkpoints on the same held-out prompts. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=565cf6ffd7aeaa62b74082653033071e1ed81167">All results by checkpoint, word pair and context</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Exact joint lists, independent → ranked, of 2,304</th>
+<th style="text-align:right">Complementary joint pairs, of 1,152</th>
+<th style="text-align:right">Exact joint pairs, independent → ranked, of 1,152</th>
+<th style="text-align:right">Exact ranked control pairs, color / container, of 1,152</th>
+<th style="text-align:right">Joint rescues sharing one threshold / all joint rescues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">0 → 24</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">0 → 0</td>
+<td style="text-align:right">39 / 70</td>
+<td style="text-align:right">— (0 rescues)</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">0 → 12</td>
+<td style="text-align:right">294</td>
+<td style="text-align:right">0 → 0</td>
+<td style="text-align:right">67 / 131</td>
+<td style="text-align:right">— (0 rescues)</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0 → 16</td>
+<td style="text-align:right">366</td>
+<td style="text-align:right">0 → 0</td>
+<td style="text-align:right">262 / 296</td>
+<td style="text-align:right">— (0 rescues)</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0 → 64</td>
+<td style="text-align:right">427</td>
+<td style="text-align:right">0 → 1</td>
+<td style="text-align:right">323 / 362</td>
+<td style="text-align:right">0/1</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">11 → 244</td>
+<td style="text-align:right">642</td>
+<td style="text-align:right">0 → 24</td>
+<td style="text-align:right">297 / 809</td>
+<td style="text-align:right">2/24</td>
+</tr>
+</tbody>
+</table></div>
+<p>No checkpoint reached the registered gain of five percentage points in exact joint pairs. SmolLM2 Instruct recovered one joint pair with ranking, for <em>bridge/train</em> in the white/pink jar/tub context. Both Pythia checkpoints and SmolLM2 base recovered zero. All five also missed the registered alignment threshold of 4/15 correct among complementary pairs. <a href="protocols/153-protocol.json">Frozen predictions and thresholds</a></p>
+<p>On 642 of Qwen’s joint-rule pairs the selected cells reversed when the labels swapped. On 473 of those pairs the cells chosen in the first assignment shared a container. They shared a color in 145 and lay on a diagonal in 24. The 24 diagonal choices all matched the assignment, giving 24/642 (3.74%) correct among reversals. Permuting the four query identities jointly across the two lists gives an expected 107 exact pairs among the same 642 reversals. These are repeated orders of the same words, so the permutation control describes query correspondence without treating the orders as independent trials. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=70be3bec34bdf7c321bb4e92bda654a14a534625">Qwen rankings, selected cells and decision thresholds</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen context colors</th>
+<th>Containers</th>
+<th style="text-align:right">Exact ranked joint lists, of 576</th>
+<th style="text-align:right">Complementary joint pairs, of 288</th>
+<th style="text-align:right">Exact ranked joint pairs, of 288</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>brown / orange</td>
+<td>cup / can</td>
+<td style="text-align:right">112</td>
+<td style="text-align:right">165</td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td>gold / gray</td>
+<td>folder / tray</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">172</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>green / black</td>
+<td>bag / case</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">135</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>white / pink</td>
+<td>jar / tub</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Twenty-one of Qwen’s 24 correct pairs occurred with brown/orange cups and cans. Across the four contexts its paired successes involved eight of the twelve word pairs. The decoder reads all four candidate margins for one list and the two-copy count. Ranking allows a different threshold on the reversed list. For Qwen, a single threshold could recover 2 of the 24 pairs that ranking rescued. The other 22 needed different thresholds on the two assignments. SmolLM2 Instruct’s one rescue also needed different thresholds. Neither checkpoint met the registered two-thirds shared-threshold prediction. The other three checkpoints had no rescued pair on which to evaluate it. The stored intervals establish which score shifts are sufficient for these choices. They leave the origin of the differences in the logits open. Each context has 12 word pairs and 24 orders per pair. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/data/language/two-cue-binding/reserved">Parent prompts and verified candidate scores (private repository)</a></p>
+<p><figure><img alt="Frequency of complementary choices and accuracy among those reversals for each checkpoint and rule on the held-out panel" loading="lazy" src="figures/06617915f3af13d0c8e57c029a96c8f7f2bd444d.webp"/><figcaption><a href="mean-field-results.html#study=153&amp;view=figures&amp;figure=1">Frequency of complementary choices and accuracy among those reversals for each checkpoint and rule on the held-out panel</a></figcaption></figure></p>
+<p>The independent scorer reconstructed all six ways to assign the labels, checked 432,000 assignment scores and enumerated 864,000 common-permutation pair trials across the three numerical modes. The maximum difference between the exhaustive score gap and the middle-margin gap was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.49</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> logits. All replayed selections and exact-list classifications agreed with the batched results. Every tested classification also agreed when using native float32 candidate scores. Regenerating the analysis in a fresh directory reproduced the five arrays, both result files and the figure byte for byte. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=aedab087f14f4ef50c69361cd2cae09e14178f2a">Independent checks</a></p>
+<h2>Four-pair pilot</h2>
+<p>Qwen2.5-0.5B recovered <strong>31 of 192</strong> individual joint assignments by using the two-copy constraint, up from <strong>2 of 192</strong> when it answered each question independently. Only <strong>1 of 96</strong> pairs was correct on both the original and reversed assignments. The other four checkpoints each recovered zero paired joint assignments even with the known label count. Every checkpoint recovered at least one paired list for a single-cue rule. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=09b8d74915f5d282397883aea8c1d8dc99ceea3d">Full pilot counts, denominators and release revisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Joint lists correct, independent → ranked, of 192</th>
+<th style="text-align:right">Joint pairs with complementary rankings, of 96</th>
+<th style="text-align:right">Joint pairs correct, of 96</th>
+<th style="text-align:right">Correct paired controls, color / container, of 96 each</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">0 → 1</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 5</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">0 → 0</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5 / 4</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0 → 1</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">9 / 24</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0 → 3</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">23 / 13</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">2 → 31</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">13 / 48</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Decisive complementary rankings and exact decisions for every rule and checkpoint" loading="lazy" src="figures/2e7198072d0b7e52d946eb01f717c54d246f32a8.webp"/><figcaption><a href="mean-field-results.html#study=153&amp;view=figures&amp;figure=0">Decisive complementary rankings and exact decisions for every rule and checkpoint</a></figcaption></figure></p>
+<p>Both joint predictions about the gain and the alignment with the correct cells missed their thresholds at all five checkpoints. For Qwen, 32 pairs selected complementary cells. Only one selected the correct cells, compared with 32/6, or 5.33 paired successes expected after permuting query identities. Under the container-only rule, the same model got both assignments right on 48 of its 49 complementary pairs. All 96 printed-order pairs per rule remain in the overall denominator, including pairs with an undecided list. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=af1f461d0bc02c1f226d4a0e6facf979168f6b42">Qwen rankings and interval endpoints</a></p>
+<p>As an exploratory check, we classified the two cells Qwen selected whenever its choices reversed on a joint pair. They shared a container in 28 of 32 cases, shared a color in three, and formed the correct diagonal once. Across the four smaller checkpoints, every complementary joint pair followed one of the two single-cue partitions. This describes the output ranks. It leaves open whether word order makes a cue easier to copy. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=09b8d74915f5d282397883aea8c1d8dc99ceea3d">Partition counts and conditional denominators</a></p>
+<p>The single joint rescue used <em>garden/window</em>. Qwen favored <em>window</em> on every query in the first assignment and <em>garden</em> on every query after the labels were exchanged. Within each list its relative ordering still put both matching cells first. A threshold between −2.0782 and −2.0248 worked for the first assignment. The second needed a threshold between +0.1669 and +0.2141. Their disjoint intervals ruled out one shared correction for this example. The shared-threshold prediction missed for Qwen and had zero eligible rescues in the four other checkpoints. Orders reuse the same four word pairs and model weights. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=5ab60b18cc959bfac02949457539360811dde8de">Source margins for the worked example</a></p>
+<h2>Prediction and matched control</h2>
+<p>For each list, subtract the second candidate logit from the first on each of the four queries. Independent decoding uses zero as the decision threshold. The balanced decoder gives the first label to the two queries with the highest margins. A gap of at most 0.002 logits between the middle margins counts as an undecided list. The decoder uses the four margins and the printed count. It can score a list before seeing its reversed assignment.</p>
+<p>We predict three results for each checkpoint on the joint rule.</p>
+<ol>
+<li>Ranking adds at least five percentage points to the fraction of list pairs with all eight choices correct.</li>
+<li>Among pairs for which the selected cells reverse exactly, the fraction matching the answer key is at least ten percentage points above the query-permutation baseline of 1/6.</li>
+<li>At least two-thirds of the pairs rescued by ranking accept a single score threshold shared across both label assignments.</li>
+</ol>
+<p>The comparison uses identical logits on color-only, container-only and joint assignments at five checkpoints. The second and third predictions have conditional denominators. Each is unresolved if its denominator is zero. The four pilot pairs and twelve reserved pairs retain the original split. This analysis reuses the parent’s candidate logits. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=06b8074dc6896e2fa5727e13a70b26f70bf140d8">Protocol, matched controls and all thresholds</a></p>
+<h2>What the ranking measures</h2>
+<p>The log score of any assignment with two copies of each word equals the sum of the two chosen margins, up to a constant shared by all six assignments. The highest-scoring assignment therefore picks the two largest margins. Its advantage over the runner-up equals the gap between the middle margins. A common shift of all four values cannot change this ranking.</p>
+<p>Let the sorted margins be <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>m</mi><mn>2</mn></msub><mo>≤</mo><msub><mi>m</mi><mn>3</mn></msub><mo>≤</mo><msub><mi>m</mi><mn>4</mn></msub></mrow></math></span>. Every threshold in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>m</mi><mn>2</mn></msub><mo>+</mo><mn>0.001</mn><mo>,</mo><mtext> </mtext><msub><mi>m</mi><mn>3</mn></msub><mo>−</mo><mn>0.001</mn><mo stretchy="false">)</mo></mrow></math></span> realizes the balanced ranking with the required margin on all four queries. When both label assignments have the right rankings, the two intervals tell us whether one shift could fix all eight decisions. The decoder itself uses each assignment separately. Zhao et al. measured how candidate preferences affect few-shot classification using content-free inputs. Here the printed counts let us ask exactly which errors a common shift could fix. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., ICML 2021</a></p>
+<p>The permutation control keeps the model’s predictions fixed while relabeling the four query identities in the same way for both assignments. Only a pair of complementary predictions can match both answer keys. For each such pair, four of the 24 relabelings map its selected cells to the correct pair. The expected number of paired successes under this control is therefore the number of decisive complementary pairs divided by six. This preserves the dependence between the two assignments. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Research on entity and attribute binding in language models</a></p>
+<h2>Verification and reproduction</h2>
+<p>The independent check parsed the printed answer keys, scored all six balanced assignments and enumerated all 24 common query permutations. Across batched, individual and native-readout pilot arrays, it checked 38,880 assignment scores and 77,760 paired permutation trials. The largest discrepancy between the two calculations of the gap was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.49</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> logits. Every replay and precision comparison agreed on the selected cells and exact-list classifications. Each checkpoint used the parent’s archived logits. <a href="mean-field-results.html#study=153&amp;view=runs&amp;file=e848fee5678d0475338c84336488cac468f1702e">Verification output</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/94fc06b7e706e621cc1ba9177c5feffd44a0d59d/scripts/language/measure_balanced_label_decoding.py">Measurement (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/94fc06b7e706e621cc1ba9177c5feffd44a0d59d/scripts/language/verify_balanced_label_decoding.py">Independent scorer (private repository)</a></p>
+<p>From the repository root with NumPy and Matplotlib installed, run the three commands below. To regenerate an independent copy, give the first two commands the same empty output directory with <code>--directory</code>, and pass that directory and <code>--output</code> to the plotting command. Use <code>--split reserved</code> in all three commands to reproduce the held-out analysis. The parent report includes the model-forward reproduction and pinned checkpoint revisions. <a href="reports/152.html">Parent reproduction</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/94fc06b7e706e621cc1ba9177c5feffd44a0d59d/scripts/language/plot_balanced_label_decoding.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/measure_balanced_label_decoding.py --split pilot
+python scripts/language/verify_balanced_label_decoding.py --split pilot
+python scripts/language/plot_balanced_label_decoding.py --split pilot
+</code></pre>
+</article><footer><p>Archived at <code>94fc06b7e706e621cc1ba9177c5feffd44a0d59d</code> · <code>reports/balanced-label-decoding/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

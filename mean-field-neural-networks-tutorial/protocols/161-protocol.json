@@ -1,0 +1,28 @@
+{
+  "study": 161,
+  "question": "When an eight-order average repeatedly selects the wrong four cells, is a preference shared by both label orientations masking usable evidence about the printed labels?",
+  "timing": "The earlier four-order study separated stable readouts from correct readouts on both checkpoints. Its agreement and exact-retrieval summaries were known before registration. The polarity decomposition, wrong-rule controls, and eight-read exchange decisions were not scored. This is a prospective analysis of previously collected raw measurements.",
+  "parents": {
+    "four_order_registration": "fd5903a88223c81080cac3d19648ce001b7a6855de746a94a492d9fb643dc7ff",
+    "three_attribute_registration": "3719ef948673d48894721641dfc44386f91f3838c8a69bd131a91bebb37cd627",
+    "qwen_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "review_commit": "7ccb7f2bff8d2e4d7ea057c374a393a82b6622e7"
+  },
+  "data": "Use the complete fixed eight-record pilot and reserved panels for Qwen2.5-0.5B and OPT-125M. A reference is one word pair, context, rotation, printed rule and polarity. There are 42 pilot and 168 reserved references. Each has two distinct four-order halves satisfying parity(b)=t. Preserve both halves without selecting by correct labels. Reuse their frozen scores and the standard single-query replays.",
+  "contrast": "For each half take four readings of the original facts and four of those facts with the two printed label words exchanged. Reverse the candidate coordinates of the second reading before averaging. The resulting margin is (m_original-m_flipped)/2. The only input instruction needed is how to exchange the two named candidates throughout the eight records. Compare with eight original orders and with four original plus four readings using a different printed rule, with the same layouts, queries, candidates, and counts. For the latter diagnostic, report the equal mixture over the other two orthogonal two-bit rules and their two orientations as four distinct decisions, never averaged together before decoding. Both controls and treatment use 64 model prompts for eight answers. The wrong-rule control uses evaluator knowledge.",
+  "even_odd": "Center each full eight-order margin over the eight queried cells for each orientation. Compute their half-sum E and half-difference O and pool squared coordinates across groups, rotations, and rules before taking square roots. Across pairs with both assignments resolved count how often the selected four cells are identical under word reversal. Report groups, abstentions, and denominator. Full-score centering drops common token preference while retaining differences between lookup cells.",
+  "thresholds": {
+    "H1": "The centered RMS of the polarity-even component is at least twice that of the polarity-odd component, and at least 75% of the fully resolved orientation pairs select the same cells. Report this separately for each checkpoint. An empty denominator is unevaluable.",
+    "H2": "Compared with eight original readings, the genuine label exchange raises exact-eight accuracy by at least ten percentage points. It also exceeds the equal-cost wrong-rule exchange mixture by at least five points. Test both parts separately for each checkpoint on the reserved split.",
+    "H3": "Against the equal-cost wrong-rule control, the genuine exchange improves the fraction of correctly ordered opposite-word cell pairs by at least five percentage points on the pooled reserved split, with a positive difference in at least three of four word-pair/context groups. A gap within ±0.002 logits gets half credit."
+  },
+  "decision": "Assign the first word to the four highest margins, abstaining for a fourth-to-fifth gap at most 0.002 logits. Count abstentions as incorrect on the key. An orientation pair supplies two truth lists whose correct assignments are complementary. Four original plus four reversed readings uses two text sets with identical facts and queries apart from the exchanged label words. Over all rotations and both orientations there are 84/336 genuine pilot/reserved decisions and 336/1344 wrong-rule decisions. They reuse inputs and are not independent.",
+  "checks": "Independently enumerate all 70 candidate assignments, check the rank score using sixteen exchanges of one correct and one opposite-label cell, and reproduce four-order and full margins directly from the archived single-order candidate logits. Recompute from the individual-prompt and native float32 readouts. Include a planted case with an additive query preference and an all-tie control. Publish meaningful nulls, code, per-list outputs, raw-input references, and denominators.",
+  "sources": [
+    "https://arxiv.org/abs/2205.01068",
+    "https://arxiv.org/abs/2105.10386",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/157",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/160"
+  ]
+}

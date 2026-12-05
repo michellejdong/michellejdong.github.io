@@ -1,0 +1,112 @@
+{
+  "study": 141,
+  "question": "When changing a period to an exclamation mark moves the more influential edit site, can local derivatives predict the shift, and is direction alignment or overall sensitivity more influential?",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0,
+      "seed_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2,
+      "seed_index": 1
+    },
+    "smollm2-135m-instruct": {
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "block_index": 0,
+      "seed_index": 2
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "contexts": [
+    "00",
+    "01",
+    "10"
+  ],
+  "sites": [
+    "later_word",
+    "next_punctuation"
+  ],
+  "design": "Use the original two-period text, the later-exclamation text and the earlier-exclamation text from study 140, with the exact same fixed word-interaction vector v, original checkpoint, layer, labels and prompt order. The earlier exclamation is a one-token textual control. Analyze 16 templates, two missing-color questions and two final markers in each combination. The opening quote and later punctuation substitution are primary. Report the same calculations for the earlier punctuation control and opening parenthesis. The six word combinations and finite interventions have been seen in study 140. All gradient predictions and decomposition terms are new. Separate the single pilot combination from five reserved combinations and each checkpoint from the others.",
+  "derivation": "Let m be logit A minus logit B and g_s its gradient with respect to the outgoing hidden state at site s in the unedited model. For the finite subtraction v, Delta_s=m(h)-m(h-v). Its first-order prediction is g_s dot v, and the exact effect is the integral from 0 to 1 of grad m(h-t v) dot v dt. Define the punctuation advantage D=abs(Delta_neighbor)-abs(Delta_word) and its local-linear prediction P=abs(g_neighbor dot v)-abs(g_word dot v). Let r=norm(v), A_s=norm(g_s), C_s=abs(g_s dot v)/(A_s*r). Set C=0 if A=0 or r=0. Then a predicted site effect is r*A_s*C_s. For a change from context 0 to 1, split the product change symmetrically using gain_s=r*(A1-A0)*(C1+C0)/2 and alignment_s=r*(C1-C0)*(A1+A0)/2. Subtract word terms from punctuation terms for G and B. Their sum must equal P1-P0. This is an exact accounting identity for the linear approximation.",
+  "controls": "The native finite interventions for each site are paired to that exact text's own native score. The earlier one-token punctuation substitution is the matched text control. A separate central-difference test uses the native vector and one independently generated perpendicular vector of identical norm at both sites and in all three texts. The main predictions are never tuned on the gradient data.",
+  "eligibility": "Each template, question and marker is one record. Use study 140's eligibility for the four original contexts and require positive finite vector length and finite gradients. Detectability for each individual punctuation substitution requires an absolute measured change in the site advantage, abs(D1-D0), strictly above 0.005 logit. Both primary predictions use the same detectable denominator, kept separate for each model. Report the total eligible denominator, every detection count and the remaining cases. Empty denominators are unresolved.",
+  "predictions": {
+    "H1": "In at least 75% of detectable held-out opening-quote cases in each checkpoint, replacing the later period has a signed finite advantage shift T=D01-D00 predicted to within 25% by U=P01-P00. Count abs(U-T)<=0.25*abs(T).",
+    "H2": "In at least two-thirds of these same cases the absolute alignment contribution exceeds the absolute gain contribution by more than 0.001 logit according to abs(B)>abs(G)+0.001. Count the reverse condition, ties and joint satisfaction with H1. Interpret H2 as describing the measured finite effect only where the gradient prediction is accurate.",
+    "secondary": "For each marker and substitution report medians of absolute finite and linear changes, absolute prediction errors, absolute gain and alignment contributions, and signed-direction agreement. Report recovery of each decisive site's finite winner using the 0.001-logit gap rule in each of the three contexts. Keep lexical combinations separate."
+  },
+  "verification": "Compute both site gradients by reverse-mode differentiation in a batch of the three texts, with frozen weights and a detached differentiable block output. Compute the two word logits using their exact output rows. Compare native scores to all three archived study 140 contexts within 0.002 per logit. For template 0 question 0 quote and template 15 question 1 parenthesis per combination, replay each text individually with a differentiable input to the next block and the full vocabulary head. Verify relative L2 gradient error <=0.0005 per site and per-logit error <=0.002. Independently approximate directional derivatives in these examples using symmetric positive and negative displacements scaled by 1/8 and 1/16 along the true and perpendicular vectors at each site. Report the error at each step. At the smaller step separately report agreement within 0.002+0.05*abs(gradient projection) without removing any case for disagreement. Check the decomposition with direct dot products and its equivalent two-order calculation and recompute primary counts independently from raw arrays. Archive complete site gradients, raw check scores, source hashes, seeds, model revisions and denominators.",
+  "seeds": "For the finite-difference perpendicular direction, use NumPy Generator(PCG64(SeedSequence([141,20261130,model seed_index,target index,donor index,template,question,marker]))). Project a standard-normal vector perpendicular to the fixed interaction vector and normalize it to the same Euclidean length. All prompt choices and checkpoint weights are fixed.",
+  "sources": [
+    "https://arxiv.org/abs/1703.01365",
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://arxiv.org/abs/2502.02737",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/140"
+  ],
+  "parent": {
+    "registration_sha256": "5bce36af8d096c785d2286163a2301d907e74c4e67ef7b2a955d4db9bc9cfc1b",
+    "pilot_commit": "7a7f67d9d4c73b7aa03aa1e34e5788b7de48bcb1",
+    "held_out_commit": "f897f4313599b5b5a52926978feec3988181bdec",
+    "known": "Across the five held-out combinations, the nearby punctuation change exceeded the earlier control in 71/160 Qwen, 68/160 LFM2 and 75/160 SmolLM2 quote cases. The original winning site persisted in 108/156, 105/160 and 116/152 initially decisive cases, respectively. The finite effects in all six combinations are already known. No target checkpoint gradients or central-difference checks for this new comparison have been measured."
+  },
+  "source_captures": {
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "40cfcd1538d99ec2ea7ba0cf6d871b9c9d84cb53ad4e73767411cc1c41a90e12",
+      "edge-3-4": "1d820afaafb37f81238961e1dea2cb44ca19bf853b01311aa893bf270a2aaa57",
+      "edge-4-5": "bd2c356cb05328a8c4b0ea6f36676b888c7e1ff06ef430ea980b5f9fc1b458b2",
+      "edge-5-2": "8cb59795f00dd9ed256b56b82e18350b0232f1fe8ec9ffbdb3d85dfe1cde3d04",
+      "edge-2-4": "af709c71ba15f8095f1622f1591de31854ae9cd28aa0e3ab7e7e3e3cca246786",
+      "edge-3-5": "a334da96e5ee0f7a1ead16e206a0ce9765ad790201e827a803d60f376ef37e8c"
+    },
+    "lfm2-350m": {
+      "edge-2-3": "629d9b04908d5a56835d3ad797a454a76a382094a8c0582c1a3c8b3a02a2feb8",
+      "edge-3-4": "4c487aa9a60fa8aee18639d8b0fe696373562af1a919ef51aca1d5c3900bd38b",
+      "edge-4-5": "9f39c9d40908f34560bc0156fe0179b4808be6a68a38ebd57a0f625efba33bbc",
+      "edge-5-2": "9adf51134f5fc25fef7e2f9b69c30f553300a4d91fdfc2c714eea8736733361e",
+      "edge-2-4": "5fd5ab0ac5b329e42be67ecf6cb39162ffe080ece9c23c59048ab192ff7da39f",
+      "edge-3-5": "054858e91d4fd0ea6dfcd2f3e135b554a39d52bfa2b6b43341275e1bd06996c1"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "2e2e23501d70bdc59c0aee007eb4ab782d8c3c1f243ef261629335694e01f8f8",
+      "edge-3-4": "fc4dcb5e806a2c9fb2eaeb7225de4e642b8f13e8da2a9d2bde4215dd3f303ec8",
+      "edge-4-5": "4500a9f56bea6110b9afcd6eb71fea13cd6cc6553e6b987c508c0d183eb20e54",
+      "edge-5-2": "3b72ad969bbaba700d8977a9fa9f912b9674ba79974e5ffb2ae62507e58585c2",
+      "edge-2-4": "e43644615a315bcfa978ee682c203a3bf119a1f4e334d142d853bb5379a51042",
+      "edge-3-5": "bcc186bccf83932c4e7bfd0b256e0b0028b62bc773160d03d1cc060df6f10ec1"
+    }
+  }
+}

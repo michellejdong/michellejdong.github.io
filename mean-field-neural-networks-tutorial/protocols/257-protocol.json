@@ -1,0 +1,109 @@
+{
+  "study": 257,
+  "base_revision": "fce9aa91923135dd2fde7a2e8861d90d68801391",
+  "question": "Can the word-pair pattern of the difference between two opposite mask rotations be forecast on disjoint factual tables after calibrating on a half-turn?",
+  "motivation": "On the third 32-table panel, word-pair factors reduced pooled error by 5.16% against mean factors, below the registered 15%. Rescaled direct changes reduced error by 37.91% against the same control and 60.62% against unscaled direct changes. Both scale estimates were frozen using only donor tables.",
+  "minimum_gain": 0.15,
+  "minimum_wrong_advantage": 0.1,
+  "minimum_scale_advantage": 0.05,
+  "planted_seed": 257021,
+  "replacement_matchings": {
+    "forward": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "backward": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  "source_panel": "Study 252 prospective, source half-turn in 254 and both quarter-turns in 253.",
+  "target_panel": "Study 252 repeat, original base/tuned captures in 247 and 251, target half-turn in 256. Collect both target quarter-turns.",
+  "mask_row_seeds": {
+    "donor": 252022,
+    "target": 246021
+  },
+  "design": "Forecast both quarter-turn masks on the third factual panel before scoring either. Donor and target have disjoint literal tables, four per block in the same eight templates, and four queries per table. Each physical prompt supplies all eight word scores. Score all 24 reciprocal readout matchings. Calibrate each forecast on the twelve donor matchings of opposite parity and, for the scale only, the same twelve already observed target half-turn changes.",
+  "observable": "Y is the tuned-minus-base shift in (R−T)/B, where B, T, R are the listed, target-only and rivals-only squared errors against the fully switched readout. The primary contrast Q=Y_forward−Y_backward cancels the original mask and every effect common to the two quarter turns. The descriptive midpoint M=(Y_forward+Y_backward)/2−Y_original measures the common edit. For the reversed-direction control negate Q. Swapping the two arms preserves M.",
+  "scaled_prediction": "Fit the source pair contrast on the opposite parity with the rank-ten incidence design. On those same twelve matchings, center the original-to-half changes for donor and target separately. Set s=max(0,mean(a*c)/mean(a^2)), with s=0 for zero donor variance and no upper cap. Forecast the donor training mean contrast plus s times the centered donor pair forecast. Use one slope per printed-list group and held parity. The unit-slope control uses the identical donor data and mean.",
+  "factor_prediction": "For each quarter turn separately, project the donor changes in log(T/B) and log(R/B) on opposite-parity word pairs. Apply the exponentiated factors to the original target components within each checkpoint, recover the two native endpoints, then difference. The mean-factor control applies donor training-half mean log factors to the same target components. The source quarter turns both come from a single donor physical panel.",
+  "decision": "Score the scaled forecast and the component-factor forecast separately, retaining both decisions. Each must reduce pooled Q MSE by at least 15% against its own mean control and beat its three equally fitted wrong pairings by at least ten points of that control error. Require positive gain on each printed list and in both pooled held parities and lower pooled Q error than both zero and the forecast with forward and backward exchanged. Average fold MSEs before dividing. A separate scale-benefit rule requires at least five points of mean-shift MSE over unit scaling and improvement in both pooled parity directions. The midpoint is descriptive. A nonfinite required observation or forecast, or zero matched-control fold error, leaves the affected comparison unresolved.",
+  "controls": "Twelve frozen predictions for each of Q and M cover zero, mean shift, unit pairs, half-turn-scaled pairs, three wrong scaled labelings, mean factors, pair factors and three wrong factor labelings. The three wrong maps are the fixed nonidentity double transpositions of the donor cloud-word indices. They preserve parity. Target original components and scalar estimates stay attached to their original target groups. Changing held-parity donor quarter outcomes or target half-turn outcomes must leave the corresponding held forecasts invariant.",
+  "competing_explanation": "Effects that transfer at one half-turn can still be specific to that edit. Two quarter-turn endpoints can both move in the same direction without any portable preference for forward versus backward. The signed difference isolates the latter. A failure of the scale-benefit rule limits any claim that the half-turn calibration helps, even if pair information passes its own directional test.",
+  "verification": "Independently recover each forecast by reconstructing original cell errors, solving for an intercept and slope, and fitting each quarter-turn endpoint by incidence-matrix least squares. Check planted scalar transfer, component transfer, reversal, flat cases and fold leakage. Verify the literal mask words, all fully restored scores, eight-word individual replays, and the contrast against signed sums of the final word scores.",
+  "denominators": {
+    "donor_tables": 32,
+    "target_tables": 32,
+    "templates": 8,
+    "queries_per_table": 4,
+    "target_queries": 128,
+    "header_orders": 14,
+    "quarter_turn_arms": 2,
+    "nonempty_masks": 15,
+    "native_checkpoint_header_arm_batches": 56,
+    "checkpoint_prompt_evaluations": 107520,
+    "eight_word_scores": 860160,
+    "fully_restored_scores": 57344,
+    "individual_replay_prompts": 3360,
+    "individual_word_scores": 26880,
+    "scoring_matchings": 24,
+    "donor_matchings_per_held_parity": 12,
+    "target_half_calibration_matchings_per_fold": 12,
+    "wrong_pairings_per_model": 3
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/fce9aa91923135dd2fde7a2e8861d90d68801391/reports/predicting-mask-changes-from-baseline-errors/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/77d37f67a7fd3f3c2e7a3049e6c18590d3d54e3f/reports/rotating-the-words-used-in-masked-records/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/reports/predicting-held-out-word-matchings/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "study_235": {
+    "inputs.json": "85c7fa8ff1f033982af288adf54bcad536a089616c85eb4754a977502a178450",
+    "design.npz": "1587357f08a44eec2d76ca417f055a660fe0c8e98687fac5463d87ff23be842c"
+  },
+  "study_247": {
+    "protocol.json": "b96ca4cd8d90edfc55e76986d404b235e23195be79e15647e3695bd9064032cc",
+    "inputs.json": "a05d0afb95bcaedcdb7d437172f5286a1e3f807bc917fc5ee33ba4b75d840f59",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "8ea0ae43aaf3895f96c84e5fe61f6ec1f792a29a34788af0150931004eff793c",
+    "questions.npz": "10dad5fc227930ea315dba88e3d4ae984ce8ba5c76140ed983446611094cbfde"
+  },
+  "study_251": {
+    "protocol.json": "932c78a107866cbe9266232472dc508a5ab3dbb6c6f9cbf9e01c91a72c6e16bc",
+    "inputs.json": "f2e09aa307ee090dcf6ab53cb6a517d839930f8a0c14b423f0170d6742be5a6e",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "8ea0ae43aaf3895f96c84e5fe61f6ec1f792a29a34788af0150931004eff793c",
+    "questions.npz": "10dad5fc227930ea315dba88e3d4ae984ce8ba5c76140ed983446611094cbfde"
+  },
+  "study_252": {
+    "protocol.json": "7e2c6545722392831a9293b79f256a5923032ca634f6facec9c6a982ec47642b",
+    "repeat.json": "d1a7e04266e48a4f92e6a8e95581ef0f4fe0879a29c43d1370d6c62b0e898e76",
+    "repeat-cells.npz": "eba6ab8fe022ef6796a7d61fad98c3862a75dee3a6ed98e988125bca6503f5a5",
+    "prospective-cells.npz": "7d9750d8a7dcf021ed6730226bf9ab7544df63a0d3802826d0b9b9530bff8e11",
+    "base/inputs.json": "328559beb32e980c6bd90b9eb255551cea6fe04e62cfb1f1d2737078a326474f",
+    "base/questions.npz": "4ec9fa5d64e087cffdffd7b867106335d1b61d02e669867a6f8aea79c0210007"
+  },
+  "study_253": {
+    "protocol.json": "4d5fd3535cb580ad886c7867a1fd7bff62f49e4beb1c3b56d8cd692c6c24f5fb",
+    "observed.npz": "e29c8bdcd9173d9fa815685d54142419238c143cf34afc44b8367736f3973859",
+    "results.json": "1a60385e29ac35f0caba502f76aa1902937f45cb913021a8c992a3bbb56b74eb"
+  },
+  "study_254": {
+    "protocol.json": "d44b788ab60561c9c6b0236e7189dd2108c2de4decfd6e339aecd6db1bd5622b",
+    "held-out.npz": "e5d26928b14c803a8be180c6ae929dabe3ef311f7594c13e359e8a830623bfca",
+    "results.json": "282741bda87543798d044af336533849db471bf3c5b0890b6a5b1a998871e08f"
+  },
+  "study_256": {
+    "protocol.json": "9da68304d32cbb93c0eef7f67684e225cc277a03f7f801ac6153d4c262b39dae",
+    "third-panel.npz": "c8c6c4d8567e8521c1b021ff84043c8bbfb4ee68b4cde6e7a651fc99d1c47052",
+    "results.json": "d7a4608afb75c11be9fec0a27e07766aadea02174b507f66af3bb87c6d6c58bd"
+  }
+}

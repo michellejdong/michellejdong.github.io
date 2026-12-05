@@ -1,0 +1,55 @@
+{
+  "study": 67,
+  "parent": "aa903b38361c2557d2721100c43988505b18fc8e",
+  "question": "Can the joint geometry of Qwen’s two official end tokens explain how rarely these chat models stop after a random final-state edit?",
+  "competing_explanations": "One continuing rival per end token may already prevent most stops. Alternatively, either end token may pass its own strongest rival quite often, yet other continuing tokens can still win. The two ways to stop may also respond to nearly the same directions, so adding their marginal probabilities can overcount overlap.",
+  "prior": "Study 63 supplied the model states and prior counts. At the plain-radius scale, native-format stopping switched on 0/8,192 reserved edits for each checkpoint. The matched filler switched on 162/8,192 edits for Qwen 0.5B and 171/8,192 for Qwen 1.5B. Study 66 supplied the checked two-cap integrals on another architecture. No per-end-token strongest-rival forecasts, overlap areas, or fresh direction-bank outcomes for these Qwen states were calculated before registration.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "seed": 202611290670
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "seed": 202611290671
+    }
+  },
+  "end_ids": [
+    151645,
+    151643
+  ],
+  "cells": [
+    "native_chat",
+    "same_length_filler"
+  ],
+  "scales": [
+    1,
+    4
+  ],
+  "directions": 1024,
+  "batches": 16,
+  "directions_per_batch": 64,
+  "panel": "Use the 64 archived prompts per model in study 63, its two exact matched final states and original plain token-change radii. Tickets 0–31 are descriptive. Use tags 32–63 for tests. Each relative edit length is scale times sqrt(width) times the card’s archived plain radius. Keep direction and length paired across wrappers and the two ending tokens within a model. Widths differ, so directions and seeds are independent between checkpoints. Report measured stop decisions as either official ID winning. Count clean stops and report switches separately if any.",
+  "forecast": "For each state and end ID e, search every continuing vocabulary ID (exclude both end IDs), selecting the highest signed threshold h=(v_j-v_e)·p/(t||v_e-v_j||), with lowest-ID tie break. An event A_e means beating that one rival. A true stop implies at least one A_e. Calculate U=P(A_1)+P(A_2)-P(A_1 and A_2) using the exact two-cap integrals and the angle between their two normals. This union is an upper bound on the full stopping probability. The first-ID cap alone need not bound the two-ID decision. Compare with the sum capped at one, the first end ID alone, and full-vocabulary stopping. For identical rows use the checkpoint’s lowest-ID greedy tie break. If an identical continuing row wins a tie, that end ID can never win and its event is empty. Omit an identical continuing row losing that tie.",
+  "prediction": "At the original scale, the union of two necessary crossings averages at most 1% under the native template on both checkpoints. The forecast native-versus-filler difference in stopping should agree within 3 percentage points on both checkpoints. Increasing the edit length fourfold should reveal whether the alternate end ID supplies additional directions and whether other continuing tokens still prevent many actual stops.",
+  "tests": {
+    "max_probability_error_for_measured_union_each_cell": 0.015,
+    "max_native_union_at_original_scale_each_checkpoint": 0.01,
+    "max_native_vs_filler_drop_error_at_original_scale_each_checkpoint": 0.03,
+    "min_union_gain_over_first_end_id_in_any_enlarged_cell": 0.01,
+    "min_measured_union_pass_without_stop_in_any_enlarged_cell": 0.02
+  },
+  "controls": "Within every model, card, wrapper and scale compare first-end and alternate-end cap crossings, their intersection, their union, both individual winning IDs, the original greedy winner, and the actual first-token decision. Use identical directions within model in both formats and at both lengths. Archive marginal IDs, raw winners, pass flags and numerical predictions. Report results separately by checkpoint and format. Evaluate absolute rate errors on reserved prompts and report standard errors from independent direction means.",
+  "pilot": "After registration, use reserved card 49 in both formats at both checkpoints. Replay the clean state through the native readout, verify both official end IDs from each pinned release, and independently reproduce the strongest continuing rivals for both end IDs by rowwise subtraction and by a second distance calculation. Archive both relative lengths, signed thresholds, angles, and two-cap union forecasts at both scales. The pilot directions are analytic; draw no experiment directions before publishing forecasts for the entire panel.",
+  "verification": "Obtain all joint probabilities from conditional slicing and an independent two-dimensional polar integral, absolute tolerance 1e-9. The rigorous union bound must contain each marginal and cannot exceed the clipped sum. Enumerate card 49 rivals independently. Publish the 512 per-prompt/format/scale forecasts before drawing any new directions. For each model replay the first eight fresh directions on card 49 for every format and scale through native RMS normalization and output head. Check every actual winning end ID satisfies its respective necessary comparison. Use SeedSequence(model seed).spawn(16), PCG64, 64 standard-normal directions per batch normalized in float64. Archive per-prompt denominators and preserve zero-event findings.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/generation_config.json",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json",
+    "https://felab.kaist.ac.kr/research.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/aa903b38361c2557d2721100c43988505b18fc8e/reports/lfm-two-competitor-caps/README.md"
+  ]
+}

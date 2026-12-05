@@ -1,0 +1,11 @@
+# Can rearranging the middle of a passage change which fact a model retrieves?
+
+## Prediction and design
+
+Before running this test, we predict that Mamba-130M will reverse its preferred color on a larger fraction of matched, conflicting questions than either Pythia-70M or Pythia-160M. In the earlier far condition, reversing interior sentence units changed Mamba's preferred color on 10/128 book prompts and changed neither Pythia's choices. An equal or lower reversal rate for Mamba than for either Pythia would count against the prediction. We also record score movements that stop short of a reversal. [Earlier passage results](prose.md#what-the-models-chose)
+
+Each model reads two facts, then a 256-token filler, then a question about one of the facts. A token is one piece of text the model reads. The filler has sixteen 16-token blocks built from two short texts, A and B. Begin with the same four-block pattern repeated four times, `AABB AABB AABB AABB`. Keep its first five and last five blocks in place. Enumerate every way to fill the six middle slots that has the same total counts of A and B and the same counts of adjacent block pairs AA, AB, BA, and BB. This gives the reference arrangement and eight alternatives. We also swap which text plays A and which plays B.
+
+This design preserves the opening and closing 80 tokens of the filler, the positions of both facts and the question, and the counts of every single token and adjacent token pair. The only differences are within the middle 96 tokens. The order comparisons reuse the same 32 cards and the same three frozen checkpoints as the book-passage study. Half the cards have two different colors, and half give both objects the same color. The two questions about any given prefix differ at one token.
+
+The primary outcome is a **strict color reversal**. For the same card and assignment of A and B, the red-minus-blue score must change sign from the reference layout to an alternative. Ties are recorded separately. There are 256 comparisons per model on conflicting colors (8 alternatives × 2 text assignments × 16 cards). The comparisons share reference prompts. We report exact counts over this finite design. Secondary measurements include how often both object questions are correct, the full-vocabulary top token, absolute changes in the color margin, and rotation of the final hidden state.

@@ -1,0 +1,96 @@
+{
+  "study": 57,
+  "question": "Which part of Pythia's finite-precision computation makes an exactly removable uniform channel shift visible in next-token probabilities?",
+  "basis": "The preceding float32 study observed a mean uniform-shift total variation of 0.00025942 in Pythia-70M. Changing only the output-head arithmetic affected the reserved case. No full higher-precision network or Pythia-160M shift was measured at registration.",
+  "parent": "996138b1eb849e3e88c32eff2d937747ab9bc71c",
+  "models": {
+    "pythia70": {
+      "repo": "EleutherAI/pythia-70m",
+      "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "weight_sha256": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+      "width": 512,
+      "blocks": 6
+    },
+    "pythia160": {
+      "repo": "EleutherAI/pythia-160m",
+      "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+      "weight_sha256": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270",
+      "width": 768,
+      "blocks": 12
+    }
+  },
+  "design": "Use the exact 32 cards and eight arms from the parent study. Its two matched sign pairs along random directions, signed 10% all-feature shift, clean duplicate and fixed layout split are retained. Cross residual-stream arithmetic (32- or 64-bit floating point through terminal LayerNorm) with output projection arithmetic (32- or 64-bit inputs and weights). Compute every whole-vocabulary distribution and its total variation from clean in double precision. Shared rotary position tables may use their native precision, identically for all arms. Store the raw answer vectors, norm defects, reported probabilities and winners. Reuse Pythia-70M's 32-bit residual captures byte for byte.",
+  "direction_seeds": [
+    7841,
+    7843
+  ],
+  "relative_size": 0.1,
+  "cards": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "decision_cards": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "competing_explanation": "If the native implementation breaks the translation symmetry even with high-precision residual updates, increasing precision should leave a reproducible uniform response. If output rounding is the only contributor, a double-precision output head on the original states should suffice. Compare all four cells on the same hidden states plus a nonuniform matched-length positive control.",
+  "criteria": {
+    "max_double_core_double_head_uniform_tv": 1e-8,
+    "max_double_core_carried_offset_error": 1e-8,
+    "max_double_double_to_single_single_mean_uniform_tv": 0.001,
+    "max_fractional_change_in_matched_random_mean_tv": 0.02,
+    "min_single_core_double_head_retained_uniform_tv_fraction": 0.1
+  },
+  "thresholds": "For each checkpoint separately on the 16 reserved cards and two signed translations, test the maximum double/double TV, the worst relative residual offset error across blocks, and the ratio of mean double/double uniform TV to mean single/single uniform TV. For the 64 signed random controls, test the absolute fractional change in mean TV between double/double and single/single. The head-only retention ratio is mean uniform TV with single core and double head, divided by the mean with both single. Keep the predesignated 160M checkpoint as a separate transfer result. Report all four cells, greedy-ID changes and failures.",
+  "verification": "Check all eight arms on reserved card 17 in each model using a separate ordinary native token-ID forward that changes the last embedding with a hook. Verify the precision grid against that case and the previous archived 70M native outputs. The exact limiting identity follows from subtracting the feature mean at every residual branch and at the final output normalization.",
+  "sources": [
+    "https://arxiv.org/abs/1607.06450",
+    "https://arxiv.org/abs/2304.01373",
+    "https://huggingface.co/EleutherAI/pythia-160m/tree/50f5173d932e8e61f858120bcb800b97af589f46",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/996138b1eb849e3e88c32eff2d937747ab9bc71c/reports/pretrained-channel-shifts/README.md"
+  ]
+}

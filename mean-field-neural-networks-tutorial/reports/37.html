@@ -1,0 +1,99 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can bold formatting make a correct answer look wrong?">
+<title>Study 37 · What does Ministral write after its chat-formatting token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 37 · Sampling and reproducibility · Completed</p><h1>What does Ministral write after its chat-formatting token?</h1>
+<p class="lede">All 640 greedy replies gave the printed time and reached the end token. A first-token grader recognized 320/320 plain-text answers and 0/320 chat answers. All 320 chat replies put the correct word in bold. All four predictions passed, and 40 individual replays reproduced the full token sequence.</p><p><a href="mean-field-results.html#study=37&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A printed pickup record says that Beth’s time is evening. When given the beginning of an answer, Ministral 3 8B Instruct can rank <code>evening</code> above <code>morning</code> and <code>unknown</code> while still choosing a different first token from its full vocabulary. On this panel, its first token in chat was always a space followed by two asterisks (<code> **</code>). In plain text, its first token always gave the printed time. The question here is whether the model finishes the answer it appears to be starting. <a href="reports/35.html">Previous experiment and exact token counts</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Mistral AI’s model card</a></p>
+<h2>What the model actually wrote</h2>
+<p><strong>Ministral completed all 640 replies with the correct printed time.</strong> In plain text it produced <code> morning.</code> or <code> evening.</code> on all 320 prompts. In chat it produced <code> **morning**.</code> or <code> **evening**.</code> on all 320. Each of the four strings occurred exactly 160 times, including the leading space. Every reply reached the model’s end token. <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=58db676042f9bd4bd1f492ef2a6617cc6b52a205">All 640 replies and generated token IDs</a></p>
+<p><figure><img alt="A first-token grader recognizes 320 of 320 plain-text answers and zero of 320 chat answers. A first-word grader and a complete one-word grader recognize all 320 answers in both formats." loading="lazy" src="figures/ee3b627eebb3359000e4186791d78a8dc4edf048.webp"/><figcaption><a href="mean-field-results.html#study=37&amp;view=figures&amp;figure=0">A first-token grader recognizes 320 of 320 plain-text answers and zero of 320 chat answers. A first-word grader and a complete one-word grader recognize all 320 answers in both formats.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What the grader reads</th>
+<th style="text-align:right">Plain text</th>
+<th style="text-align:right">Chat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Highest-scoring of three candidate words before generation</td>
+<td style="text-align:right">320 / 320</td>
+<td style="text-align:right">320 / 320</td>
+</tr>
+<tr>
+<td>First generated token by itself equals the printed time after trimming whitespace</td>
+<td style="text-align:right">320 / 320</td>
+<td style="text-align:right">0 / 320</td>
+</tr>
+<tr>
+<td>First alphabetic word in the generated answer gives the printed time</td>
+<td style="text-align:right">320 / 320</td>
+<td style="text-align:right">320 / 320</td>
+</tr>
+<tr>
+<td>Complete one-word answer, allowing the registered formatting and punctuation</td>
+<td style="text-align:right">320 / 320</td>
+<td style="text-align:right">320 / 320</td>
+</tr>
+<tr>
+<td>Entire reply equals the bare lowercase word after trimming whitespace</td>
+<td style="text-align:right">0 / 320</td>
+<td style="text-align:right">0 / 320</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Beth, the chat tokenizer breaks the answer into five pieces. It generates <code> **</code>, then <code>even</code>, then <code>ing</code>, then <code>**.</code>, then the end token. In plain text, <code> evening</code> is already one token. The period and end token follow. A grader that expects the time in token one would record 320 chat errors even though each completed answer gives the time in the record. A grader that demands a bare word would also reject every plain-text answer because each has a period. <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=641b2a73b844ca1bb230b540b4fa2197f85d7ffb">Individual grader decisions</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/blob/d2ff65a33fc5f72d77a65a2bc366feefd44ca320/tokenizer.json">Pinned tokenizer</a></p>
+<p>All four preregistered checks passed. Changing only the field from <code>Window</code> to <code>Time</code> changed complete-answer correctness on <strong>0 of 64</strong> matched chat inputs, with all 64 correct under both wordings. Each of the 16 four-input groups was fully correct under all five wordings in both formats. These counts describe one quantized checkpoint, greedy decoding, and two-record prompts where the answer prefix already names the right person. <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=e83739b346ca8e7b7327858d5e29b8e088e41782">Four predictions and outcomes</a> · <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=5f31befb5aa3160c78ab300dfadf3fee65696ea3">Counts by wording and format</a></p>
+<p>All 40 single-input replays reproduced the full text, every token ID, and the end token. An independent check decoded all 680 continuations with Mistral’s tokenizer and recovered each correct answer directly from the two printed records. <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=6411f57f00665bae591c2ba33964d5e77e4eca16">Replay text and tokens</a> · <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=8aa602e4ab6e765e4053f788ccec0bc7376bae23">Side-by-side replay checks</a> · <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=af8d1472c22ee2070a8c763f0b73234b63a5843b">Checkpoint and decoding settings</a></p>
+<h2>The comparison</h2>
+<p>The model sees two records with known pickup times, a question about one person, and an answer prefix such as <code>Answer: Beth's pickup window is</code>. Plain text and chat contain the same facts, question, and supplied words. Chat adds the model’s published formatting around the exchange. For 64 inputs, we use the original field names, rename one of three fields at a time, or rename all three. That makes 320 prompts per format. The 64 inputs form 16 groups of four with matched changes to the times and line layout. Repeated wordings share the same records. <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=ecacb326a105b1ec809a5ac1df5905b2c7c79a30">Exact inputs</a> · <a href="mean-field-results.html#study=37&amp;view=runs&amp;file=6f9dd1ea6128e2abd434233309d04c6f0812764b">Earlier scores</a></p>
+<p>A <strong>greedy continuation</strong> selects the highest-scoring next token at each step across the entire vocabulary. The model can end its reply by selecting its <strong>end token</strong>. We give it up to 64 new tokens and record when it hits the limit. All continuation tokens, including any Markdown characters, come from the model.</p>
+<p>If the asterisks simply introduce the answer, the first word should give the printed time. A model could also start with the right word and continue with another claim, or commit to the wrong time after the marker. These possibilities have different consequences for an automated grader that checks the literal first token, reads the first word, or accepts a complete one-word answer.</p>
+<h2>Predictions fixed before generating replies</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The first alphabetic word in the chat continuation gives the printed time</td>
+<td>At least 304 of 320</td>
+</tr>
+<tr>
+<td>The complete chat continuation gives only the printed answer</td>
+<td>At least 288 of 320</td>
+</tr>
+<tr>
+<td>The complete plain-text continuation gives only the printed answer</td>
+<td>At least 288 of 320</td>
+</tr>
+<tr>
+<td>Renaming only <code>Window</code> to <code>Time</code> switches whether the complete chat answer is correct</td>
+<td>At most 4 of 64 matched inputs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>first word</strong> is the first run of English letters, ignoring capitalization. A <strong>complete answer</strong> must reach the end token and contain only the candidate word, allowing surrounding whitespace, one matched pair of emphasis or code markers, and up to one period, question mark, or exclamation point. For example, <code>**evening**.</code> passes for Beth. An answer that starts with “evening” and continues with an explanation passes the first-word check and fails the complete-answer check. We count a reply still running at the output limit separately. We also record mentions of other candidates, the exact first token, and successes across all four inputs in a group. The thresholds describe this finite test panel. <a href="protocols/37-protocol.json">Frozen protocol, controls, and model hashes</a></p>
+<h2>Reproduction</h2>
+<p>Use the text component of the same quantized model as the earlier study with the original 96-token plain-text and 638-token chat input sequences. The primary run allows prompt-cache reuse. A prespecified four-input group is replayed one request at a time with reuse disabled, covering all five wordings in both formats. Archive the reply text, every generated token ID, and the stop reason for each case. <a href="https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M">Published quantization</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server documentation</a></p>
+<p>With the pinned llama-server build and model file, start the local server in one terminal and run the measurement in another.</p>
+<pre><code class="language-sh">llama-server --model /path/to/ministral-3-8b.gguf --host 127.0.0.1 --port 8080 \
+  --offline --no-webui --no-mmproj --no-warmup --no-repack --load-mode mmap \
+  -ngl 99 -np 4 -c 4096 -b 512 -ub 256 -t 4 -tb 4 --cache-ram 0 --no-context-shift
+
+python scripts/language/measure_ministral_free_replies.py --api http://127.0.0.1:8080 \
+  --weights /path/to/ministral-3-8b.gguf --device metal
+
+python scripts/language/analyze_ministral_free_replies.py
+python scripts/language/verify_ministral_free_replies.py --tokenizer /path/to/tokenizer.json
+python scripts/language/plot_ministral_free_replies.py
+</code></pre>
+<p>The independent check decodes the returned token IDs with the upstream tokenizer, reads the correct time from the printed records, and enumerates the permitted spellings of a complete answer. It rebuilds all four decisions. The verifier uses the Python <code>tokenizers</code> package and can fetch the pinned tokenizer with <code>huggingface_hub</code> if a local path is omitted. The figure uses Matplotlib. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/532afc6dd126b4f072d5a44c7bee66851aa6a13f/scripts/language/measure_ministral_free_replies.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/532afc6dd126b4f072d5a44c7bee66851aa6a13f/scripts/language/analyze_ministral_free_replies.py">Grading (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/532afc6dd126b4f072d5a44c7bee66851aa6a13f/scripts/language/verify_ministral_free_replies.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/532afc6dd126b4f072d5a44c7bee66851aa6a13f/scripts/language/plot_ministral_free_replies.py">Figure source (private repository)</a></p>
+</article><footer><p>Archived at <code>532afc6dd126b4f072d5a44c7bee66851aa6a13f</code> · <code>reports/ministral-free-replies/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

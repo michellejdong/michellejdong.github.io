@@ -1,0 +1,66 @@
+{
+  "study": 196,
+  "source_commit": "ff667a0bac14cea92bf2ba65cd1718939e32c33c",
+  "selection_study": "40c92c2d62d669a69a939ff26ccd9220c452f563",
+  "models": {
+    "qwen2.5-1.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "files": {
+        "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+        "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "model_type": "qwen2",
+      "width": 1536,
+      "blocks": 28
+    },
+    "lfm2-350m": {
+      "repository": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "files": {
+        "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+        "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+        "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+        "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+        "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+      },
+      "model_type": "lfm2",
+      "width": 1024,
+      "blocks": 16
+    }
+  },
+  "question": "If only the two labels on the queried records are exchanged, does the larger Qwen still assign the words to the correct questions and does LFM2 assign them in reverse?",
+  "design": "Use the middle note and original four-record order in study 194. On every original pair keep the roster, note, record addresses, other two records, question words and punctuation fixed. Exchange only the final labels on the two queried records. Independently retokenize the altered prompts and require exactly two exchanged token IDs in every row. Reuse both original model readouts and capture only the altered texts. Both correct answers remain distinct and the full token multiset stays fixed.",
+  "score": "Call the edited-record and opposite-record questions q0 and q1 in the source. Let A and B be their original correct words. In each state compute d=((logit(q0,A)-logit(q0,B))-(logit(q1,A)-logit(q1,B)))/2. These fixed words and question identities are used after the swap too. Correct on both assignments requires d_original>1e-7 and d_swapped<-1e-7. Reversed on both requires the opposite inequalities. Include ties and unchanged signs in the denominator. Also report the signed contrast d_original-d_swapped, each state’s unrestricted two-question success, and the number of interventions with all four unrestricted answers correct.",
+  "controls": "Use a duplicate of the original score table as a no-change control for each matched source pair. It cannot solve a reversal. Enumerate the two possible assignments independently in normalized log probability, parse both correct words from the question and records, and verify that the token changes occur only at the two record labels. Record each vocabulary and wording group and the source slot of the disputed record.",
+  "predictions": {
+    "qwen_correct": "Qwen2.5-1.5B-Instruct recovers both assignments in at least 50% of held-out interventions and more than 25% in at least five of six groups.",
+    "liquid_reversed": "LFM2-350M reverses both assignments in at least 50% of held-out interventions and more than 25% in at least five of six groups."
+  },
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "interventions": 48,
+      "new_questions_per_model": 96,
+      "reference_questions_per_model": 96,
+      "new_single_replays_per_model": 8
+    },
+    "reserved": {
+      "groups": 6,
+      "interventions": 288,
+      "new_questions_per_model": 576,
+      "reference_questions_per_model": 576,
+      "new_single_replays_per_model": 48
+    }
+  },
+  "interpretation": "The causal intervention changes the placement of two answer words while all other input IDs are fixed. The assignment readout is supplied their identities. It does not directly measure what the model would say. The previous reciprocal comparison changed additional record and roster order.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/194",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/195",
+    "https://doi.org/10.1002/nav.3800020109",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

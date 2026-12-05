@@ -1,0 +1,276 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does seeing a scored word in a header count like seeing it in a fact?">
+<title>Study 309 · Does putting the scored words in the header retain the block-24 exposure effect they have as factual labels when each matched prompt contains exactly the same tokens? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 309 · Attention pathways and word scores · Completed</p><h1>Does putting the scored words in the header retain the block-24 exposure effect they have as factual labels when each matched prompt contains exactly the same tokens?</h1>
+<p class="lede">Across 256 edits outside the question per checkpoint, the header-to-facts magnitude ratios were 21.5% on the tuned checkpoint (attenuated in the header) and 24.3% on the base checkpoint (attenuated in the header). Factual-control errors were 8.8% and 9.3%. Both direct perturbation checks passed across 16,608 new evaluations per checkpoint.</p><p><a href="mean-field-results.html#study=309&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across 256 edits outside the question per checkpoint, the header-to-facts magnitude ratios were 21.5% on the tuned checkpoint (attenuated in the header) and 24.3% on the base checkpoint (attenuated in the header).</p>
+<p>I move the same two words from factual sentences to a list in the header and measure how the move changes a block-24 forecast. Study 308 separated replacing the words being scored from replacing the other pair. Here I can keep the words present in both versions. If a word's presence anywhere is sufficient, its effect on the forecast should survive the exchange. If its placement matters, the contrast can shrink or change direction. <a href="reports/308.html">Study 308, including both mixed-word controls</a></p>
+<h2>The same words in two places</h2>
+<p>I call the two original words whose score difference I measure the <em>scored pair</em>. The two original words for the other score difference are the <em>companion pair</em>. Each donor retains exactly one of these pairs. Its two original words each appear once, and the other original pair is absent. In the factual version, the retained words label the facts and their two replacements appear in the header. In the header version I swap those words with their replacements. Retaining the companion pair gives the matched control at each site.</p>
+<p>For example, I score <em>bean</em> minus <em>fox</em> on the following matched donor. The original words <em>glass</em> and <em>shell</em> are absent in both prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where <em>bean</em> and <em>fox</em> appear</th>
+<th>Header, in printed order</th>
+<th>Factual labels, in printed order</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Facts</td>
+<td>leaf, brick, sand, star</td>
+<td>fox, lemon, rope, bean</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>fox, brick, bean, star</td>
+<td>leaf, lemon, rope, sand</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both versions contain the same tokens, down to their multiplicities. Four positions change, with the rest of the text, punctuation and token positions fixed. When the originals move to the header, the scored-pair and companion-pair versions have identical facts and questions. Only the words occupying the same two header slots differ between those versions. The output rows still score the original words. Two layout variants choose alternating pairs of header slots. Two question forms reverse the order within each selected pair. The four combinations each occur four times in a 16-row comparison. I archive both the exact texts and the token positions exchanged. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=834c30eb8bf8a5414aac117a8bca2b798855f8ba">Stimuli</a> · <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=8e5c73615e5084074acc2bd56178462a429660b4">Counts, tokenizer and checkpoint revisions</a></p>
+<p>Moving a word to the header also moves it earlier, changes its neighbors and removes its association with a particular fact. The experiment can identify a placement effect in this template. Binding, token position and surrounding syntax vary together in this comparison. Previous work tested binding with causal interventions and measured position sensitivity in longer contexts. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Feng and Steinhardt, ICLR 2024</a> · <a href="https://aclanthology.org/2024.tacl-1.9/">Liu et al., TACL 2024</a></p>
+<h2>The measurement</h2>
+<p>For each recipient I keep the part of its signed block-24 attention update orthogonal to both direct word readouts. I evaluate four donors on this same direction. Each forecast averages the change in the original word-score difference over the donor's 16 matched rows, with final normalization fixed to the recipient scale. I then average the four donor forecasts and divide by the physical norm of the scored word difference. I also retain every donor's contribution. The target <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi></mrow></math></span> is the archived response to the intervention in the recipient itself.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub></mrow></math></span> denote the forecasts when the companion or scored pair respectively labels the facts. I use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span> for the equivalent conditions with the retained words in the header and calculate</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>F</mi></msub><mo>=</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>−</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>,</mo><mspace width="2em"></mspace><msub><mi>G</mi><mi>H</mi></msub><mo>=</mo><msub><mi>H</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>−</mo><msub><mi>H</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>A shared change in both forecasts can be large even if their difference stays the same. I therefore report the shared shift and the difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>H</mi></msub><mo>−</mo><msub><mi>G</mi><mi>F</mi></msub></mrow></math></span> separately. Across the matched target cases, I measure</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><mfrac><mrow><mo>‖</mo><msub><mi>G</mi><mi>H</mi></msub><mo>‖</mo></mrow><mrow><mo>‖</mo><msub><mi>G</mi><mi>F</mi></msub><mo>‖</mo></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>A</mi><mo>=</mo><mfrac><mrow><mi>⟨</mi><msub><mi>G</mi><mi>F</mi></msub><mo>,</mo><msub><mi>G</mi><mi>H</mi></msub><mi>⟩</mi></mrow><mrow><mo>‖</mo><msub><mi>G</mi><mi>F</mi></msub><msup><mo>‖</mo><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>E</mi><mo>=</mo><mfrac><mrow><mo>‖</mo><msub><mi>G</mi><mi>H</mi></msub><mo>−</mo><msub><mi>G</mi><mi>F</mi></msub><mo>‖</mo></mrow><mrow><mo>‖</mo><msub><mi>G</mi><mi>F</mi></msub><mo>‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> measures how much of the factual contrast remains in magnitude. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> retains its sign, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi></mrow></math></span> measures the whole discrepancy. I first compare <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>F</mi></msub></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mn>0</mn></msub><mo>=</mo><mi>S</mi><mo>−</mo><mi>B</mi></mrow></math></span>, the equal-dose contrast with the original header from Study 308. This factual control tests whether introducing replacement words into the header already changed the effect I was trying to relocate.</p>
+<p>The reference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow></math></span> also has an exact relation to the scored-pair share from Study 308. Writing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>U</mi><mo>−</mo><mi>P</mi></mrow></math></span>, the scored-pair marginal effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>S</mi><mo>−</mo><mi>P</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn><mo>=</mo><mo stretchy="false">(</mo><mi>T</mi><mo>+</mo><msub><mi>G</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Hence <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>f</mi><mo>−</mo><mn>1</mn><mo>=</mo><mi>⟨</mi><mi>T</mi><mo>,</mo><msub><mi>G</mi><mn>0</mn></msub><mi>⟩</mi><mo>/</mo><mo>‖</mo><mi>T</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span> whenever the denominator is positive. The earlier share measures one projection of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow></math></span>. The present test compares the entire signed contrast across placements.</p>
+<h2>Prediction and checks</h2>
+<p>My primary prediction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>≤</mo><mn>0.50</mn></mrow></math></span> for edited words when the changed record is outside the question, on the instruction-tuned checkpoint. I require the original-donor forecast to be within 25% of target RMS, a sufficiently strong target and factual contrast, and agreement between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>F</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow></math></span> within 30% of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><msub><mi>G</mi><mn>0</mn></msub><mo>‖</mo></mrow></math></span>. A changed factual control is a separate outcome. I call the header contrast preserved when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>≤</mo><mn>0.25</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.75</mn><mo>≤</mo><mi>A</mi><mo>≤</mo><mn>1.25</mn></mrow></math></span>. A reversed contrast has <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>≤</mo><mo>−</mo><mn>0.50</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><msub><mi>G</mi><mi>H</mi></msub><mo>+</mo><msub><mi>G</mi><mi>F</mi></msub><mo>‖</mo><mo>/</mo><mo>‖</mo><msub><mi>G</mi><mi>F</mi></msub><mo>‖</mo><mo>≤</mo><mn>0.50</mn></mrow></math></span>. Each classification also has prespecified checks on all eight halves and at least 12 of 16 paired omissions. I retain intermediate and weak results and apply the same measurements to both word roles, edit arms and checkpoints. <a href="protocols/309-protocol.json">Registration and complete decision rules</a></p>
+<p>The full design has 256 edits per arm and checkpoint. For each checkpoint I evaluate 28,672 donor sequences and take two word derivatives per sequence. Each of the 14,336 site pairs has identical token counts. Sixteen tuned pilot cases per arm come from the first layout group. Their 7,168 forward evaluations can be reused for the full panel.</p>
+<p>I also ask whether an average can shrink because its donors disagree. I compute the same signed coefficient, magnitude ratio and discrepancy on the individual matched donors before averaging, and report the fraction of each site’s mean squared contrast retained in the average. If the average meets the attenuation rule, I predict an individual-donor magnitude ratio at most 0.65 on the primary cell. These ratios use four repeated measurements per target.</p>
+<p>The comparison holds width, architecture and block fixed across the placements. It measures local changes in these two checkpoints.</p>
+<p>For the independent check I use the recipient tuples selected with seed 307. I reconstruct the orthogonal update from clean singleton forwards and the actual output rows, retokenize both placements, perturb the final-token attention write by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mn>1</mn><mo>/</mo><mn>8</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span> of that signed update, and form centered differences from the saved full-vocabulary forward passes. Study 308 supplies the matching measurements for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow></math></span>. The fine-step limits are 0.002 raw logits per unit dose for each donor condition after combining its 16 rows and 2% of direct RMS for each of nine aggregate comparisons. The pilot uses 2,076 new evaluations and reuses 1,052. The full check uses 16,608 new evaluations on eight held-out recipient tuples per checkpoint and reuses 8,416 from Study 308. <a href="https://arxiv.org/abs/2403.00745">Kramár et al. on verification of local gradient approximations</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Full matched placement comparison</h2>
+<p>Each row uses 256 target cases. The factual control error uses the original-header factual contrast from Study 308 as its reference. The magnitude ratio, signed coefficient and discrepancy compare the new header and factual placements. The common shift is the average change across the two retained-pair conditions, in units of the new factual contrast.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited record</th>
+<th>Output word</th>
+<th style="text-align:right">Factual control error</th>
+<th style="text-align:right">Header/facts magnitude</th>
+<th style="text-align:right">Signed coefficient</th>
+<th style="text-align:right">Discrepancy</th>
+<th style="text-align:right">Common shift</th>
+<th>Registered outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.087</td>
+<td style="text-align:right">0.201</td>
+<td style="text-align:right">0.191</td>
+<td style="text-align:right">0.811</td>
+<td style="text-align:right">0.474</td>
+<td>attenuated in the header</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.314</td>
+<td style="text-align:right">0.284</td>
+<td style="text-align:right">0.182</td>
+<td style="text-align:right">0.846</td>
+<td style="text-align:right">1.219</td>
+<td>weak original donor</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.088</td>
+<td style="text-align:right">0.215</td>
+<td style="text-align:right">0.200</td>
+<td style="text-align:right">0.803</td>
+<td style="text-align:right">0.450</td>
+<td>attenuated in the header</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.303</td>
+<td style="text-align:right">0.257</td>
+<td style="text-align:right">0.145</td>
+<td style="text-align:right">0.881</td>
+<td style="text-align:right">1.044</td>
+<td>weak original donor</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.100</td>
+<td style="text-align:right">0.242</td>
+<td style="text-align:right">0.221</td>
+<td style="text-align:right">0.786</td>
+<td style="text-align:right">0.444</td>
+<td>attenuated in the header</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.297</td>
+<td style="text-align:right">0.320</td>
+<td style="text-align:right">0.038</td>
+<td style="text-align:right">1.013</td>
+<td style="text-align:right">0.872</td>
+<td>weak original donor</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.093</td>
+<td style="text-align:right">0.243</td>
+<td style="text-align:right">0.220</td>
+<td style="text-align:right">0.787</td>
+<td style="text-align:right">0.440</td>
+<td>attenuated in the header</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.296</td>
+<td style="text-align:right">0.325</td>
+<td style="text-align:right">0.057</td>
+<td style="text-align:right">0.996</td>
+<td style="text-align:right">0.838</td>
+<td>weak original donor</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The original and altered factual controls and matched header placements on both checkpoints" loading="lazy" src="figures/eeb5e3db7747f2cb58109ec41cf9446864f75b55.webp"/><figcaption><a href="mean-field-results.html#study=309&amp;view=figures&amp;figure=1">The original and altered factual controls and matched header placements on both checkpoints</a></figcaption></figure></p>
+<p>Each point is one signed contrast for the edited word when the changed record is outside the question. The dashed lines mark equality. The two plots for each checkpoint have the same scale.</p>
+<p>On the instruction-tuned checkpoint the factual control met its split tolerance on 8 of 8 halves and 16 of 16 paired omissions. The header magnitude met the attenuation split tolerance on 8 halves and 16 omissions. The primary decision was attenuated in the header. The factual and header sums of squares were 0.0135901 and 0.000630881, with signed inner product 0.00272438. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=9b6f80f7f44a8d7b100f7485cfa463f0fb1c93df">All splits, controls and denominators</a></p>
+<p>Retaining the scored pair gave 7.6% forecast error in the facts and 42.7% in the header. Retaining the companion pair gave 49.3% in the facts and 51.6% in the header. All four errors use the measured recipient's RMS response. Before averaging the 1,024 paired donor uses, the header/facts magnitude ratio was 0.217. Averaging retained 99.0% of the single-donor mean square in the facts and 97.4% in the header. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=92e8462fd065d12157b0437c3de110d9cf5d3ac0">Signed donor forecasts</a></p>
+<p>On the base checkpoint the factual control met its split tolerance on 8 of 8 halves and 16 of 16 paired omissions. The header magnitude met the attenuation split tolerance on 8 halves and 16 omissions. The primary decision was attenuated in the header. The factual and header sums of squares were 0.0142875 and 0.000844288, with signed inner product 0.00314193. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=e28df3e9f84d0f6a1cb1ebcb1ec54ae73ab45d26">All splits, controls and denominators</a></p>
+<p>Retaining the scored pair gave 9.0% forecast error in the facts and 42.8% in the header. Retaining the companion pair gave 50.2% in the facts and 52.6% in the header. All four errors use the measured recipient's RMS response. Before averaging the 1,024 paired donor uses, the header/facts magnitude ratio was 0.244. Averaging retained 99.1% of the single-donor mean square in the facts and 98.0% in the header. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=d68088aac1c9a19000150573f3303a611dda2e80">Signed donor forecasts</a></p>
+<h2>How many individual recipients show attenuation?</h2>
+<p>I added this descriptive check after the tuned pooled estimate was available and before computing these counts or the base results. A few large factual contrasts could dominate an RMS ratio. I predicted a smaller absolute header contrast on at least 192 of 256 tuned primary recipients, and a ratio at most 0.50 on the 230 cases left after setting aside the largest 26 factual magnitudes. I selected those 26 using only the factual contrast. The same calculation applies to the base checkpoint and all other cells. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=d4e7e04ba0299234107cba82d9c28548d2ed2d09">Dated prediction and tie rule</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Smaller / equal / larger header magnitude</th>
+<th style="text-align:right">Factual squared energy in top 26</th>
+<th style="text-align:right">Ratio within top 26</th>
+<th style="text-align:right">Ratio in remaining 230</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">254 / 0 / 2</td>
+<td style="text-align:right">40.4%</td>
+<td style="text-align:right">0.181</td>
+<td style="text-align:right">0.236</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">251 / 0 / 5</td>
+<td style="text-align:right">48.1%</td>
+<td style="text-align:right">0.197</td>
+<td style="text-align:right">0.279</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each recipient contributes one matched pair of gaps. The RMS ratios use the factual squared energy of their own subset. The archived counts include ties and zero factual gaps. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=70c0995660dec9cb2b9b5e643d813dd99386415c">Tuned counts, energies and selected indices</a> · <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=10e805ff970bfbfe1c617dcf48df9beed4a5d535">Base counts, energies and selected indices</a></p>
+<p>The tuned primary comparison met both descriptive predictions. More than three quarters of matched recipients had a smaller header contrast, and the RMS attenuation persisted among the 230 recipients outside the upper factual decile.</p>
+<h2>Numerical verification</h2>
+<p>The tuned check met the registered bounds on eight held-out recipient tuples. It used 16,608 new sequence evaluations and reused 8,416 from Study 308. At step 1/16 the worst discrepancy in a single donor condition after combining its 16 rows was 6.48e-05 raw logits per unit dose. Across nine aggregate comparisons, both edit arms and both readouts, the maximum RMS discrepancy was 0.251% of direct RMS. <a href="mean-field-results.html#study=309&amp;view=runs&amp;prefix=data%2Flanguage%2Fmoving-scored-words-between-the-header-and-facts%2Fcaptures%2Finstruct%2F">Raw row projections</a> · <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=9f375d3cb5ca5ddfeaba90a1f62efdd00fcb9e18">Perturbation scores and numerical denominators</a></p>
+<p>The base check met the registered bounds on eight held-out recipient tuples. It used 16,608 new sequence evaluations and reused 8,416 from Study 308. At step 1/16 the worst discrepancy in a single donor condition after combining its 16 rows was 6.57e-05 raw logits per unit dose. Across nine aggregate comparisons, both edit arms and both readouts, the maximum RMS discrepancy was 0.460% of direct RMS. <a href="mean-field-results.html#study=309&amp;view=runs&amp;prefix=data%2Flanguage%2Fmoving-scored-words-between-the-header-and-facts%2Fcaptures%2Fbase%2F">Raw row projections</a> · <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=6955003574dbe7ccf02962cc129a81ef8f836269">Perturbation scores and numerical denominators</a></p>
+<p>Both checkpoints have 135 million parameters. The measurements describe a local word-score response on the tested prompts. A critical-scaling claim would require evidence across system sizes.</p>
+<h2>First layout group</h2>
+<p>On 16 tuned pilot edits outside the question, the scored-versus-companion contrast in the header was 14.7% of its magnitude in the facts. The factual control differed from Study 308 by 6.1% of the earlier contrast.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Output word</th>
+<th style="text-align:right">Factual control error</th>
+<th style="text-align:right">Header/facts magnitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span></th>
+<th style="text-align:right">Signed coefficient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span></th>
+<th style="text-align:right">Discrepancy <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi></mrow></math></span></th>
+<th style="text-align:right">Common site shift / factual RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.078</td>
+<td style="text-align:right">0.146</td>
+<td style="text-align:right">0.142</td>
+<td style="text-align:right">0.859</td>
+<td style="text-align:right">0.503</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.162</td>
+<td style="text-align:right">0.139</td>
+<td style="text-align:right">0.101</td>
+<td style="text-align:right">0.904</td>
+<td style="text-align:right">0.793</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.061</td>
+<td style="text-align:right">0.147</td>
+<td style="text-align:right">0.142</td>
+<td style="text-align:right">0.859</td>
+<td style="text-align:right">0.483</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.172</td>
+<td style="text-align:right">0.186</td>
+<td style="text-align:right">0.120</td>
+<td style="text-align:right">0.891</td>
+<td style="text-align:right">0.922</td>
+</tr>
+</tbody>
+</table></div>
+<p>The factual control error uses the earlier factual contrast as its denominator. The remaining columns use the new factual contrast as their reference. Each row summarizes 16 targets, with 64 paired donor uses. The four donor uses for the same target share an intervention.</p>
+<p>The primary factual comparison fell inside the pooled control tolerance of 30%. The header magnitude was inside the predicted upper bound of 50%. The full panel applies these comparisons across all eight halves and 16 paired omissions.</p>
+<p>For the edited word outside the question, retaining the scored pair gave 4.0% forecast error in the facts and 44.8% in the header. Retaining the companion pair gave 48.9% and 51.3%, respectively. These errors use the measured recipient's RMS response. The original-donor error was 3.4%. The factual and header contrasts had sums of squares 0.00201576 and 4.34462e-05, with inner product 0.000285976. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=49492c46c14234f75f24311f93cb90ead16bd977">Four forecasts before and after donor averaging</a> · <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=bae8771d53d201053266c39939734609a977db05">Both edit arms, word roles and denominators</a></p>
+<p>Before averaging the four donors, the primary header contrast was 15.0% of the factual contrast. Averaging retained 99.5% of the individual mean square in the facts and 95.2% in the header. <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=bae8771d53d201053266c39939734609a977db05">Individual-donor sums and signed coefficients</a></p>
+<p>The analytic pilot recorded 14,336 word derivatives on 7,168 donor inputs. The independent numerical replay met the registered bounds across nine comparisons, two edit arms and both output-word directions. It evaluated 2,076 new full-model sequences on two edit rectangles and used 1,052 earlier evaluations for the original-header factual contrast. At step 1/16 the largest discrepancy for one donor condition after combining its 16 rows was 6.05e-05 raw logits per unit dose and the largest aggregate discrepancy was 0.134% of direct RMS. <a href="mean-field-results.html#study=309&amp;view=runs&amp;prefix=data%2Flanguage%2Fmoving-scored-words-between-the-header-and-facts%2Fcaptures%2Finstruct%2F">Prompt-level projections</a> · <a href="mean-field-results.html#study=309&amp;view=runs&amp;file=ef0fe23ab015be5a7087388e49341b3dac2e1baf">Independent finite differences and direct denominators</a></p>
+<p><figure><img alt="Sixteen matched contrasts under the original and altered headers and after exchanging the placement of the words" loading="lazy" src="figures/9147de34c65fa8f24e066811f92d3b1a25b47e45.webp"/><figcaption><a href="mean-field-results.html#study=309&amp;view=figures&amp;figure=0">Sixteen matched contrasts under the original and altered headers and after exchanging the placement of the words</a></figcaption></figure></p>
+<p>Each dot represents one pilot edit outside the question. The left panel compares the new factual contrast with the original-header control. The right compares the matched header and factual contrasts. Both panels use the same axes and the dashed line marks equality.</p>
+<h2>Reproduction</h2>
+<p>Fetch the revisions pinned in the protocol and design. Set WEIGHTS_ROOT to the directory containing the two pinned checkpoints. For the tuned pilot, add <code>--pilot</code> to each model-specific command. The capture stage verifies and reuses completed groups. The numerical replay can also resume at the first missing recipient tuple. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned weights</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base weights</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_header_fact_word_exchanges.py --weights-root "$WEIGHTS_ROOT"
+for model in instruct base; do
+    python scripts/language/capture_header_fact_word_responses.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/compare_header_and_fact_word_exposure.py --model "$model" --phase predict
+    python scripts/language/compare_header_and_fact_word_exposure.py --model "$model" --phase score
+    python scripts/language/replay_header_fact_word_exchanges.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/verify_header_fact_word_results.py --model "$model"
+    python scripts/language/summarize_word_placement_across_recipients.py --model "$model"
+done
+python scripts/language/plot_word_placement_contrasts.py
+</code></pre>
+</article><footer><p>Archived at <code>f889bae870078090a85a773342b0505baa6a7c1d</code> · <code>reports/moving-scored-words-between-the-header-and-facts/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

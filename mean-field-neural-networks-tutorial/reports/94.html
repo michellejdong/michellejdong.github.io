@@ -1,0 +1,194 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a shorter internal swap make a quadratic forecast accurate?">
+<title>Study 94 · Does the response become locally linear in the direction of a rule swap and locally quadratic in the shift shared by both directions? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 94 · Rules, tags and calibration · Completed</p><h1>Does the response become locally linear in the direction of a rule swap and locally quadratic in the shift shared by both directions?</h1>
+<p class="lede">On star/heart and oak/pine, shrinking the swap to quarter distance reduced the quadratic prediction error to 57.3% for SmolLM2 and 101.0% for LFM2. Both missed the 25% target. LFM2’s average even-response slope reached 1.94 despite its large error across individual cards. Among the same correctly ordered pairs, midpoint straddling changed from 52 to 43 of 99 in SmolLM2 and from 6 to 41 of 81 in LFM2.</p><p><a href="mean-field-results.html#study=94&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing a printed lookup rule changes two word vectors at the model’s input. In the previous experiment, interpolating halfway from the neutral input toward each rule gave a poor estimate of how the model would respond to the complete word swap. On star/heart and oak/pine the relative errors were 236% for SmolLM2 and 255% for LFM2. A smooth function can curve differently over a long interval and still admit a good local approximation. We can test how far that approximation reaches. <a href="reports/93.html">Previous experiment</a></p>
+<p>Imagine sliding from the neutral input toward either rule. The slider’s position is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span>. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow></math></span> the two printed positions receive the same average word vector. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> they receive the original words in opposite assignments. At each position, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math></span> is the model’s log odds of yes versus no. We measure four new positions at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mn>1</mn><mo>/</mo><mn>4</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mn>1</mn><mo>/</mo><mn>8</mn></mrow></math></span>. The decoder, question, words, and positions stay fixed during each comparison.</p>
+<h2>Two responses from the same measurements</h2>
+<p>At distance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> from the middle, separate the part that reverses when the slider changes direction from the part that stays the same.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Definition</th>
+<th>What it captures</th>
+<th>Prediction when the distance is halved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Odd response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow></math></span></td>
+<td>The signed difference between rule directions</td>
+<td>Half as large if a linear term dominates</td>
+</tr>
+<tr>
+<td>Even response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><mo>−</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span></td>
+<td>The shift shared by both directions</td>
+<td>One-quarter as large if a quadratic term dominates</td>
+</tr>
+</tbody>
+</table></div>
+<p>To see where these factors come from, write the Taylor expansion about zero. Adding the two expansions cancels the odd powers, and subtracting them cancels the even powers. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> is sufficiently smooth, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><msup><mi>f</mi><mi>′</mi></msup><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>+</mo><mi>O</mi><mo stretchy="false">(</mo><msup><mi>a</mi><mn>3</mn></msup><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><msup><mi>f</mi><mi>″</mi></msup><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>+</mo><mi>O</mi><mo stretchy="false">(</mo><msup><mi>a</mi><mn>4</mn></msup><mo stretchy="false">)</mo></mrow></math></span>. If a leading coefficient vanishes, a higher power can dominate. At very small distances, floating-point differences can also obscure either response. These equations motivate a prediction for the actual checkpoints. <a href="https://dlmf.nist.gov/3.4#i">NIST Digital Library of Mathematical Functions, numerical differentiation</a></p>
+<p>For each checkpoint we predict the <strong>outer</strong> response using the observed <strong>inner</strong> response of the same card. We try both multipliers, two and four, on the same measurements. We take absolute errors on each card before averaging. A normalized error of 0.25 means the average absolute prediction error is one-quarter of the average magnitude of the measured outer response. Separately we report how the average magnitude changes between radii. This is a local response measurement along a fixed input path. Studying critical behavior would require varying model size and a control parameter that approaches a transition.</p>
+<h2>What would change the interpretation?</h2>
+<ol>
+<li>On the reserved words, the quadratic error for the even response at outer distance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>4</mn></mrow></math></span> should fall to 25% or less and to at most half its value at the full swap.</li>
+<li>At that same distance, the predicted factor should lower normalized error by at least 0.10 in <strong>each</strong> channel compared with using the other factor. Both rules use exactly the same cards and model outputs.</li>
+<li>Among pairs whose score moves in the correct direction at both full and quarter distance, the fraction that puts one score strictly on each side of the midpoint should rise by at least 25 percentage points. Keeping the same pairs in this comparison controls for changes in which pairs point the right way.</li>
+</ol>
+<p>We check the signal against a second way of running the model before interpreting the relative errors. All counts and absolute differences stay in the archive, including outcomes too small to resolve. At interior positions the model receives synthetic vectors. A score straddling the midpoint describes the model’s geometry at those inputs. Correct answers on the actual printed rules were measured in the previous experiment. <a href="protocols/94-protocol.json">Registered protocol, thresholds, and checkpoint revisions</a></p>
+<h2>Original-word results</h2>
+<p><strong>The size of the input change mattered, and the improvement was uneven.</strong> In LFM2, predicting the even response with a factor of four gave 146.4% error at full distance. Error rose to 286.4% at half distance and fell to 24.6% at quarter distance. SmolLM2’s error fell to 44.6% at quarter distance, where the factor-of-two control actually predicted the even response more accurately.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Even ×4 at full distance</th>
+<th style="text-align:right">Even ×4 at half distance</th>
+<th style="text-align:right">Even ×4 at quarter distance</th>
+<th style="text-align:right">Even ×2 control at quarter distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">141.9%</td>
+<td style="text-align:right">46.1%</td>
+<td style="text-align:right">44.6%</td>
+<td style="text-align:right">38.1%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">146.4%</td>
+<td style="text-align:right">286.4%</td>
+<td style="text-align:right">24.6%</td>
+<td style="text-align:right">46.0%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Even and odd response errors for three distances in SmolLM2 and LFM2. At quarter distance the quadratic even-response errors are 44.6% and 24.6%, respectively." loading="lazy" src="figures/1603febca552bbc04c09bc3a74304ab96cf0a8fa.webp"/><figcaption><a href="mean-field-results.html#study=94&amp;view=figures&amp;figure=1">Even and odd response errors for three distances in SmolLM2 and LFM2. At quarter distance the quadratic even-response errors are 44.6% and 24.6%, respectively.</a></figcaption></figure></p>
+<p>For the <strong>odd</strong> response at quarter distance, the factor-of-two prediction beat the factor-of-four control in both models. SmolLM2’s errors were 37.8% and 158.8%, respectively. LFM2’s were 24.4% and 115.7%. Thus only LFM2 favored the predicted factor in both channels at this distance on the original words. <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=ac6efe0e0d3f63da62911708bd990819e717701d">SmolLM2 results by distance and wording</a> · <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=a3ab8309eff99b1f8e342dfab596efbf039c6bb2">LFM2 results by distance and wording</a></p>
+<p><strong>What about a measured exponent?</strong> The two-distance slope is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>log</mi><mn>2</mn></msub><mo stretchy="false">[</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">|</mo><mi>Z</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo>/</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">|</mo><mi>Z</mi><mo stretchy="false">(</mo><mi>a</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">|</mo><mo stretchy="false">]</mo></mrow></math></span>, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Z</mi></mrow></math></span> standing for the odd or even response. Between quarter and eighth distance, SmolLM2 gave slopes of 1.56 for the even part and 0.68 for the odd part. LFM2 gave 1.80 and 0.92. A slope summarizes the average magnitude and can hide changes on individual cards. For instance, SmolLM2’s even slope between half and quarter distance was 1.94, close to two, yet its pair-by-pair quadratic prediction error was 46.1%. These slopes describe the tested interval on a fixed embedding path. The experiment leaves open how they change at still smaller distances or with network size.</p>
+<h3>Do the same pairs more often straddle the midpoint?</h3>
+<p>We kept the pairs that moved toward the yes endpoint at both full and quarter distance. A pair straddles the midpoint in the registered orientation when its no-direction score is below the midpoint score and its yes-direction score is above it. The table tracks exactly the same pairs at both distances.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Pairs ordered at both distances</th>
+<th style="text-align:right">Straddled at full distance</th>
+<th style="text-align:right">Straddled at quarter distance</th>
+<th style="text-align:right">Gained</th>
+<th style="text-align:right">Lost</th>
+<th style="text-align:right">Net gain in percentage points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">79</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">39.2</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">27.8</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, of LFM2’s 97 commonly ordered pairs, four straddled at both distances, 46 gained the property, 19 lost it, and 28 straddled at neither distance. The net rise therefore coexists with individual losses. At quarter distance the model receives mixtures of word vectors. This improvement describes the local movement of scores around the midpoint. <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=6128a9288f2c0d95cba2955a00e7ef37f13fd8b2">SmolLM2 per-pair measurements</a> · <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=fdea5114384287fe731850a63535ba05cf98c2f9">LFM2 per-pair measurements</a></p>
+<p>All eight pooled channel-and-radius measurements per model cleared the registered numerical floor. For the smallest SmolLM2 even response, the mean magnitude was 0.00126 log-odds units and the floor was 0.00043. None of the 16 independently replayed pairs per model changed its ordering or straddling classification at any measured radius. The three predictions remain reserved for the new words. <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=952ca088b3fd73e53feb49ab7dd94d4fb9671557">Independent verification</a></p>
+<h2>Reserved-word results</h2>
+<p>On star/heart and oak/pine, shrinking the outer distance brought down the quadratic error in both models. Both errors fell by more than half from the full swap. At quarter distance they still exceeded the registered 25% target (prediction 1).</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Even ×4 at full distance</th>
+<th style="text-align:right">Even ×4 at half distance</th>
+<th style="text-align:right">Even ×4 at quarter distance</th>
+<th style="text-align:right">Even ×2 control at quarter distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">236.1%</td>
+<td style="text-align:right">131.4%</td>
+<td style="text-align:right">57.3%</td>
+<td style="text-align:right">45.0%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">255.4%</td>
+<td style="text-align:right">138.3%</td>
+<td style="text-align:right">101.0%</td>
+<td style="text-align:right">90.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="On the reserved words, quadratic error falls with shorter distances. At quarter distance the factor-of-two control has lower error for the even response in both models." loading="lazy" src="figures/8c85655ba51f00d3d51d64eb73594d0ff01ea4c8.webp"/><figcaption><a href="mean-field-results.html#study=94&amp;view=figures&amp;figure=0">On the reserved words, quadratic error falls with shorter distances. At quarter distance the factor-of-two control has lower error for the even response in both models.</a></figcaption></figure></p>
+<p>The even response favored the factor-of-two control in both models at quarter distance. The odd response favored its predicted factor of two. Its errors using factors of two and four were 64.1% and 192.9% for SmolLM2, and 105.5% and 199.5% for LFM2. Neither model met prediction 2, which required the predicted factor to win by the registered margin in both channels. <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=f39d28e2011f1dac7777231c95a8f27ae92131c1">SmolLM2 by distance and wording</a> · <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=c57fba39e3eff7b8dad248c6fadf1cf5fcad2117">LFM2 by distance and wording</a></p>
+<p><strong>A curve can look quadratic on average and still predict individual cards poorly.</strong> For LFM2, moving from eighth to quarter distance increased the mean absolute even response from 0.02553 to 0.09815 log-odds units. This gives a slope of 1.94, close to the quadratic value of two. Yet predicting four times each card’s inner response gave a mean absolute error of 0.09913, or 101.0% of the measured outer magnitude. SmolLM2’s corresponding slope was 1.60. The distinction matters if a safety evaluation uses the average slope to anticipate how a particular prompt will change. Testing that application would require behaviorally validated prompts and outcomes.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Same pairs ordered at both distances</th>
+<th style="text-align:right">Straddled at full distance</th>
+<th style="text-align:right">Straddled at quarter distance</th>
+<th style="text-align:right">Gained</th>
+<th style="text-align:right">Lost</th>
+<th style="text-align:right">Net change in percentage points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">99</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">−9.1</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">+43.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prediction 3 held for LFM2 alone. For every checkpoint, each distance comparison follows the same rule pairs. SmolLM2 gained on the original words and lost on the reserved words, illustrating how a choice of vocabulary can change the conclusion. All pooled signals cleared the numerical floor. Independent replays agreed on ordering and midpoint straddling at every radius for all 16 checked pairs per model. <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=890d55848e57f3bc29b11f5b17e1e8240cb03d0d">Reserved-word checks</a></p>
+<p>Across both vocabularies we evaluated 4,096 new model inputs, yielding 32,768 answer-token scores. Independent prefix replays reproduced 2,048 scores within 0.000058, and 1,024 endpoint-score checks matched exactly. The archive also records all four wordings and every individual card response. <a href="mean-field-results.html#study=94&amp;view=runs&amp;file=e320b6f5b189a6bbfe18528916080acf0c2bae8e">Verification and data checksums for both vocabularies</a></p>
+<h2>Reproduce the measurements</h2>
+<p>The original panel contains 256 pairs per checkpoint. We captured four new states per pair, totaling 2,048 new model inputs and 16,384 answer-token scores across the two models. A separate prefix pass recomputed 1,024 new scores within 0.000058 of the full pass. All 512 checked endpoint scores matched the earlier intact runs exactly. The independent calculation reconstructs nine scores per pair from the raw arrays, checks each absolute and relative error, and verifies the transition counts. Synthetic curves with known odd and even powers check that exchanging the multipliers reverses which control wins. A constant curve tests the behavior below numerical resolution. Every card is included with no sampling seed. <a href="protocols/94-protocol.json">Protocol and pinned weights</a> · <a href="mean-field-results.html#study=94&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-local-response%2Fsource%2Fsmollm2-135m-instruct%2F">SmolLM2 archive</a> · <a href="mean-field-results.html#study=94&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-local-response%2Fsource%2Flfm2-350m%2F">LFM2 archive</a></p>
+<p>Set <code>WEIGHTS_DIR</code> to the directory containing the pinned snapshots named <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code>. Inference used CPU float32, PyTorch 2.13.0, Transformers 5.24.1, and NumPy 1.26.4. Matplotlib 3.9.2 produced the figure. The capture command resumes saved groups after verifying their checksums. Running it in a separate checkout with an empty phase-output directory repeats the forward passes. The last three commands work directly on the archived scores. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/capture_rule_local_response.py --phase source --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_local_response.py --phase source
+python scripts/language/check_rule_local_response.py --phase source
+python scripts/language/plot_rule_local_response.py --phase source
+python scripts/language/capture_rule_local_response.py --phase fresh --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_local_response.py --phase fresh
+python scripts/language/check_rule_local_response.py
+python scripts/language/plot_rule_local_response.py --phase fresh
+</code></pre>
+</article><footer><p>Archived at <code>8b6bddcea718127640e75bec8dab26ef130cb225</code> · <code>reports/rule-local-response/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

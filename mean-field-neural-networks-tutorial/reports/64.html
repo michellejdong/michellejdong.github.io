@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which part of the chat wrapper stabilizes stopping?">
+<title>Study 64 · Which part of LFM2’s chat wrapper stabilizes stopping? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 64 · Hidden edits and decision boundaries · Completed</p><h1>Which part of LFM2’s chat wrapper stabilizes stopping?</h1>
+<p class="lede">With just the five native closing tokens, stopping switched on 3/8,192 original and 0/8,192 fresh edits. With just the four opening tokens, it switched on 763 and 949. A full-model replay reproduced all three rare switches from the same direction. The prediction that the opening stayed close to filler failed on the fresh bank.</p><p><a href="mean-field-results.html#study=64&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Keeping just LFM2’s five native closing tokens nearly eliminated switches from continuing to stopping.</strong> On the 32 reserved prompts, the closing-only condition stopped on 3 of 8,192 edits with the original directions and 0 of 8,192 with fresh directions. Keeping just the four opening tokens gave 763 and 949 switches. Every clean condition continued. <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=b9d0a96bb891c99981ce1a81f4bc07d34bc8ed40">Counts for each prompt</a> · <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=0939b82fb2268876d35c68a1de90ab7c290607ae">Registered results and uncertainty</a></p>
+<p><figure><img alt="Heatmaps show stopping switches for every opening and closing combination. Closing with the native tokens produced only three switches across the two direction banks. The opening-only effect exceeded the registered three-point range in the fresh bank." loading="lazy" src="figures/8f8d34ebd70b05c0f68995f73a291420cb7e7a1c.webp"/><figcaption><a href="mean-field-results.html#study=64&amp;view=figures&amp;figure=0">Heatmaps show stopping switches for every opening and closing combination. Closing with the native tokens produced only three switches across the two direction banks. The opening-only effect exceeded the registered three-point range in the fresh bank.</a></figcaption></figure></p>
+<p>Each tile shows the fraction of edits that switched stopping on the same 32 questions. The rows change the tokens before the user’s words and the columns change the tokens after them. Each bank has 256 independent directions, reused across questions and all four cells. The right panel shows how much restoring the opening changed the rate when the ending was filler. The shaded range is the preregistered tolerance of three percentage points. Error bars show one standard error over directions, with the prompts held fixed. <a href="mean-field-results.html#study=64&amp;view=runs&amp;prefix=data%2Flanguage%2Flfm-chat-wrapper-components%2Flfm2-350m%2F">Raw edited winners</a> · <a href="protocols/64-protocol.json">Predictions</a></p>
+<p>With the full LFM2 chat wrapper, 0/8,192 random edits changed the next decision to stop or continue on the reserved prompts. Replacing the wrapper with the same number of period tokens gave 606/8,192 switches at the original relative edit length. The opening and closing tokens changed together. This experiment varies those two pieces independently. <a href="reports/63.html">Earlier illustrated result</a> · <a href="protocols/64-protocol.json">Registered predictions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opening before the user’s words</th>
+<th>Closing after the user’s words</th>
+<th>Experimental condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native</td>
+<td>Native</td>
+<td>Full chat, previously measured</td>
+</tr>
+<tr>
+<td>Native</td>
+<td>Periods</td>
+<td>Opening only</td>
+</tr>
+<tr>
+<td>Periods</td>
+<td>Native</td>
+<td>Closing only</td>
+</tr>
+<tr>
+<td>Periods</td>
+<td>Periods</td>
+<td>Matched filler, previously measured</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 64 user messages have four opening tokens and five closing tokens in the released template. On every message, the four versions have different token sequences, identical lengths, and identical content IDs at identical positions. <strong>Stopping</strong> means that the highest-scoring next token is LFM2’s official end token, ID 7. We injected each edit into the final hidden vector for the last prompt token, just before the model converts that vector to vocabulary scores. The relative edit length was fixed within each prompt across all four conditions. The content and perturbation were therefore matched even when changing the wrapper changed the clean scores. <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=e3fce4acd3ae76203e4b09c66d0e5fcb16a9bc02">Frozen mixed inputs</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint and template</a></p>
+<h2>Results and a failed prediction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>On the 32 reserved prompts</th>
+<th style="text-align:right">Stopping switches, original</th>
+<th style="text-align:right">Stopping switches, fresh</th>
+<th style="text-align:right">Any token switch, original</th>
+<th style="text-align:right">Any token switch, fresh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both segments filler</td>
+<td style="text-align:right">606</td>
+<td style="text-align:right">516</td>
+<td style="text-align:right">660</td>
+<td style="text-align:right">555</td>
+</tr>
+<tr>
+<td>Native opening only</td>
+<td style="text-align:right">763</td>
+<td style="text-align:right">949</td>
+<td style="text-align:right">2,237</td>
+<td style="text-align:right">2,517</td>
+</tr>
+<tr>
+<td>Native closing only</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1,878</td>
+<td style="text-align:right">1,908</td>
+</tr>
+<tr>
+<td>Both segments native</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2,272</td>
+<td style="text-align:right">2,136</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry has 8,192 edit trials. Restoring the native closing while leaving the opening as filler reduced stopping by <strong>7.36 percentage points</strong> in the original bank and <strong>6.30 points</strong> in the fresh bank. The paired standard errors were 0.69 and 0.68 points. The substantial token-switch counts show that the final state still moved across vocabulary decision boundaries even when the model kept answering.</p>
+<p>We expected the opening-only rate to stay within three points of filler. It rose by <strong>1.92 points</strong> originally and <strong>5.29 points</strong> on fresh directions, missing that prediction on the repeat. The other three predictions passed in both banks. The interaction measures how much the effect of restoring the opening depends on what closes the message. It was −1.95 points originally and −5.29 points on the repeat, with paired standard errors of 1.21 and 1.22 points. A negative value here means the opening added more stopping switches when the closing was filler. <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=0939b82fb2268876d35c68a1de90ab7c290607ae">All contrasts, signs and thresholds</a></p>
+<p>On the descriptive 32 ticket prompts the corresponding stopping counts were 467, 398, 0 and 0 with the original directions, and 393, 404, 1 and 0 with fresh directions, in table order. Both banks use the same prompts. The repeat tests new edit directions, and independent prompt families remain a separate generalization question.</p>
+<h2>What the three exceptions tell us</h2>
+<p>The three original closing-only stops all came from direction 241, applied to cards 32, 36 and 38. A post hoc replay started from token IDs, recomputed the entire checkpoint, and applied that direction, the adjacent original direction, a fresh direction with the same index, and the clean control. All three rare stops recurred. Including card 49 and the other formatting conditions, all <strong>64/64</strong> full-model winners matched the archive. Across all cards, recomputing the two previously published control cells reproduced <strong>32,768/32,768</strong> original winner IDs. <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=f9bc174b702e340a52973388c5a6a4869e36570b">Full-model replay and individual score margins</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/299838061f8a6296a6c5deda813853c9725cdd4f/scripts/language/verify_lfm_chat_wrapper_components.py">Independent replay code (private repository)</a></p>
+<p>Seeing zero switches in the fresh closing-only bank still leaves sampling uncertainty. For an independently drawn direction, let an event mean that <em>at least one</em> of the 32 fixed prompts switches. Zero events in 256 independent directions gives a one-sided 95% binomial upper bound of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><msup><mn>0.05</mn><mrow><mn>1</mn><mo>/</mo><mn>256</mn></mrow></msup><mo>=</mo><mn>1.16</mn><mi>%</mi></mrow></math></span> on that event probability. This addresses the dependence between prompts sharing a direction. The result concerns the whole closing segment, this checkpoint, and one greedy next-token decision. A mechanism could involve a larger score gap to the end token or several continuing tokens that remain ahead of it.</p>
+<h2>Directory and reproduction</h2>
+<p>The full checkpoint produced all <strong>128 mixed-format clean states</strong>. On prespecified card 49, an independent native readout reproduced <strong>64/64</strong> edited winners across the four cells, two banks and eight directions per bank. The original bank uses seed 682707 and the fresh bank uses 946403. The full archive contains 131,072 edited readouts, including the 32,768 repeated controls. <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=146dfef35c193fb459140bbfa17717848f6ff63d">Prespecified native replay</a> · <a href="mean-field-results.html#study=64&amp;view=runs&amp;file=1bc43c442cf09f09db72ab81888fe50aa48226f8">Fresh directions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/299838061f8a6296a6c5deda813853c9725cdd4f/scripts/language/measure_lfm_chat_wrapper_components.py">Paired edit runner (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/299838061f8a6296a6c5deda813853c9725cdd4f/scripts/language/analyze_lfm_chat_wrapper_components.py">Analysis and figure (private repository)</a></p>
+<p>The <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/299838061f8a6296a6c5deda813853c9725cdd4f/scripts/language/lfm_chat_wrapper_components.py">runner (private repository)</a> verifies the original input and direction hashes. It constructs the two mixed input sequences, checks every retained token position, and runs the released LFM2 checkpoint to capture the hidden vector immediately before its last normalization. The <a href="protocols/64-protocol.json">registration</a> defines four primary contrasts, an interaction check, and the independent repeat with fresh random directions. On the primary comparison both the direction and the relative edit length are identical for all four cells of a prompt.</p>
+<pre><code class="language-sh">python scripts/language/lfm_chat_wrapper_components.py inputs
+python scripts/language/lfm_chat_wrapper_components.py states --weights-root "$WEIGHTS" --cards 49
+python scripts/language/lfm_chat_wrapper_components.py states --weights-root "$WEIGHTS" --stream-weights
+python scripts/language/measure_lfm_chat_wrapper_components.py --weights-root "$WEIGHTS"
+python scripts/language/verify_lfm_chat_wrapper_components.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_lfm_chat_wrapper_components.py
+</code></pre>
+</article><footer><p>Archived at <code>299838061f8a6296a6c5deda813853c9725cdd4f</code> · <code>reports/lfm-chat-wrapper-components/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

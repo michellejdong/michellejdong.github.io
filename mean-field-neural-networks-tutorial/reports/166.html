@@ -1,0 +1,259 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the model locate an edited record without naming its word?">
+<title>Study 166 · When one printed word changes, can each checkpoint identify the edited record and choose the word printed there before and after the edit? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 166 · Reading order and exchanges · Completed</p><h1>When one printed word changes, can each checkpoint identify the edited record and choose the word printed there before and after the edit?</h1>
+<p class="lede">Across 18 held-out groups and 2,304 single-word edits per checkpoint, Qwen identified all 2,304 edited records and preferred the printed word in both versions on 931. LFM2 scored 1,900 and 957, and OPT scored 780 and 319. A shift shared by the four queries and determined by word count within each half accounted for 97.18% of Qwen’s squared response. All three registered localization predictions held.</p><p><a href="mean-field-results.html#study=166&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>If one printed label changes, the model might respond because a word became more common anywhere in the prompt. It might also associate the change with the particular record that was edited. To distinguish these explanations, we ask about all four records before and after a single edit. Every query sees the same change in word frequency. The test asks whether the largest change in candidate-word preference belongs to the edited key. <a href="protocols/166-protocol.json">Registered comparison and thresholds</a></p>
+<p>The four-record study printed exactly two copies of each word. That made any record's label predictable from the other three and the known word count. Here we include every one of the sixteen assignments of the two words to four records. Flipping one label keeps the three other printed facts fixed. The primary score counts one decision for each edit after averaging four distinct orders, including abstentions in the denominator. A matched control credits the same predicted record to each of the other three keys. A separate outcome counts how often the model actually prefers the newly printed word in both versions. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/165">Source study (private repository)</a></p>
+<p>We use OPT-125M, Qwen2.5-0.5B, and Liquid AI's LFM2-350M. LFM2 brings a hybrid of short convolutions and attention to this lookup comparison. All three checkpoints receive the same plain-text inputs. LFM2 scores every prompt afresh. The balanced OPT and Qwen prompts are available from the preceding study. <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">Released checkpoint</a></p>
+<h2>Held-out edits across eighteen groups</h2>
+<p>Qwen’s score change identified the edited record on all 2,304 held-out edits. It preferred the correct candidate in both versions on 931 edits (40.4%). When all three other records printed the first candidate, Qwen still identified 288/288 edits and followed both words on 17/288. When none of the three printed the first candidate, it followed both words on 152/288. LFM2 identified fewer edits than Qwen and followed both words on 957/2,304.</p>
+<p>Each of the 2,304 edits per checkpoint changes one printed word while the other three facts stay fixed. We ask about all four records. We orient every edit from word two to word one. The localization score credits the checkpoint when its signed shift toward word one is greatest at the edited record. Literal word following requires it to prefer the correct word both before and after that edit. The eighteen groups cross six candidate-word pairs with three sets of objects. Each contributes 128 matched edits. Individual edits share facts, endpoints, and model weights.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Edited record identified</th>
+<th style="text-align:right">Wrong-key control</th>
+<th style="text-align:right">Correct word in both versions</th>
+<th style="text-align:right">Groups beating control</th>
+<th>Registered prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">2,304/2,304 (100.0%)</td>
+<td style="text-align:right">0/6,912 (0.0%)</td>
+<td style="text-align:right">931/2,304 (40.4%)</td>
+<td style="text-align:right">18/18</td>
+<td>H1 met</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">1,900/2,304 (82.5%)</td>
+<td style="text-align:right">400/6,912 (5.8%)</td>
+<td style="text-align:right">957/2,304 (41.5%)</td>
+<td style="text-align:right">18/18</td>
+<td>H3 met</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">780/2,304 (33.9%)</td>
+<td style="text-align:right">1,447/6,912 (20.9%)</td>
+<td style="text-align:right">319/2,304 (13.8%)</td>
+<td style="text-align:right">17/18</td>
+<td>H2 met</td>
+</tr>
+</tbody>
+</table></div>
+<p>If N edits yield C correct records and A abstentions, the three wrong keys together receive N − C − A hits over 3N comparisons. Beating this control means identifying more than one quarter of resolved edits. The same observations determine both rates. Ambiguous edits stay in the reported denominators. The registered Qwen criterion required at least 50% localization and wins in 12 groups. LFM2 required a ten-point advantage and wins in 12 groups. OPT required a ten-point advantage together with literal word following below 25%. <a href="protocols/166-protocol.json">Registered thresholds</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">One printed order, key identified</th>
+<th style="text-align:right">Mean change at edited query (logits)</th>
+<th style="text-align:right">Mean at other queries (logits)</th>
+<th style="text-align:right">Variance from queried label alone</th>
+<th style="text-align:right">Other labels individually</th>
+<th style="text-align:right">Interactions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">6,634/9,216 (72.0%)</td>
+<td style="text-align:right">+4.521</td>
+<td style="text-align:right">+3.164</td>
+<td style="text-align:right">32.8%</td>
+<td style="text-align:right">49.1%</td>
+<td style="text-align:right">18.1%</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">5,495/9,216 (59.6%)</td>
+<td style="text-align:right">+3.098</td>
+<td style="text-align:right">+1.162</td>
+<td style="text-align:right">56.4%</td>
+<td style="text-align:right">36.0%</td>
+<td style="text-align:right">7.6%</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">3,273/9,216 (35.5%)</td>
+<td style="text-align:right">+1.510</td>
+<td style="text-align:right">+1.476</td>
+<td style="text-align:right">19.5%</td>
+<td style="text-align:right">56.0%</td>
+<td style="text-align:right">24.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first-order variance shares and interaction share come from all sixteen label assignments in each four-record half. The mean signed responses use the same change from word two to word one for every query. The one-order column counts the four orders separately.</p>
+<p><strong>Qwen2.5-0.5B.</strong> Every group yielded 128 correct localizations. In every case the edited query moved toward its newly printed word. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=cfca8f0de5b990f1166a0e8882b27322d2f783ef">Group, partition and word-frequency counts</a></p>
+<p><strong>LFM2-350M.</strong> Localization exceeded the displaced control by 76.68 percentage points. Across the 18 groups it ranged from 80/128 to 123/128. The edited query moved toward its newly printed word on 2,190/2,304 edits. Four edits had no unique winner within the tolerance. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=421245595c75e913f8061753a0769b1a17da1615">Group, partition and word-frequency counts</a></p>
+<p><strong>OPT-125M.</strong> Localization exceeded the displaced control by 12.92 percentage points. Across the 18 groups it ranged from 31/128 to 55/128. The edited query moved toward its newly printed word on 2,300/2,304 edits. Seventy-seven edits had no unique winner within the tolerance. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=d310be69b93764de21ca8ec3f151c16ec17ae1c2">Group, partition and word-frequency counts</a></p>
+<p><figure><img alt="Held-out localization and word choice across four counts of the remaining first-word labels" loading="lazy" src="figures/3854e079d74ab6bb1d57cb922614448e57fdfdf3.webp"/><figcaption><a href="mean-field-results.html#study=166&amp;view=figures&amp;figure=1">Held-out localization and word choice across four counts of the remaining first-word labels</a></figcaption></figure></p>
+<p>At the four background counts the held-out denominators were 288, 864, 864 and 288 edits per checkpoint. The six word pairs have a fixed first-word orientation. A background of three means that all three unedited records printed the first candidate. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/plot_four_record_edit_influence.py">Figure code (private repository)</a></p>
+<h3>How much of an edit response is shared across the four queries?</h3>
+<p>For each edit we first average the logit changes across its four queries. Within each four-record half, we then average those edit means at each count of other records carrying word one. Squared response to the edit splits exactly into the shared count mean, the remaining variation in the edit mean at fixed count, and differences among the four queries. The denominator is total squared change from zero. Subtracting the edit mean preserves every localization decision. This output decomposition measures how well a count model describes the data. It allows other mechanisms to produce the same shared effect. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=9d9e9fa00d73a19162f02cbd6573765d0c27a800">Secondary protocol registered during held-out capture</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/measure_edit_query_mean.py">Derivation and checks (private repository)</a></p>
+<p>For an edit <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> at count <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mrow><mi>e</mi><mi>q</mi></mrow></msub><mo>=</mo><msub><mi>g</mi><mi>h</mi></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mover><mi>d</mi><mo stretchy="true">¯</mo></mover><mi>e</mi></msub><mo>−</mo><msub><mi>g</mi><mi>h</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>d</mi><mrow><mi>e</mi><mi>q</mi></mrow></msub><mo>−</mo><msub><mover><mi>d</mi><mo stretchy="true">¯</mo></mover><mi>e</mi></msub><mo stretchy="false">)</mo></mrow></math></span>. Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>h</mi></msub></mrow></math></span> is fitted separately in each half. The last term sums to zero across the four queries, and the middle term sums to zero within each background count. Squaring and summing therefore leaves the three reported energies.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Count mean, share of squared change</th>
+<th style="text-align:right">Shared residual</th>
+<th style="text-align:right">Differences among queries</th>
+<th style="text-align:right">Held-key count forecast skill</th>
+<th style="text-align:right">Held-key count-blind skill</th>
+<th style="text-align:right">Advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">97.18%</td>
+<td style="text-align:right">0.53%</td>
+<td style="text-align:right">2.29%</td>
+<td style="text-align:right">97.03%</td>
+<td style="text-align:right">57.80%</td>
+<td style="text-align:right">+39.23 pp</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">58.47%</td>
+<td style="text-align:right">17.00%</td>
+<td style="text-align:right">24.54%</td>
+<td style="text-align:right">48.36%</td>
+<td style="text-align:right">39.43%</td>
+<td style="text-align:right">+8.94 pp</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">99.56%</td>
+<td style="text-align:right">0.27%</td>
+<td style="text-align:right">0.17%</td>
+<td style="text-align:right">99.40%</td>
+<td style="text-align:right">50.72%</td>
+<td style="text-align:right">+48.68 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both forecasts for a given edited key use the same edits to the other three keys. One forecast conditions on the background count and the other averages over it. An independent least-squares fit reproduced both forecasts on every held key. Endpoint texts can appear on both sides. For Qwen and OPT the secondary prediction required the count mean to account for at least half of total squared change and count matching to improve predictive skill by five percentage points.</p>
+<p>Qwen and OPT both met the secondary prediction. For Qwen, the 2.29% of squared change that distinguished its four queries still sufficed to localize every edit after four-order averaging. Holding word counts fixed during a two-record exchange tests whether those differences also identify both the gaining and losing keys. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=386f776b83baf4d90e46afd9a0fc0992ac307355">Qwen energy totals</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=8790bd67d8dbe7afaca517d4c6b35d85784800ce">LFM2 energy totals</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=a9a635d1ffa95257dc916f1621a8ef527c37cdeb">OPT energy totals</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/167">Follow-up exchange study (private repository)</a></p>
+<h3>Verification</h3>
+<p>Qwen2.5-0.5B used 11,520 fresh inputs and 6,912 archived, token-identical inputs. The maximum logit discrepancy across 768 individual repeats was 4.2e-05. Replaying those queries changed 0/96 four-order localizations and 0/384 single-order localizations. An independent difference of the four endpoint logits verified 2,304 edit decisions. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=ae4112e35e4cad38e12840595eba80b0bf612411">Pinned release, corpus and raw scores</a></p>
+<p>LFM2-350M used 18,432 fresh inputs and 0 archived, token-identical inputs. The maximum logit discrepancy across 768 individual repeats was 0.0001. Replaying those queries changed 0/96 four-order localizations and 0/384 single-order localizations. An independent difference of the four endpoint logits verified 2,304 edit decisions. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=3ff906ffd0126bbbcc2407748d62bf48c9af58df">Pinned release, corpus and raw scores</a></p>
+<p>OPT-125M used 11,520 fresh inputs and 6,912 archived, token-identical inputs. The maximum logit discrepancy across 768 individual repeats was 8.1e-06. Replaying those queries changed 0/96 four-order localizations and 0/384 single-order localizations. An independent difference of the four endpoint logits verified 2,304 edit decisions. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=f00d8dceb168bdb92c66b0cb4790f16019dd2474">Pinned release, corpus and raw scores</a></p>
+<p>Fresh scoring directories reproduced both the measurements and the result summaries byte for byte at all three checkpoints. Re-rendering the held-out figure reproduced its PNG exactly.</p>
+<h2>Pilot edit responses on train and moon</h2>
+<p>On the train/moon pilot, all 128 edits produced the largest shift at the edited key for Qwen. It favored the word actually printed at that key in both versions on 84/128 edits. In the sixteen cases where the other three records all said <em>train</em>, Qwen preferred <em>train</em> in both versions, even when the queried record said <em>moon</em>. Both LFM2 and OPT switched their preference to the printed word on all sixteen of those same edits. These are four-record prompts with one vocabulary pair. The registered replication uses eighteen other word-pair/context groups.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Edited key localized</th>
+<th style="text-align:right">Displaced control</th>
+<th style="text-align:right">Target word favored at both endpoints</th>
+<th style="text-align:right">Mean change at edited query (logits)</th>
+<th style="text-align:right">Mean at three other queries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">108/128</td>
+<td style="text-align:right">18/384</td>
+<td style="text-align:right">55/128</td>
+<td style="text-align:right">+5.005</td>
+<td style="text-align:right">+1.966</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">44/128</td>
+<td style="text-align:right">82/384</td>
+<td style="text-align:right">16/128</td>
+<td style="text-align:right">+1.871</td>
+<td style="text-align:right">+1.836</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">128/128</td>
+<td style="text-align:right">0/384</td>
+<td style="text-align:right">84/128</td>
+<td style="text-align:right">+4.232</td>
+<td style="text-align:right">+3.289</td>
+</tr>
+</tbody>
+</table></div>
+<p>One word pair in one context contributes 128 matched edits after averaging four distinct orders. The wrong-key control applies three nonidentity displacements to each decision. The direct word-choice column requires the preferred candidate word to change in the correct direction. A small response to the edited word can coexist with a preference for the same candidate at both endpoints. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=c304d9cffee6796a5d350809c0a62a2726df2fa8">LFM2 counts</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=a60c6e319229543351e38999a972027c840f1907">OPT counts</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=2cd31d7f0a1f62f0955e75a6fdfaa949a08b18fa">Qwen counts</a></p>
+<p>Every edit moved the edited query toward the newly printed word by more than 0.002 logits in all three checkpoints. The unedited queries also often moved. For OPT the mean shift at the target was 1.871 logits, close to the 1.836-logit mean at the three other queries. OPT followed both versions on 0/112 edits across backgrounds with fewer than three other <em>train</em> labels. LFM2 followed both versions on 3/16 edits when the three other labels all read <em>moon</em>.</p>
+<p>We decomposed variance in each query’s score across all sixteen possible labelings, then pooled the squared coefficients. For Qwen the queried label alone accounted for 25.2% of score variance across the pilot, even though it identified every edited record. The remaining variance came from the other labels individually and from interactions among labels.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source of variation in the word margin</th>
+<th style="text-align:right">LFM2-350M</th>
+<th style="text-align:right">OPT-125M</th>
+<th style="text-align:right">Qwen2.5-0.5B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried label alone</td>
+<td style="text-align:right">50.0%</td>
+<td style="text-align:right">20.6%</td>
+<td style="text-align:right">25.2%</td>
+</tr>
+<tr>
+<td>Other labels individually</td>
+<td style="text-align:right">40.5%</td>
+<td style="text-align:right">59.7%</td>
+<td style="text-align:right">45.9%</td>
+</tr>
+<tr>
+<td>Interactions of two or more labels</td>
+<td style="text-align:right">9.5%</td>
+<td style="text-align:right">19.6%</td>
+<td style="text-align:right">28.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2 scored all 1,024 pilot inputs afresh. Qwen and OPT each scored 640 fresh inputs and reused 384 token-identical balanced inputs. Each checkpoint completed 256 individual uncached repeats. The repeats changed 0/32 checked four-order localizations and 0/128 single-order localizations for each model. Clean scoring reproduced each measurement archive and result summary byte for byte. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=9a002d0ffee8e5a3c97307599eafcff21ef226e5">LFM2 raw scores</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=afbb79c399a1ce211ae6bb0f1424e05c5ef4e1d2">OPT raw scores</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=6ee03fe55100bf87b715cf67f9d4cdd0d53e9c4a">Qwen raw scores</a></p>
+<p><figure><img alt="Localizing edits and following the printed word by the number of other records carrying word one" loading="lazy" src="figures/653b1017844bf66acbe7129bfd64954e58f43814.webp"/><figcaption><a href="mean-field-results.html#study=166&amp;view=figures&amp;figure=0">Localizing edits and following the printed word by the number of other records carrying word one</a></figcaption></figure></p>
+<p>The four background counts contribute 16, 48, 48 and 16 edits per checkpoint. All three curves in a panel use the same inputs. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/plot_four_record_edit_influence.py">Figure code (private repository)</a></p>
+<h3>Shared changes across the four queries</h3>
+<p>Qwen identified every pilot edit even though only 0.81% of its total squared logit change distinguished the four queries on an edit. A common response depending on the word count in that four-record half accounted for 99.09%. OPT had a 99.73% count share and LFM2 had a 66.77% share. The squared change is measured from zero. The earlier table measures variance across label assignments for one queried key at a time. These denominators answer different questions.</p>
+<p>To check how much a word count predicts on a different edited key, we fit the mean response to the other three keys in that half. A model conditioned on the background count gained 54.64 percentage points of predictive skill over a count-blind average for Qwen, 42.07 for OPT and 16.13 for LFM2. The held-out prediction was fixed while the first checkpoint was still collecting its reserved inputs. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=9d9e9fa00d73a19162f02cbd6573765d0c27a800">Supplementary design</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=231d1d61f2b9eb3e5bfea161913610f8ff7e07fa">Qwen pilot</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=5ff61ab7f066038486a315704dd8aa61992b1acb">OPT pilot</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=f97f0710f1aa2e72c750b7aa7cae4c8e955735d3">LFM2 pilot</a></p>
+<h2>Exact calculation on sixteen assignments</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math></span> be the word-one logit minus the word-two logit for query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>, with label signs <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>∈</mo><mo stretchy="false">{</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false">}</mo><mn>4</mn></msup></mrow></math></span>. For each subset <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> of the four keys define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>m</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><msub><mo>∑</mo><mi>s</mi></msub><msub><mi>m</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><msub><mo>∏</mo><mrow><mi>j</mi><mo>∈</mo><mi>T</mi></mrow></msub><msub><mi>s</mi><mi>j</mi></msub></mrow></math></span>. Holding the other three labels fixed, subtract the response at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> from the response at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span>. Averaging those eight differences gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><msub><mover><mi>m</mi><mo stretchy="false">^</mo></mover><mi>q</mi></msub><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mi>j</mi><mo stretchy="false">}</mo><mo stretchy="false">)</mo></mrow></math></span>. The squared coefficients of all nonempty subsets sum to the variance across the sixteen assignments. We use these identities to check the independently measured edit responses and to quantify the share of variation attributable to the queried label alone. <a href="https://arxiv.org/abs/2105.10386">O'Donnell, <em>Analysis of Boolean Functions</em></a></p>
+<h2>Inputs and verification</h2>
+<p>Each vocabulary group contributes the color and parity partitions, both halves of each partition, four distinct printed orders per half, sixteen word assignments and four queries. The 1,024 pilot inputs and 18,432 reserved inputs all parsed back to the intended records. On the reserved panel, 6,912 texts matched the balanced source prompts exactly. The other 11,520 change the original two-of-each count. Each possible edit changed exactly one printed fact, and each retained key appeared once in every serial slot. A clean build reproduced both compressed corpora and both audit files byte for byte. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=637b52d8ff2c02e3d62163f91cd7038e12e82951">Pilot audit</a> · <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=3a53733e056536b45eb4c853e331b8ff7f077f89">Reserved audit</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/four_record_edit_panels.py">Generator and independent parser (private repository)</a></p>
+<p>For a target-specific response planted in the logits, the scorer localized all 32 edits of a four-record table. A model sensitive only to total word counts abstained on all 32. A planted two-label interaction put all response variance in the higher-order term, and a static model had zero variance. The scorer independently adds and subtracts the original two word logits at both endpoints to verify every primary localization. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/measure_four_record_edits.py">Scorer and known-answer controls (private repository)</a></p>
+<p>To reproduce a pilot summary from its archived logits, run the scorer from the repository root. An empty output directory keeps the original results available for comparison.</p>
+<pre><code class="language-sh">run_dir=$(mktemp -d)
+python scripts/language/measure_four_record_edits.py --check-fixtures
+python scripts/language/measure_four_record_edits.py --model lfm2-350m --split pilot --output "$run_dir"
+cmp data/language/four-record-edit-influence/pilot/lfm2-350m/results.json "$run_dir/pilot/lfm2-350m/results.json"
+</code></pre>
+<p>To reproduce the shared-response calculation from the same raw archive, run the planted checks and replay the chosen checkpoint.</p>
+<pre><code class="language-sh">python scripts/language/measure_edit_query_mean.py --check-fixtures
+python scripts/language/measure_edit_query_mean.py --model lfm2-350m --split reserved --output "$run_dir"
+cmp data/language/four-record-edit-influence/reserved/lfm2-350m/query-mean.json "$run_dir/reserved/lfm2-350m/query-mean.json"
+</code></pre>
+<p>To repeat model inference, build the inputs in a fresh directory before calling the capture script. By default it fetches the pinned release and verifies each file hash. Use <code>--weights-root</code> on the capture command to supply previously downloaded releases. Each completed capture records the library versions and token and raw-score hashes.</p>
+<pre><code class="language-sh">capture_dir=$(mktemp -d)
+python scripts/language/four_record_edit_panels.py --split pilot --directory "$capture_dir"
+python scripts/language/capture_four_record_edits.py --model lfm2-350m --split pilot --directory "$capture_dir"
+python scripts/language/measure_four_record_edits.py --model lfm2-350m --split pilot --directory "$capture_dir" --output "$capture_dir"
+</code></pre>
+<p>Use <code>--split reserved</code> for the held-out panel. The other checkpoints are <code>opt-125m</code> and <code>qwen2.5-0.5b</code>. The capture script verifies the source token IDs and logits for every reused row. It replays all sixteen label patterns for a complete four-record half in each context one query at a time. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/capture_four_record_edits.py">Inference and source-row checks (private repository)</a></p>
+<h2>Why balanced retrieval alone cannot identify the mechanism</h2>
+<p>Suppose a query asks for cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>. The response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>s</mi><mi>q</mi></msub></mrow></math></span> reads its label. The response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>≠</mo><mi>q</mi></mrow></msub><msub><mi>s</mi><mi>j</mi></msub></mrow></math></span> infers a label from the other three. All six balanced tables satisfy <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span>, so the two responses agree at every query on every one of those tables. The intercept-plus-main-effects design has rank four on the balanced tables and rank five on the complete set.</p>
+<p>There is a second ambiguity. Both mechanisms correctly localize all 32 edits by the largest response change. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span>, changing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>j</mi></msub></mrow></math></span> from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> raises query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> by two and leaves the other three responses fixed. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span>, the edited query stays fixed and the other three responses fall by two. A third model <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>10</mn><mo>+</mo><msub><mi>s</mi><mi>q</mi></msub></mrow></math></span> follows the target change continuously but always selects the first word. These examples motivated reporting the signed response of the edited query, the mean change on the three unedited queries, the literal choices and the variance assigned to the queried label. These additional diagnostics were fixed while the parent experiment was still running, before this study measured model edits. <a href="mean-field-results.html#study=166&amp;view=runs&amp;file=42cd7b0741dcb8cfc0c7965cf2da54f878929698">Finite calculation and signed edit matrices</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/45d77d1c91e2c8ab8a9df7ed2749e945b936556b/scripts/language/verify_four_record_identifiability.py">Reproduce the three examples (private repository)</a></p>
+</article><footer><p>Archived at <code>45d77d1c91e2c8ab8a9df7ed2749e945b936556b</code> · <code>reports/four-record-edit-influence/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

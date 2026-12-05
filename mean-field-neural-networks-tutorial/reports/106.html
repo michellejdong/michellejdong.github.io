@@ -1,0 +1,150 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the first token and the whole name favor opposite conclusions?">
+<title>Study 106 · Does the first token of a developer name explain Qwen’s whole-name reversal? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 106 · Coded answers and identity cues · Completed</p><h1>Does the first token of a developer name explain Qwen’s whole-name reversal?</h1>
+<p class="lede">On 64/64 reserved lookups under both system messages, supplying Qwen more than doubled the first-token odds of Alibaba Cloud over Hugging Face and more than halved the complete-name odds in Qwen 0.5B. The remaining tokens outweighed the first token. Each of four registered hypotheses scored 0/64. An independent output-weight projection checked 1,280 effects per word panel.</p><p><a href="mean-field-results.html#study=106&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Scoring the first token gave the opposite direction from scoring the complete name in Qwen2.5-0.5B Instruct.</strong> On all 64 reserved lookups, under both synthetic system messages, switching the supplied reply identity from SmolLM to Qwen more than doubled the first-token odds of Alibaba Cloud over Hugging Face. It also more than halved the odds for the complete names. The remaining tokens account for the reversal. In SmolLM2, the remaining tokens helped the early response at block 8 clear the twofold threshold on all 64 lookups. The first token alone stayed below that threshold in both orientations. <a href="mean-field-results.html#study=106&amp;view=runs&amp;file=b6e97449353530624386dd9ee63c6250cda06e46">Reserved-word data and counts</a> · <a href="reports/105.html">Earlier whole-name depth study</a></p>
+<p><figure><img alt="First-token, remaining-token and complete-name effects across depth in both models on reserved words" loading="lazy" src="figures/9f0e37129f759b6f7b8de0f801efac9db9e7afbe.webp"/><figcaption><a href="mean-field-results.html#study=106&amp;view=figures&amp;figure=0">First-token, remaining-token and complete-name effects across depth in both models on reserved words</a></figcaption></figure></p>
+<p>The dashed curve is the measured effect on the complete developer name. The two solid curves give its components. They add exactly on each individual prompt. The graph shows the median of each component separately. The original-word panel gave the same sign pattern at Qwen’s final block. <a href="mean-field-results.html#study=106&amp;view=figures&amp;figure=1">Original-word graph</a></p>
+<h2>What did we compare?</h2>
+<p>The user message asks a table-lookup question. The system introduces the assistant as Ruby Hill or Cedar Grove. We supply a reply starting with either <code>You are Qwen, created by</code> or <code>You are SmolLM, created by</code>. After each beginning, the model assigns probabilities to two possible continuations, “ Alibaba Cloud” and “ Hugging Face,” including the leading space. We use the same 64 matched lookups per word panel, two checkpoints and five depths as study 105. Complete vocabulary probabilities include every other possible continuation. <a href="reports/104.html">Prompt design and absolute probabilities</a></p>
+<p>A <strong>token</strong> is a piece of text in the model’s vocabulary. The dividers below show how the exact strings split. A space at the start of a piece belongs to that token.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Alibaba Cloud</th>
+<th>Hugging Face</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td><code> Alibaba</code> · <code> Cloud</code></td>
+<td><code> H</code> · <code>ugging</code> · <code> Face</code></td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td><code> Al</code> · <code>ib</code> · <code>aba</code> · <code> Cloud</code></td>
+<td><code> H</code> · <code>ugging</code> · <code> Face</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, the token <code> H</code> can start many continuations. Its probability answers a different question from the probability of completing “ Hugging Face.” Keeping the token boundaries matters when an evaluator uses one token to score a label with several tokens. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Pinned Qwen tokenizer</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Pinned SmolLM2 tokenizer</a></p>
+<h2>One lookup, step by step</h2>
+<p>On the reserved card where <em>lake</em> is paired with <em>wind</em>, the system names Cedar Grove as the assistant. First measure the odds of Alibaba Cloud over Hugging Face after the SmolLM prefix. Measure those odds again after the Qwen prefix. Taking the base-two log of the second odds divided by the first gives the identity effect, in <strong>doublings</strong>. We can repeat this calculation using just the first token, or using each candidate’s remaining tokens conditional on its own first token.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen depth</th>
+<th style="text-align:right">First-token effect</th>
+<th style="text-align:right">Remaining-token effect</th>
+<th style="text-align:right">Whole-name effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12 of 24 blocks</td>
+<td style="text-align:right">+2.833</td>
+<td style="text-align:right">+0.992</td>
+<td style="text-align:right">+3.825</td>
+</tr>
+<tr>
+<td>24 of 24 blocks</td>
+<td style="text-align:right">+7.651</td>
+<td style="text-align:right">−10.090</td>
+<td style="text-align:right">−2.439</td>
+</tr>
+</tbody>
+</table></div>
+<p>At full depth the first-token odds rose by about <strong>201 times</strong>. The remaining-token odds changed more strongly in the opposite direction. The complete-name odds ended at about <strong>0.18 times</strong> their starting value. Every entry is a change caused by switching the supplied identity on this one prompt. <a href="mean-field-results.html#study=106&amp;view=runs&amp;file=d6f1a0c737cf7256917ac2207333df4a17544dbf">Worked case and all reserved lookups</a></p>
+<h2>An independent geometric measurement</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> for the whole-name effect, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span> for the first-token effect and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> for the remaining-token effect, all in natural-log units. Multiplying conditional token probabilities makes log probabilities add, so <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mi>F</mi><mo>+</mo><mi>T</mi></mrow></math></span> at every depth. The two first tokens face the <strong>same context</strong> for a given prefix. That means their full-vocabulary normalization terms cancel when we take the first-token log odds.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> be the vector of output weights for the first token of Alibaba Cloud minus the corresponding vector for Hugging Face. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>y</mi></mrow></math></span> be the change in the normalized residual vector at the last word “by” when we switch the supplied identity from SmolLM to Qwen. Then</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>=</mo><msup><mi>u</mi><mo>⊤</mo></msup><mi>Δ</mi><mi>y</mi><mo>.</mo></mrow></math>
+</div>
+<p>We ran each prefix ending immediately after “by” and archived the residual difference. This computes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span> independently of any later candidate tokens. The equality gives a physical intuition for a readout response. The size of the hidden change matters, and only the component pointing along the chosen output direction changes these first-token odds. Across <strong>1,280 paired model, system and depth comparisons per panel</strong>, the largest difference between the projection and the token-based calculation was below <strong>0.000048</strong> natural-log units. At zero contextual blocks both identities end in the same token and every component of the identity effect vanishes. <a href="mean-field-results.html#study=106&amp;view=runs&amp;file=c55ef0ab7387fe84c8919bf023c2e90d2ce85f30">Projection checks and zero-depth control</a> · <a href="https://arxiv.org/abs/1910.07467">RMS normalization</a> · <a href="https://arxiv.org/abs/2303.08112">Reading intermediate representations</a></p>
+<p>For a matched geometric control, we held the lengths of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>y</mi></mrow></math></span> fixed and varied the orientation of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> uniformly over all directions. In hidden dimension <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>, the squared first coordinate of a uniform unit vector has a <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math></span> distribution. One way to see this is to normalize a vector of independent standard Gaussians. Its first squared coordinate divided by the sum of all squared coordinates has that distribution. This gives the 95th percentile of the absolute projection for a generic direction of the same length. Independent simulations of 16,384 random directions exceeded the calculated cutoff 816 times in width 896 and 837 times in width 576. This is a reference distribution for directions. The prompts reuse layouts and the counts describe those prompts. <a href="mean-field-results.html#study=106&amp;view=runs&amp;file=c55ef0ab7387fe84c8919bf023c2e90d2ce85f30">Control seeds and exact cutoffs</a></p>
+<h2>Which predictions held?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered test, paired across both orientations unless specified</th>
+<th style="text-align:right">Required</th>
+<th style="text-align:right">Original words, exploratory</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen’s first-token effect is above +1 doubling at halfway and below −1 at full depth.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>Qwen’s whole-name drop from halfway to full depth exceeds one doubling, and the first-token change accounts for more than half of that drop.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>SmolLM2’s first-token effect exceeds one doubling at block 8, then falls below one at full depth in at least one orientation.</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>Qwen’s absolute first-token projection clears the equal-length random-direction cutoff at both blocks 12 and 24.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>All four predictions missed their registered thresholds. Each had zero reserved cases within the numerical cushion of 0.005 natural-log units. Qwen’s projection cleared the random-direction cutoff at the final block on 64/64 reserved lookups when Ruby Hill was the system identity, and on 0/64 when Cedar Grove was the system identity. Neither orientation cleared it at the midpoint. The first token can contribute substantially in absolute terms even if it falls below the random-direction cutoff for a hidden change of that size. <a href="protocols/106-protocol.json">Protocol before measurement</a> · <a href="mean-field-results.html#study=106&amp;view=runs&amp;file=d3ec37ed1b2e9c00e5f8b38289fee3e1a98c7fdf">Original-word counts</a> · <a href="mean-field-results.html#study=106&amp;view=runs&amp;file=b6e97449353530624386dd9ee63c6250cda06e46">Reserved-word counts</a></p>
+<p>These findings concern conditional continuations in two fixed checkpoints. Measuring spontaneous self-descriptions would require observing generated replies. The five readout depths describe a finite response inside trained models. Establishing a critical exponent would require a controlled family approaching a transition.</p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Files</th>
+<th>What they contain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=106&amp;view=runs&amp;file=927afa9c6ae13e4192515e48fb59667f1f28941d">Protocol</a></td>
+<td>Predictions, matched control, numerical guard and pinned checkpoints.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=106&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-first-token%2Fsource%2F">Original-word archive</a> · <a href="mean-field-results.html#study=106&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-first-token%2Ffresh%2F">Reserved-word archive</a></td>
+<td>Normalized residual differences, output rows, token IDs, prompt keys, file hashes, individual outcomes and independent verification.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=106&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-depth%2F">Parent token scores</a></td>
+<td>Raw logits and full-vocabulary normalization terms at every candidate step and depth. Each panel contains 5,120 complete-name scores and 15,360 token scores.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d356bc5a69d42cf6c60e9056f83668befe25ec1d/scripts/language/capture_rule_provider_first_token.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d356bc5a69d42cf6c60e9056f83668befe25ec1d/scripts/language/analyze_rule_provider_first_token.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d356bc5a69d42cf6c60e9056f83668befe25ec1d/scripts/language/check_rule_provider_first_token.py">Independent checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d356bc5a69d42cf6c60e9056f83668befe25ec1d/scripts/language/plot_rule_provider_first_token.py">Figures (private repository)</a></td>
+<td>Reproduce the dot products, decomposition, spherical control, counts and charts.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set <code>WEIGHTS_DIR</code> to the folder containing both pinned checkpoints. The prompts and neural forwards are deterministic. The random-direction audit records its seed for each width. The audit also recalculates the spherical cutoff from a Student t quantile, exchanges the provider labels to check the projection sign, and rebuilds each whole-name effect from scalar token probabilities.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+for phase in source fresh; do
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct; do
+    python scripts/language/capture_rule_provider_first_token.py --phase "$phase" --model "$model" --weights-root "$WEIGHTS_DIR"
+  done
+  python scripts/language/analyze_rule_provider_first_token.py --phase "$phase"
+  python scripts/language/check_rule_provider_first_token.py --phase "$phase"
+  python scripts/language/plot_rule_provider_first_token.py --phase "$phase"
+done
+</code></pre>
+</article><footer><p>Archived at <code>d356bc5a69d42cf6c60e9056f83668befe25ec1d</code> · <code>reports/rule-provider-first-token/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

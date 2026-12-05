@@ -1,0 +1,218 @@
+{
+  "study": 124,
+  "question": "Does Qwen’s loss of shared-only quote recovery between half and three-quarters depth transfer to SmolLM2 base and Instruct on exactly the same texts?",
+  "parent": {
+    "study123_head": "18568aaf6f96c00acbcc47110e983fa2c1c0d1ea",
+    "reserved_verification_sha256": "de8e34f88f5ff9b7f868a5650a373043ca04aa1b86a5dc367c8d337e44962bfc",
+    "pilot_verification_sha256": "72a37bcc4b930e2e035c43823b49be5d5135c8645ce5950b9cca19546d6a005b"
+  },
+  "models": {
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "blocks": 30,
+      "width": 576,
+      "model_type": "llama"
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "blocks": 30,
+      "width": 576,
+      "model_type": "llama"
+    }
+  },
+  "reference_models": [
+    "qwen2.5-0.5b",
+    "qwen2.5-0.5b-instruct",
+    "qwen2.5-1.5b-instruct"
+  ],
+  "frames": {
+    "A": "The {color} {container} has the label",
+    "B": "The label on the {color} {container} is"
+  },
+  "cells": [
+    "BA"
+  ],
+  "contexts": {
+    "pilot": [
+      [
+        "bin",
+        "red",
+        "blue"
+      ],
+      [
+        "crate",
+        "red",
+        "black"
+      ]
+    ],
+    "reserved": [
+      [
+        "bin",
+        "red",
+        "blue"
+      ],
+      [
+        "crate",
+        "red",
+        "blue"
+      ],
+      [
+        "bin",
+        "red",
+        "black"
+      ],
+      [
+        "crate",
+        "red",
+        "black"
+      ]
+    ]
+  },
+  "word_pairs": {
+    "pilot": [
+      [
+        "table",
+        "stone"
+      ],
+      [
+        "boat",
+        "clock"
+      ]
+    ],
+    "reserved": [
+      [
+        "snow",
+        "fan"
+      ],
+      [
+        "tube",
+        "plate"
+      ],
+      [
+        "sock",
+        "radio"
+      ],
+      [
+        "mouse",
+        "iron"
+      ],
+      [
+        "seed",
+        "wire"
+      ],
+      [
+        "post",
+        "shell"
+      ],
+      [
+        "path",
+        "wall"
+      ]
+    ]
+  },
+  "eligibility": {
+    "rule": "Use all 12 held-out word pairs from the parent, retaining those for which each bare word and spaced word and each spaced punctuation marker is one token for every checkpoint, and the concatenated text preserves every prompt prefix and label boundary. Apply the rule to both SmolLM2 tokenizers. Qwen tokenization passed in Study 123. Seven of twelve are eligible, determined solely by encoding before any SmolLM2 output. Use the first two eligible familiar pilot pairs for the initial wiring check. Print all excluded pairs and the failed tokenization checks in the audit. No replacements or selections by performance.",
+    "parent_reserved_pairs": [
+      [
+        "desk",
+        "moon"
+      ],
+      [
+        "lamp",
+        "film"
+      ],
+      [
+        "mint",
+        "ship"
+      ],
+      [
+        "snow",
+        "fan"
+      ],
+      [
+        "tube",
+        "plate"
+      ],
+      [
+        "sock",
+        "radio"
+      ],
+      [
+        "ribbon",
+        "chalk"
+      ],
+      [
+        "mouse",
+        "iron"
+      ],
+      [
+        "seed",
+        "wire"
+      ],
+      [
+        "arch",
+        "twig"
+      ],
+      [
+        "post",
+        "shell"
+      ],
+      [
+        "path",
+        "wall"
+      ]
+    ],
+    "eligible_parent_reserved_indices": [
+      3,
+      4,
+      5,
+      7,
+      8,
+      10,
+      11
+    ]
+  },
+  "sites": [
+    0,
+    7,
+    15,
+    22,
+    30
+  ],
+  "arms": [
+    "shared",
+    "query_specific",
+    "full_quote",
+    "reversed"
+  ],
+  "derivation": "At a chosen site let p_t and q_t be the parenthesis and quote residual vectors at the final marker position for query t=+1 or -1 (target u or v). Set delta_t=q_t-p_t, c=(delta_plus+delta_minus)/2 and d=(delta_plus-delta_minus)/2. The native substitution is p_t+c+t*d. At the same recipient state, replace only the marker vector by p_t+c (shared), p_t+t*d (query_specific), q_t (full_quote), or p_t+c-t*d (reversed). Leave all earlier tokens intact. The reversed arm retains the length of the query-specific edit around the shared state and exchanges the two displacements, preserving the pair's total squared edit size. The shared displacement can depend on the pair of prompts. It is not a universal shift. The input-site identity d=0 and the full_quote replacement at every site must reproduce the native endpoints to numerical precision.",
+  "measurement": "Use the parent definitions of the signed two-question response G, the sum A of absolute native punctuation effects, shared-only error E and the full/reversed control. In addition record A per configuration, mean signed improvement G_quote minus G_parenthesis, and both-label success. Apply all three parent Qwens to the identical original texts by indexing their prior stored candidate responses. Report results per checkpoint. Each model has 16 pilot or 112 held-out configurations. Each configuration has both fact queries. There is no random seed.",
+  "gate": "Report conditional ratios whenever A>1e-6, as in Study 123. A mean absolute native response change below 0.05 logits is too small for a confirmatory decision on relative errors in that checkpoint. Record such a decision as unresolved.",
+  "predictions": {
+    "H1": "E at block 15 is at most 0.25 separately in the two SmolLM2 checkpoints.",
+    "H2": "E at block 22 is at least 0.75 and exceeds E at block 15 by at least 0.50 in each checkpoint.",
+    "H3": "Supplying the quote improves the mean signed two-question response by at least 0.25 logits independently in both SmolLM2 checkpoints. An absolute punctuation response without a consistently helpful direction would distinguish sensitivity from improved retrieval. This signed prediction has no relative-error gate."
+  },
+  "design": "Only the seven reserved pairs decide predictions. The two familiar pilot pairs, four noun/palette settings on the reserved split, both assignments and both fact orders, come directly from Study 123. Prompt text must match exactly across families and both outputs must denote exactly the same words. SmolLM2 block 22 is 73.3% of depth. Qwen’s late site is 75%. Training, size and design differ, so cross-family discrepancies alone cannot assign a cause.",
+  "controls": "Keep the parenthesis recipient and its complete question fixed. Swap the target-specific remainder between questions while preserving paired squared edit energy. Check the full-quote substitution at every site and input identities. Report the number of configurations preferring both correct target words, matched signs, all patch arms and leave-one-word-pair-out sensitivity. Track addition errors descriptively.",
+  "verification": "Hash pinned config, model weights, tokenizer and archives. Reproject each native and patched vector separately against both output rows in float64, recompute all ratios and thresholds, and compare exact matched text. Replay the first and last case independently from full sequences with caching off, with native and four edited arms at input, half depth and endpoint. Require cached and uncached margins within 0.01 logits and relative state error below 0.001. Report every strict winner disagreement. Cross-check the matched Qwen references with an independent calculation from the archived per-question margins.",
+  "sources": [
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/file/06a52a54c8ee03cd86771136bc91eb1f-Paper-Conference.pdf",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/123"
+  ]
+}

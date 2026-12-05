@@ -1,0 +1,106 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What if a turn and a stretch move the state equally far?">
+<title>Study 27 · At the same distance, does turning LFM2’s hidden vector change its score more than stretching it? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 27 · Formatting and hidden directions · Completed</p><h1>At the same distance, does turning LFM2’s hidden vector change its score more than stretching it?</h1>
+<p class="lede">At block 12, turns along the direction of the layout change moved the supplied-name time score 5.84–9.65 times as much as stretching and 3.59–5.28 times as much as random turns. The layout turn exceeded stretching on 59–63 of 64 states per panel across plain text, chat, and both name sets. All 16 predictions passed, and CPU replays matched 128/128 winning tokens.</p><p><a href="mean-field-results.html#study=27&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 26, swapping the direction of the last token’s hidden state after block 12 carried nearly the entire effect of swapping its full vector. Swapping length alone had little effect. But in all 64 recipient states in each format, the direction swap also moved the vector farther. The median distance ratio was about 24 to one. We now compare movements of exactly the same size. If stretching has an effect comparable to turning, the difference in the original edit sizes could explain the earlier result. <a href="reports/26.html">Original depth plots and distance measurements</a></p>
+<h2>What happened when we matched the distance?</h2>
+<p><strong>At block 12, the direction of the edit still mattered.</strong> LFM2-350M read two pickup records and a question about the second person. We supplied the start of the answer, including that person’s name, and measured how much the model favored “evening” over “morning.” Its hidden state is the vector of numbers it uses to represent the last token at a given block. Turning that vector along the direction associated with moving the line breaks changed the time score <strong>5.84 to 9.65 times</strong> as much as stretching or shrinking it. It changed the score <strong>3.59 to 5.28 times</strong> as much as a random turn. Both comparisons held in plain text and chat, including on four names held out from the earlier study. <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=b563d4da6273722741a4089ebb90dbd4b67f9abf">Per-condition measurements</a></p>
+<p><figure><img alt="At block 12, turns toward or away from the other layout produce the largest mean change in time score for both name sets in both input formats." loading="lazy" src="figures/3b210db8e28b8e0c145a1dda2205aa00e41617d9.webp"/><figcaption><a href="mean-field-results.html#study=27&amp;view=figures&amp;figure=0">At block 12, turns toward or away from the other layout produce the largest mean change in time score for both name sets in both input formats.</a></figcaption></figure></p>
+<p>A <strong>logit</strong> is a model score before conversion to probabilities. The time score is the evening logit minus the morning logit. For example, in plain text with the original names, the two opposite layout turns produced a mean absolute difference of <strong>0.367 logit</strong>. Stretching and shrinking gave <strong>0.063</strong>, and the two random directions averaged <strong>0.078</strong>. Each edit started from the same state and moved it by 1/32 of its length. These differences describe sensitivity while completing the supplied answer. Whether an edit helps the model give the right time in a free reply is a separate behavioral question. <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=399e04b9c63ddb8fcbd80f3c8d1a569f13469069">Individual results</a> · <a href="reports/25.html">Earlier free replies</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Presentation</th>
+<th>Names</th>
+<th style="text-align:right">Layout turn / stretch</th>
+<th style="text-align:right">Layout turn / random turn</th>
+<th style="text-align:right">States where layout turn exceeded stretch</th>
+<th style="text-align:right">Change in layout sensitivity from the smallest to largest step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain text</td>
+<td>Original</td>
+<td style="text-align:right">5.84×</td>
+<td style="text-align:right">4.72×</td>
+<td style="text-align:right">63/64</td>
+<td style="text-align:right">0.93%</td>
+</tr>
+<tr>
+<td>Plain text</td>
+<td>Held out</td>
+<td style="text-align:right">9.65×</td>
+<td style="text-align:right">5.28×</td>
+<td style="text-align:right">61/64</td>
+<td style="text-align:right">0.73%</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>Original</td>
+<td style="text-align:right">9.59×</td>
+<td style="text-align:right">4.01×</td>
+<td style="text-align:right">59/64</td>
+<td style="text-align:right">0.10%</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td>Held out</td>
+<td style="text-align:right">7.70×</td>
+<td style="text-align:right">3.59×</td>
+<td style="text-align:right">60/64</td>
+<td style="text-align:right">0.11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ratios compare mean absolute sensitivities. Each row contains <strong>16 matched tests</strong>, with two time assignments and two layouts per test, giving 64 related states. All <strong>16 predictions</strong> met their thresholds. At block 8, the layout turn was less than twice as strong as either control in every panel. At block 16, the mean sensitivity to stretching was below 0.001 logit per unit of relative movement in all four panels, as expected when the final normalization nearly cancels a change of length. These measurements locate a change in sensitivity between the sampled blocks. A critical point or critical exponent would require a separate scaling experiment. <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=2937ab01d0c838934397e7e04e2cd981108458f6">All threshold decisions</a> · <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=b563d4da6273722741a4089ebb90dbd4b67f9abf">All three depths and step sizes</a></p>
+<p>For a safety evaluation, this gives us a way to test whether changes in formatting can move a model’s preference when the written facts stay fixed. Here the turn was chosen separately for each pair of layouts. Would a direction identified on one set of records predict the effect on new records before we observe their alternate layout? Testing that would tell us whether the direction transfers between examples.</p>
+<h2>What counts as the same size?</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> be the last token’s hidden vector in the recipient layout, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mo>‖</mo><mi>h</mi><mo>‖</mo></mrow></math></span> its length, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mi>h</mi><mo>/</mo><mi>r</mi></mrow></math></span> its unit direction. A step of size <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi></mrow></math></span> must move the vector a Euclidean distance of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><mi>r</mi></mrow></math></span>. We compare opposite signed steps along each of four axes.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>What we change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Length</td>
+<td>Stretch or shrink the original vector to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mi>±</mi><mi>δ</mi><mo stretchy="false">)</mo><mi>h</mi></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Turn toward the other layout or away from it</td>
+<td>Project the other layout’s hidden vector onto the plane perpendicular to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>, then normalize the projection to obtain a unit tangent <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Turn the recipient in the <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mi>v</mi></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>v</mi></mrow></math></span> direction, keeping its original length.</td>
+</tr>
+<tr>
+<td>Two random turns</td>
+<td>Use two seeded Gaussian vectors projected into the same perpendicular plane. These controls check whether an arbitrary turn has the same effect as the direction selected by the layout change.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a turn we use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>h</mi><mi>±</mi><mi>′</mi></msubsup><mo>=</mo><mi>r</mi><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mi>u</mi><mi>±</mi><mi>δ</mi><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo>/</mo><mn>4</mn></mrow></msqrt><mspace width="0.167em"></mspace><mi>v</mi><mo stretchy="false">]</mo></mrow></math></span>. Since <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> are perpendicular unit vectors, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><msubsup><mi>h</mi><mi>±</mi><mi>′</mi></msubsup><mo>‖</mo><mo>=</mo><mi>r</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><msubsup><mi>h</mi><mi>±</mi><mi>′</mi></msubsup><mo>−</mo><mi>h</mi><mo>‖</mo><mo>=</mo><mi>δ</mi><mi>r</mi></mrow></math></span>. Only the last token is changed. We run the remaining blocks normally. The two Gaussian base vectors are keyed by the original test, depth, and draw number. The same draws are shared across layouts, time assignments, input formats, and the two name panels of that test.</p>
+<p><strong>The observable.</strong> We supply the requested name in an opening such as “Noah's pickup window is” and record the evening-minus-morning logit margin <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span>. A symmetric finite difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><msubsup><mi>h</mi><mo>+</mo><mi>′</mi></msubsup><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><msubsup><mi>h</mi><mo>−</mo><mi>′</mi></msubsup><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>δ</mi><mo stretchy="false">)</mo></mrow></math></span> measures how strongly that margin changes per unit of <em>relative</em> movement. We use the absolute value so that opposite score changes on different questions do not cancel. The two random directions contribute their mean absolute response per recipient. Similar response magnitudes would favor the edit-size explanation. A larger response specifically along the other layout’s tangent would favor sensitivity to the direction associated with the record edit.</p>
+<h2>Predictions frozen before inference</h2>
+<p>The primary comparison is <strong>block 12</strong> at a displacement of <strong>1/32 of the original length</strong>. Each of four conditions combines one presentation (plain text or chat) and one name panel (previous names or four held-out names). Each condition has 64 recipient states from 16 matched tests, two opposite-time assignments, and two layouts. A test can contribute several correlated states. We report exact panel counts.</p>
+<p>For each condition we predict that (1) the mean absolute response along the layout tangent is at least twice the mean absolute radial response, (2) it is at least twice the mean of the random-tangent controls, (3) the layout tangent exceeds the radial response on at least 48/64 recipients, and (4) its mean absolute response at displacement 1/16 differs by no more than 20% from its value at 1/64, relative to the latter. There are <strong>16 prospective checks</strong>. We report every condition, along with the descriptive results at blocks 8 and 16. This finite-distance test does not establish an asymptotic exponent.</p>
+<p>The held-out panel replaces Rose, Noah, Maya, and Leo with Iris, Evan, Vera, and Dean. All other printed text stays fixed. We verify that replacing the names preserves token sequence length and moving the breaks preserves the exact token counts in each pair. The new names check transfer within the same form. They do not sample new document types. <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=d87bb98a33725c0222c0e60608b8255a21b6779e">Printed old and new questions</a> · <a href="protocols/27-protocol.json">Protocol and seed</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a></p>
+<p><strong>Numerical controls.</strong> The measured distance of every positive and negative edit must match its requested relative distance within 0.00001 in absolute units of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span>. At block 16, the only computations left are RMS normalization and the output projection. We calculate those scores directly in float64 and compare all three candidate scores with the ordinary model forward pass within 0.005 logit. At block 12 a separate CPU path constructs each turn using its rotation angle and applies one intervention to one recipient at a time on preselected pairs. The experiment measures a score conditional on a supplied name. Unrestricted answer accuracy requires a separate behavioral measurement. <a href="https://arxiv.org/abs/1910.07467">RMS normalization</a> · <a href="reports/25.html">Earlier unrestricted answers</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Run from the repository root. We used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, NumPy 1.26.4, and Matplotlib 3.9.2. The measurement runner downloads the pinned checkpoint or accepts a local copy with <code>--snapshot</code>. Each input format resumes from its most recent complete layout pair. Use <code>--device cpu</code> for a machine without Apple’s MPS backend. To rerun inference from scratch in a separate checkout, move the archived <code>data/language/matched-state-distance/raw</code> and <code>native</code> directories out of that checkout first. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/803ae5999e4d74a9e4868f1bd576840104df96f3/scripts/language/measure_matched_state_distance.py">Intervention and replay code (private repository)</a> · <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=59a0d4f6e83aec48f07e76d64f68ea14035612a4">Checkpoint file hashes and run settings</a></p>
+<pre><code class="language-sh">python scripts/language/matched_state_panel.py
+python scripts/language/measure_matched_state_distance.py --mode raw --device mps
+python scripts/language/measure_matched_state_distance.py --mode native --device mps
+</code></pre>
+<p>To check the published results directly, the following commands read the archived logits, reproduce the data tables, independently verify them, and redraw the figure. Only the tokenizer file is needed for the independent check. A local copy can be passed with <code>--tokenizer-json</code>. <a href="mean-field-results.html#study=27&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-state-distance%2Fraw%2F">Plain-text captures and CPU replays</a> · <a href="mean-field-results.html#study=27&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-state-distance%2Fnative%2F">Chat captures and CPU replays</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_matched_state_distance.py
+python scripts/language/verify_matched_state_distance.py
+python scripts/language/plot_matched_state_distance.py
+</code></pre>
+<p>The archive contains <strong>18,432 signed edits</strong> across three depths and three distances. Every realized relative distance was within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.0</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></math></span> of its target. An independent SQL calculation reproduced all 9,216 sensitivities for individual directions (each uses a positive and a negative edit), the averages for all 36 combinations of format, names, block, and distance, and every threshold decision. A separate CPU run reproduced the full-vocabulary winner for <strong>128/128</strong> preselected edits, with a largest candidate-score difference of 0.000113 logit after rounding up. The analytical output calculation agreed on all 6,144 final-block edits to within 0.000026 logit. <a href="mean-field-results.html#study=27&amp;view=runs&amp;file=e770d56519b4fa1dab086dc3c42cbff5d365c0f6">Numerical controls</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/803ae5999e4d74a9e4868f1bd576840104df96f3/scripts/language/verify_matched_state_distance.py">Independent calculation (private repository)</a></p>
+<p>There is also a direct geometric check. Opposite turns preserve the length, so the root-mean-square normalization at the output divides both vectors by the same number. Subtracting the two scores cancels their shared component along the starting vector. The remaining score difference scales with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><mo>/</mo><mn>4</mn></mrow></msqrt></mrow></math></span>. Using the smallest turn to predict each larger turn at the output gave a maximum error of <strong>0.000139 logit</strong> after rounding up. This explains the output-layer check using the geometry of this model. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/803ae5999e4d74a9e4868f1bd576840104df96f3/scripts/language/verify_matched_state_distance.py">Verification code (private repository)</a> · <a href="https://arxiv.org/abs/1910.07467">Root Mean Square Layer Normalization</a></p>
+</article><footer><p>Archived at <code>803ae5999e4d74a9e4868f1bd576840104df96f3</code> · <code>reports/matched-state-distance/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

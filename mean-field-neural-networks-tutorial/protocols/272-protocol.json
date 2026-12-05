@@ -1,0 +1,56 @@
+{
+  "study": 272,
+  "question": "Does assigning each of the two filler words once reveal address tracking that separate question scores conceal?",
+  "prediction": "I predict that on the tuned checkpoint, choosing one permutation jointly will increase the directed focal-minus-sham switch excess by at least five percentage points over native two-word choices in both record orders. I expect the extra switches to favor the true change of address over its reverse.",
+  "competing_explanation": "The two questions may share a strong word preference and still contain too little information about which address changed. A constraint can increase switches under sham or in the reverse direction.",
+  "inputs": {
+    "parent_registration": "799b3b9db3e07a14bd0558b95ac17f5ca66799aa",
+    "parent_design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "parent_archive_available_at_registration": "40b5b2da401443efac4937b006ecca7717184c27",
+    "model_inference": "Reuse the exact study 271 captures. Register this derived endpoint after the archived native endpoint was reported and before calculating joint assignments in either order. The rotated native run was already underway.",
+    "archived_order": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "rotated_order": [
+      3,
+      4,
+      1,
+      2
+    ],
+    "row_seed": 248021,
+    "model_revisions": {
+      "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+    }
+  },
+  "readouts": "For each condition and pair of complementary questions there are exactly two legal assignments of the two actual filler token IDs. Choose the assignment with the larger sum of next-token logits across the two questions. Equivalently, with each query margin oriented as the focal-correct word minus the neutral-correct word, choose the focal assignment if the sum of margins is positive and the neutral assignment if it is negative. Native decoding selects both words separately as in study 271. A tie gives neither complete assignment and stays in all unconditional denominators.",
+  "controls": "Neutral gives the initial assignment. Focal swaps the addresses of the filler-bearing records. Sham swaps the addresses of the two other records and preserves the correct words. Forward switches go from the old assignment in neutral to the new in focal or sham. Reverse switches go from the new assignment in neutral to the old in focal or sham. Both readouts see exactly the same questions and logits.",
+  "primary": "For each decoder, forward excess is its focal forward-switch rate minus its sham forward-switch rate. G is joint forward excess minus native forward excess. Compute each contrast within factual pair before giving all 16 factual pairs equal weight. Use the inherited 192 eligible factual-pair, header and filler-pair cells. The tuned checkpoint is primary. Report base independently and show the 256-cell full grid.",
+  "decision": "A substantial gain requires G >= 0.05, positive G on both printed lists and at least six of the eight template blocks, and positive joint forward excess minus joint reverse excess, in each record order. A small gain requires G < 0.05 and at least six of eight blocks individually below 0.05, in each order. All other outcomes are unresolved. A directional imbalance on its own cannot satisfy the substantial-gain test.",
+  "denominators": {
+    "factual_pairs": 16,
+    "template_blocks": 8,
+    "printed_lists": 2,
+    "record_orders": 2,
+    "checkpoints": 2,
+    "eligible_groups_per_checkpoint_order": 1536,
+    "full_groups_per_checkpoint_order": 2048,
+    "questions_per_group": 2,
+    "conditions": [
+      "neutral",
+      "focal",
+      "sham"
+    ]
+  },
+  "diagnostics": "Archive the unconditional counts and denominators for forward and reverse, correct neutral/focal/sham assignments, ties for each condition, and the forward counts conditional on a correct neutral pair. Give signed effects for each pair, list and block. The one-to-one constraint supplies external information that both filler words occur once.",
+  "verification": "Independently compare the two candidate token-ID permutations from the two original raw logit rows, before using answer keys to judge the winner. Recover native outcomes by strict individual row maxima. Check both record orders, both checkpoints, all three interventions and both masks. Check common word-bias cancellation and tie rules on constructed cases.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/40b5b2da401443efac4937b006ecca7717184c27/reports/switching-to-the-newly-addressed-word/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

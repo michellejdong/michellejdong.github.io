@@ -1,0 +1,31 @@
+{
+  "study": 90,
+  "question": "Can one change to Qwen’s yes/no decision threshold recover correct answers under both versions of a lookup rule on new words?",
+  "competing_explanations": "A stable preference for no can conceal a shared, usable decision boundary. Alternatively, the yes-correct rule may receive a lower score than the no-correct rule, or individually recoverable cards may need incompatible thresholds. Only the first explanation predicts recovery with one frozen threshold.",
+  "known_before_fit": "Study 89 measured the frozen models’ original native choices, rankings and tag-line interventions. The original 1.5B checkpoint favored no on every original-word prompt. Study 89 also measured native outcomes on the oval/diamond and sun/moon vocabulary. These two archives are retrospective. No decision threshold has been fitted or evaluated in this study, and the prospective star/heart and oak/pine prompts have never been scored in this project.",
+  "parent_commit": "94469114036127855a69e64be74f901f7f451265",
+  "parent_joint_sha256": "97290bd65f744b5d5cc3d8f912fa0afc05227bf54078ac7fdf5c16244375ea85",
+  "models": {
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "population": "Per checkpoint and vocabulary, include all 256 matched rule pairs (512 prompts) across four label/noun wordings, two physical role orders, eight underlying word-and-ink combinations, two relevant table orders, and two unused-row placements. Use only the original unedited next-token outputs. Each combination is enumerated, with no training, generation, or random draw.",
+  "score": "Use natural log of the summed exponential scores for the four yes tokens minus the corresponding quantity for the four no tokens. A single threshold t is subtracted from every margin at a checkpoint. A margin strictly above t favors yes and one strictly below t favors no. An exact tie is undecided and receives no credit.",
+  "fit": "Fit one threshold per checkpoint on all original circle/square and cat/dog pairs, equally weighted. Candidates are zero, midpoints between adjacent distinct observed margins, the smallest margin minus one and the largest plus one. Maximize first the count of pairs answered correctly on both prompts, then the count of correct individual prompts. Break remaining ties by the smallest absolute threshold, then the smaller numerical threshold. Freeze these two scalar values before evaluating either transfer panel. Compare with the unaltered default t=0 on identical prompts. In leave-one-content-out checks, omit all 32 related pairs for a word/word/ink triple before fitting and score only that triple.",
+  "upper_bounds": "For pair i let y_i and n_i be the margins of its yes-correct and no-correct prompts. Both are correct exactly when n_i < t < y_i. U counts pairs with n_i < y_i. O is the maximum number of such open intervals overlapping at a single threshold on the evaluated set. Neither bound is deployable. For N pairs and frozen score B, record the exact decomposition N−B=(N−U)+(U−O)+(O−B), covering wrong ordering or ties, incompatible intervals, and loss from carrying the fitted threshold. Compute O by exhaustive distinct gaps and independently by sweeping endpoints.",
+  "predictions": {
+    "H1_pair_gain": "The frozen threshold gains at least 26 both-correct pairs out of 256 relative to t=0 (at least ten percentage points).",
+    "H2_shared_cutoff": "At least half of the individually orderable pairs admit the same threshold, 2*O >= U. Mark unevaluable if U=0.",
+    "H3_individual_accuracy": "The frozen threshold retains at least as many correct individual prompts out of 512 as t=0."
+  },
+  "interpretation": "The primary test is each prediction on the never-scored star/heart and oak/pine panel at Qwen 1.5B. Report the same three predictions at 0.5B and on the archived oval/diamond and sun/moon set as planned comparisons. A favorable threshold changes only an external decision rule and does not change the checkpoint or demonstrate safe deployment. The primary new panel shares the template, colors, unused-row vocabulary, and yes/no tokens with the earlier panels.",
+  "fresh_design": "Replace circle→star, square→heart, cat→oak, dog→pine in the 512 original-word texts per model after generating the four field/noun versions. Preserve triangle/fox, the actual lookup semantics, word slots, question, ink, token count and which rule is correct. Match all 90 token positions except for the six occurrences of these mapped active words per prompt. Independently reconstruct truth from each printed table. Keep the frozen native eight-token scoring and checkpoint hashes. Compare a separate forward pass for a prospectively fixed subset (lowest card and table order for each physical layout, wording and placement, both rule versions) within 0.0003 per answer score.",
+  "checks": "Verify every parent archive hash and native baseline counts. Compare two numerical reconstructions of answer margins, independently verify maxima using the open-interval sweep with tie handling, reconcile the three failure counts, and compare input identities and denominators across all wordings. Archive every paired score, threshold, checkpoint, and numerator. The fresh evaluation must use the published original-word thresholds.",
+  "sequence": "Publish this protocol before fitting any threshold. Publish the original-word thresholds before evaluating the archived diagnostic and the fresh words. Keep the fresh vocabulary out of fitting and procedure selection.",
+  "sources": [
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/94469114036127855a69e64be74f901f7f451265/reports/rule-role-remapping/README.md"
+  ]
+}

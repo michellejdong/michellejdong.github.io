@@ -1,0 +1,40 @@
+{
+  "study": 239,
+  "question": "Does adding the measured effects of restoring two individual record words predict the header-order response when both are restored together?",
+  "design": "Use the two original vocabularies and eight parent blocks. In ascending block order within each list, choose the four permutations of original factual words (0,1,2,3), (1,0,3,2), (2,3,0,1), (3,2,1,0) in turn, as read in original record order. Carry that same assignment into each wording layout and both record orders. The resulting 32 physical tables each have four queries and six unordered pairs of words to restore. Keep token positions, lengths, and remaining words identical to study 237. Cross the 768 bodies with the identity and the twelve odd headers. Within each restored pair, list and answer-availability cell, shuffle the 32 bodies using NumPy PCG64 seed 239021. Independently replay the first of each 32. No pair scores are used to construct the forecasts.",
+  "primary": "For the exact same body, query, header order h and focal candidate c, F(S) is the changed-minus-identity margin (candidate logit minus the mean of the three rivals) with word set S restored. Form the unit-weight forecast A(ij)=F(i)+F(j)-F(empty). The count-and-availability control C(ij) is the mean of the three A forecasts on that body with the same number of listed words and the same availability of the correct answer. The control keeps any signal shared by the three possible pairs in that stratum. Predict that on fixed-position focal candidates A reduces squared error by at least 25% relative to predicting F(empty), beats C by at least five percentage points of the same denominator, and beats C on each vocabulary. All three requirements decide the primary prediction. Score predictions from the two other pairs in the same stratum separately as a diagnostic. Report squared errors, counts and gains for both lists, both layouts, both record orders, and queries with or without their correct answer listed.",
+  "secondary": "Compute the signed pair interaction I=F(ij)-A(ij) and its root mean square. Compare its squared norm with the squared change from the no-word baseline and report signed and absolute means. At the previously measured all-four endpoint, also compare F(all) with sum_i F(i)-3F(empty) on these same source questions. This descriptive check combines all orders of interaction beyond single words. It cannot isolate pair interactions; the six freshly measured pairs can. The pair tests are prospective, whereas full-vocabulary observations were already available before registration.",
+  "interpretation": "Large improvement over both controls supports word-specific approximate additivity on these prompts. An advantage over the empty baseline alone could reflect the number of matches or answer availability. A negative gain means that the parameter-free forecast increased squared error. A good pair fit can coexist with an inaccurate full-endpoint extrapolation. The panel uses one checkpoint, 32 fixed record tables and thirteen headers.",
+  "checks": "Freeze and independently reconstruct all forecasts from the existing raw empty and singleton logits before pair capture. Use text-based reconstruction and verify the two changed factual words and all one-token candidates. Independently rescore the prospective comparisons and test the interaction contrast on an exactly additive fixture and a planted pair effect.",
+  "denominators": {
+    "physical_tables": 32,
+    "source_questions": 128,
+    "pair_masks": 6,
+    "pair_bodies": 768,
+    "headers": 13,
+    "new_prompts": 9984,
+    "candidate_logits": 39936,
+    "single_prompt_replays": 312,
+    "single_candidate_logits": 1248,
+    "fixed_margins": 9216,
+    "wrong_pair_comparisons": 18432,
+    "all_four_fixed_margins": 1536
+  },
+  "row_seed": 239021,
+  "synthetic_seed": 239043,
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3b83322846e5437bb96f1791d8c1606f2329b0e8/reports/header-order-when-the-answer-is-listed/README.md",
+    "https://doi.org/10.1287/moor.25.2.157.12225",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ],
+  "base_revision": "3b83322846e5437bb96f1791d8c1606f2329b0e8",
+  "study_238": {
+    "protocol.json": "dca23333c59a98f2eed0a6a4cf78fe1880065b867bf7d30bd3347141267c6513",
+    "inputs.json": "85ae6a4782ebd2e022ef47a0791a9913e8202b527af6e527d5638be39d165500",
+    "design.npz": "872f3489b081c67db9831a15acabfb498e0505e8122883fe1b58c63aa0392c5f",
+    "results.json": "f816c41c431c247a4ced725a5c8cc48f6a6ddd2410ed4b17b5ca06a7b9667731",
+    "contrasts.npz": "2cf7c2f5690e1b98f921a208126ccfb7d78b988d65f1d8d483b4882c4587dcdf"
+  }
+}

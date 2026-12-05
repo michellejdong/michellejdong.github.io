@@ -1,0 +1,40 @@
+{
+  "study": 188,
+  "question": "Does the instruction-tuned Qwen2.5-0.5B checkpoint reduce the two-axis lookup error on doubly negated prompts compared with its size-matched base checkpoint?",
+  "model": "qwen2.5-0.5b-instruct",
+  "release": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "files": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    "model_type": "qwen2",
+    "width": 896,
+    "blocks": 24
+  },
+  "base_release": {
+    "repository": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "model_type": "qwen2",
+    "width": 896,
+    "files": {
+      "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+      "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    }
+  },
+  "design": "Use precisely the paired affirmative and double-negative questions from study 187. Collect the unwrapped text inputs for all four targets in both wordings in the instruction-tuned release, at the identical token IDs and using the same eager FP32 CPU last-token evaluation as base. Each input yields all four candidate word scores. Across both wordings: 768 pilot inputs and 4,608 reserved inputs with 64 and 384 deterministic unbatched replays. Each wording has 96 pilot and 576 held-out directed three-cycles (48 and 288 table pairs), and 18/108 paired swaps. All abstentions remain in the denominator. The earlier positive subset and the published negative grid are the matched base model controls.",
+  "prediction": "For each model and wording, let D=(number of fully correct three-cycles after flipping both axes minus number with the identity address) divided by all directed comparisons, at the 1% decision margin. Predict D(base,double-negative)-D(instruct,double-negative)>=0.15 overall and >0 in at least five of six held-out groups. A positive contrast only on a few word groups or under a changed prompt format fails this claim. Also report identity and two-axis accuracy separately, all four fixed masks and nine destination-word derangements. A smaller advantage can arise from flat scores.",
+  "competing": "Instruction tuning may leave literal-tag dominance intact or simply make both scores indecisive. Prespecify a separate test for an increase in *identity* accuracy of at least ten percentage points over base on double negation, above 1/8 chance and its own scrambled control in at least five groups, with strictly higher identity accuracy than base in those same groups. Separately report a persistent two-axis signal if the instruct two-axis rule recovers at least 25%, exceeds both identity and its scrambled control by ten points, and beats both and chance in five groups. Attenuation and persistence may coexist. Do not claim semantic improvement from a smaller D alone.",
+  "controls": "Report D and abstentions for the affirmative semantic counterparts as well. Compute [D(base,negative)-D(instruct,negative)] minus [D(base,positive)-D(instruct,positive)] on the same paired movements, overall and per group. Report 5% sensitivity, absolute word evidence for the four addresses and exact equality of paired-swap candidate decisions under each address. This compares two published releases using raw text completion. Ordinary chat-formatted behavior is a separate question.",
+  "verify": "Independently parse the printed facts and questions, physically reindex the two score matrices, sum the aligned target-word products over all candidate moves and controls, verify every individual decision and all preregistered comparisons. Check matching full per-row token IDs, token lengths and word IDs across both release pairs, including source row selection and different padded widths for the affirmative subset.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/187",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://arxiv.org/abs/2412.15115"
+  ],
+  "source_revision": "d740fdad2b5e4e94ec71d2fbf3b64ebc4b83a6c2",
+  "known": "In base Qwen the both-axes and identity readouts recovered 508 and 12 of 576 held-out double-negative rotations and 42 and 6 on the affirmative counterparts. Both release pairs will be compared on identical token sequences. No instruction-tuned outputs from the new matched grid were inspected before registration."
+}

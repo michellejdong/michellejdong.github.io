@@ -1,0 +1,46 @@
+{
+  "study": 88,
+  "question": "When the same tag lines exchange places, does Qwen recover the lookup-card position effect from a particular tag or from whichever tag it reads later?",
+  "parent_commit": "41058c37f3a76c776722b52caf69e35f1b16ad10",
+  "parent_summary_sha256": "b5d388b5585bb295272a095da1da65c93f25119abe0dc0d5bde093fb29993e82",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "blocks": 24,
+      "split": 12
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "blocks": 28,
+      "split": 14
+    }
+  },
+  "known": "Study 87 found that retaining rule-specific attention memory only in three card-fact lines preserved 87.81% to 97.67% of the signed position effect in four panels. The individual lines were never isolated in that study. Before measurement we checked the printed inputs, field lengths and layout matching. No single-line, tail, or two-tag arm below has been scored.",
+  "alternatives": "A token on the later of the two tag lines has read both tags and could carry a combined rule signal. A fixed role such as the First tag might carry the lookup signal regardless of printed order. Generic recency could instead make even an irrelevant Ink color line most useful when it comes last. A combination of several lines might outperform any individual line.",
+  "population": "Repeat the frozen 32 physical cards and two key orders from study 87, with both rules, both unused-table-row placements, both vocabularies, and both Qwen2.5-Instruct checkpoints. In each panel there are four fact layouts, each containing the same eight first-tag, second-tag and ink combinations in two table orders. Thus each layout has 16 matched units at each placement. All text outside the reordered card-fact lines is exactly matched within each rule and placement. Shared cards and two key orders are repeated measures. No fitting, sampling, or random draws.",
+  "fields": "Use the exact three printed lines, including field labels, data words and newline. Each tag line is five tokens; the ink line is six. Identify them from printed character offsets in each checkpoint's tokenizer. Each three-token tail is its colon, single value token and newline. Use zero-based prefix positions 0 to 88, with the facts at 67 to 82 and the final cue at 89. The first tag is a table lookup key and the second tag is its proposed partner. Never infer field identity from its position.",
+  "layouts": [
+    "ink/first/second",
+    "first/ink/second",
+    "first/second/ink",
+    "second/ink/first"
+  ],
+  "intervention": "Keep both Qwen checkpoints fixed. Average the last token's hidden states between the two rule versions just after half the blocks. In every later attention layer use original rule-specific keys and values only for the selected positions. Pair-average both keys and values at every other prefix position. Take precomputed native memory at each layer. The full-facts reference keeps all 16 fact tokens. Test each whole line alone, both complete tag lines together, and each three-token field tail alone. Also run four controls: completely native, midpoint cue with native memory, no rule-specific prefix memory, and exchanged native prefix memory. Together with the full-facts reference this gives twelve conditions.",
+  "endpoint": "Pool the same four yes spellings and four no spellings. Let D be the yes-correct minus no-correct difference in their yes-versus-no log odds, s the query sign (+1 for a first relevant table entry, -1 for a second). For a given card, table order and condition let v = (s_bottom D_bottom - s_top D_top)/2. The familiar signed position contrast C is mean(v). For the primary metric let v* be the conditional full-facts reference on that same unit. Within a named layout or the full panel define E_arm = sum |v_arm-v*| / sum |v*|. E=0 is exact recovery, E=1 is the error from a zero response. E can exceed one. Use sums before taking the ratio. If mean |v*| is below 0.01 natural-log units in a necessary group, mark its test unevaluable. Publish denominators, all signed contrasts and errors.",
+  "predictions": {
+    "H1_order_reversal": "With Ink color fixed between the tags, A=E_first-E_second is at least +0.20 in first/ink/second and at most -0.20 in second/ink/first. Both must hold for that model and vocabulary. The complete tags are equal in token count.",
+    "H2_late_ink_control": "In first/second/ink, the later tag stays more informative than the final but irrelevant ink line: E_ink - E_second >= 0.20 for whole lines AND E_ink_tail - E_second_tail >= 0.20 for the equal three-token tails.",
+    "H3_two_tags": "Across all 64 matched units, keeping the two whole tags while averaging ink has E_both_tags <= 0.25. This tests how much the ink line adds even if individual tag lines are weak."
+  },
+  "interpretation": "For the mirrored tag orders, classify the direction as later tag, earlier tag, fixed Second tag, or fixed First tag only if both advantages meet the prespecified 0.20 absolute margin with the corresponding signs. Otherwise mark unresolved. A persistent semantic preference in both layouts changes the interpretation of a pooled recency effect. The other two layouts and every unevaluable or failed prediction remain visible.",
+  "controls": "Each saved chunk must reproduce five study-87 conditions: native, cue only, full facts, fully averaged prefix and exchanged prefix. The averaged prefix must tie the two outputs; exchange must exchange the two cue-only outputs. Require maximum per-logit discrepancy under 0.0003. Independently reconstruct selected interventions with a full-sequence pass that restores native prefix hidden states and edits projected keys and values. Use the lexicographically first card and table order in each layout, at each placement and checkpoint. Replay first-only and second-only for three layouts; for first/second/ink replay the equal-length second-tag and ink tails. Verify all cut points, content matching, rule truth and query signs, recovery errors, and the sensitivity to leaving out one of the eight matched content triples (both table orders, all four layouts).",
+  "sequence": "Register and publish before the first new edit. Measure and publish the entire original-word panel at both sizes before evaluating either model on the reserved oval/diamond and sun/moon vocabulary. Use hash-checked batches of eight units; number and archive each run once. Preserve raw score vectors and error denominators.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/41058c37f3a76c776722b52caf69e35f1b16ad10/reports/rule-memory-spans/README.md",
+    "https://arxiv.org/abs/1706.03762",
+    "https://arxiv.org/abs/2309.16042",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

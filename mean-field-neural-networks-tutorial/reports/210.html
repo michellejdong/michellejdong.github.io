@@ -1,0 +1,250 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the contents of a sentence change a winner at fixed positions?">
+<title>Study 210 · With every fact and query fixed in position, do isolated sentence substitutions predict how exchanging the note and a filler changes word scores and winning answers? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 210 · Notes, wording and score transfer · Completed</p><h1>With every fact and query fixed in position, do isolated sentence substitutions predict how exchanging the note and a filler changes word scores and winning answers?</h1>
+<p class="lede">Moving only sentence content at fixed fact and query positions changed the four-word winner on 1,290/4,608 affirmative and 1,416/4,608 doubly negated held questions. Unit addition increased squared error by 15.0% and 41.5%. Even the best multiplier in [0, 1] could recover at most 20.86% and 1.78%, below the 25% prediction. The content test passed in all six groups. All 3,072 replay winners agreed.</p><p><a href="mean-field-results.html#study=210&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 209, the crossed target fact lay five tokens farther from the query when it immediately preceded the note. Under double negation its log odds against a stationary control fell by 1.268 on fact line two and rose by 1.093 on fact line three. At the slots after facts two and three, the stationary line-two target also showed a −0.209 change when the note followed it. Moving the note in that study changed the position of one intervening fact. Here we leave every fact, every listed word and the question at exactly the same token indices. Only the contents of two occupied sentence slots change. <a href="reports/209.html">Study 209 and its measurements</a></p>
+<p>Write <strong>N</strong> for “The note mentions fork.” The fifth word, <em>fork</em> in this example, depends on the roster and never labels a record in that table. Write <strong>F</strong> for “The ink is dry.” Each sentence takes five tokens, including the period and newline. The two rows below have the same words, token counts, factual line order and query.</p>
+<pre><code class="language-text">fact 1   fact 2   N   fact 3   F   fact 4   question
+fact 1   fact 2   F   fact 3   N   fact 4   question
+</code></pre>
+<p>Six token IDs differ between the rows. Each twin mentions the fifth word exactly once. The three interior tokens of each sentence trade places as a unit. Both sentence starts and both sentence endings stay in place. If a record word’s score depended only on its identity and absolute position, exchanging the sentences would leave the odds between any two record words unchanged. A content effect could change those odds. We ask whether the size and direction of that change can be predicted before reading the two-sentence results. Prior work on contextual position and sensitivity to prompt form motivates matching both slots at the token level. <a href="https://aclanthology.org/2024.tacl-1.9/">Liu et al.</a> · <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html">Sclar et al.</a></p>
+<h2>Derive a forecast from one-sentence measurements</h2>
+<p>For two actual record words <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mi>X</mi></msub><mo>=</mo><mi>log</mi><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>−</mo><mi>log</mi><msub><mi>P</mi><mi>X</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></span> in layout <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span>. The subscript gives the sentence and the number of the preceding fact. Our target is the difference between the two rows above,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><msub><mi>L</mi><mrow><msub><mi>N</mi><mn>2</mn></msub><msub><mi>F</mi><mn>3</mn></msub></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><msub><mi>F</mi><mn>2</mn></msub><msub><mi>N</mi><mn>3</mn></msub></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>Now measure the effect of replacing the ink sentence with the note after fact two <strong>with no sentence after fact three</strong>. That gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mrow><msub><mi>N</mi><mn>2</mn></msub></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><msub><mi>F</mi><mn>2</mn></msub></mrow></msub></mrow></math></span>. Repeat the substitution after fact three with the other slot empty. Under an additive model, the effect of each substitution carries over when the other slot is occupied. Exchanging the contents of both occupied slots then gives the forecast</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><msub><mi>N</mi><mn>2</mn></msub></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><msub><mi>F</mi><mn>2</mn></msub></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><msub><mi>N</mi><mn>3</mn></msub></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><msub><mi>F</mi><mn>3</mn></msub></mrow></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>For example, suppose the note raises a particular pair’s log odds by 0.8 after fact two and by 0.3 after fact three. The predicted exchange is +0.5 log units. An arbitrary baseline common to the two occupied-slot layouts cancels from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>. A change in the effect of an individual sentence when the other slot is occupied can produce <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>−</mo><mi>P</mi></mrow></math></span>. The twin prompts are five tokens longer than the single-sentence prompts, so the test includes transfer across that length difference as well as across the second sentence’s presence.</p>
+<p>We compare <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> with carrying the source scores forward unchanged, using the earlier effect of moving the note alone, and using two forecasts from the same table and wording. One uses the mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> across all four questions and makes exactly the same prediction at each address. The other averages over the <strong>three other printed addresses</strong>. Writing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>P</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> for the four-query mean, the other-three forecast is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>P</mi><mo stretchy="true">¯</mo></mover><mo>−</mo><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>−</mo><mover><mi>P</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></span>. Excluding the target query can shift the control in the opposite direction from that query’s deviation. To infer a benefit from matching the question, the unit forecast must beat both controls. We also fit one attenuation factor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>≤</mo><mi>a</mi><mo>≤</mo><mn>1</mn></mrow></math></span> on the pilot and freeze it for all held groups. A comparison of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>P</mi></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> tests whether a shared reduction in magnitude can repair the forecast. <a href="protocols/210-protocol.json">Registered design and matched forecasts</a></p>
+<h2>Scores and winning answers</h2>
+<p>Every matched question supplies six unordered pairs of its four actual record words. The error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>k</mi></msub></mrow></math></span> is the mean of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>C</mi><mo>−</mo><msub><mi>P</mi><mi>k</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math></span> over all six pairs and all matched questions in a stratum. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math></span> is the loss for predicting zero change. For the four word-score errors <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow></math></span>, the identity</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mo stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>d</mi><mi>j</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>4</mn><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mover><mi>d</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math>
+</div>
+<p>allows one calculation to use centered word scores and a second to use the six explicit log odds. Vocabulary normalization cancels in every pair. Expanding the squared error gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><msub><mi>E</mi><mrow><mi mathvariant="normal">u</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>2</mn><mi>⟨</mi><mi>C</mi><mi>P</mi><mi>⟩</mi><mo>−</mo><mi>⟨</mi><msup><mi>P</mi><mn>2</mn></msup><mi>⟩</mi></mrow></math></span>, where brackets average over word pairs and questions. Even a forecast pointing in the correct direction can increase error if it predicts too large a change. This identity motivates fitting the single pilot attenuation factor.</p>
+<p>To predict an actual word, add the forecast to the measured scores of the second twin and choose the highest of the four words. Reverse the sign to predict the second twin from the first. We count both corrections of a carried-over answer and losses of previously correct answers. The full-vocabulary outcome is a separate measurement of whether the greedy token really changed between the twins. We compare its token ID even if it falls outside the tracked vocabulary. Every tied question remains in the denominator. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/record_sentence_exchange_scores.py">Scoring code (private repository)</a></p>
+<p>Each polarity supplies <strong>768 matched questions in the pilot and 4,608 in the held panel</strong>, each observed in six layouts. That is 4,608 and 27,648 pairwise odds changes per polarity, respectively, and twice as many directed winner forecasts as matched questions. The pilot uses one roster. The held panel uses three other rosters in both factual field orders. Both splits cross four physical rotations, 24 word assignments, four printed addresses, and two query clause orders. The analysis exhausts these finite tables. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=f1e02ad4ed8ed8ed578066713e850e5e72e29869">Pilot inputs</a> · <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=fdb494e1169e4ecaa120e507b317e7b01d04cc49">Held inputs</a></p>
+<h2>Predictions registered before inference</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Requirement on each held polarity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Content at fixed positions changes the answer</td>
+<td>The observed RMS change across pairwise log odds reaches 0.25 log units and at least 5% of matched questions switch their four-label winner.</td>
+</tr>
+<tr>
+<td>Isolated substitutions predict score changes</td>
+<td>Unit addition cuts the unchanged-score loss by at least 25% and improves on moving the note alone by at least 10% of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Matching the printed query improves transfer</td>
+<td>Unit addition improves on zero by at least 10% of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math></span> and on both the table mean and the other-three-query forecast by at least 5% of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Unit addition predicts more winning words</td>
+<td>Accuracy exceeds carrying the source scores forward by at least 3 percentage points across both directions. Each direction improves individually.</td>
+</tr>
+<tr>
+<td>Pilot attenuation repairs the forecast</td>
+<td>The frozen <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>P</mi></mrow></math></span> cuts the unchanged-score loss by at least 25% and improves on unit addition by at least 10% of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub></mrow></math></span>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every component must also point in the registered direction for both polarities in each query clause order and at least five of the six held roster-by-factual-order groups. A positive direction is a value above <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span>. When <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>≤</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span>, relative reductions are undefined. Pilot measurements are descriptive. All claims concern these two sentence forms and the pinned checkpoint. <a href="protocols/210-protocol.json">Complete thresholds</a></p>
+<p>For interpretation I also check how much any single coefficient in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></span> could repair on one polarity. For observed exchange <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> and unit forecast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span>, the squared error of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>P</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>−</mo><mn>2</mn><mi>a</mi><mi>⟨</mi><mi>C</mi><mo>,</mo><mi>P</mi><mi>⟩</mi><mo>+</mo><msup><mi>a</mi><mn>2</mn></msup><mi>⟨</mi><mi>P</mi><mo>,</mo><mi>P</mi><mi>⟩</mi></mrow></math></span>, where brackets average over queries and all six word pairs. The best coefficient is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><mi>C</mi><mo>,</mo><mi>P</mi><mi>⟩</mi><mo>/</mo><mi>⟨</mi><mi>P</mi><mo>,</mo><mi>P</mi><mi>⟩</mi></mrow></math></span> clipped to the interval when the predictor has positive energy. If even this hindsight fit improves error by less than 25%, changing only the multiplier cannot reach the registered 25% target on those questions. The verifier calculates this descriptive ceiling directly from the six reconstructed pairwise margins. The held predictions still use the single frozen pilot coefficient.</p>
+<h2>Single-roster pilot</h2>
+<p>Exchanging the two sentences changed the winning record word on <strong>196 of 768 affirmative questions</strong> (25.5%) and <strong>199 of 768 doubly negated questions</strong> (25.9%). Across the full vocabulary the winning token changed on <strong>301 and 256</strong> questions, respectively. All fact and query tokens occupied the same indices in the two tested prompts, and both sets of winners were unique on every pair. The RMS exchange across the six word-pair log odds was 2.793 under affirmation and 2.136 under double negation. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=9845877e72842c0642ce6e261e582c7bff9010ed">Pilot switches, score changes and denominators</a></p>
+<p>Adding the isolated sentence substitutions at their measured size increased squared prediction error over carrying the scores forward by <strong>38.9% under affirmation and 178.9% under double negation</strong>. Moving the note alone had still larger errors. Matching the printed query in the additive forecast also gave higher error than using the common mean across all four queries on both polarities. The cosine between the predicted and observed six-pair changes was +0.397 for affirmation and −0.073 for double negation. The forecast RMS amplitudes were 3.174 and 2.706. Under double negation the two vectors were poorly aligned as well as different in size. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=f05ad89a685ef8b14dafe780b9f177b6c362ede1">Matched forecasts and word-level measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th style="text-align:right">Pairwise RMS error, affirmative / doubly negated</th>
+<th style="text-align:right">Correct directed predictions, affirmative / doubly negated</th>
+<th style="text-align:right">Repairs / losses on doubly negated queries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carry forward</td>
+<td style="text-align:right">2.793 / 2.136</td>
+<td style="text-align:right">1,144 / 1,138</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td>Move note alone</td>
+<td style="text-align:right">5.021 / 4.517</td>
+<td style="text-align:right">964 / 934</td>
+<td style="text-align:right">59 / 263</td>
+</tr>
+<tr>
+<td>Table mean</td>
+<td style="text-align:right">3.229 / 3.523</td>
+<td style="text-align:right">1,124 / 1,002</td>
+<td style="text-align:right">77 / 213</td>
+</tr>
+<tr>
+<td>Other queries</td>
+<td style="text-align:right">3.348 / 3.540</td>
+<td style="text-align:right">1,108 / 995</td>
+<td style="text-align:right">77 / 220</td>
+</tr>
+<tr>
+<td>Unit addition</td>
+<td style="text-align:right">3.292 / 3.568</td>
+<td style="text-align:right">1,126 / 981</td>
+<td style="text-align:right">76 / 233</td>
+</tr>
+<tr>
+<td>Pilot-scaled addition</td>
+<td style="text-align:right">2.621 / 2.224</td>
+<td style="text-align:right">1,157 / 1,129</td>
+<td style="text-align:right">30 / 39</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are 768 matched questions and <strong>1,536 directed winner predictions per polarity</strong>. A repair corrects an error made by carrying over the source twin’s word. A loss changes a previously correct prediction into an error. For double negation, unit addition repaired 76 predictions and lost 233. Nearly all its net loss came from predicting the note-after-fact-two twin from the note-after-fact-three twin. The forward prediction fell from 569 to 411 correct, while the reverse prediction rose from 569 to 570. Both directions use the same predicted log-odds change with opposite signs. The source scores differ between directions.</p>
+<p>The single coefficient fit on the pooled pilot was <strong>0.178145</strong>. At that scale, squared error fell 12.0% below carrying scores forward for affirmation and rose 8.4% under double negation. Those are in-sample measurements. The coefficient is frozen for the three held rosters and both factual field orders. Fitting each polarity separately after seeing that roster gives a maximum squared-error reduction of 15.8% for affirmation. For double negation, the best coefficient in the allowed interval is zero.</p>
+<p>At the two focal fact lines, moving the note alone in the pilot gave a doubly negated log-odds change of −0.143 for line two against line one, and +1.377 for line three against line one. The fixed-position sentence exchange gave <strong>+0.610</strong> and <strong>−0.523</strong> on the same contrasts, each oriented toward the note following the focal line. Exchanging sentence contents while keeping both slots occupied therefore reversed both signed averages on this roster. Adding the filler also lengthens the two-sentence context by five tokens relative to a one-sentence calibration. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=9845877e72842c0642ce6e261e582c7bff9010ed">Signed line contrasts and query-order breakdown</a></p>
+<p><figure><img alt="Pilot error in six word-pair log odds and change in four-label winner accuracy for each registered forecast." loading="lazy" src="figures/5b4dddcd83feb4bda55bde1fcd28fd093d234732.webp"/><figcaption><a href="mean-field-results.html#study=210&amp;view=figures&amp;figure=0">Pilot error in six word-pair log odds and change in four-label winner accuracy for each registered forecast.</a></figcaption></figure></p>
+<p>The pilot combines 6,144 new readouts with 3,072 archived single-note readouts. Independently parsing all 9,216 literal prompts and recomputing six pairwise margins reproduced the errors, forecast winners and counts. All 512 new individual replays retained the unrestricted winning token. Of 2,560 candidate ranks, 2,559 agreed exactly. On affirmative Set-first row 97 with ink in the earlier slot, <em>stone</em> moved from rank 1,314 in the batch to 1,315 in the individual replay. The largest replay change in any pair of record words’ log odds was 0.00003052. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/plot_record_sentence_exchange.py">Figure code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/verify_record_sentence_exchange.py">Independent reconstruction (private repository)</a></p>
+<h2>Three held word rosters</h2>
+<p><strong>Exchanging the note and filler changed the winning record word on 1,290/4,608 affirmative questions (28.0%) and 1,416/4,608 doubly negated questions (30.7%).</strong> All four facts and the query stayed at exactly the same token positions. The unrestricted winning token changed on 1,728/4,608 and 2,112/4,608 questions, respectively. Every endpoint had a unique winner. The fixed-position content effect passed under both query wordings and in all six roster-by-factual-order groups. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=54204ac1cc63392d2da2ccb7c898a0cb729431ba">Held counts and registered decisions</a></p>
+<p>Each polarity contributed 27,648 word-pair changes and 9,216 directed four-word forecasts. Unit addition gave <strong>15.0% more squared error than carrying the source scores forward for affirmation and 41.5% more under double negation</strong>. For affirmation it still gained 75 correct winner forecasts across both directions. Under double negation it repaired 744 carried errors and spoiled 1,091 carried hits, a net loss of 347. Of those net losses, 330 came from predicting the note-after-line-two layout from its opposite twin. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=c6d8c4ad6073f390070dfaf847bafab4ad359b1e">Raw measurements and predictions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th style="text-align:right">Pairwise RMS error, affirmative / doubly negated</th>
+<th style="text-align:right">Correct directed predictions, affirmative / doubly negated</th>
+<th style="text-align:right">Repairs / losses on doubly negated queries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carry forward</td>
+<td style="text-align:right">2.996 / 3.351</td>
+<td style="text-align:right">6,636 / 6,384</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td>Move note alone</td>
+<td style="text-align:right">4.832 / 4.818</td>
+<td style="text-align:right">5,847 / 5,585</td>
+<td style="text-align:right">574 / 1,373</td>
+</tr>
+<tr>
+<td>Table mean</td>
+<td style="text-align:right">3.151 / 3.962</td>
+<td style="text-align:right">6,706 / 6,030</td>
+<td style="text-align:right">687 / 1,041</td>
+</tr>
+<tr>
+<td>Other queries</td>
+<td style="text-align:right">3.316 / 4.001</td>
+<td style="text-align:right">6,587 / 5,973</td>
+<td style="text-align:right">671 / 1,082</td>
+</tr>
+<tr>
+<td>Unit addition</td>
+<td style="text-align:right">3.212 / 3.987</td>
+<td style="text-align:right">6,711 / 6,037</td>
+<td style="text-align:right">744 / 1,091</td>
+</tr>
+<tr>
+<td>Pilot-scaled addition</td>
+<td style="text-align:right">2.784 / 3.322</td>
+<td style="text-align:right">6,794 / 6,402</td>
+<td style="text-align:right">188 / 170</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pilot coefficient of 0.178145 reduced held squared error by <strong>13.64%</strong> for affirmative questions and <strong>1.78%</strong> for doubly negated questions. The cosines between the unit forecast and the observed changes were 0.457 and 0.134. Giving each polarity its own coefficient after seeing its outcomes yielded 0.432836 and 0.168803, with maximum possible error reductions of <strong>20.86% and 1.78%</strong> within the registered interval. Even these hindsight fits missed the 25% target. Under double negation the pilot had already put the coefficient close to the best held value. The residual can include changes in the relative directions of word scores within a question and changes in scale across questions. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/verify_record_sentence_exchange.py">Independent least-squares calculation (private repository)</a></p>
+<p><figure><img alt="Held root mean squared error in record-word log odds and change in four-word winner accuracy for each forecast." loading="lazy" src="figures/c877e6ce913f3f10d1e049602dacbafc9e2b9937.webp"/><figcaption><a href="mean-field-results.html#study=210&amp;view=figures&amp;figure=1">Held root mean squared error in record-word log odds and change in four-word winner accuracy for each forecast.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered test</th>
+<th>Pooled cutoffs</th>
+<th>Both query wordings</th>
+<th style="text-align:right">Held groups with the required signs</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exchange changes record scores and winners</td>
+<td>Met</td>
+<td>Yes</td>
+<td style="text-align:right">6/6</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Unit addition predicts score changes</td>
+<td>Missed</td>
+<td>No</td>
+<td style="text-align:right">0/6</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>Matching the query helps the forecast</td>
+<td>Missed</td>
+<td>No</td>
+<td style="text-align:right">0/6</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>Unit addition improves winner accuracy</td>
+<td>Missed</td>
+<td>No</td>
+<td style="text-align:right">0/6</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>Frozen pilot scale repairs score transfer</td>
+<td>Missed</td>
+<td>Yes</td>
+<td style="text-align:right">4/6</td>
+<td>Missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The attenuation test had the required signs for both wordings and four groups. Under double negation, scaling made error worse than carrying the source scores on two of the six groups. Matching the query beat the other-three-query control in the pooled data, but the common four-query mean had lower error than unit addition for both polarities. <a href="mean-field-results.html#study=210&amp;view=runs&amp;file=54204ac1cc63392d2da2ccb7c898a0cb729431ba">Results broken down by wording and roster</a></p>
+<p>The placement of the note matters differently at the two focal fact lines. With the note immediately following the focal line and under double negation, the fixed-position exchange changed that record’s log odds against line one by <strong>+0.006</strong> on line two and <strong>−1.329</strong> on line three. The corresponding single-note movements gave −0.209 and +1.093. To distinguish changed slot effects from an interaction between two occupied slots, the next experiment can fill both slots with ink and then both with the note. The two mixed sentence orders alone cancel the interaction term.</p>
+<p>The held comparison combined 36,864 new readouts with 18,432 archived single-note readouts. Independent reconstruction from all 55,296 literal questions recovered the six pairwise margins, both directions of the winner forecast and every registered decision. All 3,072 individual replays retained the unrestricted winning token. Eight of 15,360 candidate ranks moved by one place. The largest replay difference in a log-odds gap between two record words was 0.00002766. <a href="mean-field-results.html#study=210&amp;view=runs&amp;prefix=data%2Flanguage%2Frecord-sentence-exchange%2Freserved%2F">Held inputs and capture certificates</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/plot_record_sentence_exchange.py">Figure code (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Set WEIGHTS_ROOT to the directory containing the pinned LFM2-350M checkpoint. Four layouts are new. The two single-note layouts reuse archived raw captures from studies 208 and 209. The input checker reconstructs the six literal layouts by reading fact lines and splicing their exact token IDs. The output checker independently parses all addresses and recomputes the forecasts using six pairwise margins, including both directions of the winner test. Its planted cases use seed 210. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned LFM2 release</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/record_sentence_exchange_panels.py">Panel builder (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cba8fd318fd47497c4417881908eb8ae07656574/scripts/language/verify_record_sentence_exchange.py">Independent reconstruction (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/record_sentence_exchange_panels.py --split "$split" --weights-root "$WEIGHTS_ROOT"
+  for layout in ink_2 ink_3 note_then_ink ink_then_note
+  do
+    for order in set_first zone_first
+    do
+      for mask in affirmative both_negated
+      do
+        python scripts/language/record_sentence_exchange_panels.py --split "$split" \
+          --weights-root "$WEIGHTS_ROOT" --capture "${layout}_${order}_${mask}"
+      done
+    done
+  done
+  python scripts/language/record_sentence_exchange_scores.py --split "$split"
+  python scripts/language/verify_record_sentence_exchange.py --split "$split"
+done
+python scripts/language/verify_record_sentence_exchange.py --inputs
+python scripts/language/plot_record_sentence_exchange.py --split pilot
+python scripts/language/plot_record_sentence_exchange.py --split reserved
+</code></pre>
+</article><footer><p>Archived at <code>cba8fd318fd47497c4417881908eb8ae07656574</code> · <code>reports/record-sentence-exchange/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

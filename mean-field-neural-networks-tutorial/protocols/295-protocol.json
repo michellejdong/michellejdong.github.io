@@ -1,0 +1,75 @@
+{
+  "study": 295,
+  "question": "After all eight label words are replaced, does the old sentence layout predict the question-dependent factual response beyond the response shared by two matched layouts?",
+  "parent": "7ef53430ad0cc360ab4b191c0f276e4fa8859825",
+  "source_panel": "data/language/which-part-of-the-factual-response-changes-with-the-question",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "motivation": "Study 294 separates a factual response that changes sign between the two questions from one both questions share. Its original-order truthful tuned arm retained 671 correct answers with the opposed part alone and 537 with the shared part alone out of 4,096. Every coefficient there uses eight observed rows with the same answer words. A stable effect of a particular word pair or a preference for the literal answer could explain cross-vocabulary agreement without any transferable information about the order of the printed facts. On the rotated truthful tuned panel the signed contribution favored the correct word in all 512 eight-row contexts with a queried edit. A donor switch between matched layouts tests how much more than that common direction survives the renaming.",
+  "renaming": {
+    "book": "frog",
+    "glass": "rope",
+    "star": "drum",
+    "cloud": "coin",
+    "shell": "lemon",
+    "brick": "chair",
+    "fox": "leaf",
+    "bean": "sand"
+  },
+  "old_token_ids": [
+    1863,
+    4433,
+    4870,
+    6249,
+    6528,
+    14127,
+    16438,
+    20597
+  ],
+  "new_token_ids_in_corresponding_order": [
+    20398,
+    18606,
+    15754,
+    13269,
+    11499,
+    9192,
+    6695,
+    4903
+  ],
+  "design": "Use all 32 rotated groups in Study 294. In each prompt substitute the eight one-token nouns wherever they appear in the header or the facts. Preserve the four printed header positions, every fact address, all non-label tokens, query, length, and duplicated cells. This specific one-bank substitution reverses the token-ID ordering of every pair. Align the old coefficient by multiplying it by -1 when predicting the new high-minus-low coordinate. The nouns and permutation were fixed from the tokenizer alone. Verify the exact per-token substitution, literal answers, and absence of identical inputs in the parent prompt archives before inference.",
+  "forecast": "For each checkpoint use only its pinned Study 294 rotated-panel measurements. For each edit, header, rotation, assignment, group and queried pair, let p_g be its opposed coefficient d=(b_0-b_1)/2 after sign alignment to the new token convention. Freeze p_g, its twin p_(g xor 1), and their mean before any renamed-prompt model calls. The 16 predetermined group pairs share block, family, question, header, word identities, assignments and literal truth at every factorial corner. Check equality of the literal facts as an address-to-word mapping and inequality of the printed factual order. The twin exchange preserves the distribution of forecast coefficients even within each pair.",
+  "measurement": "At the new vocabulary independently measure y_g, the same opposed contrast, from the four A,X,W,B corners at each reciprocal question. For each twin pair let u=(p_even-p_odd)/2 and v=(y_even-y_odd)/2, with even/odd referring to the frozen group index. Evaluate per-group squared logit error under the exact-layout, twin-layout and twin-mean forecasts. Their matched advantage over the exchanged donor equals 4*u*v. Their twin-mean loss minus exact-layout loss equals 2*u*v-u*u. Record these identities and the slope lambda=sum(u*v)/sum(u*u) over complete twin pairs. Lambda above 1/2 is the exact boundary for the old unit-amplitude displacement to beat using the common mean. Positive values place the layouts in the same direction on aggregate. Zero source difference gives an undefined slope for that subset.",
+  "prediction": "Primary arm: tuned checkpoint, truthful header, edit of the queried pair. Predict the unit-amplitude source forecast beats the matched twin mean after renaming. Require pooled lambda >= .55, lambda > .5 in each of two queried pairs and each of two source word families, and lambda > .5 in at least 12 of 16 matched block omissions. A sign-reversed unit effect uses the same criteria on -lambda. If the unit test fails, classify directional transfer only if pooled lambda >= .05, both query pairs and both families have lambda > 0, and at least 12/16 omissions have lambda > 0. Define directional reversal symmetrically. Otherwise report unresolved. Undefined subsets fail their corresponding check. Report the continuous slopes, all three MSEs, direction counts including zero differences and denominators. Base, foil headers and edits of the unqueried facts are descriptive.",
+  "accuracy": "Secondary readout check: for each new eight-row context, remove the measured opposed component from the target pair while retaining the target shared component and all other scores; then insert the frozen exact, twin or mean forecast. Rank all vocabulary tokens through the exact two-score certificate. Report native correct answers, correct after each insertion and disagreement with the native strict literal status (correct, incorrect or tied). The residual uses the new logits; only the coefficient forecast is fully held out. There is no fit to target scores or decision threshold on this secondary diagnostic.",
+  "denominators": {
+    "groups": 32,
+    "matched_layout_pairs": 16,
+    "blocks": 8,
+    "model_checkpoints": 2,
+    "header_rosters": 2,
+    "rotations": 4,
+    "assignments": 2,
+    "queried_pairs": 2,
+    "logical_prompts": 14336,
+    "new_inputs_per_model": 12288,
+    "paired_question_contexts_per_model": 2048,
+    "matched_layout_comparisons_per_model": 1024,
+    "primary_layout_comparisons": 256,
+    "literal_decisions_per_mode_per_model": 16384,
+    "primary_literal_decisions_per_mode": 4096,
+    "omissions": 16
+  },
+  "audit": "Reconstruct all source signs from the label-word correspondence and source d from the four measured factual corners; reconcile with the Study 294 array. Check the independent source against the frozen forecasts. At the target, rebuild the opposed contrast as the difference of two held-out joint-corner residuals divided by eight. Cross-check layout advantages by direct squared errors versus paired products. Rank all eight roster words plus the unmodified native outside contenders for every insertion. Check whole-vocabulary decisions on native single-prompt reruns and independently project one other native row per batch. The two-group pilot covers one complete matched layout pair and stays in the final full-panel denominator. The experiment is deterministic apart from pretrained checkpoint provenance.",
+  "sources": [
+    "https://aclanthology.org/2022.emnlp-main.759/",
+    "https://arxiv.org/abs/2303.03846",
+    "https://aclanthology.org/2021.emnlp-main.565/",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

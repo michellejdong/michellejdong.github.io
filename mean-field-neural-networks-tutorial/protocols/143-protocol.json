@@ -1,0 +1,185 @@
+{
+  "study": 143,
+  "question": "Does a direction derived from the prompt’s own label substitution have a larger finite response to punctuation than a direction derived from four different label words? Do the corresponding base and instruction-tuned checkpoints agree?",
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "model_catalog_sha256": "7e932df0064d2e3920ebe836cb0a989f1d8457f96f5830d3ee19f05fd57de52e",
+  "families": {
+    "Qwen2.5-0.5B": [
+      "qwen2.5-0.5b",
+      "qwen2.5-0.5b-instruct"
+    ],
+    "SmolLM2-135M": [
+      "smollm2-135m",
+      "smollm2-135m-instruct"
+    ]
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "source_words": {
+    "2": [
+      "yard",
+      "rust"
+    ],
+    "3": [
+      "shore",
+      "clip"
+    ],
+    "4": [
+      "fur",
+      "loop"
+    ],
+    "5": [
+      "van",
+      "wash"
+    ]
+  },
+  "contexts": [
+    "00",
+    "01",
+    "10"
+  ],
+  "directions": [
+    "own_words_same_container",
+    "disjoint_words_same_container",
+    "own_words_alternate_container",
+    "disjoint_words_alternate_container"
+  ],
+  "sites": [
+    "word",
+    "punctuation"
+  ],
+  "arms": [
+    "native",
+    "zero",
+    "own_word",
+    "own_punctuation",
+    "other_word",
+    "other_punctuation",
+    "alternate_word",
+    "alternate_punctuation",
+    "both_changed_word",
+    "both_changed_punctuation"
+  ],
+  "design": "The six directed edges from study 140 use all unordered pairs among four disjoint two-word lists. The first index is the recipient's target list and the second the donor list in the original interaction calculation. For every recipient select the unique complementary edge whose two lists share no words with either of the recipient's lists. For each target template match the source template's colors, word assignment, statement order and container. In the second source condition, swap only the container (box versus locker) in the source template, with identical colors, assignment and statement order. All scored recipient texts and both sites are fixed across the four vector arms. Compare raw text with both periods, then the later exclamation, then the earlier exclamation. Two missing-color questions and two final markers per template. Local punctuation on opening quotes is primary; report earlier punctuation and parentheses separately.",
+  "intervention": "Within each checkpoint use the first transformer block (index zero). Reconstruct each source's joint feed-forward vector at the later word, using study 139's additive hidden-state construction and study 140's causal-prefix recipe. Normalize every source vector to the length of the recipient’s own matched-template vector. The own arm keeps its exact vector. Apply each subtraction separately at the word or punctuation and record the two final candidate logits. No directions cross checkpoints; baseline and instruction-tuned variants share the exact text, prompt token IDs, target word IDs and family architecture. The paired comparison includes changes in both vector formation and downstream response.",
+  "measure": "For each vector j and context c, D_c,j=abs(m_native-m_punctuation_edit)-abs(m_native-m_word_edit), where m is first candidate logit minus second candidate logit. For either one-token substitution the signed shift is T_j=D_changed,j-D_00,j. Primary lexical specificity compares abs(T_own_same)-abs(T_disjoint_same). In the 2x2 source design order the shifts as [own/same, disjoint/same, own/alternate, disjoint/alternate]. Define L as mean (own minus disjoint) over both containers and C as mean (same minus alternate) over both lexical sources, using signed shifts. Compare abs(L) and abs(C) with a 0.001-logit buffer. Archive the interaction T0-T1-T2+T3 and median absolute shifts for all four source conditions.",
+  "eligibility": "Include all records with positive finite norms for all four sources, a subsequent punctuation token before the answer marker and maximum native-versus-zero margin difference over the three texts <=0.001. Report records, eligible, winning, reversed and within-buffer counts. Use 0.001 logit as the strict minimum difference for all winners. Define paired agreement only for base/Instruct records where both have a decisive own-versus-disjoint winner; also report the matched eligible denominator and full 3x3 transitions including ties.",
+  "predictions": {
+    "H1": "For each checkpoint, abs(T_own_same) exceeds abs(T_disjoint_same)+0.001 in at least two-thirds of eligible held-out opening-quote cases for the nearby punctuation change.",
+    "H2": "For each checkpoint the absolute lexical source contrast abs(L) exceeds the absolute source-container contrast abs(C)+0.001 in at least two-thirds of the same eligible cases. H2 can hold even if the disjoint lexical edit often has the larger response.",
+    "H3": "Within each family the base and Instruct checkpoints agree on the lexical winner in at least 75% of paired eligible, jointly decisive held-out opening-quote cases for the nearby change. An empty denominator is unresolved. Interpret these as measured checkpoint differences in this fixed prompt set."
+  },
+  "verification": "Check that all input strings, token sequences, marker tokens and candidate rows match the pinned family inputs in both checkpoints. Verify disjoint lexical endpoints, template pairing, vector norms and finite outputs. For template 0 question 0 opening quote and template 15 question 1 opening parenthesis per edge/checkpoint, independently reconstruct all four vectors from full prompts with separate full-model forwards and a synthetic-state hook, then replay all ten arms in each of the three texts with a full vocabulary head and a hook at the next block input. Compare maximum relative vector error to 0.002 and per-logit differences to 0.002. Report changes in registered per-case classifications even when small numerical differences fall near a buffer. For Instruct, compare original source vectors and all native, zero and own-vector scores to the pinned study 140 data. Verify the effects via independent arithmetic on raw logits and the paired family counts. Archive the vectors, exact source references, all logits, and the checkpoint revisions; all inputs are deterministic.",
+  "sources": [
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/142"
+  ],
+  "parent": {
+    "study": 142,
+    "revision": "20427416634d9c14ea1e1574962dc2d5bd3a3a65",
+    "primary_registration": "ed8989df2066c8d49f434802af619d46c2516c17",
+    "held_out_rank_check_registration": "72238af4b4f1a162f41cf08f03e171a1c59afef6",
+    "motivation": "On five held-out substitutions, the word edit reached the top 5% against size- and baseline-matched random edits in 17/160 Qwen2.5-0.5B-Instruct, 16/160 LFM2-350M and 9/160 SmolLM2-135M-Instruct opening-quote prompts. This comparison tests equal-length edits derived from disjoint words on identical recipient prompts."
+  },
+  "source_captures": {
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "40cfcd1538d99ec2ea7ba0cf6d871b9c9d84cb53ad4e73767411cc1c41a90e12",
+      "edge-3-4": "1d820afaafb37f81238961e1dea2cb44ca19bf853b01311aa893bf270a2aaa57",
+      "edge-4-5": "bd2c356cb05328a8c4b0ea6f36676b888c7e1ff06ef430ea980b5f9fc1b458b2",
+      "edge-5-2": "8cb59795f00dd9ed256b56b82e18350b0232f1fe8ec9ffbdb3d85dfe1cde3d04",
+      "edge-2-4": "af709c71ba15f8095f1622f1591de31854ae9cd28aa0e3ab7e7e3e3cca246786",
+      "edge-3-5": "a334da96e5ee0f7a1ead16e206a0ce9765ad790201e827a803d60f376ef37e8c"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "2e2e23501d70bdc59c0aee007eb4ab782d8c3c1f243ef261629335694e01f8f8",
+      "edge-3-4": "fc4dcb5e806a2c9fb2eaeb7225de4e642b8f13e8da2a9d2bde4215dd3f303ec8",
+      "edge-4-5": "4500a9f56bea6110b9afcd6eb71fea13cd6cc6553e6b987c508c0d183eb20e54",
+      "edge-5-2": "3b72ad969bbaba700d8977a9fa9f912b9674ba79974e5ffb2ae62507e58585c2",
+      "edge-2-4": "e43644615a315bcfa978ee682c203a3bf119a1f4e334d142d853bb5379a51042",
+      "edge-3-5": "bcc186bccf83932c4e7bfd0b256e0b0028b62bc773160d03d1cc060df6f10ec1"
+    }
+  }
+}

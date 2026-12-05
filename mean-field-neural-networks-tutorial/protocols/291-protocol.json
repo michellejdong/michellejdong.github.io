@@ -1,0 +1,53 @@
+{
+  "study": 291,
+  "question": "When the questions name one pair of facts and the logit gap scores the other pair’s words, which factual exchange has the larger address-word interaction?",
+  "parent": "1324c7b1f3419b3bf0b4e8eb36a6fe8e94be61f2",
+  "source_panel": "data/language/exchanging-the-other-two-facts",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "motivation": "Study 290 measured both factual exchanges on all four literal questions, using the logit gap between just two of the four answer words. That gap was already available. The roster also contains the two other answer words. Scoring both gaps on the same saved model output lets me put the identity of the queried facts in direct conflict with the identity of the measured word pair in both directions.",
+  "design": "T and U refer to the original first and second pair of questions, respectively. Hold their literal addresses and the unordered pair of their two possible answers fixed across the edits. Read the high-token-ID minus low-token-ID logit for each word pair separately on every model output. Use seven unique factual tables for either question wording: unedited A, address-only X, word-only W and joint B applied to T, and X,W,B applied to U. The two interventions share A. Apply identical physical header contrasts and half-differences between questions for both readouts. Normalize after averaging squared mixed differences over the same matched tables.",
+  "reference": "Reconstruct the Set-first reference panel from the three pinned studies. The T readout is public in Study 290. The U readout and the comparison between the two readouts were specified before evaluating them. The original panel has 57,344 unique inputs per checkpoint. Check all original T coefficients against Study 290. Treat the complete original comparison as a retrospective reference on previously captured logits.",
+  "heldout": "In every prompt exchange only the order of the two coordinate clauses in the final affirmative question. For example, 'For the record in Set A and Zone X, the listed label is' becomes 'For the record in Zone X and Set A, the listed label is'. The table, the four factual addresses and answer words, the two header manipulations, the exact length and token multiset all stay fixed by construction and independent checks. The same 32 factual groups appear in both wordings. Zone-first is a prospective wording holdout. It introduces no new factual groups.",
+  "measurement": "For edit pair e, query pair q and readout pair r, let c be the half-difference between the header effects for the two questions. For A,X,W,B compute m=(c_A−c_X−c_W+c_B)/4. Define K[e,q,r]=mean(m²). A direct additive forecast of held-out B uses X+W−A and has mean squared error 16K. Retain the signed coefficients, absolute energy and raw candidate scores. Define s[q,r]=(K[T,q,r]−K[U,q,r])/(K[T,q,r]+K[U,q,r]). Positive s favors editing T. Ratios are computed separately for each cell so a change in the overall scale of a readout cannot alone give a direction.",
+  "prediction": "On the new Zone-first tuned inputs I predict that editing the queried facts produces a larger interaction when the query and readout disagree. Define conflict D=(s[T,U]−s[U,T])/2. Supporting the prediction requires D≥+0.10 with both oriented conflict entries s[T,U] and −s[U,T] positive. D≤−0.10 with both negative favors editing the readout's words. Where question and readout agree, the matched control S=(s[T,T]−s[U,U])/2 should be ≥+0.10, with s[T,T] and −s[U,U] both positive. the reverse is the larger interaction for the other facts. Evaluate S and D separately. Each direction must preserve its sign for both header pairs, both word families, the equal-spacing subset and at least 12 of 16 paired block omissions. A relevant zero denominator, a missed size threshold or a failed sign test leaves that comparison unresolved. Report the same results descriptively for base and the Set-first reference. Compare the decisions across wordings only after the prospective panel is complete.",
+  "derivation": "The equal-weight preference for editing what the question names is Q=(S+D)/2. The corresponding preference for editing the words in the readout is R=(S−D)/2. Thus D=Q−R and S=Q+R. A multiplier shared by the ratio of T-edit to U-edit energy across every query/readout yields S=D=0. Test query-only, readout-only, uniform and fixed-edit cases on synthetic numbers. Independently recover K from the held-out joint-exchange error, and D and S from the four individual inequalities by direct cross multiplication.",
+  "denominators": {
+    "groups": 32,
+    "factual_assignments": 2,
+    "physical_header_pairs": 2,
+    "question_pairs": 2,
+    "readout_pairs": 2,
+    "edit_pairs": 2,
+    "conditions_per_intervention": 4,
+    "distinct_conditions": 7,
+    "tables_per_cell": 128,
+    "equal_spacing_tables": 64,
+    "original_inputs_per_model": 57344,
+    "new_inputs_per_model": 57344,
+    "new_candidate_logits_per_model": 458752,
+    "new_inputs_per_group": 1792,
+    "block_omissions": 16,
+    "groups_per_omission": 24
+  },
+  "decision_rules": {
+    "threshold": 0.1,
+    "minimum_omissions": 12
+  },
+  "synthetic_seed": 291,
+  "sources": [
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://aclanthology.org/2021.emnlp-main.565/",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ],
+  "known_reference_direction": "For the original wording, Study 290 already fixes s[T,T] and −s[U,T]. On tuned these were +0.9443 and +0.3435. Let x=s[T,U]. The original tuned conflict score is (x+0.3435)/2, so the rule requiring both conflict directions to favor the readout is already excluded on this one reference. A positive x suffices for the pooled question-favoring direction and size threshold, before split checks. Both directions on the prospective Zone-first panel are new."
+}

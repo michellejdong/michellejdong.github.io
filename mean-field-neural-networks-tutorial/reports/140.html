@@ -1,0 +1,346 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is a nearby punctuation mark especially influential?">
+<title>Study 140 · Does replacing a period with an exclamation mark at the later label change the stronger intervention site more than the same substitution after the earlier label? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 140 · Tracing word interactions · Completed</p><h1>Does replacing a period with an exclamation mark at the later label change the stronger intervention site more than the same substitution after the earlier label?</h1>
+<p class="lede">On five held-out word combinations, changing the nearby mark moved the relative influence of word and punctuation more than the earlier control in 71/160 Qwen, 68/160 LFM2 and 75/160 SmolLM2 opening-quote cases. All three missed the two-thirds target. The stronger edit location persisted in 108/156, 105/160 and 116/152 initially decisive cases, respectively. SmolLM2 alone met the 75% target. All 30 prespecified replays agreed on the checked decisions.</p><p><a href="mean-field-results.html#study=140&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A punctuation change <strong>one sentence earlier</strong> often shifted the relative influence of the two edit locations as much as changing the punctuation beside the label. On five held-out word combinations, the nearby change cleared the 0.001-logit advantage in <strong>71/160 Qwen</strong>, <strong>68/160 LFM2</strong> and <strong>75/160 SmolLM2</strong> opening-quote prompts. All three fell short of the preregistered two-thirds target. SmolLM2 alone met the separate 75% prediction for retaining the original stronger location, with <strong>116/152</strong> initially decisive prompts. <a href="protocols/140-protocol.json">Registered predictions</a></p>
+<p><figure><img alt="Held-out effect sizes and retention of the stronger intervention site in the three checkpoints." loading="lazy" src="figures/d96c60ab1ad62d7c06ee7d33c23e7138ee204366.webp"/><figcaption><a href="mean-field-results.html#study=140&amp;view=figures&amp;figure=1">Held-out effect sizes and retention of the stronger intervention site in the three checkpoints.</a></figcaption></figure></p>
+<h2>Change one punctuation mark at a time</h2>
+<p>Imagine a prompt that says the red box has the label <em>yard</em> and the blue box has the label <em>rust</em>, then asks for the green box’s label. The question refers to a color with no assigned label. The model’s <strong>margin</strong> is its raw score for <em>yard</em> minus its score for <em>rust</em>. Each raw score is a <strong>logit</strong>, measured before turning scores into probabilities. The final prompt character, an opening quote or parenthesis, is the <strong>answer marker</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Earlier fact</th>
+<th>Later fact</th>
+<th>What this comparison controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ends in <em>yard.</em></td>
+<td>ends in <em>rust.</em></td>
+<td>Two-period reference from the preceding study</td>
+</tr>
+<tr>
+<td>ends in <em>yard.</em></td>
+<td>ends in <em>rust!</em></td>
+<td>Changes the punctuation directly beside the later word</td>
+</tr>
+<tr>
+<td>ends in <em>yard!</em></td>
+<td>ends in <em>rust.</em></td>
+<td>Makes the same one-token change at the earlier fact</td>
+</tr>
+<tr>
+<td>ends in <em>yard!</em></td>
+<td>ends in <em>rust!</em></td>
+<td>Measures each change when the other one is already present</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>token</strong> is one item in the model’s text encoding. In Qwen and LFM2 the period shares a token with the newline after it, as does the exclamation mark. In SmolLM2 the punctuation is a token on its own. Each individual replacement changes exactly one token. The rest of the sequence, its length and both label positions match exactly. The same 16 templates use several containers, colors and fact orders.</p>
+<p>Inside each trained model, we reconstruct the vector produced by the joint effect of replacing both labels at the later word. This vector comes from a <strong>feed-forward layer</strong>, the part of a transformer block that transforms the state at each token. We use the first block with attention over all previous positions, block 1 in Qwen2.5-0.5B Instruct and SmolLM2-135M Instruct, and block 3 in LFM2-350M. LFM2 starts with two short convolutions that let nearby tokens exchange information. <a href="reports/138.html">Derivation of the interaction vector</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2</a></p>
+<p><strong>Why use the same vector in all four texts?</strong> These models process text from left to right. A punctuation mark after <em>rust</em> cannot change the model state it has already computed at <em>rust</em>. That lets us calculate the vector from the text ending at the word. Punctuation in the earlier sentence can affect this state. Keeping the original vector fixed makes both punctuation changes comparable. In each text, we subtract it first at the later word and, in a separate run, at the following punctuation. Each run starts from that text’s own baseline. <a href="https://arxiv.org/abs/1706.03762">Causal masking in the original Transformer</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></p>
+<h2>How to read the two tests</h2>
+<p>For a given text, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mi>w</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mi>p</mi></msub></mrow></math></span> be the signed changes in the answer margin after editing the word and the punctuation. Define the <strong>punctuation advantage</strong> as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">|</mo><msub><mi>Δ</mi><mi>p</mi></msub><mo stretchy="false">|</mo><mo>−</mo><mo stretchy="false">|</mo><msub><mi>Δ</mi><mi>w</mi></msub><mo stretchy="false">|</mo></mrow></math></span>. If the two edits move the margin by 0.03 and 0.05 logit respectively, then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo>+</mo><mn>0.02</mn></mrow></math></span> and punctuation is the stronger site. A negative value favors the word. Sites within 0.001 logit of each other count as a tie.</p>
+<ol>
+<li><strong>Which punctuation change matters more?</strong> Flip the later period in each of the two earlier-mark settings and average the resulting changes in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span>. Call that average <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span>. Likewise, flipping the earlier period in both later-mark settings gives the control effect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span>. The first prediction requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">|</mo><mo>&gt;</mo><mo stretchy="false">|</mo><mi>R</mi><mo stretchy="false">|</mo><mo>+</mo><mn>0.001</mn></mrow></math></span> in at least two-thirds of qualifying held-out quote cases. Taking both backgrounds into account keeps the choice of the other mark from deciding the comparison.</li>
+<li><strong>Does the stronger site persist?</strong> Start with the prompts where the two-period text had a decisive winner. Change only the later period to an exclamation mark. The second prediction requires the same location to win again in at least 75% of these cases. A new tie counts as a loss of the original winner.</li>
+</ol>
+<p>For exact reproduction, use subscripts in earlier-then-later order, with 0 for a period and 1 for an exclamation mark. The difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> measures how much one change depends on the other.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>R</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>I</mi><mo>=</mo><msub><mi>D</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>D</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>D</mi><mrow><mn>00</mn></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<h2>Results on five held-out word combinations</h2>
+<p>Each checkpoint contributed 160 prompts per answer marker, from five word substitutions, 16 templates and two missing-color questions. The same templates recur across substitutions, so the rows below describe this fixed panel. The two preregistered thresholds apply separately to each model’s opening-quote prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Later change larger</th>
+<th style="text-align:right">Earlier change larger</th>
+<th style="text-align:right">Within 0.001 logit</th>
+<th style="text-align:right">Same stronger site retained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, opening quote</td>
+<td style="text-align:right">71/160</td>
+<td style="text-align:right">82/160</td>
+<td style="text-align:right">7/160</td>
+<td style="text-align:right">108/156</td>
+</tr>
+<tr>
+<td>LFM2, opening quote</td>
+<td style="text-align:right">68/160</td>
+<td style="text-align:right">87/160</td>
+<td style="text-align:right">5/160</td>
+<td style="text-align:right">105/160</td>
+</tr>
+<tr>
+<td>SmolLM2, opening quote</td>
+<td style="text-align:right">75/160</td>
+<td style="text-align:right">31/160</td>
+<td style="text-align:right">54/160</td>
+<td style="text-align:right">116/152</td>
+</tr>
+<tr>
+<td>Qwen, opening parenthesis</td>
+<td style="text-align:right">49/160</td>
+<td style="text-align:right">98/160</td>
+<td style="text-align:right">13/160</td>
+<td style="text-align:right">104/152</td>
+</tr>
+<tr>
+<td>LFM2, opening parenthesis</td>
+<td style="text-align:right">82/160</td>
+<td style="text-align:right">77/160</td>
+<td style="text-align:right">1/160</td>
+<td style="text-align:right">98/158</td>
+</tr>
+<tr>
+<td>SmolLM2, opening parenthesis</td>
+<td style="text-align:right">75/160</td>
+<td style="text-align:right">49/160</td>
+<td style="text-align:right">36/160</td>
+<td style="text-align:right">105/141</td>
+</tr>
+</tbody>
+</table></div>
+<p>SmolLM2 kept the original winner in 76.3% of decisive cases, compared with 69.2% in Qwen and 65.6% in LFM2. SmolLM2’s overall rate combines 101/135 cases where the word started stronger with 15/17 where punctuation started stronger. In Qwen the word kept its lead in 73/95 cases, while punctuation kept its lead in 35/61. On the same five combinations, the earlier change beat the nearby change in 82/160 Qwen and 87/160 LFM2 quote cases. Distance from the intervention site alone gives a poor guide to which mark matters more.</p>
+<p><figure><img alt="Original word and punctuation winners are shown separately for each checkpoint. Bars give the fractions that retained their winner, switched to the other site, or became a near tie." loading="lazy" src="figures/304d6797b8d3efb39b0fe875850880bea705d2b3.webp"/><figcaption><a href="mean-field-results.html#study=140&amp;view=figures&amp;figure=2">Original word and punctuation winners are shown separately for each checkpoint. Bars give the fractions that retained their winner, switched to the other site, or became a near tie.</a></figcaption></figure></p>
+<p><strong>How much did the words matter?</strong> Each cell below gives the number of quote prompts where the later change was larger, followed by the number retaining the original winner. The arrow runs from the donor labels used to construct the edit to the target labels in the scored prompt.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Donor → target</th>
+<th style="text-align:right">Qwen</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur / loop → shore / clip</td>
+<td style="text-align:right">29/32, 14/31</td>
+<td style="text-align:right">10/32, 21/32</td>
+<td style="text-align:right">17/32, 23/30</td>
+</tr>
+<tr>
+<td>van / wash → fur / loop</td>
+<td style="text-align:right">5/32, 28/31</td>
+<td style="text-align:right">13/32, 20/32</td>
+<td style="text-align:right">20/32, 32/32</td>
+</tr>
+<tr>
+<td>yard / rust → van / wash</td>
+<td style="text-align:right">7/32, 26/31</td>
+<td style="text-align:right">15/32, 26/32</td>
+<td style="text-align:right">23/32, 16/32</td>
+</tr>
+<tr>
+<td>fur / loop → yard / rust</td>
+<td style="text-align:right">8/32, 27/32</td>
+<td style="text-align:right">18/32, 17/32</td>
+<td style="text-align:right">13/32, 13/26</td>
+</tr>
+<tr>
+<td>van / wash → shore / clip</td>
+<td style="text-align:right">22/32, 13/31</td>
+<td style="text-align:right">12/32, 21/32</td>
+<td style="text-align:right">2/32, 32/32</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Median absolute change on held-out quote prompts, in logits</th>
+<th style="text-align:right">Qwen</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Later punctuation effect on the site gap</td>
+<td style="text-align:right">0.01711</td>
+<td style="text-align:right">0.03240</td>
+<td style="text-align:right">0.00399</td>
+</tr>
+<tr>
+<td>Earlier punctuation effect on the site gap</td>
+<td style="text-align:right">0.01587</td>
+<td style="text-align:right">0.04141</td>
+<td style="text-align:right">0.00290</td>
+</tr>
+<tr>
+<td>Interaction between the two changes</td>
+<td style="text-align:right">0.02797</td>
+<td style="text-align:right">0.05375</td>
+<td style="text-align:right">0.00528</td>
+</tr>
+<tr>
+<td>Untouched answer margin when the later period changes</td>
+<td style="text-align:right">0.73814</td>
+<td style="text-align:right">0.55970</td>
+<td style="text-align:right">0.59820</td>
+</tr>
+<tr>
+<td>Untouched answer margin when the earlier period changes</td>
+<td style="text-align:right">0.68507</td>
+<td style="text-align:right">0.88207</td>
+<td style="text-align:right">0.56918</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are paired measurements of where a particular internal edit moves two answer scores. The unedited model also responds directly to punctuation. The last two rows measure that separate response. The per-checkpoint files contain every denominator, the nine possible site transitions, and both background-specific contrasts. <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=82a4624445fa19d2729e7c3259f61be031147ea4">Qwen held-out results</a> · <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=dd6ba09e774ff48636567f7f555bfc44d2406150">LFM2 held-out results</a> · <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=4b7b06561ca63cdaddb6c1c2a729162517579ff2">SmolLM2 held-out results</a></p>
+<h2>Pilot on one word combination</h2>
+<p>Changing the period after a label to an exclamation mark switched which location mattered more in <strong>18 of 31</strong> initially decisive Qwen prompts ending in a quote. LFM2 kept the original stronger location in <strong>26/32</strong> such prompts, and SmolLM2 kept it in <strong>23/25</strong>. We applied exactly the same numerical edit at the word and at the punctuation. This pilot used the single replacement <em>shore / clip</em> to <em>yard / rust</em>. <a href="protocols/140-protocol.json">Predictions recorded before testing exclamation marks</a> · <a href="reports/139.html">Previous test with periods</a></p>
+<p><figure><img alt="The local punctuation substitution had a larger typical effect on the site gap than the earlier control in all three models on this pilot. Qwen kept the same stronger site in 13 of 31 decisive quote cases, LFM2 in 26 of 32 and SmolLM2 in 23 of 25." loading="lazy" src="figures/baae5d336ce1eaadea7018d29fdc493c5c41dee1.webp"/><figcaption><a href="mean-field-results.html#study=140&amp;view=figures&amp;figure=0">The local punctuation substitution had a larger typical effect on the site gap than the earlier control in all three models on this pilot. Qwen kept the same stronger site in 13 of 31 decisive quote cases, LFM2 in 26 of 32 and SmolLM2 in 23 of 25.</a></figcaption></figure></p>
+<p>Each checkpoint saw 16 templates and two questions, with both answer markers. All 32 prompts per marker qualified. “Local larger” and “earlier larger” compare the sizes of the two punctuation effects using the 0.001-logit buffer. “Same site retained” uses only prompts with a decisive winner in the two-period version.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Local change larger</th>
+<th style="text-align:right">Earlier control larger</th>
+<th style="text-align:right">Within buffer</th>
+<th style="text-align:right">Same site retained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, opening quote</td>
+<td style="text-align:right">22/32</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">7/32</td>
+<td style="text-align:right">13/31</td>
+</tr>
+<tr>
+<td>LFM2, opening quote</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">26/32</td>
+</tr>
+<tr>
+<td>SmolLM2, opening quote</td>
+<td style="text-align:right">2/32</td>
+<td style="text-align:right">5/32</td>
+<td style="text-align:right">25/32</td>
+<td style="text-align:right">23/25</td>
+</tr>
+<tr>
+<td>Qwen, opening parenthesis</td>
+<td style="text-align:right">8/32</td>
+<td style="text-align:right">17/32</td>
+<td style="text-align:right">7/32</td>
+<td style="text-align:right">14/29</td>
+</tr>
+<tr>
+<td>LFM2, opening parenthesis</td>
+<td style="text-align:right">22/32</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">17/32</td>
+</tr>
+<tr>
+<td>SmolLM2, opening parenthesis</td>
+<td style="text-align:right">10/32</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">22/23</td>
+</tr>
+</tbody>
+</table></div>
+<p>For Qwen, 14 originally word-favoring quote cases switched to punctuation and four punctuation-favoring cases switched to the word. In LFM2, five originally punctuation-favoring cases switched to the word and one became a near tie. In SmolLM2 all 25 originally decisive cases favored the word. Two became ties and 23 continued to favor the word. A change of stronger <strong>location</strong> describes where a numerical intervention moves the answer margin farther. The preferred <strong>answer</strong> can stay the same during that switch. <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=e4e362d5502e25ebf5e698753c3f299637bd9e31">Qwen results</a> · <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=5e14327589457d5740e21aa3bda06c6f113ab3be">LFM2 results</a> · <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=48e1b0a7d2ef85e9989f934017cbc9bc91720713">SmolLM2 results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Median absolute change on opening-quote prompts, in logits</th>
+<th style="text-align:right">Qwen2.5</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Later punctuation effect on the site gap</td>
+<td style="text-align:right">0.00646</td>
+<td style="text-align:right">0.01707</td>
+<td style="text-align:right">0.00100</td>
+</tr>
+<tr>
+<td>Earlier punctuation effect on the site gap</td>
+<td style="text-align:right">0.00358</td>
+<td style="text-align:right">0.01370</td>
+<td style="text-align:right">0.00052</td>
+</tr>
+<tr>
+<td>Interaction between the two punctuation changes</td>
+<td style="text-align:right">0.01391</td>
+<td style="text-align:right">0.01148</td>
+<td style="text-align:right">0.00162</td>
+</tr>
+<tr>
+<td>Change in the untouched model’s margin after replacing the later period</td>
+<td style="text-align:right">0.85267</td>
+<td style="text-align:right">0.45172</td>
+<td style="text-align:right">0.38009</td>
+</tr>
+<tr>
+<td>Change in the untouched model’s margin after replacing the earlier period</td>
+<td style="text-align:right">0.63392</td>
+<td style="text-align:right">0.60111</td>
+<td style="text-align:right">0.18122</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A worked example in LFM2.</strong> One prompt labels the red box <em>yard</em>, the black box <em>rust</em>, and asks about the green box. With a period after <em>rust</em>, editing the word moved the margin by <strong>0.00597</strong> logit and editing the punctuation moved it by <strong>0.17799</strong>. With an exclamation mark, the corresponding changes were <strong>0.04828</strong> and <strong>0.01314</strong>. The stronger location switched from punctuation to word. The untouched model still favored <em>yard</em> in both versions, with margins of +0.31643 and +0.05035. This example was selected after measurement to illustrate the distinction. <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=48f547c0b47197064aabff6dbf7895c77db6bc6d">LFM2 prompts and variant order</a> · <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=f4b69cb020593816d88996b345b4056583cbb400">LFM2 per-arm word scores</a></p>
+<p>The 0.001-logit buffer matters for SmolLM2. The local substitution beat the earlier control by more than the buffer in only 2/32 quote cases, while 25/32 differences fell inside the buffer. The five held-out combinations above measure how far this pattern transfers. All comparisons here concern one pair of sentence-ending marks on prompts with an unspecified answer.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=140&amp;view=runs&amp;file=f649f90313602105af57068afe6e7b25004e80fb">Frozen protocol</a></td>
+<td>Hypotheses, matched control, fixed checkpoints, full source hashes, word combinations and scoring rules</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=140&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Qwen raw capture</a>, <a href="mean-field-results.html#study=140&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw capture</a>, <a href="mean-field-results.html#study=140&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2Fsmollm2-135m-instruct%2Fedge-2-3%2F">SmolLM2 raw capture</a></td>
+<td>Four exact tokenized texts per question, intervention vectors, per-arm logits, individual-sequence replays, checkpoint hashes and run counts</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=140&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2Fpilot%2F">Pilot summaries by model</a></td>
+<td>All denominators, word/punctuation/tie transitions, changes in both backgrounds and validation errors</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=140&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2Freserved%2F">Held-out summaries by model</a></td>
+<td>Results for five further word combinations, both answer markers and the two registered predictions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f897f4313599b5b5a52926978feec3988181bdec/scripts/language/punctuation_site_transfer.py">Experiment script (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f897f4313599b5b5a52926978feec3988181bdec/scripts/language/plot_punctuation_site_transfer.py">figure script (private repository)</a></td>
+<td>Reconstruct the causal prefix, run all interventions, verify both contrast calculations and rebuild the graph</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root. The weights directory holds a subdirectory for each checkpoint name in the protocol. Capture checks each pinned file. The experiment used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3 and NumPy 1.26.4, with three CPU threads and 32-bit inference. The figure uses Matplotlib 3.9.2.</p>
+<pre><code class="language-sh">python scripts/language/punctuation_site_transfer.py check --split pilot
+python scripts/language/plot_punctuation_site_transfer.py --split pilot
+python scripts/language/punctuation_site_transfer.py capture --split pilot --weights-dir /path/to/weights --output-dir /path/to/fresh-results
+python scripts/language/punctuation_site_transfer.py check --split pilot --output-dir /path/to/fresh-results
+</code></pre>
+<p>Replace <code>pilot</code> with <code>reserved</code> in all four commands to reproduce the five held-out combinations and both held-out figures. The first two commands verify and plot the archived results. The next two rerun the models in a fresh directory and independently calculate the counts. Capture resumes from completed, hash-verified word combinations. The pilot contained <strong>192 records</strong>, <strong>144 native prefix sequences</strong>, <strong>48 local feed-forward evaluations</strong>, and <strong>3,072 intervention sequences</strong>. Six prespecified records also received 48 independent field-reconstruction sequences and 96 single-sequence score checks using the full vocabulary and a hook at the following block.</p>
+<p>Across those six records the word vector from the full-model replay was identical with a period or an exclamation mark immediately after it. Replayed scores agreed within 0.000029 logit and all checked threshold decisions agreed. The two-period control reproduced study 139’s word logits within 0.000046. The entire 64-record SmolLM2 pilot was also rerun to an empty output directory. Its exact texts, capture record, summary, and six raw arrays matched byte for byte, including all 2,048 individual word logits. <a href="mean-field-results.html#study=140&amp;view=runs&amp;file=5539472ada141eac3c723baa1fc435e222122a90">SmolLM2 raw capture and hashes</a></p>
+<p><strong>Held-out verification.</strong> The 960 records used 720 native prefix sequences, 240 local feed-forward evaluations and 15,360 intervention sequences. Thirty prespecified prompt records were replayed independently with 240 field-reconstruction sequences and 480 single-sequence readouts. All checked decisions agreed. Changing only the future punctuation produced zero measured change in the reconstructed word vector in every replay. The largest difference between batched and independent logits was 0.0000372. The original two-period condition matched the preceding study within 0.0000495 logit. A separate scalar calculation from the two raw word scores per arm reproduced all six marker summaries, all 30 per-combination marker summaries, every site transition and the five reported medians per group. <a href="mean-field-results.html#study=140&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2Freserved%2F">Held-out summaries and validation errors</a></p>
+</article><footer><p>Archived at <code>f897f4313599b5b5a52926978feec3988181bdec</code> · <code>reports/punctuation-site-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

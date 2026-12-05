@@ -1,0 +1,365 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the effect follow a word&#x27;s role or the later section?">
+<title>Study 310 · When the four-word list moves behind the facts, does the scored-word contrast follow the factual role or the later section? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 310 · Attention pathways and word scores · Completed</p><h1>When the four-word list moves behind the facts, does the scored-word contrast follow the factual role or the later section?</h1>
+<p class="lede">Moving the list behind the records reversed which site had the larger edited-word contrast on both checkpoints. Exchanging the two early responses gave a closer prediction than keeping each with its factual or list role. Its errors of 0.447 on the instruction-tuned model and 0.442 on base both exceeded the 0.35 tolerance across 256 recipients per checkpoint. On 240 nonpilot targets the frozen mixing rule gave errors 0.335 and 0.372. The mixture improved over equal mixing on both checkpoints and met the 0.35 bound on tuned only. Both direct two-sided checks passed across 16,384 new evaluations per checkpoint.</p><p><a href="mean-field-results.html#study=310&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Moving the list behind the records reversed which site had the larger edited-word contrast on both checkpoints. Exchanging the two early responses gave a closer prediction than keeping each with its factual or list role. Its errors of 0.447 on the instruction-tuned model and 0.442 on base both exceeded the 0.35 tolerance across 256 recipients per checkpoint. On the 240 targets outside the pilot, the frozen 60/40 mixture gave error 0.335 (equal mixture 0.378) on the instruction-tuned checkpoint and 0.372 (equal mixture 0.420) on base.</p>
+<p>In Study 309 I could move a pair of scored words from factual sentences into a list containing four labels. The facts always followed the list. Here I give the same list the later position. If the words mainly matter because of where the model encounters them, the late list could acquire the earlier factual contrast and the early facts could acquire the earlier list contrast. If the words mainly matter in their factual role, each site should retain its own contrast after the exchange. <a href="reports/309.html">Study 309, matched donors and controls</a></p>
+<h2>What moves</h2>
+<p>The early prompt contains the list, the factual records and distractors, then the question. I move the whole list stanza, including its blank line, to the end of the records. The question still begins at the same token and character position. For example, one donor uses the list “These are the four labels: rope, brick, lemon, star.” and ends with “The label for the record in Zone Y and Set B is”. Both strings are identical across orders. I retain every record, every distractor, and the order in which they appear.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tokens from a selected word to the first question token</th>
+<th style="text-align:right">List first, min / median / max</th>
+<th style="text-align:right">List last, min / median / max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Selected list slots</td>
+<td style="text-align:right">76 / 79 / 82</td>
+<td style="text-align:right">4 / 7 / 10</td>
+</tr>
+<tr>
+<td>Corresponding factual slots</td>
+<td style="text-align:right">3 / 34.5 / 60</td>
+<td style="text-align:right">19 / 50.5 / 76</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each distribution contains 28,672 word occurrences across 14,336 matched site exchanges. The late list puts <em>every</em> selected list slot closer to the question than <em>any</em> selected factual slot. I re-encoded both full prompts for each of the 28,672 donor inputs and checked that the new token sequence is an exact permutation of two contiguous spans with an identical question suffix. Each exchange between a factual and list version still changes exactly four token positions. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=b3152831c36627ecb558ac1b7b0c3cc23b57bfb0">Verified spans, checkpoint revisions and distances</a> · <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=89ae38c15fe1e10a36be88a0317571a5b1fc6bc4">Exact prompts and token indices</a></p>
+<p>Causal experiments in other language models have identified representations involved in binding attributes to entities. That finding motivates testing whether a factual label keeps its advantage when I move the list. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Feng and Steinhardt, ICLR 2024</a></p>
+<p>Previous work found that the position of relevant information can change retrieval performance in long contexts. My measurement concerns a short synthetic prompt, a local block-24 intervention in SmolLM2-135M, and a contrast between two output words. Moving the list changes both the distance to the question and the prefix each section can attend to. Those effects remain coupled here. A model with a graded response to distance could miss both exact transfer predictions. <a href="https://aclanthology.org/2024.tacl-1.9/">Liu et al., TACL 2024</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 training and released models</a></p>
+<h2>Two predictions for the same late responses</h2>
+<p>I hold the recipient's intervention direction, dose, normalization and score words fixed. For each of four donors I use the final-token gradient to forecast the signed change of that recipient's two-word score difference. The direction is the component of its block-24 attention update orthogonal to both direct word readouts. I apply the signed intervention to each of the donor’s 16 matched rows and take their signed factorial contrast. The two row signs multiply to one in the derivative. This gives the mean of the 16 gradient projections, times the recipient’s fixed final normalization scale. I divide by the physical norm of the original output-word difference to put both orders in the same units. I compare forecasts when the donor retains the scored word pair with forecasts when it retains the companion pair. In each case exactly one pair of original words remains present. The other pair is absent. When a pair moves into the list, its two replacements take its places in the facts.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mi>o</mi></msub></mrow></math></span> be the signed difference in response between retaining the companion and retaining the scored pair in the facts. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mi>o</mi></msub></mrow></math></span> be the corresponding difference when the words appear in the list. The index <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>o</mi><mo>=</mo><mn>0</mn></mrow></math></span> means the list comes first and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>o</mi><mo>=</mo><mn>1</mn></mrow></math></span> means it comes last. I average the same four matched donors within each target and write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>o</mi></msub><mo>=</mo><msub><mi>F</mi><mi>o</mi></msub><mo>−</mo><msub><mi>H</mi><mi>o</mi></msub></mrow></math></span>. Each entry in these vectors is one target.</p>
+<p>The role prediction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>,</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><msub><mi>F</mi><mn>0</mn></msub><mo>,</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math></span>. The order prediction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>,</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>0</mn></msub><mo>,</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math></span>. I compare both without fitting a slope or intercept. Their squared errors are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>r</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>F</mi><mn>1</mn></msub><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>H</mi><mn>1</mn></msub><mo>−</mo><msub><mi>H</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msubsup><mi>E</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>F</mi><mn>1</mn></msub><mo>−</mo><msub><mi>H</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>H</mi><mn>1</mn></msub><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>Expanding the four squares cancels the individual energies and leaves</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>p</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>E</mi><mi>r</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mi>⟨</mi><msub><mi>D</mi><mn>0</mn></msub><mo>,</mo><msub><mi>D</mi><mn>1</mn></msub><mi>⟩</mi></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mi>A</mi><mo>.</mo></mrow></math>
+</div>
+<p>Thus the sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> tells me which prediction is closer. Its sign alone cannot tell me how well either prediction fits. If both late contrasts move by the same amount, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> can still equal one while both errors grow. I also measure the mean of the two site shifts, and repeat the comparison before averaging the four donors. A zero reference has an undefined ratio. Writing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>F</mi><mn>1</mn></msub><mo>−</mo><msub><mi>F</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo>−</mo><msub><mi>H</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow></math></span>, I get a second check,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>r</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><mi>M</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>1</mn></msub><mo>−</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msubsup><mi>E</mi><mi>p</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><mi>M</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>1</mn></msub><mo>+</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>The first term is the shared shift. It increases both errors equally. In these units the two prediction points are exactly one unit apart, so <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>r</mi></msub><mo>+</mo><msub><mi>E</mi><mi>p</mi></msub><mo>≥</mo><mn>1</mn></mrow></math></span>. I independently checked <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> by a one-coefficient least-squares calculation on 192 simulated vector pairs (seed 310).</p>
+<p>I predict role transfer on the instruction-tuned checkpoint for the edited word when the changed record is outside the question. I require <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>r</mi></msub><mo>≤</mo><mn>0.35</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>≥</mo><mn>0.50</mn></mrow></math></span> pooled. On each of eight design halves, and at least 12 of 16 paired omissions, the bounds are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>r</mi></msub><mo>≤</mo><mn>0.50</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span>. The symmetric rule for order transfer uses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>p</mi></msub></mrow></math></span> and the opposite sign. Weak references, intermediate outcomes, and direct numerical discrepancies each have their own interpretation. Each checkpoint includes 256 cases per edit arm, with a separate readout for the edited and unedited pair. The 16-case tuned pilot is part of the full panel. <a href="protocols/310-protocol.json">Frozen predictions, controls and sample</a></p>
+<h2>Independent check</h2>
+<p>For one pilot tuple and eight separately held-out full-panel tuples I take two-sided differences at steps 1/8 and 1/16. I use the same recipient direction and scale independently checked in Study 309 and retrieve its early-order four-word logits. I perturb each new late-order donor on both sides and archive four logits and the highest-scoring token from the full vocabulary at each dose. I reconstruct all 16 aggregate comparisons from the logits and test the two-template identity from the raw sums. Each tuple uses 2,048 new sequence evaluations, with 2,076 early-order evaluations reused, including 28 clean recipient evaluations. The primary endpoint is a local response on these finite checkpoints. <a href="https://arxiv.org/abs/2403.00745">Gradient attribution and its direct verification, Kramár et al.</a></p>
+<h2>Full matched order comparison</h2>
+<p>The original two-template comparison pools 256 matched recipients per edit arm. The supplementary mixture test uses the 240 recipients outside the pilot. Each squared error uses twice the early separation sum of squares for the cases being scored as its denominator.</p>
+<h3>Prediction fitted to the published pilot</h3>
+<p>After the 16-case tuned pilot I froze one more prediction, before scoring the other 240 targets on either checkpoint. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mn>0</mn></msub><mo>=</mo><msub><mi>F</mi><mn>0</mn></msub><mo>−</mo><msub><mi>H</mi><mn>0</mn></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mn>1</mn></msub><mo>=</mo><msub><mi>F</mi><mn>1</mn></msub><mo>−</mo><msub><mi>H</mi><mn>1</mn></msub></mrow></math></span>. At weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi></mrow></math></span> the late-site predictions are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>−</mo><mi>λ</mi><msub><mi>D</mi><mn>0</mn></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mn>0</mn></msub><mo>+</mo><mi>λ</mi><msub><mi>D</mi><mn>0</mn></msub></mrow></math></span>. The same-role, equal-mixture and same-order controls set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi></mrow></math></span> to 0, 1/2 and 1. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> is the mean of the two observed site shifts, then</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>λ</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><mi>M</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>1</mn></msub><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>λ</mi><mo stretchy="false">)</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow><mrow><mn>4</mn><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mn>0</mn></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>The first term is shared by every prediction. Minimizing the second gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mo>*</mo></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>A</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>E</mi><mi>λ</mi><mn>2</mn></msubsup><mo>−</mo><msubsup><mi>E</mi><mrow><msub><mi>λ</mi><mo>*</mo></msub></mrow><mn>2</mn></msubsup><mo>=</mo><mo stretchy="false">(</mo><mi>λ</mi><mo>−</mo><msub><mi>λ</mi><mo>*</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math></span>. I fit the two site shifts directly on the pilot and obtained <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi><mo>=</mo><mn>0.601869</mn></mrow></math></span>. For a late fact response this gives about 40% weight to the early fact response and 60% to the early list response. The weights reverse for a late list response. I use that same pair of coefficients for all test cases and for base. This construction predicts the two late contrasts individually.</p>
+<p>I predicted error at most 0.35 pooled and 0.50 on all eight design halves and at least 12 of 16 paired omissions. Separately I predicted a pooled RMS improvement of at least 5% over equal mixing and a smaller error on those splits. Both tests exclude layout group zero. The two checkpoints use the same held-out layouts. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=143b59db50f7c8bdd5ab59b49ab7a41aa7dc9a21">Time-stamped plan and pilot fit</a></p>
+<h3>Instruction-tuned</h3>
+<p>Across 256 edits outside the question, the same-role error was 0.753 and the same-order error was 0.447, in units of the early fact/list separation. The signed preference was -0.367. The registered primary outcome was <strong>mixed or poorly transferred</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Output word</th>
+<th style="text-align:right">Same-role error</th>
+<th style="text-align:right">Same-order error</th>
+<th style="text-align:right">Signed preference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span></th>
+<th style="text-align:right">Late/early separation</th>
+<th style="text-align:right">Common shift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.765</td>
+<td style="text-align:right">0.460</td>
+<td style="text-align:right">-0.373</td>
+<td style="text-align:right">0.517</td>
+<td style="text-align:right">0.285</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">1.084</td>
+<td style="text-align:right">0.782</td>
+<td style="text-align:right">-0.563</td>
+<td style="text-align:right">0.884</td>
+<td style="text-align:right">0.669</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.753</td>
+<td style="text-align:right">0.447</td>
+<td style="text-align:right">-0.367</td>
+<td style="text-align:right">0.498</td>
+<td style="text-align:right">0.267</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">1.102</td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">-0.393</td>
+<td style="text-align:right">0.816</td>
+<td style="text-align:right">0.776</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the edited word on the other record, the list/facts magnitude ratio was 0.215 when the list came first and 1.482 when it came last. On a fixed scale where the early factual magnitude is one, the list changed from 0.215 to 0.851 and the facts changed from one to 0.574. Across the 1,024 donor uses before averaging, the two template errors were 0.756 and 0.468, respectively. The original-donor forecast error was 0.047 of target RMS and the early site separation was 0.384 of target RMS. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=29a91f078a87aaa5f0d5a3142bb89d1357d34034">Individual donors, references and sums of squares</a></p>
+<p>The two-sided perturbations met the registered numerical bounds. The check used 16,384 new sequence evaluations and reused 16,608 early-order evaluations. At step 1/16 the largest individual-donor discrepancy across the two orders was 6.48e-05 raw logits per unit dose. The largest of the 16 aggregate RMS discrepancies across both arms and readouts was 0.289% of direct RMS. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=7ee318a41d13b5a968e4b7092e24eec90f6abc0c">Raw late-order logits, derivatives and denominators</a></p>
+<p>The role template met its split bounds on 0 of 8 halves and 0 of 16 paired omissions. The order template met its bounds on 7 halves and 16 omissions. The early separation sum of squares was 0.0087722, and its signed inner product with the late separation was -0.00321858. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=4aaf1f4b66f240cb47805b005f48c2451cf96094">Case-level separations and donor forecasts</a></p>
+<h4>Test on the 240 targets outside the pilot</h4>
+<p>The four errors use the early separation on these held-out cases as their reference.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Word</th>
+<th style="text-align:right">Same role</th>
+<th style="text-align:right">Equal mixture</th>
+<th style="text-align:right">Frozen mixture</th>
+<th style="text-align:right">Same order</th>
+<th style="text-align:right">Best possible weight on these targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.778</td>
+<td style="text-align:right">0.398</td>
+<td style="text-align:right">0.358</td>
+<td style="text-align:right">0.460</td>
+<td style="text-align:right">0.697</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">1.107</td>
+<td style="text-align:right">0.828</td>
+<td style="text-align:right">0.798</td>
+<td style="text-align:right">0.804</td>
+<td style="text-align:right">0.789</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.770</td>
+<td style="text-align:right">0.378</td>
+<td style="text-align:right">0.335</td>
+<td style="text-align:right">0.439</td>
+<td style="text-align:right">0.700</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">1.123</td>
+<td style="text-align:right">0.907</td>
+<td style="text-align:right">0.891</td>
+<td style="text-align:right">0.940</td>
+<td style="text-align:right">0.689</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the edited word outside the question the frozen rule met the adequacy prediction. It came within the split tolerance on 8/8 design halves and 16/16 omissions. Its RMS improvement over equal mixing was 11.281%. It gave smaller errors on 8/8 halves and 16/16 omissions and met the separate improvement prediction. In these units the common shift alone contributed RMS 0.277. The best fit on these test targets appears only as a diagnostic. The 240 target cases can reuse words and donors from the pilot. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=1e890dea4cdc8fb9cdd9bbcf9c08ef2f3c5b67ce">Per-site residuals, denominators and split checks</a></p>
+<p>The eight preset perturbation tuples all fall outside the pilot. On these same eight targets the gradient estimate gave frozen-mixture error 0.395 and equal-mixture error 0.427. The independent two-sided logit changes at step 1/16 gave 0.395 and 0.427, respectively. The 240-case result above uses the full held-out set. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=ebf94887535c64cd6259bfe25e883ead18175e9b">Direct calculations at both step sizes</a></p>
+<h3>Base</h3>
+<p>Across 256 edits outside the question, the same-role error was 0.797 and the same-order error was 0.442, in units of the early fact/list separation. The signed preference was -0.439. The registered primary outcome was <strong>mixed or poorly transferred</strong>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Output word</th>
+<th style="text-align:right">Same-role error</th>
+<th style="text-align:right">Same-order error</th>
+<th style="text-align:right">Signed preference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span></th>
+<th style="text-align:right">Late/early separation</th>
+<th style="text-align:right">Common shift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.792</td>
+<td style="text-align:right">0.439</td>
+<td style="text-align:right">-0.435</td>
+<td style="text-align:right">0.587</td>
+<td style="text-align:right">0.272</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.845</td>
+<td style="text-align:right">0.622</td>
+<td style="text-align:right">-0.328</td>
+<td style="text-align:right">0.729</td>
+<td style="text-align:right">0.410</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.797</td>
+<td style="text-align:right">0.442</td>
+<td style="text-align:right">-0.439</td>
+<td style="text-align:right">0.576</td>
+<td style="text-align:right">0.287</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.774</td>
+<td style="text-align:right">0.683</td>
+<td style="text-align:right">-0.131</td>
+<td style="text-align:right">0.656</td>
+<td style="text-align:right">0.419</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the edited word on the other record, the list/facts magnitude ratio was 0.243 when the list came first and 1.609 when it came last. On a fixed scale where the early factual magnitude is one, the list changed from 0.243 to 0.996 and the facts changed from one to 0.619. Across the 1,024 donor uses before averaging, the two template errors were 0.800 and 0.459, respectively. The original-donor forecast error was 0.059 of target RMS and the early site separation was 0.375 of target RMS. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=2f5d1815b9a42b6d1f6484ee642cdb6799e6e8e7">Individual donors, references and sums of squares</a></p>
+<p>The two-sided perturbations met the registered numerical bounds. The check used 16,384 new sequence evaluations and reused 16,608 early-order evaluations. At step 1/16 the largest individual-donor discrepancy across the two orders was 6.57e-05 raw logits per unit dose. The largest of the 16 aggregate RMS discrepancies across both arms and readouts was 0.498% of direct RMS. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=a1d47f4d63222e7db9c4fd6dcfdef3f9879a8421">Raw late-order logits, derivatives and denominators</a></p>
+<p>The role template met its split bounds on 0 of 8 halves and 0 of 16 paired omissions. The order template met its bounds on 7 halves and 16 omissions. The early separation sum of squares was 0.00884792, and its signed inner product with the late separation was -0.00388273. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=0b79fecb623dea871baaa680274e6466163bfb73">Case-level separations and donor forecasts</a></p>
+<h4>Test on the 240 targets outside the pilot</h4>
+<p>The four errors use the early separation on these held-out cases as their reference.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Word</th>
+<th style="text-align:right">Same role</th>
+<th style="text-align:right">Equal mixture</th>
+<th style="text-align:right">Frozen mixture</th>
+<th style="text-align:right">Same order</th>
+<th style="text-align:right">Best possible weight on these targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.805</td>
+<td style="text-align:right">0.414</td>
+<td style="text-align:right">0.369</td>
+<td style="text-align:right">0.442</td>
+<td style="text-align:right">0.726</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.836</td>
+<td style="text-align:right">0.538</td>
+<td style="text-align:right">0.516</td>
+<td style="text-align:right">0.615</td>
+<td style="text-align:right">0.661</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.813</td>
+<td style="text-align:right">0.420</td>
+<td style="text-align:right">0.372</td>
+<td style="text-align:right">0.438</td>
+<td style="text-align:right">0.735</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.783</td>
+<td style="text-align:right">0.537</td>
+<td style="text-align:right">0.532</td>
+<td style="text-align:right">0.681</td>
+<td style="text-align:right">0.575</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the edited word outside the question the frozen rule missed the adequacy prediction. It came within the split tolerance on 8/8 design halves and 16/16 omissions. Its RMS improvement over equal mixing was 11.260%. It gave smaller errors on 8/8 halves and 16/16 omissions and met the separate improvement prediction. In these units the common shift alone contributed RMS 0.291. The best fit on these test targets appears only as a diagnostic. The 240 target cases can reuse words and donors from the pilot. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=6c345c521015e36498c178bd5d3227d9d3effec9">Per-site residuals, denominators and split checks</a></p>
+<p>The eight preset perturbation tuples all fall outside the pilot. On these same eight targets the gradient estimate gave frozen-mixture error 0.574 and equal-mixture error 0.599. The independent two-sided logit changes at step 1/16 gave 0.574 and 0.600, respectively. The 240-case result above uses the full held-out set. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=40ab73036b903cb6071761dccdb35b06b9a91d9f">Direct calculations at both step sizes</a></p>
+<p><figure><img alt="Matched early and late fact/list separations on both fixed checkpoints" loading="lazy" src="figures/ff3f084a70c47381754114d4e9ff2866865b31ae.webp"/><figcaption><a href="mean-field-results.html#study=310&amp;view=figures&amp;figure=1">Matched early and late fact/list separations on both fixed checkpoints</a></figcaption></figure></p>
+<p>Each point represents an edit outside the question. The diagonal lines give the signed separations under each exact prediction.</p>
+<p><figure><img alt="Error of the two late-site predictions across held-out mixing weights" loading="lazy" src="figures/32d35da43f0a61a28ec04a1c59b74bd160af21d9.webp"/><figcaption><a href="mean-field-results.html#study=310&amp;view=figures&amp;figure=0">Error of the two late-site predictions across held-out mixing weights</a></figcaption></figure></p>
+<p>Each marker is a forecast scored on the same 240 held-out recipients per checkpoint. The vertical line marks the coefficient fitted to the tuned pilot. The dotted horizontal line marks the prescribed pooled error bound.</p>
+<h3>What transfers</h3>
+<p>The one weight fitted to the tuned pilot reduced held-out RMS error by 11.3% on the instruction-tuned model and 11.3% on base. It beat equal mixing on all eight halves and all 16 omissions on each checkpoint. Only the tuned model met the pooled 0.35 accuracy bound. A fresh fit on these same test targets puts more weight on the exchange, 0.700 for tuned and 0.735 for base. Even those best-fitting coefficients leave errors of 0.320 and 0.348. This last calculation measures the error left under any single weight. Moving the list changed both the rotary distances between sections and which tokens could attend to which earlier tokens. To distinguish these mechanisms I can vary the rotary coordinates and the causal attention order independently on the same 100 tokens.</p>
+<h2>First layout group</h2>
+<p>Across 16 tuned pilot edits outside the question, the same-role error was 0.663 and the same-order error was 0.485, in units of the early fact/list separation. The signed preference was -0.204. The section order prediction was closer on these 16 targets. Both errors exceeded the registered 0.35 tolerance for transfer. The full panel tests whether this partial change recurs across layouts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited record</th>
+<th>Output word</th>
+<th style="text-align:right">Same-role error</th>
+<th style="text-align:right">Same-order error</th>
+<th style="text-align:right">Signed preference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span></th>
+<th style="text-align:right">Late/early separation</th>
+<th style="text-align:right">Common shift</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.638</td>
+<td style="text-align:right">0.463</td>
+<td style="text-align:right">-0.193</td>
+<td style="text-align:right">0.366</td>
+<td style="text-align:right">0.165</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">0.605</td>
+<td style="text-align:right">-0.455</td>
+<td style="text-align:right">0.820</td>
+<td style="text-align:right">0.419</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.663</td>
+<td style="text-align:right">0.485</td>
+<td style="text-align:right">-0.204</td>
+<td style="text-align:right">0.409</td>
+<td style="text-align:right">0.213</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.973</td>
+<td style="text-align:right">0.687</td>
+<td style="text-align:right">-0.476</td>
+<td style="text-align:right">0.822</td>
+<td style="text-align:right">0.539</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the edited word on the other record, the list/facts magnitude ratio was 0.147 when the list came first and 1.142 when it came last. On a fixed scale where the early factual magnitude is one, the list changed from 0.147 to 0.695 and the facts changed from one to 0.608. Across the 64 donor uses before averaging, the two template errors were 0.668 and 0.500, respectively. The original-donor forecast error was 0.034 of target RMS and the early site separation was 0.398 of target RMS. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=0f6eb058a02d2cc0230e270676b038b3a02aec01">Individual donors, references and sums of squares</a></p>
+<p>The two-sided perturbations met the registered numerical bounds. The check used 2,048 new sequence evaluations and reused 2,076 early-order evaluations. At step 1/16 the largest individual-donor discrepancy across the two orders was 6.05e-05 raw logits per unit dose. The largest of the 16 aggregate RMS discrepancies across both arms and readouts was 0.140% of direct RMS. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=e81fc1541b7bfb6dcf2f3719b044bb82435529fb">Raw late-order logits, derivatives and denominators</a></p>
+<p><figure><img alt="Early and late fact/list separations for the 16 edited-word pilot cases" loading="lazy" src="figures/3b40f5ff2b2e5d72373e3359596fff97165b0069.webp"/><figcaption><a href="mean-field-results.html#study=310&amp;view=figures&amp;figure=2">Early and late fact/list separations for the 16 edited-word pilot cases</a></figcaption></figure></p>
+<p>Each point is one matched target. The two lines show the separation predicted by exact role transfer and exact order transfer. The template errors in the table additionally count shifts shared by both sites.</p>
+<p>The pilot used 7,168 new forward evaluations and 14,336 word gradients. The four donor uses within each target share the same recipient intervention. <a href="mean-field-results.html#study=310&amp;view=runs&amp;file=0b6d03a15f4e5355929fead0dc5d020265314ece">Case and donor forecasts</a></p>
+<h2>Reproduction</h2>
+<p>To reproduce the held-out mixture, run <code>python scripts/language/predict_section_order_from_pilot.py --model instruct</code> and repeat with <code>--model base</code>. Add <code>--verify</code> to compare every case subset with the archive and to reconstruct the pooled errors directly from the four original donors. Add <code>--replay</code> to score the eight independent perturbation tuples. Plot both held-out curves with <code>python scripts/language/plot_held_out_section_mixture.py</code>.</p>
+<p>Run the following from the repository root with the pinned model files in the weights directory. The design reads earlier evidence by Git revision. The capture resumes completed donor groups. Append the pilot flag to each model command to reproduce the first tuned layout group.</p>
+<pre><code class="language-sh">weights=/path/to/weights
+python scripts/language/move_label_list_behind_facts.py --weights-root "$weights"
+for model in instruct base; do
+  python scripts/language/measure_label_list_order.py capture --weights-root "$weights" --model "$model"
+  python scripts/language/measure_label_list_order.py score --model "$model"
+  python scripts/language/replay_label_list_order.py --weights-root "$weights" --model "$model"
+  python scripts/language/measure_label_list_order.py verify --model "$model"
+  python scripts/language/replay_label_list_order.py --verify --weights-root "$weights" --model "$model"
+done
+python scripts/language/plot_label_list_order.py
+</code></pre>
+</article><footer><p>Archived at <code>e7787847962cf6fd60874e1e39caddcdf944a5ef</code> · <code>reports/moving-the-label-list-behind-the-facts/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

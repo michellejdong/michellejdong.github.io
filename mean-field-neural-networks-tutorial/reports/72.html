@@ -1,0 +1,141 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the end token win while its own projection is unfavorable?">
+<title>Study 72 · Can one competing token explain rare endings in Qwen, and does the geometry transfer to LFM2? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 72 · Hidden edits and decision boundaries · Completed</p><h1>Can one competing token explain rare endings in Qwen, and does the geometry transfer to LFM2?</h1>
+<p class="lede">At the negative projection the ending won 1/65,536 edits in Qwen 0.5B, 3/65,536 in Qwen 1.5B, and 3,577/65,536 in LFM2-350M. Another token won after the strongest individual comparison passed on 13,658, 7,686, and 8,030 edits, respectively. All 96 planned readout checks and 20 rare-case replay decisions matched. Qwen 0.5B missed the two-point calibration tolerance at +1.</p><p><a href="mean-field-results.html#study=72&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The toughest single rival leaves much of the result unexplained.</strong> At a small negative projection, Qwen 0.5B’s end-of-text token beat that rival on 13,659 edits and won the entire vocabulary once. Qwen 1.5B won three times and LFM2-350M won 3,577 times, each out of 65,536 edits. The calculation below explains how a constraint on one score can allow so many more directions than the model’s final decision.</p>
+<p>In both Qwen checkpoints, none of 2,048 random perpendicular directions produced an end-of-text win on any of 32 tag prompts at either of the two negative projections we tested. A full-model replay nevertheless confirmed two specific winning edits on one prompt. How much of that rarity can we explain by comparing end-of-text with just one rival? We also test <strong>LFM2-350M</strong>, a hybrid model that combines short convolutions with attention. It previously showed a larger response to random edits on prompts with filler text. <a href="reports/71.html">Qwen negative-projection experiment</a> · <a href="reports/65.html">LFM2 stopping experiment</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">Liquid AI model description</a></p>
+<h2>From two scores to a patch on a sphere</h2>
+<p>Imagine holding the component of an edit along the end-token axis fixed and turning only its perpendicular component. Each rival token draws a boundary on the sphere of possible turns. The region on which the end token beats that rival is a <strong>spherical cap</strong>. To win the greedy next-token decision, the end token must fall inside every rival’s cap. The smallest individual cap sets an upper bound on the winning area.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> be the unit end-token axis, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> the unit clean state, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span> the relative edit length, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> a uniform unit vector perpendicular to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span>. At latitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi></mrow></math></span> the edit is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mi>z</mi><mi>a</mi><mo>+</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></msqrt><mspace width="0.167em"></mspace><mi>v</mi></mrow></math></span>. For rival <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>, subtract its effective output row from the end token’s row to get <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>n</mi><mi>j</mi></msub></mrow></math></span>. Split this difference into <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>j</mi></msub><mo>=</mo><msub><mi>n</mi><mi>j</mi></msub><mi>·</mi><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>j</mi></msub><mo>=</mo><msub><mi>n</mi><mi>j</mi></msub><mo>−</mo><msub><mi>A</mi><mi>j</mi></msub><mi>a</mi></mrow></math></span>. Beating the rival requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>c</mi><mo>+</mo><mi>s</mi><mi>u</mi><mo stretchy="false">)</mo><mi>·</mi><msub><mi>n</mi><mi>j</mi></msub><mo>≥</mo><mn>0</mn></mrow></math></span>. For a nonzero <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>j</mi></msub></mrow></math></span>, this is equivalent up to the tie-breaking rule to</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mi>·</mi><mfrac><mrow><msub><mi>B</mi><mi>j</mi></msub></mrow><mrow><mo>‖</mo><msub><mi>B</mi><mi>j</mi></msub><mo>‖</mo></mrow></mfrac><mtext> </mtext><mo>≥</mo><mi>\
+</mi><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><mi>c</mi><mi>·</mi><msub><mi>n</mi><mi>j</mi></msub><mo>+</mo><mi>s</mi><mi>z</mi><msub><mi>A</mi><mi>j</mi></msub></mrow><mrow><mi>s</mi><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></msqrt><mspace width="0.167em"></mspace><mo>‖</mo><msub><mi>B</mi><mi>j</mi></msub><mo>‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>The left side is one coordinate of a uniform unit vector in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow></math></span> dimensions, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> is the model width. Its upper-tail probability gives the exact fraction of turns that beat this particular rival. We find the most restrictive rival by maximizing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo></mrow></math></span>. A rival with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>j</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span> has a constant score difference at that latitude, which we evaluate directly. <a href="https://stacks.cdc.gov/view/cdc/191858">Spherical cap area derivation</a></p>
+<h2>What will distinguish the explanations?</h2>
+<p>For each prompt we fix the strongest rival before drawing any fresh directions. On each edit we record whether the end token beats the strongest rival, beats the clean leading rival, and wins over the entire vocabulary. An edit that passes the strongest single comparison can still lose to a different token. Counting how often that happens tests whether the single-rival explanation has enough precision. Comparisons at matched negative and positive latitudes show how the geometry changes with sign.</p>
+<p>We use the same 32 tag prompts and matching filler format at all three checkpoints. The edit length for each prompt is four times its previously calibrated reference length within that checkpoint. The two Qwen checkpoints have widths 896 and 1,536. LFM2 has width 1,024 and a different tokenizer. We compare first-token choices under this shared rule. <a href="protocols/72-protocol.json">Registered predictions, controls, seeds, and model revisions</a></p>
+<h2>Forecasts fixed before the new directions</h2>
+<p>At the negative latitude, the end token beats its most restrictive <em>single</em> rival on an average of <strong>19.98%</strong> of directions for Qwen 0.5B, <strong>11.94%</strong> for Qwen 1.5B, and <strong>17.76%</strong> for LFM2. These are exact geometric probabilities computed from the weights and averaged equally over the 32 prompt states. A direction inside that cap can still lose to any of the other output tokens.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">−0.25</th>
+<th style="text-align:right">0</th>
+<th style="text-align:right">+0.25</th>
+<th style="text-align:right">+1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">19.98%</td>
+<td style="text-align:right">25.53%</td>
+<td style="text-align:right">31.70%</td>
+<td style="text-align:right">52.48%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">11.94%</td>
+<td style="text-align:right">17.50%</td>
+<td style="text-align:right">24.27%</td>
+<td style="text-align:right">46.20%</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">17.76%</td>
+<td style="text-align:right">20.11%</td>
+<td style="text-align:right">22.61%</td>
+<td style="text-align:right">30.77%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Columns give latitude in units of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span>. The rival can vary by prompt and latitude. In LFM2 the most restrictive rival was always the highest-scoring rival on the clean prompt. In Qwen 1.5B those identities differed on 2/32 prompts at the negative latitude and 12/32 at +1. Evaluating both rivals’ probabilities using an independent Student’s <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> formula reproduced all 768 values within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. A separate rotation of the coordinate system reproduced the selected rival and all eight thresholds on prompt 49 in each checkpoint. <a href="mean-field-results.html#study=72&amp;view=runs&amp;file=721f2a86e56ea576fed6d5e0d3f5af853ad41f12">All per-prompt forecasts and rival IDs</a> · <a href="mean-field-results.html#study=72&amp;view=runs&amp;file=e3ca9d223076ec0a4f7da1303b235c71a3f228ec">Verification and archive hashes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/24097442068b92fbbf2c525c9afe6052cc7b2ad7/scripts/language/ending_token_latitude_caps.py">Forecast code (private repository)</a></p>
+<h2>What actually won?</h2>
+<p>Here <strong>winning</strong> means the target ending token had the highest score among all tokens available to the model. Each row below uses one model, the same 32 prompts, and 2,048 newly drawn directions per prompt at scaled latitude −0.25. A negative latitude lowers the target’s score relative to the average ordinary-token score along the edit. A particular competitor can lose even more score, leaving the target ahead of it.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Beat toughest rival</th>
+<th style="text-align:right">Beat it but lost to another token</th>
+<th style="text-align:right">Won the whole vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">13,659 (20.84%)</td>
+<td style="text-align:right">13,658</td>
+<td style="text-align:right">1 (0.0015%)</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">7,689 (11.73%)</td>
+<td style="text-align:right">7,686</td>
+<td style="text-align:right">3 (0.0046%)</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">11,607 (17.71%)</td>
+<td style="text-align:right">8,030</td>
+<td style="text-align:right">3,577 (5.46%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across the two Qwen checkpoints, almost every edit that passed the toughest individual rival encountered another token with a higher score. In LFM2, 3,577 of the 11,607 edits that passed this rival went on to win. This difference matters for a proposed safety diagnostic that watches one score margin to predict premature stopping. It would have counted thousands of false alarms here. We measured one next-token decision on fixed prompts. Whether generation ends too early for a user’s task requires a separate behavioral test.</p>
+<p><figure><img alt="Three panels show the observed fraction of endings far below the single-rival passing rate in Qwen, with a smaller gap in LFM2." loading="lazy" src="figures/3d6955c63cd95ba9d8b56c737c31cf8423d744f3.webp"/><figcaption><a href="mean-field-results.html#study=72&amp;view=figures&amp;figure=0">Three panels show the observed fraction of endings far below the single-rival passing rate in Qwen, with a smaller gap in LFM2.</a></figcaption></figure></p>
+<p>The dashed line is the exact chance of passing the strongest rival. The diamonds show how often that comparison passed on new directions. The filled circles show how often the model chose the ending itself. The shaded region counts edits that passed the rival and lost overall. Error bars show one standard error across independent directions. The same direction was used for all prompts and latitudes within a checkpoint.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scaled latitude</th>
+<th style="text-align:right">Qwen 0.5B wins</th>
+<th style="text-align:right">Qwen 1.5B wins</th>
+<th style="text-align:right">LFM2-350M wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−0.25</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">3,577</td>
+</tr>
+<tr>
+<td>0</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">4,864</td>
+</tr>
+<tr>
+<td>+0.25</td>
+<td style="text-align:right">127</td>
+<td style="text-align:right">124</td>
+<td style="text-align:right">6,395</td>
+</tr>
+<tr>
+<td>+1</td>
+<td style="text-align:right">2,521</td>
+<td style="text-align:right">3,210</td>
+<td style="text-align:right">11,800</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every cell contains 65,536 decisions. The three negative-latitude predictions held. Both Qwen ending rates stayed below 0.5%, more than 5% of edits passed the toughest rival and lost in each Qwen model, and LFM2 exceeded each Qwen model by about 5.45 percentage points. The standard error of either cross-model difference was 0.23 percentage points. Each checkpoint used its own tokenizer and prompt-specific edit length, so this comparison alone cannot isolate the effect of its architecture. <a href="mean-field-results.html#study=72&amp;view=runs&amp;file=183c1464805f0e608437fcae4ddc75cfa4774ecb">Per-prompt counts</a> · <a href="mean-field-results.html#study=72&amp;view=runs&amp;file=d369fe86fd9f8e80b7d786eaf112dd4c68fefe2d">Results and sampling uncertainty</a></p>
+<p><strong>One registered calibration prediction failed.</strong> For Qwen 0.5B at +1, observed passing exceeded the exact probability by 2.18 percentage points for the strongest rival and 2.07 for the clean leading rival. Both missed our 2-point tolerance. The largest discrepancy over the eight comparisons in each other checkpoint was 0.43 points for Qwen 1.5B and 0.11 for LFM2.</p>
+<h2>Verification and reproduction</h2>
+<p>We evaluated all 786,432 edited decisions against the full vocabulary. Direct scores and independently evaluated cap inequalities agreed on all 1,572,864 paired comparisons. The original normalization layer and output head reproduced all 96 prespecified spot checks. A separate replay of the four rare Qwen wins and their matched controls reproduced all 20 decisions. The 0.5B win occurred on prompt 52, and all three 1.5B wins occurred on prompt 32. <a href="mean-field-results.html#study=72&amp;view=runs&amp;file=ec48aca8735fadbc75f60d47fd2ccdc1cbcd4e3d">Rare-case IDs and score margins</a></p>
+<p>Run the commands below from the repository root with the archived upstream state files available in the checkout. Set <code>WEIGHTS</code> to the directory containing the three pinned model folders named in the protocol. The measurement command resumes from completed batches. The analysis command rebuilds the counts and figure from the archived batches without loading the model weights.</p>
+<pre><code class="language-sh">python scripts/language/ending_token_latitude_caps.py --weights-root "$WEIGHTS"
+python scripts/language/measure_ending_token_latitude_caps.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_ending_token_latitude_caps.py
+python scripts/language/verify_ending_token_latitude_caps.py --weights-root "$WEIGHTS"
+</code></pre>
+<p>The raw archives store every winning token ID, both rival decisions, prompt IDs, lengths, seeds, and hashes of the sampled directions. Qwen 0.5B used seed 202611290720, Qwen 1.5B used 202611290721, and LFM2 used 202611290722. Each seed produced 32 disjoint batches of 64 directions. <a href="mean-field-results.html#study=72&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-latitude-caps%2Fqwen2.5-0.5b-instruct%2Fbatches%2F">Qwen 0.5B batches</a> · <a href="mean-field-results.html#study=72&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-latitude-caps%2Fqwen2.5-1.5b-instruct%2Fbatches%2F">Qwen 1.5B batches</a> · <a href="mean-field-results.html#study=72&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-latitude-caps%2Flfm2-350m%2Fbatches%2F">LFM2 batches</a></p>
+</article><footer><p>Archived at <code>24097442068b92fbbf2c525c9afe6052cc7b2ad7</code> · <code>reports/ending-token-latitude-caps/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

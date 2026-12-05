@@ -1,0 +1,53 @@
+{
+  "study": 273,
+  "question": "Can word preferences learned on other tables recover two correct address switches when each question is scored on its own?",
+  "prediction": "I predict that subtracting an independently estimated word preference will increase the tuned model's forward focal-minus-sham switch excess by at least five percentage points relative to uncorrected separate choices on rotated records. It should outperform adding the same offset with the opposite sign. The strongest competing explanation is that the shared word preference changes too much between tables or interventions for a transferred correction to help.",
+  "training": {
+    "raw_revision": "0911aca604af752650705f025fd152f83b96dafc",
+    "design_revision": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "order": "original",
+    "conditions": [
+      "neutral"
+    ],
+    "folds": "Hold out all four tables in one template block. The two members of each factual pair stay together. Select all other tables with the same pair of actual filler token IDs. Match checkpoint, question form and printed-header order. Pool both physical word assignments and both complementary questions on the training tables. Give each question equal weight. Use the full training grid.",
+    "estimator": "In ascending token-ID order, store the mean logit of the higher-ID word minus the lower-ID word. The two words occur equally often as the correct answer on these training rows. The response to be estimated is an unadjusted score difference. Test answers are never used to fit an offset.",
+    "counts": {
+      "blocks": 8,
+      "checkpoints": 2,
+      "forms": 2,
+      "headers": 4,
+      "candidate_pairs_per_held_block": 4,
+      "parameters": 512,
+      "training_tables_per_parameter": 12,
+      "training_observations_per_parameter": 48
+    }
+  },
+  "evaluation": "Primary evaluation uses the rotated records. In each neutral, focal and sham test prompt, form the logit of the higher-ID filler minus the lower-ID filler and subtract its held-block offset before choosing one token. Score both test questions separately. The decoder sees only the current query's logits, two candidate word IDs, checkpoint, form, header and block identifier. The same numeric correction applies to all interventions and both word assignments. Reuse the same original-order fits for the original-order leave-one-block-out sensitivity analysis. All test logits were captured for studies 270 and 271 before registration of this derived endpoint.",
+  "controls": "Use zero offset as the native control, add the same signed offset for an equal-magnitude reversed control, and report the two-query joint assignment from study 272 as a benchmark. Keep the other-record address swap as sham. Count old-to-new focal and sham switches separately from new-to-old switches. Strict ties fail complete switches and remain in unconditional denominators.",
+  "primary": "Let E be the focal forward-switch rate minus the sham forward-switch rate. Define gain G = E(corrected) - E(zero). First average the switch differences within each factual pair, then average the 16 factual pairs equally. Primary is the tuned checkpoint on the rotated, 192-cell eligible panel.",
+  "decision": "Support for a transferable correction requires G >= 0.05, G > 0 on both printed lists and in at least six of eight blocks, E(corrected) > E(reversed), and a positive forward-minus-reverse focal-over-sham difference for the corrected decoder on the rotated primary panel. A small transfer requires G < 0.05 and at least six of eight blocks individually below 0.05. Otherwise the primary result is unresolved. Score base separately with the same rule. Report both orders and the full 256-cell grid. The original order is a sensitivity result.",
+  "denominators": {
+    "factual_pairs": 16,
+    "template_blocks": 8,
+    "printed_lists": 2,
+    "eligible_groups_per_order_checkpoint": 1536,
+    "full_groups_per_order_checkpoint": 2048,
+    "questions_per_group": 2,
+    "conditions": 3
+  },
+  "diagnostics": "Report unweighted counts with denominators, equal-pair gain, differences versus reversed control, block and list effects, neutral correctness, all tie counts, and the remaining difference to the joint benchmark.",
+  "verification": "Freeze every calibration value and its training membership before calculating test choices. Rebuild offsets from independently oriented native margins. Verify that held-out tables and rotated prompts never enter training. Reconstruct two-word test winners from raw logits using a fixed token ordering and evaluate both switch directions without using the complementary test question to choose a word.",
+  "row_seed": 248021,
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "joint_benchmark_revision": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d17b492ce39f48bf865dbb70b4690eec42eb4b61/reports/assigning-both-filler-words-once/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

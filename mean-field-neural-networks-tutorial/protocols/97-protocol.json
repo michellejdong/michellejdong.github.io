@@ -1,0 +1,55 @@
+{
+  "study": 97,
+  "question": "When table values repeat, does a model bind the proposed value to the queried key, or respond to how often that value is printed?",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "prior": "Study 96 measured two active value positions with a third neutral value. On its original vocabulary, Qwen 0.5B answered both opposing cases on 36/128 repeated-value pairs and 15/128 distinct-value pairs. The earlier neutral-row scores are known. No three-binary-value model scores from the new panel were read before registering. For the new vocabulary only word tokenization was checked. On its reserved vocabulary Qwen 0.5B got both decisions right on 40/128 repeated-value pairs and 9/128 distinct-value pairs. Study 97 reserves north/south and rain/snow for the new test.",
+  "vocabularies": {
+    "source": {
+      "circle": "circle",
+      "square": "square",
+      "cat": "cat",
+      "dog": "dog"
+    },
+    "fresh": {
+      "circle": "north",
+      "square": "south",
+      "cat": "rain",
+      "dog": "snow"
+    }
+  },
+  "population": "Use all 128 orange-ink cards from the original-word panel of study 96, 32 per wording. Preserve both tag layouts, both orders of the active keys, both placements of the formerly unused row, both queried active keys and both proposed values. For reserved words apply the fixed substitutions to every occurrence of the four content words before assigning table values. The neutral third key and its original value stay the same. All stimuli are ordinary text. Enumerate the complete panel without seeds, training or fitted cutoffs.",
+  "design": "L and R name the first and second active table rows in printed order. U is the formerly unused third key, wherever printed. A is the proposed partner in the current question and B is the other active value. At each position set +1 to A or −1 to B, giving eight assignments (xL,xR,xU). Add four controls with xU=0, the original neutral third value. Use the same three keys, punctuation, and native chat wrapper. The known truth is yes iff the value at the queried key equals A. Use the same sum over four yes tokens versus four no tokens and the zero log-odds decision cutoff. An exact tie is incorrect.",
+  "count_projection": "Within each card center its eight binary-assignment log odds f. Let k be the number of A values printed among the three table right-hand sides. Let f_k be the mean log odds across assignments with that k. Take the eight-state mean of (f−mean f)^2, (f_k−mean f)^2 and (f−f_k)^2 for total, count-explained and within-count variances. Pool by summing those variances across cards before dividing. The count fraction F is the count-explained sum / total sum. As an independent calculation use Walsh coefficients and Parseval: average coefficients for subsets of equal size to project onto permutation-invariant functions of k. A pure count function gives F=1; an ideal signed queried-row response gives F=1/3.",
+  "same_word_count_control": "For each pair of cards that differ only in which of L and R is queried, hold the proposed value A and the entire table fixed. Transpose L=A,R=B to L=B,R=A at fixed U. All tokens occur equally often across the two table orientations and exactly the two value-token IDs exchange positions. Let dL and dR be the first table's score minus the second's under the two queries. Strictly following the queried row requires dL>0>dR. For each 2×2 comparison compute B=(dL−dR)/4 and P=(dL+dR)/4. B>|P| is equivalent to strict reversal. Record directions and ties, both scores' interpretation before applying the numerical tolerance, and the 128 matched squares (64 pairs of queries × two binary U choices). The 64 additional squares with neutral U are controls. Same-slot behavior can give strong score movement despite failing to reverse.",
+  "behavior": "Record correct decisions at the frozen zero cutoff with numerators and denominators for all 1,024 binary prompts, the 768 where majority and lookup agree and 256 where they conflict. Report separate yes/no denominators and results, and accuracy on the 512 neutral controls. Preserve counts of unique printed prompts. The majority-only rule achieves 75% overall and 0% on the conflict set; a constant choice achieves 50% on each balanced set.",
+  "predictions": {
+    "H1_count": "On the reserved panel, count explains at least 2/3 of the pooled within-card variance. Evaluate separately for each checkpoint when the binary signal is resolved.",
+    "H2_binding": "At least 2/3 of the 128 same-word-count binary squares yield both dL>tau and dR<−tau in a checkpoint (at least 86/128). Every square remains in the denominator.",
+    "H3_conflict": "Closed-set accuracy is at least 20 percentage points higher when the proposed value's table majority agrees with the lookup than when they conflict. Evaluate separately in each checkpoint.",
+    "H4_size": "Qwen 1.5B has at least 15 percentage points more resolved correct reversals than Qwen 0.5B on the identical reserved binary squares (at least 20 net gains out of 128). Report gained, lost, both, and neither."
+  },
+  "numerics": "For each phase and model set tau=max(1e−4,10 times the largest replay discrepancy in any of the binary dL or dR). A square is numerically ambiguous if either absolute gap is <=tau. A resolved correct reversal requires both gaps clear tau with the specified signs. For H1 require sqrt(mean total within-card variance) >= max(1e−4,10 times maximum absolute binary log-odds replay difference on the anchors). Keep absolute components and raw counts when a relative estimate is unresolved.",
+  "verification": "Pin the study-96 phase verification files and original prompt, model, and score hashes. Re-render the native templates, check all query-mate prompts differ in exactly one query tag and both compared table allocations exchange exactly two tokens with the same token multiset. Use 1 matched query pair per wording × physical tag layout × unused-row placement (16 pairs, 32 cards), selecting the lowest pair of card IDs then entry order and a stable block ID. Replay all 12 states on both query mates via an independently rebuilt assignment, original native token IDs and an explicitly cached prefix and last token. Every answer logit discrepancy must be <0.0003. Compare all 512 original neutral-control score vectors per study-96 model with the published data; for Qwen 1.5B compare the 256 published intact margins. Apply the same 0.0003 threshold. Independently recover margins, variance fractions, all matched squares and truth counts. Test analytic majority, true binding, fixed slot, and constant-score controls. Retain raw logits, text, token IDs, threshold, reference checks, and per-card and square records.",
+  "interpretation": "Count variance can coexist with a weaker genuine query-dependent signal; the two diagnostics can both pass. Fixed-count sensitivity can also come from reading one physical row, so opposite responses to the same swap under the two queries are essential. These are finite input-response and correctness measurements on four named checkpoints and a fixed prompt set. A comparison of two sizes is observational.",
+  "qwen_manifest_sha256": "0988a13fe521cb8ea5dceeb66d345121f41d5c33a6818dad361ef16db7c9f6cb",
+  "larger_source_pairs_sha256": "3e5ad275ddf9eb44a0b664e06482d0ec57a14e002a5bb6e6f51e823b3da72ea3",
+  "sources": [
+    "https://aclanthology.org/P19-1334/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://arxiv.org/abs/2105.10386",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "parent_commit": "2f3c33dcd269727406b108d4abc624533cb80ea4",
+  "parent_verification_sha256": {
+    "source": "6cbde6d26b23d7c428d53a4e9d76eb36273afef2a8991c88aeeafcf56939f7ae",
+    "fresh": "a297b6b0e8cc3544c900c7906a7f16e96050fd5acd52da63a878e6f1925127e3"
+  }
+}

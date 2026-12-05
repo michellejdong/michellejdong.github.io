@@ -1,0 +1,176 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can two one-clause answers be combined into a two-clause answer?">
+<title>Study 178 · Can the model&#x27;s responses to each condition by itself predict its four-word response when both conditions are required? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 178 · Logical queries and assignments · Completed</p><h1>Can the model&#x27;s responses to each condition by itself predict its four-word response when both conditions are required?</h1>
+<p class="lede">On 3,456 held-out cases per checkpoint, multiplying the two single-clause distributions and correcting for the prior gave higher squared error than the better single clause for all three models. Gains fixed on the pilot cut error on 2,304 mixed cases by 74.7% for LFM2, 82.0% for SmolLM2-Instruct and 74.0% for Qwen-Instruct. All six groups improved for each model. Independent probability calculations recovered all counts and errors.</p><p><a href="mean-field-results.html#study=178&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The record in Set A and outside Zone Y is the only one satisfying both conditions. If a model responds weakly to this question, it might already respond weakly to each condition by itself. A different possibility is that asking for both changes how the model combines its evidence. To distinguish them, we give the same checkpoint each half of the question on its own, then use those scores to predict how it responds to the whole question. Each table, target and candidate label comes from the preceding four-record experiment. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/177">Joint-condition study (private repository)</a> · <a href="protocols/178-protocol.json">Predictions, controls and model revisions</a></p>
+<p>On the preceding held-out questions, one equivalent negated condition lowered LFM2's accuracy by 20.90 points and Qwen's by 4.04 points. SmolLM2 stayed near 25% in both forms. These joint responses were known before registration. The single-condition probes were still unmeasured.</p>
+<h2>The prediction</h2>
+<p>Fix the four printed words in a table. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> for the chance of word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> among those four when the query says only “The record has the label.” Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>Z</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> be the corresponding model probabilities when the query gives just the Set or Zone condition.</p>
+<ol>
+<li>If two observations <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>,</mo><mi>Z</mi></mrow></math></span> were independent given <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> in this table, Bayes' rule would give <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>w</mi><mo>∣</mo><mi>S</mi><mo>,</mo><mi>Z</mi><mo stretchy="false">)</mo><mo>∝</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mi>p</mi><mo stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mi>w</mi><mo stretchy="false">)</mo><mi>p</mi><mo stretchy="false">(</mo><mi>Z</mi><mo>∣</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span>.</li>
+<li>Each single-clause distribution contains one copy of the prior. Substituting <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mi>w</mi><mo stretchy="false">)</mo><mo>∝</mo><msub><mi>p</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> and its Zone counterpart gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>w</mi><mo>∣</mo><mi>S</mi><mo>,</mo><mi>Z</mi><mo stretchy="false">)</mo><mo>∝</mo><msub><mi>p</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><msub><mi>p</mi><mi>Z</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span>.</li>
+<li>Subtract the arithmetic mean of the four logits from each vector. Call the centered vectors <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Z</mi></mrow></math></span>. The predicted joint vector is then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>=</mo><mi>S</mi><mo>+</mo><mi>Z</mi><mo>−</mo><mi>B</mi></mrow></math></span>. The observed joint vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span> averages the centered logits from both clause orders. Averaging keeps the comparison fair to a prediction that has no order input.</li>
+</ol>
+<p>This product is a falsifiable model for how one checkpoint handles two pieces of evidence. Hinton describes how normalized products combine distributions. Liu and colleagues combine the scores of separately trained language models during decoding. Here all three terms come from different queries to the same frozen checkpoint. <a href="https://www.cs.toronto.edu/~hinton/poe.html">Hinton, products of experts</a> · <a href="https://aclanthology.org/2021.acl-long.522/">Liu et al., DExperts</a></p>
+<h2>What would count as success?</h2>
+<p>The fixed product must cut squared error by at least 10% relative to the empty query, beat both single-clause forecasts and the control that asks for the opposite Zone value, and beat the empty query in at least five of six held-out groups. A second test fits just one gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> on the pilot, yielding <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>+</mo><mi>a</mi><mo stretchy="false">(</mo><mi>F</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span>. We test whether that frozen gain lowers mixed-condition error by at least 5% relative to the fixed product and wins in at least five groups. Both tests count every prescribed case.</p>
+<p>A forecast can agree with the checkpoint when the checkpoint selects the wrong record. The two observed orders can also differ even when their mean is perfectly predicted. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>J</mi><mn>1</mn></msub><mo>=</mo><mi>J</mi><mo>+</mo><mi>d</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>J</mi><mn>2</mn></msub><mo>=</mo><mi>J</mi><mo>−</mo><mi>d</mi></mrow></math></span>, the average squared error of the forecast over the two orders equals <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>F</mi><mo>−</mo><mi>J</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>d</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. We report the second term separately. We also count how often the predicted and observed top words agree and how often each selects the correct record. A winner must lead every other printed word by more than 0.002 logits.</p>
+<h2>Checkpoint results</h2>
+<p>A squared-error ratio below 1 means the forecast was closer to the model's actual joint response than the reference forecast. Each case contains four centered word scores. Strict top-word agreement counts only cases where the forecast and the average joint response both have the same clear winner.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Sample and checkpoint</th>
+<th style="text-align:right">Joint cases</th>
+<th style="text-align:right">Product / empty-query error</th>
+<th style="text-align:right">Product / Set-only error</th>
+<th style="text-align:right">Product / Zone-only error</th>
+<th style="text-align:right">Product / opposite-Zone error</th>
+<th style="text-align:right">Pilot gain</th>
+<th style="text-align:right">Fitted / unit error on mixed cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pilot · LFM2-350M</td>
+<td style="text-align:right">576</td>
+<td style="text-align:right">1.039</td>
+<td style="text-align:right">1.306</td>
+<td style="text-align:right">1.255</td>
+<td style="text-align:right">0.592</td>
+<td style="text-align:right">0.493</td>
+<td style="text-align:right">0.280</td>
+</tr>
+<tr>
+<td>Pilot · SmolLM2-135M-Instruct</td>
+<td style="text-align:right">576</td>
+<td style="text-align:right">0.123</td>
+<td style="text-align:right">0.307</td>
+<td style="text-align:right">1.543</td>
+<td style="text-align:right">0.767</td>
+<td style="text-align:right">0.767</td>
+<td style="text-align:right">0.233</td>
+</tr>
+<tr>
+<td>Pilot · Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">576</td>
+<td style="text-align:right">0.382</td>
+<td style="text-align:right">1.107</td>
+<td style="text-align:right">0.678</td>
+<td style="text-align:right">0.755</td>
+<td style="text-align:right">0.670</td>
+<td style="text-align:right">0.346</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the pilot panel, LFM2-350M had 372/576 strict top-word agreements. The product chose the correct record in 192 cases and the joint model in 178. On the pilot panel, SmolLM2-135M-Instruct had 485/576 strict top-word agreements. The product chose the correct record in 138 cases and the joint model in 147. On the pilot panel, Qwen2.5-0.5B-Instruct had 431/576 strict top-word agreements. The product chose the correct record in 147 cases and the joint model in 162. On these three pilots the fixed product had higher squared error than the better single-clause forecast for every checkpoint. It improved on the empty query for Qwen and SmolLM2. All three fitted gains were below one. The pilot uses one quartet and one fact frame. The gain was estimated on these same pilot cases, so the fitted-error column describes training fit here. Applying each frozen gain to six held-out groups tests whether the improvement transfers. <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=42527882467714d03cea1c34d288a6a8f4f45149">Pilot · LFM2-350M results</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=d6243033617d48ec20d1210d4f5b14ad09aeadf1">Raw capture and hashes</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=37d04c1f11f681b86eb1eaf52fecfe260a99ef6c">Pilot · SmolLM2-135M-Instruct results</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=aa8e453c662c37650cb246045fa40181c1260897">Raw capture and hashes</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=13af2c5caa41150968cf51e9b5a89850ffeea89b">Pilot · Qwen2.5-0.5B-Instruct results</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=18c69d4e42a34e6f5b74de729cbb1b1988c60a5e">Raw capture and hashes</a></p>
+<h2>Held-out results</h2>
+<p>Each row evaluates the same 3,456 cases on 288 tables. The mixed-condition test uses the 2,304 cases with one negation. An error ratio of 1 means the forecasts tied. Each checkpoint's gain was fixed using its 576 pilot cases.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Full product / empty</th>
+<th style="text-align:right">Full product / Set alone</th>
+<th style="text-align:right">Full product / Zone alone</th>
+<th style="text-align:right">Full product / opposite Zone</th>
+<th style="text-align:right">Calibrated / full on mixed</th>
+<th style="text-align:right">Groups favoring calibration on mixed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">0.861</td>
+<td style="text-align:right">1.255</td>
+<td style="text-align:right">1.375</td>
+<td style="text-align:right">0.578</td>
+<td style="text-align:right">0.253</td>
+<td style="text-align:right">6/6</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">0.166</td>
+<td style="text-align:right">0.697</td>
+<td style="text-align:right">1.595</td>
+<td style="text-align:right">0.906</td>
+<td style="text-align:right">0.180</td>
+<td style="text-align:right">6/6</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">0.513</td>
+<td style="text-align:right">1.531</td>
+<td style="text-align:right">1.344</td>
+<td style="text-align:right">0.649</td>
+<td style="text-align:right">0.260</td>
+<td style="text-align:right">6/6</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three checkpoints missed the full-product prediction. Giving both clues the smaller weight learned on the pilot reduced held-out mixed-condition error by 74.7%, 82.0% and 74.0% for LFM2, SmolLM2 and Qwen, respectively. This shows that the pilot calibration transferred across word sets. The experiment leaves open whether the excess weight comes from what both conditions have in common or from how strongly each points to a particular record.</p>
+<p>LFM2-350M missed the fixed-product criteria and met the calibration criteria. The full product beat the empty query in 5/6 groups. Zone alone was the lower-error single condition. SmolLM2-135M-Instruct missed the fixed-product criteria and met the calibration criteria. The full product beat the empty query in 6/6 groups. Zone alone was the lower-error single condition. Qwen2.5-0.5B-Instruct missed the fixed-product criteria and met the calibration criteria. The full product beat the empty query in 6/6 groups. Set alone was the lower-error single condition. <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=075f1f8687ce4011679be08d000710e98d190903">LFM2-350M results</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=22f2d5880ddde0ef42486e7a4a4e5386a94dbb47">Raw capture</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=b65a23963b52341e077f9fdffff27d457fc27227">SmolLM2-135M-Instruct results</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=328c870917524f98e300e50bccec0e7c202ae563">Raw capture</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=6409dc09951201220a42668b64e03c5372c678fb">Qwen2.5-0.5B-Instruct results</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=49d372d9fc312cfc465306e5b2dc8fce886bbbb8">Raw capture</a></p>
+<p><figure><img alt="Held-out error ratios for the full product against a single clue and for the calibrated forecast against the full product." loading="lazy" src="figures/4c8344de6aaf476f82a630de29e3ff573587e3aa.webp"/><figcaption><a href="mean-field-results.html#study=178&amp;view=figures&amp;figure=0">Held-out error ratios for the full product against a single clue and for the calibrated forecast against the full product.</a></figcaption></figure></p>
+<p>Each open point is one word quartet and fact frame. The diamond pools the six groups. The left panel uses the better single-clue forecast within the displayed group or pool. Both panels plot the ratio of sums of squared errors. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a644691c6420671c5fcd3632fc1311be45fcfbf6/scripts/language/plot_single_clause_evidence.py">Figure source (private repository)</a></p>
+<p>The following counts are out of 3,456 cases per checkpoint. A tied top word earns no agreement or correct-answer credit. The final two columns decompose the full product's average error across the two individual question orders. The units are squared centered logits summed over four words per case.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Joint model correct</th>
+<th style="text-align:right">Full product correct</th>
+<th style="text-align:right">Calibrated correct</th>
+<th style="text-align:right">Full product matches joint winner</th>
+<th style="text-align:right">Full product error to order mean per case</th>
+<th style="text-align:right">Additional error from order per case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">1,091</td>
+<td style="text-align:right">1,207</td>
+<td style="text-align:right">1,125</td>
+<td style="text-align:right">2,032</td>
+<td style="text-align:right">24.85</td>
+<td style="text-align:right">4.05</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">869</td>
+<td style="text-align:right">872</td>
+<td style="text-align:right">879</td>
+<td style="text-align:right">3,188</td>
+<td style="text-align:right">0.81</td>
+<td style="text-align:right">0.04</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">951</td>
+<td style="text-align:right">960</td>
+<td style="text-align:right">937</td>
+<td style="text-align:right">2,792</td>
+<td style="text-align:right">0.62</td>
+<td style="text-align:right">0.08</td>
+</tr>
+</tbody>
+</table></div>
+<p>A separate program joined the literal questions, formed normalized probabilities and reproduced the pooled and group errors, top-word matches and correct-answer totals. Across the three held-out captures, 648 single-clause or empty prompts also ran individually. The complete study covers the three listed checkpoints, the four candidate words in each table and the two fact templates.</p>
+<h2>Reproduction</h2>
+<p>The archived joint scores were collected in study 177. Each new table has nine queries, one empty and eight single conditions. Changing a predicate to its negated complement preserves the two records it selects. The 48 pilot tables yield 432 new prompts and 576 order-averaged joint cases per checkpoint. The 288 held-out tables yield 2,592 new prompts and 3,456 joint cases. The three checkpoints are LFM2-350M, SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct. The archive records the model revisions, candidate token IDs, raw scores, software versions and both corpus digests. The capture repeats every new query from the first word assignment in every group as an individual forward pass. <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=0e9ae3aede4001f86eb323914054025d231d339c">Pilot corpus audit</a> · <a href="mean-field-results.html#study=178&amp;view=runs&amp;file=678135523171260f1a4efe0eb0d219697480bef8">Held-out corpus audit</a></p>
+<p>Run these commands at the repository root using the Python environment in the joint-condition report. Use <code>split=reserved</code> after capturing the pilot for the same checkpoint. To use locally downloaded weights, pass <code>--weights-root DIR</code> to capture. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a644691c6420671c5fcd3632fc1311be45fcfbf6/scripts/language/single_clause_evidence.py">Prompt generator (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a644691c6420671c5fcd3632fc1311be45fcfbf6/scripts/language/capture_single_clause_evidence.py">Checkpoint capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a644691c6420671c5fcd3632fc1311be45fcfbf6/scripts/language/measure_single_clause_evidence.py">Forecast and synthetic checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a644691c6420671c5fcd3632fc1311be45fcfbf6/scripts/language/verify_single_clause_evidence.py">Independent text and probability calculation (private repository)</a></p>
+<pre><code class="language-sh">split=pilot
+model=lfm2-350m
+python scripts/language/single_clause_evidence.py --split "$split"
+python scripts/language/capture_single_clause_evidence.py --model "$model" --split "$split" --threads 3
+python scripts/language/measure_single_clause_evidence.py --model "$model" --split "$split"
+python scripts/language/verify_single_clause_evidence.py --model "$model" --split "$split"
+</code></pre>
+<p>To regenerate the held-out figure, install Matplotlib 3.9.2 and run the following command.</p>
+<pre><code class="language-sh">python scripts/language/plot_single_clause_evidence.py --output reports/single-clause-evidence/held-out-errors.png
+</code></pre>
+</article><footer><p>Archived at <code>a644691c6420671c5fcd3632fc1311be45fcfbf6</code> · <code>reports/single-clause-evidence/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

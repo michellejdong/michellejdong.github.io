@@ -1,0 +1,106 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does adding curvature improve a forecast of the next word?">
+<title>Study 59 · On fresh prompts, does curvature help Qwen forecast the exact replacement token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 59 · Hidden edits and decision boundaries · Completed</p><h1>On fresh prompts, does curvature help Qwen forecast the exact replacement token?</h1>
+<p class="lede">On reserved uniform edits the quadratic predicted 8/9 replacements at 0.5B and 56/64 at 1.5B. A matched later line predicted 9/9 and 53/64. The registered ten-point improvement failed on both. The early score margin ranked errors with AUROC 0.979 and 0.867.</p><p><a href="mean-field-results.html#study=59&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the previous Qwen study, the 0.5B instruction-tuned model correctly forecast a switch on all 27 reserved cases where the most likely token changed. It named the correct new token in only 13 of them. Two explanations have different implications for an audit. Individual token scores may bend as an edit grows, or two nearly tied candidates may exchange places after a small forecasting error. We registered tests for both on 64 fresh prompts. <a href="reports/58.html">Previous depth and amplitude maps</a> · <a href="protocols/59-protocol.json">New predictions</a></p>
+<h2>What changes in this study?</h2>
+<p>Each new prompt compares either two stamped tickets or two marked tags. Every wording uses four field orders, two irrelevant colors and all four pairs of marks. The 32 tag prompts determine the conclusions. The 32 ticket prompts form a separate descriptive panel. The models, five injection depths, matched edit lengths and random direction are the same as in the earlier response maps. <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=407f28587d8cd453b3ee8298d4b50e888cb2e904">Actual prompt text and correct answers</a> · <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=e5c8ef9123f04b54c944400bc878cc5f521a272d">Two pinned instruction-tuned checkpoints</a></p>
+<p>For a token, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mn>0</mn></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>0.05</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>0.10</mn></mrow></msub></mrow></math></span> for its scores at the ordinary state and at signed edits of 5% and 10% of that state’s length. The target is the identity of the model’s winning token at 40%. Each formula below is applied to every vocabulary token before taking the largest score.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th>Predicted score at 40%</th>
+<th>What it tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early line</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn><msub><mi>z</mi><mrow><mn>0.05</mn></mrow></msub><mo>−</mo><mn>7</mn><msub><mi>z</mi><mn>0</mn></msub></mrow></math></span></td>
+<td>Continue the initial slope</td>
+</tr>
+<tr>
+<td>Later line</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7</mn><msub><mi>z</mi><mrow><mn>0.10</mn></mrow></msub><mo>−</mo><mn>6</mn><msub><mi>z</mi><mrow><mn>0.05</mn></mrow></msub></mrow></math></span></td>
+<td>Continue the more recently measured slope</td>
+</tr>
+<tr>
+<td>Quadratic</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>21</mn><msub><mi>z</mi><mn>0</mn></msub><mo>−</mo><mn>48</mn><msub><mi>z</mi><mrow><mn>0.05</mn></mrow></msub><mo>+</mo><mn>28</mn><msub><mi>z</mi><mrow><mn>0.10</mn></mrow></msub></mrow></math></span></td>
+<td>Continue the curvature implied by the three measurements</td>
+</tr>
+<tr>
+<td>Ordinary winner</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mn>0</mn></msub></mrow></math></span></td>
+<td>Keep the original ranking</td>
+</tr>
+</tbody>
+</table></div>
+<p>The later line is the matched control for the quadratic because both have observed scores through 10%. We score the fraction of actual switches for which each forecast names the exact replacement, as well as its false alarms on stable cases. We also test whether the gap between the early forecast’s top two scores predicts a wrong winner. A quadratic fit gives large coefficients to small score differences. It could amplify noise enough to perform worse than a line. <a href="protocols/59-protocol.json">Decision rules and denominators</a></p>
+<h2>What happened on the reserved prompts?</h2>
+<p>Fitting a quadratic to three measurements failed to improve exact-replacement accuracy by the registered ten percentage points in either checkpoint. Compared with the line that saw the same latest measurement, the quadratic lost one of nine actual switches in 0.5B Instruct. It gained three net replacements among 64 switches in 1.5B Instruct. The 0.5B result has an especially small denominator. <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=132a49ffba17f6d7b6dcd5d3e6f196a081f838f4">All paired outcomes and decision rules</a></p>
+<p><figure><img alt="On reserved uniform shifts, the later line recovers 9 of 9 replacements at 0.5B and 53 of 64 at 1.5B. A quadratic recovers 8 and 56. The neighboring bars give accuracy on genuinely stable winners." loading="lazy" src="figures/e0cf0218b458d5ee604cadc57158490aa1334bcd.webp"/><figcaption><a href="mean-field-results.html#study=59&amp;view=figures&amp;figure=0">On reserved uniform shifts, the later line recovers 9 of 9 replacements at 0.5B and 53 of 64 at 1.5B. A quadratic recovers 8 and 56. The neighboring bars give accuracy on genuinely stable winners.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved uniform edit at 40%</th>
+<th style="text-align:right">0.5B exact replacement</th>
+<th style="text-align:right">0.5B false alarms</th>
+<th style="text-align:right">1.5B exact replacement</th>
+<th style="text-align:right">1.5B false alarms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early line</td>
+<td style="text-align:right">9/9</td>
+<td style="text-align:right">6/311</td>
+<td style="text-align:right">50/64</td>
+<td style="text-align:right">18/256</td>
+</tr>
+<tr>
+<td>Later line</td>
+<td style="text-align:right">9/9</td>
+<td style="text-align:right">4/311</td>
+<td style="text-align:right">53/64</td>
+<td style="text-align:right">12/256</td>
+</tr>
+<tr>
+<td>Quadratic</td>
+<td style="text-align:right">8/9</td>
+<td style="text-align:right">7/311</td>
+<td style="text-align:right">56/64</td>
+<td style="text-align:right">8/256</td>
+</tr>
+<tr>
+<td>Always predict the ordinary winner</td>
+<td style="text-align:right">0/9</td>
+<td style="text-align:right">0/311</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/256</td>
+</tr>
+</tbody>
+</table></div>
+<p>An <strong>exact replacement</strong> names the actual new top token. A <strong>false alarm</strong> predicts a different token on a case that kept its original winner. Comparing the same cases matters. At 1.5B, seven replacements were correct only with the quadratic and four only with the later line. The net gain was 4.69 percentage points. At 0.5B it was −11.11 points. The quadratic met the stable-case accuracy criterion in both models. <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=07bf6ad41213a95e1f11e721f605abc3402a2ca7">Case-level token IDs and margins</a></p>
+<h3>Does the gap identify unreliable forecasts?</h3>
+<p>The <strong>forecast margin</strong> is the difference between the largest and second-largest predicted token scores. We paired each wrong early-line forecast with every correct one and counted how often its margin was smaller. This gives the area under the receiver operating characteristic curve, or <strong>AUROC</strong>, with half credit for ties. A score of 0.5 corresponds to chance ordering.</p>
+<p>For 0.5B, six wrong early forecasts had a smaller margin than a correct forecast in <strong>1,844/1,884</strong> error–correct comparisons, giving <strong>0.979</strong>. For 1.5B the count was <strong>7,986/9,216</strong>, giving <strong>0.867</strong>. Both cleared the registered 0.65 criterion. A narrow margin ranked forecasts by risk on these cards. A cutoff that delivers a desired error rate on a different task still needs its own test. The 0.5B estimate comes from just six errors. The 320 cases per model reuse 32 prompts, five depths and two signs. <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=132a49ffba17f6d7b6dcd5d3e6f196a081f838f4">Ranking counts and separate splits</a></p>
+<p>Wording changed the result. On the descriptive ticket prompts, the quadratic gained 21/82 exact replacements over the later line at 0.5B and 16/119 at 1.5B. That gain did not transfer at the registered size on the tag prompts. Direction also mattered. Among held-out shifts along the matched random direction, the quadratic found 24/25 replacements against the line’s 20/25 at 0.5B, and 73/82 against 77/82 at 1.5B. The learned decision boundaries and wording both deserve attention when interpreting an apparent response curve. <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=7e7d03e2e78bec12bded8de73b6ebc1f33274ecc">Depth-by-depth comparisons</a></p>
+<p>At the last intervention site specifically, the 0.5B model kept all 64 held-out uniform winners, while the 1.5B model changed 24/64. Both the later line and the quadratic predicted all those terminal outcomes. Since RMSNorm divides every channel by the same positive number and the vocabulary head is linear, a separate calculation can ask exactly where the first terminal decision boundary lies. These are finite changes of a trained model’s output ranking. Testing critical scaling would require an additional limit in width or depth. <a href="reports/58.html">Earlier depth maps</a></p>
+<h2>First independent replay</h2>
+<p>Reserved card 49 has been measured at all five depths in both models. A full-sequence replay at the terminal site independently recovered the four sampled endpoint winners and all four forecast winners in each model for the positive uniform direction. Its largest difference in total variation was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.1</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span>. Solving the interpolation equations independently gave coefficients 21, −48 and 28. These results check how the experiment is implemented. <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=a4307484526d72c1e5127ab319d44fad9a6d83bd">0.5B raw archive</a> · <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=c160abaa91c2b41f74cbef1615c66d099c6e4be3">1.5B raw archive</a> · <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=8dac28111d8ffa847e820dc38c44042f8ad3eeb4">Native replay</a></p>
+<p>The complete panel contains 128 prompt–checkpoint archives, 2,560 signed large-edit cases and 10,240 forecasts. An independent calculation extrapolated hidden vectors before applying the vocabulary head. It recovered <strong>10,237/10,240</strong> forecast IDs. All three discrepancies were on the smaller checkpoint with a forecast gap below 0.000086, including one exact tie. Two were descriptive cases. The third changes one stable-case false alarm under the alternative arithmetic and leaves the reserved pass/fail decisions intact. A separate rank calculation reproduced all eight AUROCs, and the verifier checked the exact counts in all 32 method tables. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30/scripts/language/check_qwen_curvature_panel.py">Independent calculations (private repository)</a> · <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=dae617e38f0a980c69eb78daf7a37fe3027d4e17">Disagreements and checks</a> · <a href="mean-field-results.html#study=59&amp;view=runs&amp;file=a37bfe771a928a161f906f54506f660ee1f0545d">Hashes of all raw archives</a></p>
+<h3>Directory and reproduction</h3>
+<p>The <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30/scripts/language/qwen_forecast_curvature.py">capture code (private repository)</a> uses the pinned snapshots in directories named <code>qwen2.5-0.5b-instruct</code> and <code>qwen2.5-1.5b-instruct</code>. Each archive retains ordinary and edited states, prompt tokens, score gaps and forecast IDs. Run the commands below from the repository root. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30/scripts/language/analyze_qwen_forecast_curvature.py">Summary and figure code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30/scripts/language/verify_qwen_forecast_curvature.py">First-case replay code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/qwen_forecast_curvature.py --weights-root weights --cards 49
+python scripts/language/verify_qwen_forecast_curvature.py --weights-root weights
+python scripts/language/qwen_forecast_curvature.py --weights-root weights
+python scripts/language/analyze_qwen_forecast_curvature.py
+python scripts/language/check_qwen_curvature_panel.py --weights-root weights
+</code></pre>
+</article><footer><p>Archived at <code>65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30</code> · <code>reports/qwen-forecast-curvature/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

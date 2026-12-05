@@ -1,0 +1,138 @@
+{
+  "study": 118,
+  "question": "Does modeling a readout contribution as a product of two random Gaussian factors predict the block cost on previously unmeasured output-token pairs?",
+  "known_results": "Study 117 already exposed original and reserved creator-name contrasts in four checkpoints. Those results suggested this model and are developmental evidence. The outcomes to be tested here are 16 new, nonoverlapping word contrasts on the same hidden-state panels. Only tokenization and artifact availability were checked before registration. No measured capacities for these new contrasts informed their selection or thresholds.",
+  "parent": {
+    "revision": "da459f410071cb2d9ff1353270e906465e658452",
+    "protocol_sha256": "7c9a344cc5d474063f23b97c500156994d0e0f0aa04f1fce68273fca1b66151d",
+    "certificates": {
+      "source/pilot": "ee2174d2b17bb1f382af4dfc4621e8202334451b3c15a78b764091d3a6f390c1",
+      "source/panel": "d19b5a489953513316230191b04e9a8ddda9699c368d49f4c9c687299ffb88f2",
+      "fresh/panel": "febfeffc508f4a3282bc0bbba51de4e9a91542644e6032333191a41032c706c9"
+    }
+  },
+  "word_pairs": [
+    [
+      "garden",
+      "window"
+    ],
+    [
+      "river",
+      "candle"
+    ],
+    [
+      "pocket",
+      "forest"
+    ],
+    [
+      "mirror",
+      "carpet"
+    ],
+    [
+      "silver",
+      "paper"
+    ],
+    [
+      "table",
+      "stone"
+    ],
+    [
+      "boat",
+      "clock"
+    ],
+    [
+      "bread",
+      "leaf"
+    ],
+    [
+      "door",
+      "wheel"
+    ],
+    [
+      "chair",
+      "bank"
+    ],
+    [
+      "fish",
+      "house"
+    ],
+    [
+      "road",
+      "milk"
+    ],
+    [
+      "bridge",
+      "train"
+    ],
+    [
+      "shoe",
+      "glass"
+    ],
+    [
+      "kitchen",
+      "apple"
+    ],
+    [
+      "bottle",
+      "floor"
+    ]
+  ],
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "width": 896,
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+    },
+    "qwen2.5-1.5b-instruct": {
+      "width": 1536,
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+    },
+    "smollm2-135m-instruct": {
+      "width": 576,
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+    },
+    "lfm2-350m": {
+      "width": 1024,
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+    }
+  },
+  "population": "The 32 words are a deliberately chosen panel of short common English words, paired in the listed order. Each space-prefixed word must yield one distinct token after each of the two literal reply prefixes in all four tokenizers. Use exactly these 16 pairs for all models and both messages. Each model has 64 original and 64 reserved lookups, with 128 states per panel. The pilot uses two original lookups. The original panel is descriptive and contains the pilot. Score the registered criteria only on the reserved-word panel; the word pairs, not individual shuffles or states, vote in those criteria.",
+  "block_sizes": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "block_order": "Use the stored order and the three frozen PCG64 permutations from study 115 with seeds [115037,D,r] for r=1,2,3 at every scale. Every mask copies exactly half the coordinates at identical radius within a state. Compute costs under every order and give the median over the three shuffles to each state. Give the median across qualifying states to each word pair.",
+  "analytic": "For a_j=X_jY_j with independent standard-normal X,Y, a k-block sum conditional on X is normal with standard deviation ||X||. Its absolute first moment is M_k=2 Gamma((k+1)/2)/(sqrt(pi) Gamma(k/2)). With the number of blocks tending to infinity at fixed k, the median-centered balanced capacities give R_prod(k)=k M_1/M_k. At k=4 the result is 16/(3 pi). As k subsequently grows the ratio is asymptotic to sqrt(2k/pi). The scalar Gaussian case instead gives sqrt(k) in this limit. These statements concern these independent-variable ensembles.",
+  "simulation": {
+    "draws_per_width": 4096,
+    "batch_size": 128,
+    "seed": 118071,
+    "algorithm": "Draw X and Y matrices of independent standard normals from NumPy PCG64(SeedSequence([118071,D])), in batches of 128, drawing X then Y for each batch. Compare X with X*Y on the same X and grouping permutations. For both fields save all per-draw capacities, including the stored order and three shuffled orders for six scales. The primary finite-width benchmark at each scale is the median across draws of the three-shuffle median of B(1)/B(k) per draw. Report the ratio of mean capacities separately. Retain the individual absolute block-sum means to check the analytic moment; check absolute moments against independent numerical integration. Use 16 consecutive batches of 256 draws for Monte Carlo uncertainty of the primary benchmark."
+  },
+  "alignment_control": {
+    "replicates": 8,
+    "seed": 118073,
+    "algorithm": "For r=1 through 8, independently permute the output-weight contrast across channels using NumPy PCG64(SeedSequence([118073,D,r])) and keep the hidden-state difference fixed. Reuse the permutation for all word pairs and prompts in that checkpoint. This preserves the exact two empirical marginal lists and disrupts the pairing between them. At size four compute the shuffled-order cost for every alignment and compare its median over alignments to the trained pairing. Capacity ratios are unchanged by a common offset or nonzero scaling of the contribution vector; the control therefore compares shapes independently of changes in its norm. Preserve the stored permutations and all 8 per-alignment costs."
+  },
+  "eligibility": "A positive singleton with zero grouped capacity has infinite cost and remains in medians. Drop zero-singleton profiles and report them. A pair needs a positive singleton on at least half the assigned states for primary scoring. For the alignment comparison, require a defined trained ratio and at least four alignment controls with a positive singleton per state. Drop indeterminate infinity/infinity comparisons, include zero or infinite ratios when only one side is infinite, and report excluded counts. Use the assigned denominator of 16 for each prediction, including unassessable pairs as nonsuccesses; a model with zero assessable pairs makes the joint prediction undefined.",
+  "predictions": {
+    "H1_product_closer": "At size four, for at least 12 of 16 assigned new token pairs in each checkpoint, the finite-width product benchmark has strictly smaller absolute log error to the observed median cost than the finite-width single-Gaussian benchmark. Infinite observed medians do not count as close.",
+    "H2_product_accuracy": "In each checkpoint, at least 12/16 pairs have observed median size-four cost between 0.95 and 1.05 times the finite-width product benchmark, inclusive.",
+    "H3_alignment": "In each checkpoint, at least 12/16 pairs have a median within-state ratio of permuted-alignment to native-alignment size-four cost between 0.95 and 1.05, inclusive. A failure suggests coordinate pairing matters for this particular intervention or that the registered tolerance is too narrow."
+  },
+  "verification": "Compute maximal balanced capacity using a median absolute deviation sum and independently recover capacities from sorted block sums. For a fixed subset (first lookup per wording, both messages, both ends of the word-pair list) project the literal maximizing mask directly through the two output weight rows. Include all six scales and all four block orders, and verify all eight alignment-control costs on the same subset by an independent calculation. Check the simulation's conditional Gaussian identity, the k=1,2,4 analytic values and the distinction between ratio of means and median ratio.",
+  "scope": "A descriptive mechanism for finite-block, two-token readout score sensitivity under synthetic edits to four trained checkpoints. The limit theorem describes an idealized random field. Agreement with it does not establish independence of trained channels, a network critical point, or an LLM critical exponent.",
+  "sources": [
+    "https://arxiv.org/abs/2209.07767",
+    "https://arxiv.org/abs/2404.13709",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/117",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/116",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

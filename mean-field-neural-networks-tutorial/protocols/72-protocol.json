@@ -1,0 +1,70 @@
+{
+  "study": 72,
+  "parent": "8b96c5c051fcd50b1f8d5034639a1fb6208272a2",
+  "question": "Can competition with a single output token explain how rarely end-of-text wins at a negative projection, and does the same geometric calculation transfer from Qwen to the hybrid LFM2 model?",
+  "known_before_registration": "In study 71, neither Qwen checkpoint produced an end-of-text win under 2,048 independent tangents on 32 tag prompts at either of two prescribed negative latitudes. Two previously losing 1.5B tangents won on an already known prompt in an exploratory check. Earlier LFM2 studies found substantial stopping under isotropic edits with filler text, at another edit-length convention. No latitude-specific rival ranking, analytic cap values, or new experimental outcomes for this study were calculated before this registration.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "target_id": 151643,
+      "end_ids": [
+        151645,
+        151643
+      ],
+      "seed": 202611290720
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "target_id": 151643,
+      "end_ids": [
+        151645,
+        151643
+      ],
+      "seed": 202611290721
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "width": 1024,
+      "target_id": 7,
+      "end_ids": [
+        7
+      ],
+      "seed": 202611290722
+    }
+  },
+  "panel": "Use tag cards 32 through 63 from study 63, the same_length_filler final states, and four times sqrt(width) times each checkpoint and card’s frozen plain token-boundary radius as relative edit length. Normalize the state before adding the relative edit. Use each model's own tokenizer and official generation ending IDs. Qwen's target is its end-of-text ID, so the other Qwen ending remains a rival for the greedy outcome. LFM2's target is its sole generation ending. The three checkpoints and perturbation scales are fixed. A cross-model difference describes these specific checkpoint and radius combinations.",
+  "cell": "same_length_filler",
+  "relative_scale": 4,
+  "latitudes_scaled": [
+    -0.25,
+    0,
+    0.25,
+    1
+  ],
+  "directions": 2048,
+  "directions_per_batch": 64,
+  "competing_explanations": "One difficult output-row comparison might make the end token rare at a particular latitude. Alternatively, many individually passable comparisons could jointly leave very little winning area. The tightest individual cap and the observed fraction that passes it but loses to another ID distinguish these explanations at a specified tolerance.",
+  "axis": "For each checkpoint set a to the unit vector along the target effective output row minus the mean of all nonending effective output rows. Check the two Qwen axes against study 68. For LFM2 compute the mean twice by independent chunk partitions. Let v be uniform over the unit sphere perpendicular to a, and u=z a+sqrt(1-z*z) v, where z is the registered scaled latitude divided by sqrt(width). Use the same v across all four latitudes and prompts.",
+  "forecast": "With n=w_target-w_rival, A=n dot a, B=n-A*a, width d, state c of unit length and relative edit length s, the target can beat that rival only if v dot (B/||B||) >= h where h=-(c dot n+s*z*A)/(s*sqrt(1-z*z)*||B||). The exact passing probability is the cap tail C_(d-1)(h). For B=0 compare the constant gap directly and use the smaller token ID on a tie. Exclude the target itself. Choose the rival with greatest h among every other output ID; break a tie by smallest ID. Represent a constantly blocking competitor as +infinity and a constantly passed one as -infinity. Compute the same quantity for the token with the highest clean score among all other IDs; break ties by smallest ID. These are separate necessary comparisons. Freeze rival IDs, both thresholds and probabilities, prompt and weight hashes, and a per-model forecast before any new direction is scored.",
+  "control": "Compare the most restrictive rival, the clean leading rival, and the entire vocabulary on the exact same state, length and random directions. The positive latitude is a control for whether the target can win when the sign changes. LFM2 is an architecture transfer case using the identical estimation rule. Record the difference between the predicted upper bound and the actual target frequency, and the observed fraction that passes the fixed strongest rival yet loses overall.",
+  "predictions": [
+    "On the new bank, each Qwen checkpoint chooses end-of-text on at most 0.5% of edits at scaled latitude -0.25.",
+    "At scaled latitude -0.25, at least 5 percentage points of edits in each Qwen checkpoint pass the single most restrictive comparison but lose to another token. A smaller excess in a checkpoint fails this prediction there.",
+    "At scaled latitude -0.25, LFM2’s target win frequency exceeds each Qwen checkpoint's by at least two percentage points.",
+    "For each checkpoint and each of the four latitudes, both fixed-rival analytic passing probabilities, averaged over the 32 prompts, agree with their empirical passing rates within two percentage points."
+  ],
+  "monte_carlo": "Per model spawn 32 independent SeedSequence children with spawn_key=(batch,) from its seed. Draw 64 by width standard-normal float64 entries via PCG64 from each child. Subtract the component along the frozen a and normalize each tangent to unit length. Use all directions on each prompt. Each model and latitude has 65,536 edits; all four latitudes within a model share the same independent tangent draws. Record every winner ID, both rival comparison indicators, target IDs, reproducible seeds and digests. Count target versus rival ties by smaller token ID.",
+  "uncertainty": "Treat each tangent as one independent sampling unit and fixed prompts as repeated observations. Report direction-clustered standard errors for the rates and paired differences. Distinguish an upper bound for one rival’s region from a forecast for winning against everyone. A loss after passing the tightest rival shows additional competition; it does not identify how many constraints suffice. For cross-model differences the banks are independent.",
+  "verification": "Check all cap tails by the Student-t representation with d-2 degrees of freedom, independent of the incomplete-beta implementation. For card 49 independently construct all projected rival normals and score thresholds using explicit coordinates along a and perpendicular to a, then check rival IDs and probabilities for every latitude. For the new bank, independently compare direct edited logits to plane indicators, validate that all winners satisfy the fixed comparisons, and replay the first eight tangents on card 49 at every latitude through each original normalization and head. Archive prompt-level numerators and denominators, seeds and pinned weights.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8b96c5c051fcd50b1f8d5034639a1fb6208272a2/reports/qwen-negative-latitudes/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/f02992c89a5035d370cb0f0c6b1246f08356530b/reports/lfm-stop-angular-bounds/README.md",
+    "https://stacks.cdc.gov/view/cdc/191858",
+    "https://dlmf.nist.gov/8.17",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

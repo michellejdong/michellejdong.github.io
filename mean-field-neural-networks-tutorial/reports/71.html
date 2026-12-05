@@ -1,0 +1,111 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the end token still win on the opposite side of its direction?">
+<title>Study 71 · Can end-of-text win when an edit lowers its score relative to the average continuing token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 71 · Hidden edits and decision boundaries · Completed</p><h1>Can end-of-text win when an edit lowers its score relative to the average continuing token?</h1>
+<p class="lede">At each negative latitude, 0/5,366 previous positive-winning pairs retained end-of-text. None of 2,048 fresh independent tangents per checkpoint won on any tag prompt at either latitude. Two exploratory 1.5B edits from previously losing directions won on prompt 32. A full-model replay reproduced both wins and all 11 audit IDs. Two of four predictions held at each size.</p><p><a href="mean-field-results.html#study=71&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the previous experiment every end-of-text win landed on the positive side of its output axis. That was true for 2,630 wins at 0.5B and 2,736 at 1.5B. Earlier experiments on the same 32 tag prompts found a few negative-side wins on five 0.5B prompts and three 1.5B prompts. For the other prompts, two explanations are possible. A negative edit might always leave some other token ahead. Or end-of-text might still win in a region small enough to miss when drawing random directions. <a href="reports/70.html">Latest counts</a> · <a href="reports/68.html">Earlier paired edits</a></p>
+<h2>A bound we can check before sampling</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>e</mi></msub></mrow></math></span> be the end token’s effective output vector. It includes the learned scale from the checkpoint’s final normalization. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>v</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> be the mean vector of all 151,934 output IDs other than the model’s two endings. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mo>‖</mo><msub><mi>v</mi><mi>e</mi></msub><mo>−</mo><mover><mi>v</mi><mo stretchy="true">¯</mo></mover><mo>‖</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>v</mi><mi>e</mi></msub><mo>−</mo><mover><mi>v</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo>/</mo><mi>L</mi></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> be the unit vector of the clean hidden state, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> the edit length divided by the length of the clean state. The edited scores have the same ordering as the dot products with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>+</mo><mi>s</mi><mi>u</mi></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> is a unit direction.</p>
+<p>Call <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>=</mo><mi>a</mi><mi>·</mi><mi>u</mi></mrow></math></span> the edit’s <strong>latitude</strong>. At a fixed latitude, the end token’s score relative to the mean continuing score is fixed, even though individual rivals’ scores can vary. Dividing this score difference by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mi>·</mi><mi>a</mi><mo>+</mo><mi>s</mi><mi>z</mi></mrow></math></span>. To beat every rival, the end token must at least reach their mean. This yields a necessary condition</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>≥</mo><msub><mi>z</mi><mrow><mo>min</mo></mrow></msub><mo>=</mo><mo>−</mo><mfrac><mrow><mi>c</mi><mi>·</mi><mi>a</mi></mrow><mrow><mi>s</mi></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>A latitude below that threshold excludes an end-token win across its entire surface. Above it, one continuing token may still beat end-of-text. The two measured widths are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>896</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mrow><mo>,</mo></mrow><mn>536</mn></mrow></math></span>. We specify latitudes in units of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span> because this is the standard deviation of one component of a uniformly random unit vector in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> dimensions.</p>
+<h2>How we can demonstrate a rare win</h2>
+<p>A winning positive edit has a component along the end-token axis and a component perpendicular to it. We hold the direction of the perpendicular component fixed while moving the edit to latitude <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.25</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span>. A control replaces that perpendicular direction with a fresh random one at exactly the same latitude and edit length. A strict win verified by the original model head establishes that nearby directions can also win. These selected edits answer a question about <em>possibility</em>. The independent controls over all directions give the win frequency for each specified latitude. <a href="protocols/71-protocol.json">Registered thresholds, controls, and seeds</a></p>
+<h2>What the mean score rules out</h2>
+<p>Across both checkpoints, <strong>the mean continuing score alone excluded zero of 64 prompt-and-checkpoint cases at the equator or at the first negative latitude</strong>. At the second, more negative latitude, it excluded one case. On 0.5B prompt 58 the threshold was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.969</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span>. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span> the end token therefore falls strictly below the average competitor, so at least one competitor must beat it for every perpendicular direction.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Prompts without an earlier measured negative win</th>
+<th>Range of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mi>d</mi></msqrt><mspace width="0.167em"></mspace><msub><mi>z</mi><mrow><mo>min</mo></mrow></msub></mrow></math></span> across all 32 prompts</th>
+<th style="text-align:right">Excluded at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow></math></span></th>
+<th style="text-align:right">At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.25</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span></th>
+<th style="text-align:right">At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">27 / 32</td>
+<td>−6.068 to −0.969</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">1 / 32</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">29 / 32</td>
+<td>−32.412 to −1.858</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">0 / 32</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first prediction held for both models. Among the prompts without an earlier negative win, the bound excludes the whole negative side for 0/27 and 0/29. This leaves a question for the paired edits. When an edit clears the average competitor, can it also beat the <em>strongest</em> one?</p>
+<p>We independently computed the score of every continuing token on a concrete edit at each latitude and averaged those scores. All 192 direct calculations agreed with the formula to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> in units of centered row length. All 5,366 previously archived isotropic end-token wins satisfied the necessary bound. <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=e8331bf0215714ecbb3594a4dac90535b756624d">Per-prompt computations</a> · <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=e2b53d4eb303ba085303968e88146fca3527f4c4">Verification and archive hashes</a> · <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=acbb13e71899fb5b4b948b82c214d35a365d2b12">0.5B arrays</a> · <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=065eb4f8f707779d5f4526f910bd9614d3558dc3">1.5B arrays</a></p>
+<h2>What happened at the two negative latitudes?</h2>
+<p><strong>None of the 5,366 previously winning prompt–direction pairs still chose end-of-text at either negative latitude.</strong> Replacing their perpendicular component with an independent one also produced zero wins. We tested the fresh perpendicular directions on every prompt, whether or not the original direction had been a winner. There were zero end-of-text wins in those 262,144 independent-control decisions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Prompts without an earlier negative win</th>
+<th style="text-align:right">Previously winning pairs on those prompts</th>
+<th style="text-align:right">Retained wins at −0.25</th>
+<th style="text-align:right">Matched independent wins at −0.25</th>
+<th style="text-align:right">Retained wins at −1</th>
+<th style="text-align:right">Matched independent wins at −1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">1,964</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">2,383</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The latitude labels are in units of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><msqrt><mi>d</mi></msqrt></mrow></math></span>. The counts in each row share the denominator in the third column. Of the 2,048 independent source directions, 173 at 0.5B and 198 at 1.5B had been positive-side winners on at least one of those prompts. The 5,366 pairs in the headline include all 32 prompts at each checkpoint.</p>
+<p><figure><img alt="A prompt-by-prompt grid for both Qwen checkpoints shows the prior negative wins, no wins for the registered comparisons at either latitude, and an exploratory win on 1.5B prompt 32. The mean rules out the deeper latitude for 0.5B prompt 58." loading="lazy" src="figures/0c07a8c9f5c8eac565ecba1e9d667b7245becfd8.webp"/><figcaption><a href="mean-field-results.html#study=71&amp;view=figures&amp;figure=0">A prompt-by-prompt grid for both Qwen checkpoints shows the prior negative wins, no wins for the registered comparisons at either latitude, and an exploratory win on 1.5B prompt 32. The mean rules out the deeper latitude for 0.5B prompt 58.</a></figcaption></figure></p>
+<p>Read down a column to follow one prompt. “Winning source” keeps the perpendicular component of an earlier positive-side winning direction. “Independent” uses fresh perpendicular directions on every prompt. “Other sources” shows a separate exploratory check on the remaining directions. A gray square means that this sample produced no win. The cross on prompt 58 marks a case that the mean-score calculation rules out at that latitude.</p>
+<h3>Two wins outside the registered selection</h3>
+<p>The batch calculation also scored the tangents of earlier directions that had <em>lost</em>. At the shallower latitude, end-of-text won on <strong>2 of 62,800</strong> such pairs at 1.5B. Both wins were on prompt 32, where previous studies had already found negative-side wins. The original directions selected the tokens “ Does” and “ Ans.” Their projections were −0.314 and −1.163 in standardized units. Keeping each tangent and moving its projection closer to zero, to −0.25, made end-of-text win. Both edits still lowered its centered score relative to the unedited state.</p>
+<p>Starting from the original prompt tokens, the full checkpoint reproduced all <strong>11 of 11</strong> greedy IDs in this audit, including both wins, both original losing directions, and the matched controls. End-of-text beat the second-place token by 0.0210 and 0.0587 in the model’s final logits. No other prompt yielded an exploratory win. At the deeper latitude there were zero wins from these other sources on either checkpoint. <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=0661b40c41f06c8b5cbb58305699bceceeab2f3a">Full-model replay, competing token IDs, and score margins</a></p>
+<h3>Which predictions held?</h3>
+<p>The mean-score prediction held at both sizes. The predicted coverage of at least half the previously silent prompts failed at both sizes (0/27 and 0/29), as did the predicted two-percentage-point advantage for retained tangents. The deeper latitude produced the same zero coverage, satisfying the predicted nonincrease without distinguishing the two latitudes. Two of the four registered predictions held at each checkpoint. <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=45b3af07739c211f6ac8e76c8173ec260b2ecf75">Complete results and denominators</a></p>
+<p>The paired bootstrap difference was zero in all 2,000 resamples per checkpoint because neither registered arm observed a win. We also calculated a one-sided 95% upper confidence bound with the <strong>direction</strong> as the independent trial. For each checkpoint, zero of 2,048 fresh tangents yielded a win on <em>any</em> of the 32 prompts at <em>either</em> specified latitude. The bound on that panel-wide probability is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><msup><mn>0.05</mn><mrow><mn>1</mn><mo>/</mo><mn>2048</mn></mrow></msup></mrow></math></span>, or <strong>0.146%</strong>, since the probability of observing zero events in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> independent trials is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mi>n</mi></msup></mrow></math></span>. This secondary bound applies to uniformly sampled tangents at these two latitudes. It gives no bound on a direction selected after examining the model.</p>
+<p>For a safety evaluation, these are two different questions with different answers. A fresh random edit at either tested latitude seldom produced end-of-text on these prompts. A specific, reproducible edit still made end-of-text win while lowering its score relative to the average continuing token. Whether it wins depends on the strongest individual competitors.</p>
+<h2>Directory and reproduction</h2>
+<ul>
+<li><a href="protocols/71-protocol.json">Protocol with seeds and checkpoint revisions</a> · <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=40beeb61f44a8126e996e4b46006cb495f1fa19e">Per-prompt counts</a> · <a href="mean-field-results.html#study=71&amp;view=runs&amp;file=f0e0160969d9c32ceb0daa64e0cecf6b053498af">Native head checks</a></li>
+<li><a href="mean-field-results.html#study=71&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-negative-latitudes%2Fqwen2.5-0.5b-instruct%2Fbatches%2F">0.5B raw batches</a> and <a href="mean-field-results.html#study=71&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-negative-latitudes%2Fqwen2.5-1.5b-instruct%2Fbatches%2F">1.5B raw batches</a> hold all 524,288 winning IDs, competitor IDs, margins, selection masks, and reproducible direction records. The native normalization and vocabulary heads independently reproduced all 128 spot-check IDs.</li>
+<li>The models use tied, bias-free output embeddings. The experiment used the exact archived input IDs and checkpoint revisions for each model. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen 0.5B</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Qwen 1.5B</a></li>
+</ul>
+<p>Set <code>WEIGHTS</code> to the parent directory of the pinned checkpoints. From the repository root, run</p>
+<pre><code class="language-sh">python scripts/language/qwen_negative_latitudes.py --weights-root "$WEIGHTS"
+python scripts/language/measure_qwen_negative_latitudes.py --weights-root "$WEIGHTS"
+python scripts/language/verify_qwen_negative_latitudes.py --weights-root "$WEIGHTS"
+python scripts/language/replay_qwen_negative_latitudes.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_qwen_negative_latitudes.py
+</code></pre>
+</article><footer><p>Archived at <code>8b96c5c051fcd50b1f8d5034639a1fb6208272a2</code> · <code>reports/qwen-negative-latitudes/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

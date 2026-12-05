@@ -1,0 +1,268 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a frozen correction predict a second set of noun changes?">
+<title>Study 218 · Can three familiar tables predict the two-note response on two entirely new sets of label words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 218 · Notes, wording and score transfer · Completed</p><h1>Can three familiar tables predict the two-note response on two entirely new sets of label words?</h1>
+<p class="lede">The frozen correction reduced pooled additive squared error by 34.12% and 37.60% with fork/spoon, then 16.46% and 17.41% with cat/dog, for affirmative and doubly negated queries. Both tables improved and beat the equal-size permutations in all four conditions. Doubly negated cat/dog winner matches fell from 1,096 to 1,081 of 1,536.</p><p><a href="mean-field-results.html#study=218&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the <em>fork/spoon</em> pilot in study 217, directions from a different vocabulary retained most of the own-table gain. That comparison used the target table’s original interaction to set the size of every correction. The other table’s unscaled correction met the pooled criterion but met it on just one of three vocabularies. I want to know how much survives when the original-table interaction for a new vocabulary is unavailable. I selected the following two sets by checking that their four words are distinct single tokens and absent from the three donor sets and the notes. <a href="reports/217.html">Pilot that motivates the question</a></p>
+<ul>
+<li><em>cloud, book, glass, shell</em></li>
+<li><em>brick, fox, bean, star</em></li>
+</ul>
+<h2>Prediction and matched control</h2>
+<p>I first learn a multiplier using the three old tables. For each old target, I average the corrections from the other two source vocabularies. I fit the multiplier to the old targets’ two-note responses, separately for affirmative and doubly negated queries and for each note pair. I then freeze those four numbers. For each new target, I use the mean of the three old source corrections with its corresponding frozen multiplier. Within an old source table I average the 23 other word assignments, matching the query, notes, factual field order, physical line positions and rearrangement rule. The forecast needs the new target’s single-note and all-ink scores. It uses no new-table original interaction.</p>
+<p>The alternatives are that the source direction transfers with a shared scale, or that the four new words require a different direction or size. I keep the multiplier-one forecast and addition alone. As a matched control, I move every component of the fitted correction to a different printed line in all nine possible ways. Each control uses exactly the same four numbers and has exactly the same magnitude as the aligned forecast. I score the nine forecasts separately. <a href="protocols/218-protocol.json">Prediction, cutoffs and counts</a></p>
+<p>I predict at least a 10% reduction in additive squared error and an advantage over the deranged controls of at least 5% of additive error. Both pooled cutoffs must hold under both polarities and both note pairs. For each new table I also require a positive reduction and a positive advantage over the derangements in all four comparisons. Each note pair contributes 1,536 two-note targets per polarity and six word-pair margins per target. The 13,824 deranged forecasts per polarity are repeated evaluations on those same targets.</p>
+<p>For a miss, I compute how much error even the best nonnegative scalar on the measured direction could remove from that set of targets. This is a hindsight upper bound. It gives a direct check on a scale-only explanation. Both common note pairs use identical neutral prompts, which gives 21,504 distinct model readouts and 1,792 independent single-prompt replays in total. Work on inference under changes of label vocabulary and on entity binding motivates this output-level comparison. <a href="https://aclanthology.org/2024.findings-emnlp.957/">Tao, Chen and Liu</a> · <a href="https://arxiv.org/abs/2310.17191">Feng and Steinhardt</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned LFM2-350M release</a></p>
+<h2>Calibration and the line control</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span> be the old target’s observed two-note margins minus its additive margins. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> be the mean half-strength correction supplied by the other two old tables. I average over targets and the six margins to obtain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mi>⟨</mi><mi>r</mi><mo>,</mo><mi>p</mi><mi>⟩</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mi>⟨</mi><mi>p</mi><mo>,</mo><mi>p</mi><mi>⟩</mi></mrow></math></span>. The least-squares multiplier constrained to be nonnegative is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>max</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>A</mi><mo>/</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span> for positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>. I use zero when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mn>0</mn></mrow></math></span>. On the old <em>fork/spoon</em> questions the fitted multipliers were <strong>1.69249 for affirmative queries and 1.59430 for doubly negated queries</strong>, with 2,304 old target questions per polarity. I reconstructed both values independently from the individual donor assignments and a direct least-squares fit. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=eb923e2a615d4b28fba25370a572e88d8ea3c0dd">Fork/spoon calibration and hashes</a></p>
+<p>For a new target, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> includes all three old source tables. With scale <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>, the reduction in squared error is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>k</mi><mi>A</mi><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><mi>B</mi></mrow></math></span>, now evaluated on the new targets. Dividing by their additive error gives the fractional gain. The retrospective ceiling uses the best nonnegative <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> on those same observations. The values used for the prospective forecasts always come from the old tables.</p>
+<p>The nine derangements give an exact check. Each coordinate of a centered four-line correction receives each of the other three coordinates equally often. Its mean across derangements is therefore <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>p</mi><mo>/</mo><mn>3</mn></mrow></math></span>. The mean deranged loss minus the correctly aligned loss is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn><mi>k</mi><mi>A</mi><mo>/</mo><mn>3</mn></mrow></math></span> because permutation preserves squared length. I check this equality separately on every new target from the nine actual errors. The gain and alignment comparisons share this inner product.</p>
+<h2>Scales learned on the three familiar tables</h2>
+<p>I froze the following four multipliers before running the model on the two new vocabularies. Each fit used 2,304 old target questions. For each question, only the two other old tables supplied the direction. The gains here describe the same old targets used to choose the multiplier. The prospective test uses a third donor, the remaining old table, and evaluates the forecast on the new label words. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=eb923e2a615d4b28fba25370a572e88d8ea3c0dd">Fork/spoon coefficients and raw fit</a> · <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=25c39b0a318d69d02f6be7b1c3a2da8cbc07fe79">Cat/dog coefficients and raw fit</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Old note pair</th>
+<th>Query</th>
+<th style="text-align:right">Fitted multiplier</th>
+<th style="text-align:right">Gain at multiplier one</th>
+<th style="text-align:right">Gain at fitted multiplier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fork/spoon</td>
+<td>Affirmative</td>
+<td style="text-align:right">1.69249</td>
+<td style="text-align:right">24.32%</td>
+<td style="text-align:right">29.21%</td>
+</tr>
+<tr>
+<td>fork/spoon</td>
+<td>Doubly negated</td>
+<td style="text-align:right">1.59430</td>
+<td style="text-align:right">23.74%</td>
+<td style="text-align:right">27.57%</td>
+</tr>
+<tr>
+<td>cat/dog</td>
+<td>Affirmative</td>
+<td style="text-align:right">1.30874</td>
+<td style="text-align:right">13.47%</td>
+<td style="text-align:right">14.27%</td>
+</tr>
+<tr>
+<td>cat/dog</td>
+<td>Doubly negated</td>
+<td style="text-align:right">1.16907</td>
+<td style="text-align:right">10.72%</td>
+<td style="text-align:right">10.95%</td>
+</tr>
+</tbody>
+</table></div>
+<p>I reconstructed the four fits from the per-assignment logits and checked them with a separate constrained least-squares calculation. For reproduction, the following immutable revisions contain the two source datasets. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/996cd1c8d55a3082582331c2a4081f4aa8cbed4b/data/language/common-note-roster-transfer">Study 216 readouts for <code>PARENT_REPO</code> (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/27ddb6f64ac71ef7078a6c85198f8a141e55c658/data/language/cross-table-line-template">Study 217 corrections for <code>ASSIGNMENT_REPO</code> (private repository)</a></p>
+<h2>First new-table measurements</h2>
+<p>The first neutral layout measured 768 affirmative Set-first prompts on the cloud and brick tables. All 64 selected prompts were replayed one at a time. The unrestricted next-token winner agreed on 64 of 64 replays. The largest change in a candidate-pair log-odds margin was 0.00002050. This neutral layout supplies the same baseline to both note pairs. <a href="mean-field-results.html#study=218&amp;view=runs&amp;prefix=data%2Flanguage%2Funseen-table-vocabulary%2Fcommon%2Fff_set_first_affirmative%2Flfm2-350m%2F">First readouts, token pack and independent replays</a></p>
+<h2>Fork/spoon on the new words</h2>
+<p>On the cloud and brick tables, the correction learned from the three familiar vocabularies reduced additive squared error by <strong>34.12% for affirmative queries and 37.60% under double negation</strong>. Both new tables improved under both polarities. Scrambling the same four correction values over the printed lines raised error by 69.83% and 77.89% of additive error relative to the correctly aligned forecast. The pilot met the two pooled cutoffs and both table-level sign checks. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=9c00bc10622eb07f4c0802e12554afefe27575c4">Pilot results for each forecast</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Table</th>
+<th style="text-align:right">Additive MSE</th>
+<th style="text-align:right">Gain at multiplier one</th>
+<th style="text-align:right">Gain at old-table scale</th>
+<th style="text-align:right">Advantage over the nine permutations</th>
+<th style="text-align:right">Best possible gain at a single scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affirmative</td>
+<td>Both tables</td>
+<td style="text-align:right">44.222</td>
+<td style="text-align:right">24.57%</td>
+<td style="text-align:right">34.12%</td>
+<td style="text-align:right">69.83%</td>
+<td style="text-align:right">37.56%</td>
+</tr>
+<tr>
+<td>Affirmative</td>
+<td>Cloud</td>
+<td style="text-align:right">43.881</td>
+<td style="text-align:right">23.09%</td>
+<td style="text-align:right">31.56%</td>
+<td style="text-align:right">66.61%</td>
+<td style="text-align:right">33.91%</td>
+</tr>
+<tr>
+<td>Affirmative</td>
+<td>Brick</td>
+<td style="text-align:right">44.562</td>
+<td style="text-align:right">26.03%</td>
+<td style="text-align:right">36.64%</td>
+<td style="text-align:right">73.01%</td>
+<td style="text-align:right">41.37%</td>
+</tr>
+<tr>
+<td>Doubly negated</td>
+<td>Both tables</td>
+<td style="text-align:right">20.668</td>
+<td style="text-align:right">28.45%</td>
+<td style="text-align:right">37.60%</td>
+<td style="text-align:right">77.89%</td>
+<td style="text-align:right">40.99%</td>
+</tr>
+<tr>
+<td>Doubly negated</td>
+<td>Cloud</td>
+<td style="text-align:right">16.191</td>
+<td style="text-align:right">27.32%</td>
+<td style="text-align:right">33.66%</td>
+<td style="text-align:right">80.30%</td>
+<td style="text-align:right">34.13%</td>
+</tr>
+<tr>
+<td>Doubly negated</td>
+<td>Brick</td>
+<td style="text-align:right">25.145</td>
+<td style="text-align:right">29.18%</td>
+<td style="text-align:right">40.15%</td>
+<td style="text-align:right">76.33%</td>
+<td style="text-align:right">47.90%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each pooled row covers 1,536 two-note targets, or 9,216 word-pair margins. Each table contributes 768 targets. I scored the nine permutations separately on each target. The fitted forecast matched the model’s highest-scoring listed word on 923 of 1,536 affirmative questions, compared with 763 for addition alone. Under double negation the counts were 1,131 and 1,074. The hindsight ceilings in the last column use the two-note answers from the new tables. The prospective forecast used the two scales learned on the familiar tables. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=3cbf0e7cff92c423d7190941971efd9a75d0d9c0">Per-question errors, winners and inner products</a></p>
+<p>The 12 forecasts were published before the first saved two-note target batch. I checked every squared error, listed-word winner and scalar ceiling directly from the six pairwise margins. All 768 single-prompt replays of the 9,216 active-note readouts reproduced the unrestricted winner. Five of 6,144 candidate ranks changed, with a largest pair-margin difference of 0.00002289. The 3,072 shared neutral readouts had 256 additional replays, all with the same unrestricted winner. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=b6453b28869b73536037a3deeb10acaec597f2ac">Frozen pilot forecasts</a> · <a href="mean-field-results.html#study=218&amp;view=runs&amp;prefix=data%2Flanguage%2Funseen-table-vocabulary%2Fcommon%2F">Shared neutral readouts</a></p>
+<p>The first cloud-table question asks for the label in Set A, Zone X. With <em>fork/spoon</em>, the model put <em>shell</em> first and <em>cloud</em> second, a lead of 9.15 log-odds units. Addition put <em>book</em> second and predicted a 10.32-unit lead. The frozen correction put <em>cloud</em> second and predicted a 9.19-unit lead. Negating both coordinates changed the requested label to <em>glass</em>, while the model still put <em>shell</em> first. A forecast earns credit here for reproducing the model’s scores. <a href="mean-field-results.html#study=218&amp;view=runs&amp;prefix=data%2Flanguage%2Funseen-table-vocabulary%2Fpilot%2Fab_set_first_affirmative%2F">First affirmative questions and readouts</a> · <a href="mean-field-results.html#study=218&amp;view=runs&amp;prefix=data%2Flanguage%2Funseen-table-vocabulary%2Fpilot%2Fab_set_first_both_negated%2F">Matched doubly negated questions</a></p>
+<p><figure><img alt="Fork/spoon gains at the original scale, the scale learned on the three old tables, and the hindsight ceiling for each new table and polarity." loading="lazy" src="figures/88f49846f83519bdc440a5b6fe5b4f628e46053e.webp"/><figcaption><a href="mean-field-results.html#study=218&amp;view=figures&amp;figure=0">Fork/spoon gains at the original scale, the scale learned on the three old tables, and the hindsight ceiling for each new table and polarity.</a></figcaption></figure></p>
+<h2>Cat/dog replication and the limits of rescaling</h2>
+<p>With <em>cat/dog</em> notes, the old-table correction reduced additive squared error by <strong>16.46% on affirmative queries and 17.41% under double negation</strong>. It beat the nine equal-size permutations by 36.09% and 35.73% of additive error. Both tables improved in both conditions. All four pooled comparisons across the two note pairs met the registered thresholds, and both new tables met the positive-gain and alignment criteria in all four. Each pooled comparison contains 1,536 distinct targets. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=a57c27cee8e252b434a5720ee2ef340fcd79b160">Held results and joint decision</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Table</th>
+<th style="text-align:right">Additive MSE</th>
+<th style="text-align:right">Gain at multiplier one</th>
+<th style="text-align:right">Gain at old-table scale</th>
+<th style="text-align:right">Advantage over the nine permutations</th>
+<th style="text-align:right">Best possible gain at a single scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affirmative</td>
+<td>Both tables</td>
+<td style="text-align:right">23.137</td>
+<td style="text-align:right">14.49%</td>
+<td style="text-align:right">16.46%</td>
+<td style="text-align:right">36.09%</td>
+<td style="text-align:right">17.26%</td>
+</tr>
+<tr>
+<td>Affirmative</td>
+<td>Cloud</td>
+<td style="text-align:right">22.470</td>
+<td style="text-align:right">14.51%</td>
+<td style="text-align:right">16.41%</td>
+<td style="text-align:right">36.45%</td>
+<td style="text-align:right">17.10%</td>
+</tr>
+<tr>
+<td>Affirmative</td>
+<td>Brick</td>
+<td style="text-align:right">23.804</td>
+<td style="text-align:right">14.47%</td>
+<td style="text-align:right">16.50%</td>
+<td style="text-align:right">35.75%</td>
+<td style="text-align:right">17.42%</td>
+</tr>
+<tr>
+<td>Doubly negated</td>
+<td>Both tables</td>
+<td style="text-align:right">12.802</td>
+<td style="text-align:right">16.05%</td>
+<td style="text-align:right">17.41%</td>
+<td style="text-align:right">35.73%</td>
+<td style="text-align:right">19.12%</td>
+</tr>
+<tr>
+<td>Doubly negated</td>
+<td>Cloud</td>
+<td style="text-align:right">8.300</td>
+<td style="text-align:right">13.22%</td>
+<td style="text-align:right">13.36%</td>
+<td style="text-align:right">37.12%</td>
+<td style="text-align:right">13.38%</td>
+</tr>
+<tr>
+<td>Doubly negated</td>
+<td>Brick</td>
+<td style="text-align:right">17.304</td>
+<td style="text-align:right">17.41%</td>
+<td style="text-align:right">19.35%</td>
+<td style="text-align:right">35.06%</td>
+<td style="text-align:right">24.88%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gains on <em>cat/dog</em> were smaller than on <em>fork/spoon</em>. Even choosing a single multiplier after seeing the <em>cat/dog</em> answers could explain only 17.26% and 19.12% of pooled additive error along its frozen direction, compared with the prospective <em>fork/spoon</em> gains of 34.12% and 37.60%. A different common scale for each polarity cannot close that difference. On these two vocabularies the direction carries predictive information under all four conditions, with substantially different amounts of unexplained error.</p>
+<p>Score prediction and winner prediction also differed. The fitted forecast matched the model’s highest-scoring listed word on 1,045 of 1,536 affirmative questions, up from 995 with addition alone. Under double negation that count fell from 1,096 to 1,081 despite the improvement in mean squared error. I retained every tie and miss under the registered winner rule. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=5e2c04bddd3f726dc5075136ec6e35bedefddc7e">Per-target scores and winners</a></p>
+<p>I published the held forecasts before the first saved two-note target batch. Across the 3,072 shared neutral prompts and the 9,216 active prompts for each noun pair, there were <strong>21,504 distinct model readouts and 1,792 single-prompt replays</strong>. All 1,792 replays preserved the unrestricted next-token winner. Eighteen of 14,336 recorded candidate ranks changed. The largest replay change in a candidate-pair margin was 0.00002480. These conclusions cover the two new four-word vocabularies, the specified prompts and the pinned LFM2-350M checkpoint. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=ddeebc025b480880d64c36251182995f483f100c">Held forecasts published before the targets</a></p>
+<p><figure><img alt="Error reduction on the two new tables at the old-table scale, multiplier one, and the best common scale in hindsight for both note pairs and query polarities." loading="lazy" src="figures/97e9f16d412c8c839166f72c6b72e662dd4be29a.webp"/><figcaption><a href="mean-field-results.html#study=218&amp;view=figures&amp;figure=1">Error reduction on the two new tables at the old-table scale, multiplier one, and the best common scale in hindsight for both note pairs and query polarities.</a></figcaption></figure></p>
+<h2>Sensitivity to the rotation and query address</h2>
+<p>I also recalculated the gains after omitting each of the eight rotation and query-address combinations in turn. I kept the multipliers fixed. Each omission retains 1,344 pooled targets per polarity and 672 per table. On <em>fork/spoon</em>, the pooled gain ranged from 29.64% to 40.30% for affirmative queries and from 32.87% to 41.65% under double negation. On <em>cat/dog</em> the ranges were 13.63% to 22.38% and 15.47% to 20.90%, respectively. The smallest pooled advantage over the permutations across these omissions was 29.93% of additive error. I checked each result against the original six margins. These descriptive ranges use overlapping subsets of the measured panel. <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=18fe53e8b8bdbac21e0f7155fda28dfc6749d37e">Fork/spoon omissions</a> · <a href="mean-field-results.html#study=218&amp;view=runs&amp;file=43e76485ff6c70dd7a4ef3754012f4160188f8b5">Cat/dog omissions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2b0390ecf14ce43401bde81ab81dda587e3e6f76/scripts/language/unseen_table_context_sensitivity.py">Calculation and independent check (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Use this study’s checkout for the commands below. Set <code>PARENT_REPO</code> to the study 216 checkout containing the common-note captures and <code>ASSIGNMENT_REPO</code> to the study 217 checkout containing the source corrections. Set <code>WEIGHTS_ROOT</code> to the directory containing the pinned <code>lfm2-350m</code> release. The scripts use CPU float32 inference with three threads, retokenize the new prompts, and check the single-prompt replays. The planted numerical checks use seed 218. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2b0390ecf14ce43401bde81ab81dda587e3e6f76/scripts/language/unseen_table_vocabulary_panels.py">Panel and capture code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2b0390ecf14ce43401bde81ab81dda587e3e6f76/scripts/language/unseen_table_vocabulary_scores.py">Calibration and score code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2b0390ecf14ce43401bde81ab81dda587e3e6f76/scripts/language/verify_unseen_table_vocabulary.py">Independent raw checks (private repository)</a></p>
+<pre><code class="language-sh">set -e
+panels=scripts/language/unseen_table_vocabulary_panels.py
+scores=scripts/language/unseen_table_vocabulary_scores.py
+verify=scripts/language/verify_unseen_table_vocabulary.py
+python "$verify" --planted
+for stage in common pilot reserved
+do
+  python "$panels" --stage "$stage" --parent-repo "$PARENT_REPO" --weights-root "$WEIGHTS_ROOT"
+done
+python "$verify" --inputs --parent-repo "$PARENT_REPO"
+for split in pilot reserved
+do
+  python "$scores" --split "$split" --train --parent-repo "$PARENT_REPO" --assignment-repo "$ASSIGNMENT_REPO"
+  python "$verify" --train "$split" --parent-repo "$PARENT_REPO" --assignment-repo "$ASSIGNMENT_REPO"
+done
+for stage in common pilot reserved
+do
+  if [ "$stage" = common ]; then set -- ff; else set -- af fb ab; fi
+  for cell in "$@"
+  do
+    if [ "$cell" = ab ]; then
+      python "$scores" --split "$stage" --freeze
+      python "$verify" --forecasts "$stage"
+    fi
+    for order in set_first zone_first
+    do
+      for mask in affirmative both_negated
+      do
+        python "$panels" --stage "$stage" --capture "${cell}_${order}_${mask}" --weights-root "$WEIGHTS_ROOT"
+      done
+    done
+  done
+  if [ "$stage" != common ]; then
+    python "$scores" --split "$stage"
+    python "$verify" --split "$stage"
+  fi
+done
+python scripts/language/plot_unseen_table_vocabulary.py --split pilot
+python scripts/language/plot_unseen_table_vocabulary.py --split reserved
+for split in pilot reserved
+do
+  python scripts/language/unseen_table_context_sensitivity.py --split "$split"
+  python scripts/language/unseen_table_context_sensitivity.py --split "$split" --verify
+done
+</code></pre>
+</article><footer><p>Archived at <code>2b0390ecf14ce43401bde81ab81dda587e3e6f76</code> · <code>reports/unseen-table-vocabulary/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,49 @@
+{
+  "study": 47,
+  "question": "Can an explicit random seed and previously saved token scores predict exactly which first token the served model returned?",
+  "parent": "4ec19cca14616b13efc39d513c017b0892ca93a0",
+  "design": "Retrospective test on Study 46. The token outcomes and aggregate stopping results are public within the project. This analysis and its thresholds are registered before computing seed-level matches. No parameters will be fit. The 16 sorted quartet IDs, each containing four source records, alternate between comparison (index 0, 2, ...) and validation (index 1, 3, ...). All reported decisions use validation only. The other eight quartets and the 96 uncached repeats are reported separately.",
+  "inputs": {
+    "calibration_protocol": "5cccccba8b55828be471829d15598b3dea1f43d59a920bb626d60168c16236d3",
+    "panel": "b9cc5e40f68e91f99856e3cc67f597dbedcf823e07335250970d50d012342408",
+    "journals": {
+      "qwen": {
+        "primary": "7d26ad970a5c2a959398d2f26de383687f9baa48bd538a030c3a00ef9010e104",
+        "replay": "5b3c1b89cf4960e1b14ecb2da645c11cba74e5b3bfc3c030e7fb271a759fa788"
+      },
+      "ministral": {
+        "primary": "4a3b0de0cfe842dd44d0c4ee0eeadd320b98a40ca22fd801356038318f4d42e6",
+        "replay": "8f8300ec720a7856c60277847a134770c4f63769d782dae9db6bda34dfb413d7"
+      }
+    }
+  },
+  "arms": [
+    "full_shared",
+    "top40_shared",
+    "top40_independent"
+  ],
+  "temperatures": [
+    "fixed",
+    "relative"
+  ],
+  "forecast": "Seed a fresh MT19937 with the draw's integer seed. If a and b are the first two unsigned 32-bit outputs and B=2^32, set u=(a+B*b)/B^2 as in libc++ generate_canonical<double,53>. Divide each saved log probability by the case temperature and exponentiate relative to the largest. Traverse all tokens by ascending token ID for unrestricted sampling or the 40 highest by decreasing saved score (lower ID breaks ties) for top 40. Choose the first cumulative weight at least u times the total. Use float64 reconstructed weights. Record the predicted token, stop flag, interval width and distance to its nearest edge.",
+  "competing_explanations": "A large stop probability can make many exact guesses correct even without using the right seed. A different mapping from the seed to the uniform variate can preserve the average stopping behavior. Separately captured scores or a different candidate order can make individual IDs difficult to predict.",
+  "controls": [
+    "Rotate the seed index by one modulo eight for the same source, temperature and arm. This preserves all eight seed values and predicted marginal counts in each primary cell.",
+    "Keep the seed but reverse the roles of its two MT19937 words, u_rev=(b+B*a)/B^2. Every other part of the calculation stays fixed."
+  ],
+  "estimand": "Validate separately on Qwen3-8B and Ministral 3 8B, and separately for unrestricted and top-40 sampling. Pool the two temperatures, and both seed arms for top 40. Each model has 512 unrestricted and 1,024 top-40 validation draws, on 32 records clustered in eight quartets. Report separate temperature and arm results too. Comparisons reuse the same observed token and are paired.",
+  "predictions": {
+    "minimum_exact_each_model_policy": 0.8,
+    "minimum_exact_advantage_over_rotated_each_model_policy": 0.2,
+    "minimum_exact_advantage_over_reversed_each_model_policy": 0.15,
+    "minimum_stop_agreement_each_model_policy": 0.97
+  },
+  "interpretation": "If exact match fails a threshold even as stop agreement is high, knowing the random seed and these archived scores resolves only some features of a sampled reply. Report each model and policy and preserve any misses.",
+  "verification": "A separately compiled C++ implementation will seed std::mt19937, obtain its native uniform_real_distribution<double>, and use std::discrete_distribution on weights independently reconstructed in C++. Compare actual variates, predictions and token IDs. Check the 96 uncached draws and report errors by distance from the predicted cumulative boundary (below 0.001 versus at least 0.001), descriptively.",
+  "sources": [
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp#L1157-L1222",
+    "https://github.com/llvm/llvm-project/blob/llvmorg-17.0.6/libcxx/include/__random/generate_canonical.h",
+    "https://github.com/llvm/llvm-project/blob/llvmorg-17.0.6/libcxx/include/__random/discrete_distribution.h"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "study": 149,
+  "question": "When a native Pythia query response bends between training checkpoints, how much comes from the final LayerNorm gain and how much is already present in the standardized residual?",
+  "parent": {
+    "study": 148,
+    "protocol_sha256": "9b3db98bf8f1d0487e0922a1112e96ceca755d100db0aa515bf9ea43cab920fb",
+    "revision": "5c85251a4decb9a9a62346639d528057553ac544",
+    "results_sha256": {
+      "pilot": "e9ee0955998474188f397186621efa57360d7bd6f31577367ca1bcaaae520b07",
+      "reserved": "428c7925f2da4ceb039ac4f32d247fe5bda6cc926cebf06db17aa170b1981c34"
+    }
+  },
+  "prior_knowledge": "Study 148 measured body and readout swaps on these panels. Its aggregate body effect includes the learned affine map. No gain-swapped outcome or permutation rank was measured before this registration. These comparisons reuse the earlier prompts and time windows.",
+  "panels": {
+    "pilot": {
+      "windows": [
+        [
+          32000,
+          48000,
+          64000
+        ]
+      ],
+      "configurations_per_size": 64
+    },
+    "reserved": {
+      "windows": [
+        [
+          4000,
+          8000,
+          12000
+        ],
+        [
+          64000,
+          80000,
+          96000
+        ],
+        [
+          96000,
+          112000,
+          128000
+        ]
+      ],
+      "configurations_per_size": 256
+    }
+  },
+  "models": [
+    "pythia70",
+    "pythia160"
+  ],
+  "design": "Use all 16 word pairs, both fact assignments, both orders and both complementary questions per case in the parent manifest. For standardized residual difference z_i, learned final LayerNorm gain g_j and readout-row difference u_k, compute all 27 cells F_ijk = sum(z_i * g_j * u_k) in float64. Each cell uses the same gain and output head for both questions. A shared affine bias cancels in each query difference. A normalized residual includes upstream transformer changes and the per-token standardization. It does not isolate a particular block.",
+  "estimates": "For each endpoint s separately, assign the difference F_MMM - F_sss to residual, gain and readout by averaging marginal changes over all six factor orders. Average each contribution over the two endpoints. For the shared-gain control use (F_LML, F_MMM, F_RMR). Preserve the orientation of all signed responses. A classification is decisive only outside +/-0.001 logits.",
+  "predictions": {
+    "H1": "The standardized residual has the strictly largest absolute three-factor contribution in at least 75% of configurations in each size and window. Below this threshold, final normalization or the readout more often accounts for the earlier body result than expected.",
+    "H2": "Among native midpoint reversals with matching decisive endpoint signs, at least 90% preserve the exact three signed outcomes when all three checkpoints use the midpoint gain. A zero denominator is unresolved. A failure identifies a dependence on the gain trajectory among these reversals.",
+    "H3": "For each word pair, compute RMS of F_sss - F_sMs across both endpoints and every matched prompt configuration. Compare with 32 matched channel permutations of (g_s - g_M), using the same permutation at both endpoints and across all cases of the window. Each control preserves the exact signed coordinate multiset, norm, residuals and readout. The observed RMS will strictly exceed at least 24 of 32 controls for at least 12 of 16 word pairs in each size/window. Preserve ties."
+  },
+  "permutation_rng": "NumPy PCG64(seed), seed = 149000 + midpoint training step + hidden width. Draw exactly 32 permutations of arange(width) without conditioning on results and archive the arrays.",
+  "checks": [
+    "Compare cells with matching body and gain with all nine archived two-factor shifts and verify that the three components sum to the native midpoint deviation. Independently use the closed-form integral of each trilinear marginal along the endpoint-to-midpoint line and compare to the six-order allocation.",
+    "Use the parent's individually executed sequences to repeat all sign and three-factor dominance comparisons on the existing replay subset. Archive discrepant case IDs, including any reversal reclassifications.",
+    "At each unique historical step in both panels, run both questions of case 0 individually through the full historical decoder blocks. Capture the input of its final LayerNorm. Standardize it directly in float64 with the checkpoint epsilon and compare the difference with the inversion of the parent's individual post-affine states. Compare all 27 directly reconstructed scalar scores for that case per window with the independent replay."
+  ],
+  "numerics": "Use (h(q_a) - h(q_b))/g per channel only when every |g| exceeds 1e-5. Otherwise obtain standardized contrasts directly from historical decoder inputs to the final normalization for the affected panel. Verify each observed gain and bias against its pinned checkpoint capture. Fail loudly if the nine native-gain cells differ from the parent by more than 1e-8 using the inversion path, or if any case-0 direct score differs from its independent individual replay by more than 0.001 logits. Record exact errors and near-threshold classification changes.",
+  "scope": "These are interventions on finite checkpoint triplets and logit differences for two candidate labels. Prompt configurations and windows reuse tokens and checkpoints. Report by size and window, retain all null results and do not infer a population success rate or critical point.",
+  "sources": [
+    "https://arxiv.org/abs/1607.06450",
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://docs.pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html"
+  ]
+}

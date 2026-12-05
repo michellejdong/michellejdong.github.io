@@ -1,0 +1,443 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is the observed word-edit direction unusually effective?">
+<title>Study 142 · Does the word edit have an unusually strong punctuation response compared with random directions that match its size and both original site responses? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 142 · Tracing word interactions · Completed</p><h1>Does the word edit have an unusually strong punctuation response compared with random directions that match its size and both original site responses?</h1>
+<p class="lede">Across five held-out substitutions, the word edit ranked in the top 5% against size- and baseline-matched random directions in 17/160 Qwen, 16/160 LFM2 and 9/160 SmolLM2 opening-quote prompts. All six comparisons missed the 80/160 prediction. With 8,191 independent draws each comparison retained at least 95% of its original classifications. Finite replays agreed on 118/120 rank decisions, including all 60 baseline-matched decisions.</p><p><a href="mean-field-results.html#study=142&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The word-derived edit entered the top 5% of equal-length random edits on <strong>17/160 Qwen</strong>, <strong>12/160 LFM2</strong>, and <strong>13/160 SmolLM2</strong> held-out opening-quote prompts. When the random edits also matched the word edit’s response at both original sites, the counts were <strong>17/160, 16/160, and 9/160</strong>, respectively. None reached the preregistered target of 80/160. Some word substitutions produced a much larger response than others. <a href="protocols/142-protocol.json">Registered predictions</a></p>
+<p><figure><img alt="Held-out upper-tail ranks in each checkpoint using 255 directions per control. The left panel shows the nearby punctuation change and the right panel shows the matched earlier change." loading="lazy" src="figures/7c8f2e2e662a7a06ee9398e8ad71ea5ec83a9cc5.webp"/><figcaption><a href="mean-field-results.html#study=142&amp;view=figures&amp;figure=1">Held-out upper-tail ranks in each checkpoint using 255 directions per control. The left panel shows the nearby punctuation change and the right panel shows the matched earlier change.</a></figcaption></figure></p>
+<p>In study 141, local gradients often predicted whether changing punctuation would increase or decrease the advantage of editing the punctuation over editing the preceding word. Direction alignment made a larger contribution than overall sensitivity in most detectable cases. That finding leaves open how many other edit directions have a response just as large. This study holds the model, hidden-state sites, prompt and numerical edit size fixed while varying the direction. <a href="reports/141.html">Study 141 held-out results</a> · <a href="protocols/142-protocol.json">Predictions recorded before sampling rotations</a></p>
+<h2>What the two controls preserve</h2>
+<p>Consider a prompt that assigns <em>yard</em> to a red box and <em>rust</em> to a blue box, then asks about a green box. The answer margin is the model’s raw score for <em>yard</em> minus its score for <em>rust</em>. We measure the gradient of that margin at the later label and the immediately following punctuation. The edit vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> was derived from jointly replacing both labels. A positive <strong>punctuation advantage</strong> means subtracting the vector moves the response farther at punctuation than at the word.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mrow><mi>c</mi><mo>,</mo><mi>w</mi></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mrow><mi>c</mi><mo>,</mo><mi>p</mi></mrow></msub></mrow></math></span> be the gradients at the word and punctuation in text <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span>. For a direction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span>, the gradient prediction for the advantage is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">|</mo><msub><mi>g</mi><mrow><mi>c</mi><mo>,</mo><mi>p</mi></mrow></msub><mi>·</mi><mi>x</mi><mo stretchy="false">|</mo><mo>−</mo><mo stretchy="false">|</mo><msub><mi>g</mi><mrow><mi>c</mi><mo>,</mo><mi>w</mi></mrow></msub><mi>·</mi><mi>x</mi><mo stretchy="false">|</mo><mo>.</mo></mrow></math>
+</div>
+<p>The two-period text is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mn>0</mn></mrow></math></span>. In the primary comparison the later period becomes an exclamation mark. In the matched text control the earlier period changes instead. We rank the size of the shift <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><msub><mi>P</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></span>. Each draw uses the same <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> at both positions and in all three texts. The prompts and both candidate words remain fixed. <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=48f547c0b47197064aabff6dbf7895c77db6bc6d">Exact texts and token IDs</a> · <a href="https://arxiv.org/abs/2403.00745">Gradient approximations to activation patching</a></p>
+<ol>
+<li><strong>Same length.</strong> Draw independent standard-normal coordinates, normalize the resulting vector to unit length, then scale it to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>v</mi><mo>‖</mo></mrow></math></span>. This samples an isotropic direction. <a href="https://doi.org/10.1145/377939.377946">Muller’s sphere-sampling construction</a></li>
+<li><strong>Same length and original responses.</strong> Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> be the span of the two original gradients, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi></mrow></math></span> project onto its orthogonal complement, and write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mo>∥</mo></msub><mo>=</mo><mi>v</mi><mo>−</mo><mi>Q</mi><mi>v</mi></mrow></math></span>. Sample <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> uniformly on the unit sphere in that complement and use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><msub><mi>v</mi><mo>∥</mo></msub><mo>+</mo><mo>‖</mo><mi>Q</mi><mi>v</mi><mo>‖</mo><mi>u</mi></mrow></math></span>. Every draw has the same length as the word edit and exactly the same <strong>signed first-order response at each original site</strong>. The response after changing punctuation is free to vary. A full finite edit can also sample changes in the gradient along its path.</li>
+</ol>
+<p>The matched distribution gives an exact check. Stack the six gradients into a row matrix <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> be the model width and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>=</mo><mi>dim</mi><mi>S</mi></mrow></math></span>. The mean of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> is zero by sign symmetry. Rotational symmetry in the free subspace gives equal variance along its <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>−</mo><mi>k</mi></mrow></math></span> axes, and the variances sum to one. Consequently</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>H</mi><mi>x</mi><mo stretchy="false">]</mo><mo>=</mo><mi>H</mi><msub><mi>v</mi><mo>∥</mo></msub><mo>,</mo><mspace width="2em"></mspace><mo>Cov</mo><mo stretchy="false">(</mo><mi>H</mi><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mo>‖</mo><mi>Q</mi><mi>v</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow><mrow><mi>d</mi><mo>−</mo><mi>k</mi></mrow></mfrac><mspace width="0.167em"></mspace><mi>H</mi><mi>Q</mi><msup><mi>H</mi><mi>𝖳</mi></msup><mo>.</mo></mrow></math>
+</div>
+<p>We checked these two identities with equally weighted positive and negative coordinate directions in an independently constructed basis. They apply to the signed responses before taking absolute values. Sampling gives the distribution of the final nonlinear rank statistic.</p>
+<h2>Results on five held-out word substitutions</h2>
+<p>For each checkpoint, five word substitutions, 16 templates and two questions gave 160 eligible prompts per answer marker. The primary comparison used an opening quote and changed the punctuation beside the later label. Each random direction was used at both hidden-state sites and in all three texts. The registered target was for the word-derived direction to rank in the top 5% on at least half the prompts under each control.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Punctuation changed</th>
+<th>Answer marker</th>
+<th style="text-align:right">Top 5%, same length</th>
+<th style="text-align:right">Top 5%, baseline matched</th>
+<th style="text-align:right">Top 5% in both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">17/160</td>
+<td style="text-align:right">17/160</td>
+<td style="text-align:right">15/160</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">12/160</td>
+<td style="text-align:right">16/160</td>
+<td style="text-align:right">8/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">13/160</td>
+<td style="text-align:right">9/160</td>
+<td style="text-align:right">9/160</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">5/160</td>
+<td style="text-align:right">9/160</td>
+<td style="text-align:right">4/160</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">14/160</td>
+<td style="text-align:right">14/160</td>
+<td style="text-align:right">8/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">0/160</td>
+<td style="text-align:right">2/160</td>
+<td style="text-align:right">0/160</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">3/160</td>
+<td style="text-align:right">6/160</td>
+<td style="text-align:right">2/160</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">12/160</td>
+<td style="text-align:right">13/160</td>
+<td style="text-align:right">8/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">15/160</td>
+<td style="text-align:right">15/160</td>
+<td style="text-align:right">14/160</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">3/160</td>
+<td style="text-align:right">13/160</td>
+<td style="text-align:right">1/160</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">13/160</td>
+<td style="text-align:right">11/160</td>
+<td style="text-align:right">7/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">2/160</td>
+<td style="text-align:right">5/160</td>
+<td style="text-align:right">2/160</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen had 17 upper-tail cases under each primary control, with 15 in common. In LFM2, eight were in both groups. In SmolLM2, all nine baseline-matched cases also qualified against the same-length control. With the larger random reference, the original panel-level conclusion held for all three models.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out donor → target</th>
+<th style="text-align:right">Qwen</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur / loop → shore / clip</td>
+<td style="text-align:right">13/32, 11/32</td>
+<td style="text-align:right">1/32, 1/32</td>
+<td style="text-align:right">7/32, 7/32</td>
+</tr>
+<tr>
+<td>van / wash → fur / loop</td>
+<td style="text-align:right">1/32, 1/32</td>
+<td style="text-align:right">5/32, 5/32</td>
+<td style="text-align:right">1/32, 0/32</td>
+</tr>
+<tr>
+<td>yard / rust → van / wash</td>
+<td style="text-align:right">2/32, 3/32</td>
+<td style="text-align:right">1/32, 0/32</td>
+<td style="text-align:right">0/32, 0/32</td>
+</tr>
+<tr>
+<td>fur / loop → yard / rust</td>
+<td style="text-align:right">0/32, 0/32</td>
+<td style="text-align:right">4/32, 6/32</td>
+<td style="text-align:right">5/32, 2/32</td>
+</tr>
+<tr>
+<td>van / wash → shore / clip</td>
+<td style="text-align:right">1/32, 2/32</td>
+<td style="text-align:right">1/32, 4/32</td>
+<td style="text-align:right">0/32, 0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two counts in each cell use the same-length and baseline-matched controls, in that order. The <em>fur / loop</em> → <em>shore / clip</em> substitution supplied 13 of the 17 same-length upper-tail cases in Qwen. The <em>fur / loop</em> → <em>yard / rust</em> substitution supplied none in Qwen but four in LFM2 and five in SmolLM2. These prompts share templates, so the variation across word choices is important when interpreting the overall rate. <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=c55e0ef27e21e3c6316341265bbcb8a4d8b47632">Qwen per-word and control results</a> · <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=b8173f1aa2552b3d8ef12de233b4de97c8597918">LFM2 per-word and control results</a> · <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=f3e30b4a9fb4016cdf217fd1c3c3284e643c7bed">SmolLM2 per-word and control results</a></p>
+<h3>Sensitivity to the number of random draws</h3>
+<p>Before examining the held-out rank summaries, we extended the pilot’s independent projected-Gaussian sampler to all 480 primary quote records. Each case received 8,191 new directions per control. The counts below show how often the observed word edit qualified, and how often individual classifications agreed with the 255-draw run. <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=d8170b37328caf94cc63cbd0d275b0bc7a46670c">Held-out resolution check plan</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Top 5%, same length</th>
+<th style="text-align:right">Top 5%, baseline matched</th>
+<th style="text-align:right">Agreement, same length</th>
+<th style="text-align:right">Agreement, baseline matched</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td style="text-align:right">18/160</td>
+<td style="text-align:right">22/160</td>
+<td style="text-align:right">157/160</td>
+<td style="text-align:right">155/160</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td style="text-align:right">12/160</td>
+<td style="text-align:right">18/160</td>
+<td style="text-align:right">158/160</td>
+<td style="text-align:right">154/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">15/160</td>
+<td style="text-align:right">8/160</td>
+<td style="text-align:right">156/160</td>
+<td style="text-align:right">159/160</td>
+</tr>
+</tbody>
+</table></div>
+<p>All six comparisons met the prespecified 95% agreement target. Even the highest upper-tail count, 22/160 in Qwen, was well below the registered 80/160 threshold. The numerical check measures variation across sampled directions for these prompts. Broader transfer to different prompts or other language-derived edit directions requires another experiment. <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=557480eb6e1cda56b858958a395cc94b4d17b89b">Expanded ranks and all changed cases</a></p>
+<h2>Pilot on one word substitution</h2>
+<p>For the <em>shore / clip</em> → <em>yard / rust</em> pilot, the word-derived edit rarely stood out among equally large edits. With the registered 255 random directions per control, it reached the top 5% in <strong>0/32 opening-quote prompts per checkpoint</strong>, both when we matched just the edit size and when we also matched its two responses in the original text. A second run with <strong>8,191 directions</strong> found <strong>one LFM2 prompt per control</strong> in the top 5%. These were two different prompts. Qwen and SmolLM2 stayed at 0/32. The five held-out word substitutions are reported above.</p>
+<p><figure><img alt="Paired distributions of the word edit’s upper-tail rank against two random-direction controls. For nearby punctuation changes, typical ranks lie near the middle of both control distributions. The plot shows the registered 255-draw comparison." loading="lazy" src="figures/e96d60d8fa31063bfefd76f9c610f97445cda466.webp"/><figcaption><a href="mean-field-results.html#study=142&amp;view=figures&amp;figure=0">Paired distributions of the word edit’s upper-tail rank against two random-direction controls. For nearby punctuation changes, typical ranks lie near the middle of both control distributions. The plot shows the registered 255-draw comparison.</a></figcaption></figure></p>
+<p>For each eligible prompt, count the random directions whose absolute shift matched or exceeded the word edit, allowing a numerical tie of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span> logit. Add one to that count and divide by the number of draws plus one. Smaller fractions mean the word edit ranked higher. At 255 draws, the upper 5% cutoff allows at most 11 controls to match or exceed the word edit. We included small word effects in the primary denominator because selecting prompts by the size of the observed effect could favor the word edit. The per-prompt ranks describe the specified reference distributions. Prompts share templates and do not supply independent population-level tests. <a href="https://doi.org/10.2202/1544-6115.1585">Add-one Monte Carlo ranks</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Later punctuation change, opening quote</th>
+<th style="text-align:right">Median absolute word shift</th>
+<th style="text-align:right">Same-length random shift</th>
+<th style="text-align:right">Baseline-matched random shift</th>
+<th style="text-align:right">Median same-length rank</th>
+<th style="text-align:right">Median baseline-matched rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td style="text-align:right">0.00911</td>
+<td style="text-align:right">0.01116</td>
+<td style="text-align:right">0.01277</td>
+<td style="text-align:right">57.2%</td>
+<td style="text-align:right">59.2%</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td style="text-align:right">0.02116</td>
+<td style="text-align:right">0.02193</td>
+<td style="text-align:right">0.02305</td>
+<td style="text-align:right">54.5%</td>
+<td style="text-align:right">60.5%</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">0.00150</td>
+<td style="text-align:right">0.00205</td>
+<td style="text-align:right">0.00250</td>
+<td style="text-align:right">60.0%</td>
+<td style="text-align:right">62.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Shift magnitudes are in logits. For each random control we first take the median over the 255 draws within each prompt, then the median across prompts.</p>
+<p><strong>A prompt with a large, accurately predicted effect.</strong> In the LFM2 red-box example, changing the nearby period shifted the measured punctuation advantage by −0.07445 logit in the finite replay. The gradient predicted −0.07447. Even here, 58/255 same-length directions and 39/255 baseline-matched directions produced a gradient-predicted shift at least as large in absolute value. Accurate prediction for an edit and an unusually large effect for its particular direction are separate observations. <a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-matched-directions%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw shifts and finite scores</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Punctuation changed</th>
+<th>Answer marker</th>
+<th style="text-align:right">Top 5%, same length</th>
+<th style="text-align:right">Top 5%, baseline matched</th>
+<th style="text-align:right">Top 5% in both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">2/32</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">1/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">4/32</td>
+<td style="text-align:right">5/32</td>
+<td style="text-align:right">4/32</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">3/32</td>
+<td style="text-align:right">2/32</td>
+<td style="text-align:right">2/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">2/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the opening parenthesis, some Qwen and LFM2 prompts put the word edit in the upper tail. In the primary quote comparison, restricting to records where the actual finite shift exceeded 0.005 logit still gave zero upper-tail cases in either registered control, out of 20 Qwen, 27 LFM2 and one SmolLM2. The registered held-out predictions require at least half of eligible quote cases to reach the upper 5% under each control, separately per checkpoint. These random controls span numerical edits in hidden-state space. The held-out comparison above measures how this pattern transfers to five additional substitutions. <a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-matched-directions%2Fpilot%2F">Per-model denominators and rank summaries</a></p>
+<h2>How much did the number of random directions matter?</h2>
+<p>LFM2’s closest same-length result had 12 of 255 controls exceed or tie the word edit, one draw outside the cutoff. After seeing the pilot, we recorded a sensitivity check for all 96 eligible quote prompts before running it. It used 8,191 new draws per prompt and control. We sampled only the coordinates visible to the four relevant gradients. An independent chi-squared draw supplies the squared length in the remaining dimensions, giving the same spherical reference distribution with a new random seed. <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=663272d578cefecccb420b61be5e3b3fcd8c6907">Sensitivity-check plan</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Top 5%, same length with 8,191 draws</th>
+<th style="text-align:right">Top 5%, baseline matched with 8,191 draws</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">1/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>In LFM2, template 11, question 1 moved from a 5.08% to a 4.24% same-length rank. Template 2, question 1 moved from a 6.64% to a 4.74% baseline-matched rank. The comparisons agreed on 95/96 prompts in each bank. Thus individual outcomes near 5% are sensitive to the sampled directions, while upper-tail responses remained rare in this pilot. The archive retains every draw’s exceedance indicator and both sets of ranks. <a href="mean-field-results.html#study=142&amp;view=runs&amp;file=63ebe9222a5e900072ab6f9be67211bc477a707b">Independent rank results</a></p>
+<h2>Independent finite edits and reproduction</h2>
+<p>The 192 pilot records cover three pretrained checkpoints, 16 prompt templates, two questions and two answer markers. Each prompt contributed 255 directions in each of two control sets, for <strong>97,920 random vectors</strong>. Maximum relative length error was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.1</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> and maximum absolute error in either matched baseline projection was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.1</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> logit. The mean and covariance checks agreed within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.7</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>18</mn></mrow></msup></mrow></math></span> in their respective units. A separate construction regenerated the seeded directions by removing the baseline axes one at a time. A scalar audit sorted the archived shifts and recovered every reported count and finite-replay rank.</p>
+<p>For six prespecified records we also ran the actual model with the word direction and the first 31 directions from each control, at each site in each of the three texts. We archived <strong>2,286 finite intervention and reference sequences</strong>, each with both candidate logits. Batching used 2,412 scored sequences including repeated baselines, plus 126 single-sequence full-vocabulary checks through the next block. The largest single-versus-batched discrepancy was 0.000061 logit. The original word edits reproduced the parent scores within 0.000050 logit. All 24 full-edit versus gradient upper-tail decisions agreed on these six records. All 24 were outside the upper 5% at the 31-draw resolution of 1/32, so this replay chiefly checks outcomes away from a positive rank decision. <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=142&amp;view=runs&amp;file=1be71b36d15cf81963cbbfde3a45552f7dabde80">Frozen protocol</a></td>
+<td>Predictions, matched controls, checkpoint revisions, six word substitutions, seeds and input hashes</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-matched-directions%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Qwen raw data</a> · <a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-matched-directions%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw data</a> · <a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-matched-directions%2Fsmollm2-135m-instruct%2Fedge-2-3%2F">SmolLM2 raw data</a></td>
+<td>Signed word and random shifts, per-draw sensitivity indicators, complete finite logits, case keys and capture metadata</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2F">Source gradients and captures</a> · <a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2F">Source vectors and prompts</a></td>
+<td>Exact inputs, gradients, word vectors and model scores used in each comparison</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/20427416634d9c14ea1e1574962dc2d5bd3a3a65/scripts/language/punctuation_matched_directions.py">Capture and verify (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/20427416634d9c14ea1e1574962dc2d5bd3a3a65/scripts/language/audit_punctuation_matched_directions.py">Scalar audit (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/20427416634d9c14ea1e1574962dc2d5bd3a3a65/scripts/language/check_punctuation_rank_resolution.py">Independent sampling (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/20427416634d9c14ea1e1574962dc2d5bd3a3a65/scripts/language/plot_punctuation_matched_directions.py">Plot (private repository)</a></td>
+<td>Generate the controls, run interventions, verify ranks and reproduce the figure</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Held-out verification.</strong> The 960 records contributed 489,600 random directions. We archived 11,430 finite intervention and reference sequences on 30 prespecified records, along with 630 single-sequence full-vocabulary checks. Batching used 12,060 sequences including repeated baselines. The largest single-versus-batched logit difference was 0.000159. Finite and gradient estimates gave the same upper-tail classification in 118/120 checks using the same 31 directions. Five were upper-tail in both and 113 were outside in both. Both disagreements concerned the nearby punctuation change and the same-length control. For Qwen (<em>fur / loop</em> → <em>shore / clip</em>, opening quote), the finite rank was 2/32 and the gradient rank was 1/32. For LFM2 (<em>van / wash</em> → <em>shore / clip</em>, opening parenthesis), those ranks were 1/32 and 2/32. All 60 baseline-matched decisions agreed. The scalar audit reproduced every registered count and finite rank. <a href="mean-field-results.html#study=142&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-matched-directions%2Freserved%2F">Held-out replay data and controls</a></p>
+<p>Run from the repository root. Use <code>--split reserved</code> in each command to reproduce the held-out comparisons, randomized sensitivity check and figure. The first four commands use the archive. The last two reconstruct the model interventions in a fresh output directory. The weights directory contains one subdirectory for each checkpoint with the files pinned in the manifests. This run used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and three CPU threads. The figure uses Matplotlib 3.9.2.</p>
+<pre><code class="language-sh">python scripts/language/punctuation_matched_directions.py check --split pilot
+python scripts/language/audit_punctuation_matched_directions.py --split pilot
+python scripts/language/check_punctuation_rank_resolution.py
+python scripts/language/plot_punctuation_matched_directions.py --split pilot
+python scripts/language/punctuation_matched_directions.py capture --split pilot --weights-dir /path/to/weights --output-dir /path/to/fresh-results
+python scripts/language/punctuation_matched_directions.py check --split pilot --output-dir /path/to/fresh-results
+</code></pre>
+</article><footer><p>Archived at <code>20427416634d9c14ea1e1574962dc2d5bd3a3a65</code> · <code>reports/punctuation-matched-directions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

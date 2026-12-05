@@ -1,0 +1,67 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When does a card model learn to stop using color as a shortcut?">
+<title>Foundation F11 · 10. From an exactly solvable attention block to a trained small Transformer | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Foundation F11 · Learning and the card rule · Foundation</p><h1>10. From an exactly solvable attention block to a trained small Transformer</h1>
+<p class="lede">There are two different perturbations we can track. Within one sequence, we can ask whether different token positions converge. Across two sequences, we can ask whether editing one token changes the final position or the model&#x27;s answer. We use the first quantity to obtain an exact blocking law and the second to test a trained model. ,</p><p><a href="mean-field-results.html#study=F11&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>There are two different perturbations we can track. Within one sequence, we can ask whether different token positions converge. Across two sequences, we can ask whether editing one token changes the final position or the model's answer. We use the first quantity to obtain an exact blocking law and the second to test a trained model. <a href="https://arxiv.org/abs/1706.03762">Vaswani et al.</a>, <a href="https://arxiv.org/abs/2403.02579">Cowsik et al. on random Transformer geometry</a></p>
+<h2>1. An exact causal-attention calculation</h2>
+<p>Set queries and keys to zero, take identity value and output maps, and omit the MLP and normalization. The causal softmax now assigns weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mi>i</mi></mrow></math></span> to every position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></math></span>. With a normalized residual weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi></mrow></math></span> the matrix of token features evolves as</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>A</mi><mi>ρ</mi></msub><msub><mi>X</mi><mi>ℓ</mi></msub><mo>,</mo><mspace width="1em"></mspace><msub><mi>A</mi><mi>ρ</mi></msub><mo>=</mo><mi>ρ</mi><mi>I</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo><mi>P</mi><mo>,</mo><mspace width="1em"></mspace><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mn mathvariant="bold">1</mn><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></msub><mo>/</mo><mi>i</mi><mo>,</mo><mspace width="2em"></mspace><mn>0</mn><mo>≤</mo><mi>ρ</mi><mo>≤</mo><mn>1</mn><mo>.</mo></mrow></math>
+</div>
+<p>This deterministic attention limit gives an exact closed update. Because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>ρ</mi></msub></mrow></math></span> is triangular, its eigenvalues are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mi>j</mi></msub><mo>=</mo><mi>ρ</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>/</mo><mi>j</mi></mrow></math></span>. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi><mo>&lt;</mo><mn>1</mn></mrow></math></span> the sole unit eigenvalue is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow></math></span>. The first token is fixed and all tokens approach its value. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow></math></span> every input sequence is fixed.</p>
+<p>For an initial token mode <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mi>i</mi><mo>−</mo><mn>1</mn></mrow></math></span>, averaging the previous positions gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Hence the mode amplitude is multiplied by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>λ</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ρ</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and its disagreement energy by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>λ</mi><mn>2</mn><mn>2</mn></msubsup></mrow></math></span>. The energy relaxation depth is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>log</mi><msub><mi>λ</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mi>~</mi><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math></span>. At the endpoint <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow></math></span> the disagreement stays constant. Blocking <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> layers sends <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>ρ</mi></msub></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>A</mi><mi>ρ</mi><mi>B</mi></msubsup></mrow></math></span> and every eigenvalue to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>λ</mi><mi>j</mi><mi>B</mi></msubsup></mrow></math></span>. The large-block limit at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ρ</mi><mo>&lt;</mo><mn>1</mn></mrow></math></span> copies the first token to every position. <a href="mean-field-results.html#study=F11&amp;view=figures&amp;figure=1">Token trajectories</a> · <a href="mean-field-results.html#study=F11&amp;view=figures&amp;figure=0">RG mode spectra</a></p>
+<h2>2. Test a nonlinear causal Transformer</h2>
+<p>We trained a three-block, four-head decoder with learned token and position embeddings, width 48, causal softmax attention, pre-LayerNorm, residual connections, and a two-layer GELU MLP of inner width 96. The final position feeds a binary classification head. Its attention weights depend on the input and change during training. The matrix <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>ρ</mi></msub></mrow></math></span> above provides a soluble control, while the trained model's block outputs are measured directly.</p>
+<p>Each input has a color (red or blue) and two marks (A or B). The correct answer is yes exactly when the marks agree. Four field orders give <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>×</mi><mn>2</mn><mi>×</mi><mn>2</mn><mi>×</mi><mn>2</mn><mo>=</mo><mn>32</mn></mrow></math></span> distinct cards. Every color edit preserves the target, and every second-mark edit reverses it. Each intervention gives 16 distinct pairs. The small Transformer receives eight symbolic tokens encoding the fields and the answer position. The pretrained models receive the same card content as text.</p>
+<p>We trained with replacement on this finite support. In one condition, color agrees with the target 50% of the time. In the other, red predicts yes and blue predicts no 95% of the time. Each pair of conditions starts with identical parameters for a given seed. We used seeds 7, 19, and 41, AdamW, learning rate 0.0015, batch size 32, and 240 updates. Evaluation enumerates all 32 cards equally, including the combinations that were rare in training. This is a counterfactual evaluation on the training support.</p>
+<h2>3. See the shortcut appear and disappear</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Training condition</th>
+<th style="text-align:right">Updates</th>
+<th style="text-align:right">Correct cards across three seeds</th>
+<th style="text-align:right">Color-only flips</th>
+<th style="text-align:right">Second-mark flips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Balanced color</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">88 / 96</td>
+<td style="text-align:right">0 / 48</td>
+<td style="text-align:right">40 / 48</td>
+</tr>
+<tr>
+<td>95% predictive color</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">48 / 96</td>
+<td style="text-align:right">48 / 48</td>
+<td style="text-align:right">0 / 48</td>
+</tr>
+<tr>
+<td>Balanced color</td>
+<td style="text-align:right">240</td>
+<td style="text-align:right">96 / 96</td>
+<td style="text-align:right">0 / 48</td>
+<td style="text-align:right">48 / 48</td>
+</tr>
+<tr>
+<td>95% predictive color</td>
+<td style="text-align:right">240</td>
+<td style="text-align:right">96 / 96</td>
+<td style="text-align:right">0 / 48</td>
+<td style="text-align:right">48 / 48</td>
+</tr>
+</tbody>
+</table></div>
+<p>At every sampled checkpoint from updates 10 through 80, all three biased runs changed their answers on every color edit and ignored every decisive mark edit. At update 120, a color edit still flipped 28 of 48 answers across the three seeds. By update 160 all three runs answered every card correctly and stayed correct through update 240. The balanced runs reached that point by update 60. This gives us two training checkpoints in the same architecture with opposite responses to the same interventions. The seed-level outputs include the two-answer logit margin for every card. <a href="mean-field-results.html#study=F11&amp;view=runs&amp;file=b2d3705013d420bb7d78558afcc0d129e39d2b9c">Card-level predictions</a> · <a href="mean-field-results.html#study=F11&amp;view=runs&amp;file=d9436096dbf5dd39139eb0fcf39118c266f2d7a9">Layer measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/small.py">Training code (private repository)</a></p>
+<h2>4. Carry the observable into a language model</h2>
+<p>For each pair we read the residual vector at the final input position. After each block we compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>ℓ</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo fence="false" stretchy="false">‖</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>ℓ</mi></msub><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mo>=</mo><mi>h</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>h</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span>. This is an uncentered cosine gap. The two prompts share the final token and its position, so their gap at the embedding stage is zero. A nonzero gap at later blocks measures the effect of information mixed from earlier positions.</p>
+<p>We also measure whether the predicted answer changes. A gap measures the size of a representation change, while a decision depends on its projection onto the answer readout and the starting margin. Layer count is fixed in each trained checkpoint and successive blocks have distinct learned maps. Establishing a critical exponent would require a controlled scaling family, a specified control parameter, and a limiting observable. <a href="reports/F12.html">Pretrained-model experiments</a></p>
+</article><footer><p>Archived at <code>4d6bf6f84476df95f50c321286ffe6652d50d431</code> · <code>notes/10-small-transformer.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

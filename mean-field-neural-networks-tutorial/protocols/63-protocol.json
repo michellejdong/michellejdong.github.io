@@ -1,0 +1,36 @@
+{
+  "study": 63,
+  "parent": "64fac84c4be1f8e456bb56182cf93a7fedaafeec",
+  "question": "Does LFM2’s tendency to switch stopping under random edits survive formatting the same input as a real assistant turn?",
+  "basis": "On 32 reserved plain prompts at the middle size, 1,521/1,556 LFM2 token changes also changed stopping, compared with 8/1,503 and 0/1,407 for the two Qwen checkpoints. The meaning of a plain text continuation could explain much of the difference. No native-chat or length-matched filler states or outcomes were measured before this registration.",
+  "models": [
+    "lfm2-350m",
+    "qwen2.5-0.5b-instruct",
+    "qwen2.5-1.5b-instruct"
+  ],
+  "frozen": "Reuse the checkpoints and state hashes from study 61, all 64 archived prompts per checkpoint and the exact 256 floating-point direction vectors per model from study 62. Preserve the 32 reserved tags and 32 descriptive tickets. Use c=1 throughout.",
+  "treatments": [
+    "plain",
+    "native_chat",
+    "same_length_filler"
+  ],
+  "native": "Render one user message containing the exact original string, with the checkpoint’s shipped default chat template, no tools, and add_generation_prompt=True. Verify tokenizer IDs against the rendered text with automatic special tokens disabled. Keep the checkpoint’s own implicit system message if present.",
+  "matched_control": "Build a control as long as native_chat by replacing every wrapper token with the checkpoint’s ordinary token for a period. Retain each original token whose character offsets overlap the unique prompt span, including boundary tokens shared by wrapper and content. A dotted wrapper preserves content tokens and their positions. It changes token identity at both the leading and trailing wrapper positions. Record IDs, offsets and the filler token. The contrast tests the complete chat wrapper against this specified matched filler.",
+  "radii": "On each condition evaluate two relative edit lengths: sqrt(width) times that condition’s own exact nearest token radius, and sqrt(width) times the original plain radius for that card. Normalize by the current state length in both cases. Hold directions fixed across treatments, independently rescan all vocabulary competitors, and reuse the exact plain outcomes. Evaluate clean greedy ID, stop status, each edited greedy ID, and stop switch relative to that condition’s own clean action.",
+  "predictions": {
+    "lfm_max_clean_chat_stops_out_of_32": 4,
+    "lfm_min_plain_minus_chat_stop_switch_rate_own_radius": 0.1,
+    "lfm_min_plain_minus_chat_stop_switch_rate_plain_radius": 0.05,
+    "lfm_min_filler_minus_chat_stop_switch_rate_plain_radius": 0.05,
+    "qwen_max_native_chat_stop_switch_rate_own_radius": 0.02
+  },
+  "interpretation": "If the drop survives both relative-length conventions and exceeds the matched filler effect, the official formatting contributes beyond position count and radius recalibration on these cards. If chat and filler agree, ending and length changes can still explain the comparison. If LFM2 keeps changing stopping on chat-formatted records, the plain-text explanation loses support. These are hidden-state interventions on one greedy next token.",
+  "design": "Reserve tag cards for tests. For each rate use all 32 × 256 paired edits and estimate uncertainty from the 256 direction means across prompts. Count official stop IDs from the frozen generation configurations. Clean stop frequencies use denominators of 32 prompts. Report switches in any token as separate denominators, and report zeros explicitly.",
+  "verification": "Freeze native and matched input IDs, mask and offsets. Compare each clean hidden-state readout against the source checkpoint. On prespecified reserved card 49 per model replay both new treatments, both lengths and directions 0–7 with the native vocabulary head. Retokenize the original user message independently and verify content tokens and their positions between the two new conditions. Archive directions by their parent hashes, model revisions, raw state vectors, complete endpoint IDs, and independent replays.",
+  "sources": [
+    "https://huggingface.co/docs/transformers/chat_templating",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

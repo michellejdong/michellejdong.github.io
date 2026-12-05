@@ -1,0 +1,35 @@
+{
+  "study": 173,
+  "question": "Can a single copying coefficient, fitted on train/moon only, predict held-out order effects when queried facts are paired with a neighbor? Does an intervening fifth fact disrupt that relationship?",
+  "source_revision": "069d8956087072f7dc923c84b80b4dffdf98e12e",
+  "source_registration": "139a530a7cacc702d9f60835c2ee5c0c00b077067e0e3439129212d0aa2cce97",
+  "corpus_registration": "9e8a25c583bcdf756b97372bec02b286f95499adc49bfb666385dcbefced8e5c",
+  "known_before_registration": "We know the grouped energy and three query-role shares in studies 171 and 172. The untouched queries carried about 80% of the equal-label contrast in Qwen and SmolLM2. No neighbor-copy coefficient, signed template forecast, held-out copy error or Pythia score on these prompts has been measured. The three-to-one energy ratio and the zero edited-direction component below are predictions of the proposed algebra.",
+  "models": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "mamba-130m": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "pythia70": "a39f36b100fe8a5377810d56c3f4789b9c53ac42"
+  },
+  "pythia_release": {
+    "repository": "EleutherAI/pythia-70m",
+    "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+    "files": {
+      "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+      "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+      "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+    }
+  },
+  "model": "For a word exchange let s_q be +1 on the key gaining the first word, -1 on the losing key and zero on the other two. The copy prediction for queried key q in order o is beta times s at the partner of q. Adjacent pairs are positions (1,2),(3,4). The crossed control is (1,3),(2,4), with the same unit weights, number of partners and balance over the 24 orders. Remove each vector's mean over the four queries and the additive 4-by-4 target-position projection from measured and predicted responses before fitting. Fit one signed scalar by least squares on pilot responses only and freeze it for all held-out groups. A negative coefficient signifies inhibition. Save the signs, uncertainties across the 18 groups, individual squared errors, rank of the position fit and all denominators.",
+  "exact_prediction": "For an ideal model with beta=1, averaging in the equal-before and equal-after order classes gives a contrast entirely along the untouched query-pair direction. The edited-together contrast is entirely along the edited-query direction. Equal-label energy is three times edited-together energy. Enumerate all 12 exchanges, 24 orders, all four queries and both classes of unchanged words. Verify against the closed-form role vectors and an independent literal pairing implementation.",
+  "H1": "For each original checkpoint separately (Qwen, SmolLM2 and Mamba), calibrate each template on the same 48 train/moon four-fact exchanges. Freeze both coefficients. On the common 216 held-out exchanges, predict at least 10% lower pooled squared error for adjacent copying than both zero and the independently calibrated crossed-pair control, and lower error than both in at least 12/18 groups. Also give the full 864-exchange Transformer results. Responses and templates are residualized independently per exchange across its 24 orders. This is a forecast of order dependence conditional on removing position effects, with a fixed coefficient across new contexts and words.",
+  "H2": "With a fifth fact, fit one beta per checkpoint using the middle placement on four train/moon exchanges. In that placement both adjacent pairs are intact. Freeze beta and score the two flank positions, pooled across 18 new exchanges. In the physical-adjacency predictor suppress partner copying for both targets whose pair is separated by the fifth fact. Compare with ignoring the fifth fact and with suppressing the intact pair instead. The second control retains the same number of partners. Use the same beta for all three. Predict at least 5% lower held-out squared error than each control and lower error than both within at least 12/18 groups. Apply separately to Qwen, SmolLM2, OPT and a fresh Pythia-70M final-release run. Report absolute errors and the zero baseline as well. Each placement retains all 24 orders, words, queries and endpoints.",
+  "raw": "Use pinned archives for the existing models. Fresh Pythia uses the published five-fact corpus, the final base model and tokenizer, eager CPU float32 logits with no sampling, ordinary independent full-sequence forward batches and a single-sequence check. Score 2,304 pilot and 10,368 held-out distinct prompts. Confirm 48 pilot and 144 held-out single-prompt repeats, including the two reversed orders, the assignments and queries selected for replay by the corpus. Save hashes, model files, input IDs, logits and resumable raw batches. Upstream study 171 describes the original context-based selection of the repeat subset.",
+  "checks": "Solve the scalar fit analytically and check it against least squares. A fit denominator at or below 1e-12 is undefined. Report a held-out hypothesis as unresolved when any required pooled error-ratio denominator is at or below 1e-12. Count group wins only when both controls have positive defined comparison denominators. Adding arbitrary additive position effects must preserve the residual and the fitted coefficient. The fixture fixes seed 173.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/172",
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42"
+  ]
+}

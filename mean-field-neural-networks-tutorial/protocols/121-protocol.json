@@ -1,0 +1,195 @@
+{
+  "study": 121,
+  "question": "Do repeating the wording of a supplied fact and allowing a longer answer improve retrieval of arbitrary labels in Pythia and Qwen?",
+  "parent": {
+    "study120_revision": "b20aae56e3e625921f1d777235632433110d0913",
+    "study120_protocol_sha256": "db0521f8aba9bc3d686ebf59813830f0019fb97d132ece108774cde2b5f4754f",
+    "held_out_certificate_sha256": "689efbc4854b5e75ed63ab26bcbe21ea33a6743d4053755434eba8c7b558cd9f"
+  },
+  "models": {
+    "pythia70": {
+      "repo": "EleutherAI/pythia-70m",
+      "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "width": 512,
+      "model_type": "gpt_neox",
+      "files": {
+        "config.json": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+        "model.safetensors": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    },
+    "pythia160": {
+      "repo": "EleutherAI/pythia-160m",
+      "revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+      "width": 768,
+      "model_type": "gpt_neox",
+      "files": {
+        "config.json": "76eb275107220e450d31258f792a2efcbee109d8b62ae0088260057dec06362f",
+        "model.safetensors": "29d2e457a664e41c12c735f20a36dc0956a665f614a54ce5db21a32e75965270",
+        "tokenizer.json": "c24618a1b3e6a38167beff1c72cffd126c3a66254347304b50547d12c5f25624"
+      }
+    },
+    "qwen2.5-0.5b": {
+      "repo": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "width": 896,
+      "model_type": "qwen2",
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      }
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "model_type": "qwen2",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      }
+    }
+  },
+  "word_pairs": [
+    [
+      "garden",
+      "window"
+    ],
+    [
+      "river",
+      "candle"
+    ],
+    [
+      "pocket",
+      "forest"
+    ],
+    [
+      "mirror",
+      "carpet"
+    ],
+    [
+      "silver",
+      "paper"
+    ],
+    [
+      "table",
+      "stone"
+    ],
+    [
+      "boat",
+      "clock"
+    ],
+    [
+      "bread",
+      "leaf"
+    ],
+    [
+      "door",
+      "wheel"
+    ],
+    [
+      "chair",
+      "bank"
+    ],
+    [
+      "fish",
+      "house"
+    ],
+    [
+      "road",
+      "milk"
+    ],
+    [
+      "bridge",
+      "train"
+    ],
+    [
+      "shoe",
+      "glass"
+    ],
+    [
+      "kitchen",
+      "apple"
+    ],
+    [
+      "bottle",
+      "floor"
+    ]
+  ],
+  "contexts": {
+    "pilot": [
+      [
+        "bin",
+        "red",
+        "blue"
+      ]
+    ],
+    "reserved": [
+      [
+        "crate",
+        "red",
+        "black"
+      ],
+      [
+        "tin",
+        "blue",
+        "green"
+      ],
+      [
+        "case",
+        "white",
+        "orange"
+      ],
+      [
+        "tray",
+        "gray",
+        "pink"
+      ]
+    ]
+  },
+  "frames": {
+    "A": "The {color} {container} has the label",
+    "B": "The label on the {color} {container} is"
+  },
+  "cells": [
+    "AA",
+    "AB",
+    "BA",
+    "BB"
+  ],
+  "prompts": "The first letter of a cell sets the frame for both printed facts. Append one space, its assigned word, and a period to each frame. The second letter sets the final query frame, with no trailing space. Join the two facts and the query with one newline each. For all 16 word pairs, cross both assignments and both fact orders, then ask the complementary questions differing in one color token. No chat wrapper, sampled decoding, or special tokens added to the prompt. Check that either space-prefixed label extends each prompt by exactly one token. Pilot AB repeats the known inputs and first-token outcomes of study 120. All other pilot frames, longer continuations, and all four reserved contexts are unmeasured at registration. Before registration only the input/tokenizer checks on new cases were run.",
+  "design": "Compare matching frame AA with mismatched BA while holding query A fixed, and BB with AB while holding query B fixed. Each within-query comparison preserves the same two words, assignments, order and context. The average of the two differences cancels additive main effects of the individual fact and query templates. Analyze complete paired configurations. The pilot comprises 64 configurations and 128 prompts per cell in each model. The reserved panel comprises 256 configurations and 512 prompts per cell per model. Only the reserved panel decides predictions. These repeated measurements are within four fixed checkpoints.",
+  "decoding": {
+    "horizons": [
+      1,
+      8
+    ],
+    "boundary_lookahead": 1,
+    "eos_ids": {
+      "pythia70": 0,
+      "pythia160": 0,
+      "qwen2.5-0.5b": 151643,
+      "qwen2.5-0.5b-instruct": 151645
+    },
+    "method": "CPU float32, eager attention, three Torch threads, deterministic full-vocabulary argmax, smallest token ID for ties. Advance freely for up to nine tokens, stopping at the pinned config's EOS. The ninth token supplies boundary information only. Save the sampled-free greedy IDs, first two candidate logits, first full-vocabulary winner, per-step peak scores and decoded prefixes through steps 1, 8 and 9. No model receives a forced answer."
+  },
+  "scoring": "A strict two-label hit at the first token requires the correct logit to exceed the distractor logit. Count a configuration only when both questions pass. Separately search the generated continuation for each printed word as an ASCII word, case insensitive, with ASCII letters, digits and underscore as word characters. For H=1 and 8 require a complete match in the decoded continuation through H+1 whose end is inside the common prefix with the H-token decoding. The next token confirms whether a trailing word continues (EOS or generation end supplies a boundary). Matches starting after H never count. Each question is correct-only, wrong-only, both-mentioned, or neither. A selective configuration requires correct-only on both questions. Count repetitions of one label once. Retain categories and gains and losses for matched and delayed outcomes. A mention tests selective emission, not interpretation of negation.",
+  "predictions": {
+    "H1": "In every checkpoint, repeating the frame improves strict two-label paired accuracy at the first token. For each metric define g_A=S_AA-S_BA and g_B=S_BB-S_AB with each S the fraction of configurations passing. Require both g_A and g_B to be nonnegative and their arithmetic mean to be at least 0.10 in each checkpoint.",
+    "H2": "In each Pythia checkpoint the short answer window hides successful retrieval in the previous AB format. Require S_AB(selective by token 8) minus S_AB(selective by token 1) to be at least 0.10. Report gains and losses using identical continuations. Qwen results for this prediction are descriptive.",
+    "H3": "In every checkpoint, matching the fact frame improves eight-token paired selective emission. Apply the two nonnegative contrasts and the same mean advantage of at least 0.10 as in H1, now using the eight-token metric."
+  },
+  "verification": "Reconstruct aggregate counts independently from logits, IDs and decoded prefixes, using a second lexical matcher. On the pilot compare every AB first-token winner and constrained paired outcome with study 120. For the first and last configuration in each cell, both query endpoints in all four checkpoints, rerun every visited generation step by supplying the complete prefix without a key/value cache. Count and report winner discrepancies, retain both paths when a check disagrees, and compare the top-score gaps. Synthetic boundary cases must cover word continuations at the cutoff, punctuation, uppercase, both words and EOS.",
+  "sources": [
+    "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+    "https://arxiv.org/abs/2304.01373",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+    "https://huggingface.co/EleutherAI/pythia-160m/tree/50f5173d932e8e61f858120bcb800b97af589f46",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/120"
+  ]
+}

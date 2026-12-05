@@ -1,0 +1,119 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can correlations predict how often all sixteen signs agree?">
+<title>Study 32 · Can the correlations between 16 record responses predict when all 16 point the same way? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 32 · Formatting and hidden directions · Completed</p><h1>Can the correlations between 16 record responses predict when all 16 point the same way?</h1>
+<p class="lede">On 3,218 held-out opposite-direction pairs in Qwen2.5-1.5B-Instruct, full Gaussian unanimity predictions missed by 0.76 points in plain text and 2.97 in chat. Substituting one average correlation underestimated unanimity by 5.74 and 8.64 points. Four of six registered checks passed.</p><p><a href="mean-field-results.html#study=32&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Study 31 found that one direction of intervention often moved all 16 of Qwen’s predicted formatting effects the same way. A simple explanation is that the responses share a common fluctuation. A competing explanation is that their joint signs depend on structure that their correlations fail to describe. We test both possibilities by using half the balanced layout assignments to fit correlations and predicting sign patterns on the other half. <a href="reports/31.html">1.5B experiment and continuous responses</a></p>
+<h2>What the held-out directions showed</h2>
+<p>On the 1.5B checkpoint, learning all 120 correlations predicted the chance of <strong>all 16 responses moving together</strong> within 0.8 percentage points in plain text and 3.0 points in chat. Giving every record pair the same average correlation underestimated those rates by 5.7 and 8.6 points. Four of the six registered predictions passed. <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=a263b852d356db289a355e84eb8759669bcc3fd6">Primary decisions</a></p>
+<p><figure><img alt="Held-out unanimity in Qwen compared with two Gaussian predictions. Only the full-correlation estimates lie inside both five-point bands. Pairwise observations cluster near the diagonal." loading="lazy" src="figures/e72fd9751e848bce8bb6c6cbf86482b0792dbc39.webp"/><figcaption><a href="mean-field-results.html#study=32&amp;view=figures&amp;figure=0">Held-out unanimity in Qwen compared with two Gaussian predictions. Only the full-correlation estimates lie inside both five-point bands. Pairwise observations cluster near the diagonal.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen2.5-1.5B-Instruct</th>
+<th style="text-align:right">Unanimous held-out directions</th>
+<th style="text-align:right">Full Gaussian</th>
+<th style="text-align:right">Equal-correlation Gaussian</th>
+<th style="text-align:right">Mean error for the 120 pairwise sign agreements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain text</td>
+<td style="text-align:right">3,732/6,436 · 57.99%</td>
+<td style="text-align:right">58.75%</td>
+<td style="text-align:right">52.25%</td>
+<td style="text-align:right">0.62 percentage points</td>
+</tr>
+<tr>
+<td>Chat</td>
+<td style="text-align:right">4,336/6,436 · 67.37%</td>
+<td style="text-align:right">64.40%</td>
+<td style="text-align:right">58.73%</td>
+<td style="text-align:right">1.16 percentage points</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each direction has an opposite with identical unanimity, so the plain-text count also reads as 1,866/3,218 distinct opposite pairs, and the chat count as 2,168/3,218. The independent-sign comparison gives one unanimous direction per 32,768 draws, or 0.00305%. All measured components had nonzero signs. The left panel’s shaded regions mark the preregistered error tolerance. Simulation uncertainty is much smaller. <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=02130de27dd40171831e7dc786c61d06b9c2ab03">All eight conditions and denominators</a> · <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=94a278305b753fb0c7b851b10bbed6240bf07d4c">Individual pairs</a></p>
+<h3>What can one shared fluctuation explain?</h3>
+<p>Imagine that a change in formatting pushes several records in the same direction. The first <strong>principal component</strong> is the linear combination that captures the most variation across interventions. It accounted for 88.9% of standardized variation in plain text and 91.8% in chat. Even so, replacing all pairwise correlations by their average lost information about whether <em>every</em> record followed the group. In physics terms, this is a test of whether second moments can describe a collective observable. The full matrix succeeded at the two prespecified tolerances on these record groups. The equal-correlation result leaves open whether one common factor with different strengths at different records could suffice. <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=7b9122afb2f707f3622e8c64b60d884066210f99">Eigenvalues and fractions of variation</a></p>
+<p>For safety evaluation, counting 16 formatting probes as independent would make their simultaneous movement look extraordinarily rare. Here it was common. The measured quantity is the sign of a change in a time-token score under a small hidden-state turn. Answer correctness, behavior on new documents, and a phase transition each require separate evidence. These measurements hold the intervention layer and checkpoint fixed. <a href="reports/31.html">What the model was scored on</a></p>
+<h3>Smaller checkpoints</h3>
+<p>These comparisons use the same split and have no separate registered pass criteria. The full Gaussian was closer than the equal-correlation model in all six cases. For LFM2 plain text and Qwen2.5-0.5B-Instruct plain text, the two approximations fell on opposite sides of the observed rate.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Format</th>
+<th style="text-align:right">Measured unanimous / 6,436</th>
+<th style="text-align:right">Full Gaussian</th>
+<th style="text-align:right">Equal correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td>Plain text</td>
+<td style="text-align:right">2,322 · 36.1%</td>
+<td style="text-align:right">38.7%</td>
+<td style="text-align:right">29.0%</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td>Chat</td>
+<td style="text-align:right">5,910 · 91.8%</td>
+<td style="text-align:right">90.9%</td>
+<td style="text-align:right">89.4%</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td>Plain text</td>
+<td style="text-align:right">5,768 · 89.6%</td>
+<td style="text-align:right">86.8%</td>
+<td style="text-align:right">81.7%</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td>Chat</td>
+<td style="text-align:right">5,166 · 80.3%</td>
+<td style="text-align:right">78.5%</td>
+<td style="text-align:right">73.3%</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td>Plain text</td>
+<td style="text-align:right">4,614 · 71.7%</td>
+<td style="text-align:right">73.0%</td>
+<td style="text-align:right">65.4%</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td>Chat</td>
+<td style="text-align:right">5,550 · 86.2%</td>
+<td style="text-align:right">84.3%</td>
+<td style="text-align:right">81.0%</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Numerical checks and reproduction</h3>
+<p>The independent verifier rebuilt the split, counted signs using one orientation per opposite pair, and recovered every joint count and all 960 pairwise counts. A third Gaussian simulation used a different matrix factorization, normal draws, and seed. Its primary estimates differed from the original by 0.008 percentage points in plain text and 0.073 points in chat. For the equal-correlation model, integrating over a uniform quantile agreed with integrating over a normal factor to numerical precision. This checks computational error. The held-out assignments use the same 16 record groups and cannot measure uncertainty across documents or throughout a model family. <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=1da10fee9d330ebb3b161a80f78c9c21373e34a9">Independent checks</a> · <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=75ad13fb8944841c612dfc1c63b3828644f46ff0">Simulation seeds, batches, and counts</a></p>
+<p>All commands run from the repository root using the archived measurements. This run used Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1, and Matplotlib 3.9.2.</p>
+<pre><code class="language-sh">python scripts/language/gaussian_layout_panel.py
+python scripts/language/analyze_gaussian_layout_fields.py
+python scripts/language/verify_gaussian_layout_fields.py
+python scripts/language/plot_gaussian_layout_fields.py
+</code></pre>
+<h2>Frozen comparison</h2>
+<p>A <strong>response field</strong> here is a 16-component vector, one signed time-swap sensitivity per record group, for one intervention direction. <strong>Unanimity</strong> means all 16 components are strictly positive or all 16 are strictly negative. <strong>Correlation</strong> measures how two standardized components vary together across intervention directions. A <strong>Gaussian closure</strong> approximates the response field by a multivariate normal distribution determined by its mean and covariance. We test this approximation empirically on trained networks. An infinite-width Gaussian result for a randomly initialized network has different hypotheses. <a href="https://arxiv.org/abs/1711.00165">Gaussian-process limit for random deep networks</a></p>
+<p>The earlier overall unanimity rates are known. The models below, their errors, and the splits are fixed before fitting. Each of the 12,870 balanced assignments has an opposite that reverses its vector exactly. We keep the two orientations together and split by a seeded hash. That gives 3,217 complementary pairs for fitting and 3,218 for testing (6,434 and 6,436 signed directions). The unshuffled fitted direction is excluded. The split holds out assignments on the same 16 records. It does not sample new documents. <a href="protocols/32-protocol.json">Split and source hashes</a> · <a href="mean-field-results.html#study=32&amp;view=runs&amp;file=e89245f39d77529d1e9f60c80b3fb7368e53cc7b">Assignment groups</a></p>
+<ol>
+<li>The <strong>full Gaussian</strong> uses all 120 distinct pairwise correlations computed on the fitting directions. The two orientations force each component’s center to zero. We rescale to unit variance since a positive scale factor preserves its sign.</li>
+<li>The <strong>equal-correlation Gaussian</strong> sets all 120 correlations to their training average and keeps unit variances. It tests whether one scalar can explain the joint behavior.</li>
+<li>The <strong>independent Gaussian</strong> has zero correlations. Its exact unanimity probability is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>/</mo><msup><mn>2</mn><mrow><mn>16</mn></mrow></msup></mrow></math></span>, since the positive and negative extremes are two of the equally likely sign patterns.</li>
+</ol>
+<p>For two centered unit-variance Gaussians with correlation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span>, the predicted probability of sharing a sign is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>arccos</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>/</mo><mi>π</mi></mrow></math></span>. To see this, project a rotationally symmetric normal vector on two unit axes separated by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>arccos</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math></span> radians. Their signs disagree in sectors covering that fraction of the circle. We compare this prediction to the empirical same-sign fraction for every held-out pair of components. For all 16 signs together, we simulate 262,144 independent Gaussian draws using the preregistered first seed. The second seed is an independent numerical replay. For a nonnegative common correlation, we also integrate the one-factor normal probability directly. <a href="https://math.mit.edu/~goemans/PAPERS/maxcut-jacm.pdf">Random-hyperplane identity, Lemma 3.2</a></p>
+<p>For <strong>Qwen2.5-1.5B-Instruct</strong>, in each of plain text and chat we predict (1) mean absolute error at most <strong>2 percentage points</strong> for the full Gaussian’s pairwise sign agreements, (2) full Gaussian unanimity within <strong>5 percentage points</strong> of the held-out rate, and (3) equal-correlation Gaussian unanimity also within <strong>5 percentage points</strong>. The first fixed-seed full simulation and the one-factor quadrature supply the primary decisions (first-seed simulation if common correlation is negative). The independent draws and quadrature check numerical precision. Results for LFM2-350M and the two Qwen 0.5B checkpoints are descriptive. A pass for pairwise agreements together with a miss for unanimity would show that good pairwise sign calibration can coexist with poor joint calibration. We report the eigenvalue spectrum of the fitted correlation matrix as a descriptive measure of shared variation, along with any ties.</p>
+</article><footer><p>Archived at <code>ecf0afaf477730fa9f7c0702b2c552a92143d0ba</code> · <code>reports/gaussian-layout-fields/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

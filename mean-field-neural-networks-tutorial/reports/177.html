@@ -1,0 +1,125 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can an equivalent negative condition preserve retrieval?">
+<title>Study 177 · When a set and a zone are both needed to identify one record, does reversing their order favor the wrong record satisfying only the first clause? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 177 · Logical queries and assignments · Completed</p><h1>When a set and a zone are both needed to identify one record, does reversing their order favor the wrong record satisfying only the first clause?</h1>
+<p class="lede">Each checkpoint saw 6,912 held-out questions. Replacing one condition with its negated complement lowered four-word accuracy from 45.2% to 24.3% for LFM2 and from 29.9% to 25.9% for Qwen. Both declines appeared in all six groups. SmolLM2 scored 25.1% and 25.3%. Only LFM2 met the registered five-point loss. None met the mixed first-clause prediction.</p><p><a href="mean-field-results.html#study=177&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A table has four records, one in each combination of Set A or B and Zone X or Y. Suppose we ask for “the record in Set A and not in Zone Y.” Two records are in Set A, and two are outside Zone Y. Only the A/X record satisfies both conditions. The A/Y and B/X records each satisfy a different half of the question. If we reverse the clauses without changing their words, changes in the scores of those two wrong records tell us which condition carries more weight.</p>
+<p>The preceding experiment found that putting the affirmative clause first improved ranking when either clause alone identified the same set. Here both attributes are necessary, and every record has a different single-token label. We compare the same target under two affirmative predicates and under equivalent descriptions with either predicate negated. Kim and Linzen studied generalization to new combinations of known linguistic structures. This experiment measures the effect of clause order on the same four claims at inference time. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/176">Preceding equivalent-clause study (private repository)</a> · <a href="https://aclanthology.org/2020.emnlp-main.731/">Kim and Linzen</a> · <a href="protocols/177-protocol.json">Registered stimuli, controls and checkpoint revisions</a></p>
+<h2>Predictions and controls</h2>
+<p>For each mixed question, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> be the incorrect word whose record satisfies only the affirmative clause and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> the incorrect word satisfying only the negated clause. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mi>L</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>−</mo><mi>L</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow></math></span> from the two next-token scores. The change <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>u</mi><mrow><mtext>affirmative first</mtext></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mtext>negative first</mtext></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> is positive when clause order shifts the rival scores toward the condition read first. Adding a constant preference for either candidate word in both prompts cancels from this difference. We compute the same first-clause contrast for two affirmative predicates using the Set-only and Zone-only records.</p>
+<p>The first prediction requires a mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> of at least 0.05 logits, a shift above 0.002 in at least 60% of the mixed comparisons, and a positive mean in at least five of six held-out word-quartet and fact-frame combinations. The second prediction is a loss of at least five percentage points in four-word retrieval accuracy when one condition is negated, with lower accuracy in at least five combinations. All six formulations have the same correct word for a given table and target.</p>
+<p>The checkpoints are SmolLM2-135M-Instruct, Qwen2.5-0.5B-Instruct, and LiquidAI’s LFM2-350M. LFM2 combines short convolutions with grouped-query attention. Testing the same literal completions on these checkpoints measures how broadly the behavioral result transfers. <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a> · <a href="https://aclanthology.org/2023.starsem-1.10/">Prior experimental work on negation</a></p>
+<h2>How the records are balanced</h2>
+<p>We use 12 word assignments and four line orders for each quartet and fact frame. Fix an ordered pair of words and the two cells they occupy. The two remaining words can fill the other cells in exactly two ways. Swapping them changes the permutation's parity, so exactly one assignment belongs to each split. The builder checks all 12 ordered word pairs for every ordered pair of cells. Across the four line orders every cell appears once in every position, and each cell immediately precedes each other cell once. Every reversal keeps the input-token multiset fixed for each tokenizer. <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=deeb085e25a31d56b27583c90aea7c689ce8789b">Pilot design audit</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=2175a92ab2b4a17cbc28e3e95c13aab8a7c62f55">Held-out design audit</a></p>
+<p>We use <em>train, moon, stone, boat</em> in the pilot. The held-out set crosses three new quartets with two ways to write each fact, Set first or Zone first. For each quartet and frame, 12 assignments × 4 line orders × 4 targets × 6 questions give 1,152 distinct completions. Each target has four mixed questions and two all-affirmative questions, so the mixed condition contributes twice as many observations. Each rate uses its own denominator. The unit for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> is a matched pair of prompts. Accuracy counts individual prompts on which the correct word leads all three rivals by more than 0.002 logits. These are exhaustive counts for this finite design.</p>
+<h2>Pilot results</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Mixed mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></th>
+<th style="text-align:right">Mixed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>&gt;</mo><mn>0.002</mn></mrow></math></span></th>
+<th style="text-align:right">Two-affirmative mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></th>
+<th style="text-align:right">Correct with two affirmatives</th>
+<th style="text-align:right">Correct with one negation</th>
+<th style="text-align:right">Accuracy loss (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">+0.037</td>
+<td style="text-align:right">193/384</td>
+<td style="text-align:right">+0.668</td>
+<td style="text-align:right">165/384 (43.0%)</td>
+<td style="text-align:right">185/768 (24.1%)</td>
+<td style="text-align:right">+18.88</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">+0.035</td>
+<td style="text-align:right">211/384</td>
+<td style="text-align:right">+0.037</td>
+<td style="text-align:right">96/384 (25.0%)</td>
+<td style="text-align:right">195/768 (25.4%)</td>
+<td style="text-align:right">-0.39</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">+0.011</td>
+<td style="text-align:right">203/384</td>
+<td style="text-align:right">-0.135</td>
+<td style="text-align:right">116/384 (30.2%)</td>
+<td style="text-align:right">205/768 (26.7%)</td>
+<td style="text-align:right">+3.52</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pilot uses one word quartet and the Set-first fact frame. All three mixed-condition means were below 0.05 logits. LFM2's advantage for the first clause was much larger when both predicates were affirmative. Its correct answers fell from 43.0% to 24.1% with one negation. SmolLM2 stayed near 25% in both conditions. The held-out criteria require replication over six groups. <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=bb543730db7dcc6ab83e627b7f2a3d114017e02c">LFM2-350M results</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=ce6f23220a8687208c54197664f182dde8ec7823">Capture and file hashes</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=eb4a07ddc3a9c25faf5a402933edc8c526d70ea8">SmolLM2-135M-Instruct results</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=a375a3ee6553b3acc7d55af3dcdb97963774a727">Capture and file hashes</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=5e2b98e183bf0756d1c7397e62d3365b845aaa9a">Qwen2.5-0.5B-Instruct results</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=7c9ce999d27063265c7df6ef38d844843c9c09d2">Capture and file hashes</a></p>
+<h2>Held-out results</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Mixed mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></th>
+<th style="text-align:right">Mixed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>&gt;</mo><mn>0.002</mn></mrow></math></span></th>
+<th style="text-align:right">Two-affirmative mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></th>
+<th style="text-align:right">Correct with two affirmatives</th>
+<th style="text-align:right">Correct with one negation</th>
+<th style="text-align:right">Accuracy loss (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">+0.016</td>
+<td style="text-align:right">1,179/2,304</td>
+<td style="text-align:right">+0.699</td>
+<td style="text-align:right">1,041/2,304 (45.2%)</td>
+<td style="text-align:right">1,119/4,608 (24.3%)</td>
+<td style="text-align:right">+20.90</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">+0.031</td>
+<td style="text-align:right">1,304/2,304</td>
+<td style="text-align:right">+0.052</td>
+<td style="text-align:right">579/2,304 (25.1%)</td>
+<td style="text-align:right">1,165/4,608 (25.3%)</td>
+<td style="text-align:right">-0.15</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">-0.014</td>
+<td style="text-align:right">1,060/2,304</td>
+<td style="text-align:right">-0.151</td>
+<td style="text-align:right">689/2,304 (29.9%)</td>
+<td style="text-align:right">1,192/4,608 (25.9%)</td>
+<td style="text-align:right">+4.04</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of the three checkpoints met the registered first-clause prediction on mixed questions. Only LFM2 met the five-point negation-cost prediction. Qwen's accuracy also fell in all six groups, by 4.04 points overall. SmolLM2 stayed close to the 25% uniform-guess benchmark in both conditions. No checkpoint or threshold was selected from the outcomes.</p>
+<p>LFM2-350M missed the registered first-clause prediction and met the negation-cost prediction. The mean mixed shift was positive in 3/6 groups. Four-word accuracy fell with negation in 6/6. Across 2,304 mixed reversals, 1,179 favored the first clause, 1,122 favored the last and 3 fell within the 0.002-logit tolerance. The mean shift was +0.242 when Set was affirmative and -0.209 when Zone was affirmative.</p>
+<p>SmolLM2-135M-Instruct missed the registered first-clause prediction and missed the negation-cost prediction. The mean mixed shift was positive in 6/6 groups. Four-word accuracy fell with negation in 3/6. Across 2,304 mixed reversals, 1,304 favored the first clause, 982 favored the last and 18 fell within the 0.002-logit tolerance. The mean shift was +0.041 when Set was affirmative and +0.020 when Zone was affirmative.</p>
+<p>Qwen2.5-0.5B-Instruct missed the registered first-clause prediction and missed the negation-cost prediction. The mean mixed shift was positive in 2/6 groups. Four-word accuracy fell with negation in 6/6. Across 2,304 mixed reversals, 1,060 favored the first clause, 1,217 favored the last and 27 fell within the 0.002-logit tolerance. The mean shift was -0.056 when Set was affirmative and +0.028 when Zone was affirmative.</p>
+<p>For LFM2, the accuracy loss ranged from 15.6 to 31.3 percentage points across the six groups. Its overall mixed order effect averaged two opposite results. With an affirmative Set condition the first-clause effect averaged +0.242 logits. With an affirmative Zone condition it averaged −0.209. One negation therefore impaired retrieval across this panel even though a single preference for the first condition described it poorly.</p>
+<p>The results files give the six group means, candidate roles on every miss and both individual-replay checks. <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=1a12037ddaa7d222b597189ebc484be3bef582cf">LFM2-350M results</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=d87adb74e34405307fa7677d38039139f3fcfa2e">Capture and file hashes</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=0cd18f42684ab15c39a27c6ad5cc5ad6702fa976">SmolLM2-135M-Instruct results</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=8ccf6a8322f7ec933cd2ba40a94f228b7c0910ef">Capture and file hashes</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=fdf911c960dba8e465b8aee44702186f5bd4e748">Qwen2.5-0.5B-Instruct results</a> · <a href="mean-field-results.html#study=177&amp;view=runs&amp;file=5faa1f906c24ce723e1ee61b3f4b03076d4cb46c">Capture and file hashes</a></p>
+<p><figure><img alt="First-clause shifts and accuracy losses across the six held-out groups for three language models." loading="lazy" src="figures/d03e0ce4998f7fa19432689b87662a04992d6363.webp"/><figcaption><a href="mean-field-results.html#study=177&amp;view=figures&amp;figure=0">First-clause shifts and accuracy losses across the six held-out groups for three language models.</a></figcaption></figure></p>
+<p>Each open mark is one word quartet and fact frame. Diamonds pool the six groups. The dashed lines show the registered mean cutoffs. The first-clause test also requires consistency within and across groups. For the negation test a positive number means that accuracy fell. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62d2def439e409614b0a7126ad1487afc2f31b35/scripts/language/plot_independent_set_zone.py">Figure source (private repository)</a></p>
+<p>The held-out check repeated 1,728 prompts and 864 matched reversals across the three checkpoints. Compared with their batched results, 0 accuracy verdicts and 0 order verdicts changed. All conclusions are about the four printed words in these two fact templates. Model family, training and size also vary across the three checkpoints.</p>
+<h2>Verification and reproduction</h2>
+<p>The builder checks the target and all three competitors directly against the printed facts. Fixed test scorers give <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> for choosing only the first condition, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> for choosing only the last and zero for either choosing the exact intersection or favoring one word regardless of the question. A separate verifier reads the raw prompts and logits, assigns each candidate to a table cell and pairs reversed queries by their literal text. It reconstructs the group and pooled results. For each checkpoint the first word assignment in every group also runs one prompt at a time without a shared cache. All 96 pilot replays per model preserved the strict accuracy verdicts and all 48 paired order verdicts. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62d2def439e409614b0a7126ad1487afc2f31b35/scripts/language/independent_set_zone.py">Prompt builder (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62d2def439e409614b0a7126ad1487afc2f31b35/scripts/language/capture_independent_set_zone.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62d2def439e409614b0a7126ad1487afc2f31b35/scripts/language/measure_independent_set_zone.py">Scorer (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/62d2def439e409614b0a7126ad1487afc2f31b35/scripts/language/verify_independent_set_zone.py">Independent verifier (private repository)</a></p>
+<p>Run the following commands at the repository root with Python 3.12.7. Set <code>split=reserved</code> for the held-out panel or choose a different checkpoint from the table. The capture script fetches the pinned release and verifies every file digest. Passing <code>--weights-root</code> to capture selects a local collection with a subdirectory named for each checkpoint. To rerun inference independently, build the same corpus in a fresh directory with <code>--output DIR</code>, pass <code>--output DIR</code> to capture, then <code>--source DIR --output DIR</code> to the scorer and <code>--source DIR</code> to the verifier. The default commands below check the archived captures. The accepted checkpoint names appear in the capture script's <code>--help</code> output.</p>
+<pre><code class="language-sh">python -m pip install numpy==1.26.4 scipy==1.13.1 torch==2.13.0 transformers==5.24.1 tokenizers==0.23.3 safetensors==0.8.0 huggingface-hub==2.5.0
+split=pilot
+model=lfm2-350m
+python scripts/language/independent_set_zone.py --split "$split"
+python scripts/language/capture_independent_set_zone.py --split "$split" --model "$model" --threads 3
+python scripts/language/measure_independent_set_zone.py --split "$split" --model "$model"
+python scripts/language/verify_independent_set_zone.py --split "$split" --model "$model"
+</code></pre>
+</article><footer><p>Archived at <code>62d2def439e409614b0a7126ad1487afc2f31b35</code> · <code>reports/independent-set-zone/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

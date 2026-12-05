@@ -1,0 +1,71 @@
+{
+  "study": 80,
+  "question": "Do the frozen SmolLM2 equality directions trained with triangle and star transfer to four disjoint pairs of printed words?",
+  "parent_commit": "89522aae3c2a297e66b36adb04d8187cf022d55d",
+  "original_training_commit": "6737c95dc727af1a4177a838cbe59fd12db68c25",
+  "models": {
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "training_directions_sha256": {
+    "smollm2-135m": "c3fe956b847feaeea6b6e05d5d6e103061cb149887c9c59751560cbd6df3d4aa",
+    "smollm2-135m-instruct": "c452a14aa05a979f71ae8415ab184b983a0cb5428722577d836db5dbb6cfecdf"
+  },
+  "levels": [
+    5,
+    30
+  ],
+  "panels": {
+    "anchor": [
+      "triangle",
+      "star"
+    ],
+    "circle-square": [
+      "circle",
+      "square"
+    ],
+    "oval-diamond": [
+      "oval",
+      "diamond"
+    ],
+    "cat-dog": [
+      "cat",
+      "dog"
+    ],
+    "sun-moon": [
+      "sun",
+      "moon"
+    ]
+  },
+  "tokens": {
+    "triangle": 14973,
+    "star": 4870,
+    "circle": 7842,
+    "square": 5222,
+    "oval": 24964,
+    "diamond": 11816,
+    "cat": 2644,
+    "dog": 2767,
+    "sun": 2388,
+    "moon": 6783
+  },
+  "known_before_measurement": "Study 79 ranked 16/16 original and reworded triangle/star pairs at the final block in both models. Tokenizer-only inspection on both releases found each selected word preceded by a space occupies one token. We have not measured any replacement vocabulary in either checkpoint.",
+  "competing_explanations": "A direction tied to the original words can perform well on a rephrasing with those same words. A shared response to matching printed tokens should also rank cards when both original words are replaced. The two printed forms are identical within every matching example. Success leaves conceptual equality under a changed rule open.",
+  "design": "Use the 32 registered study 79 native chat cards for each wording. For every card replace exactly its two tag values, retaining the original IDs at all other positions. The first word in a panel takes the place of triangle, the second takes the place of star. Four field orders, two inks, and all four assignments per background. Unchanged wording and reworded wording each yield 16 nonindependent equal/unequal pairs per panel per release. One comparator holds the first field fixed and changes the second field. The anchor changes zero token IDs and must reproduce study 79 counts. Entire panels including nulls are retained.",
+  "readouts": "At the final prompt token save raw post-block 5 and 30 residuals and all eight yes/no first-token logits. At each level use the corresponding original triangle/star direction trained on the other three orders only. Record strict pair order, signed projection and ties using study 79 tolerances. Compare the log-summed yes/no margin across the same cards. Compute the pooled interaction-energy share. No refit of the primary readout, depth search, seed selection, or exponent fit.",
+  "controls": "Refit a separate direction from the same new vocabulary on the three other layouts using original wording only. Freeze this diagnostic direction for reworded inputs. A within-vocabulary score of at least 12/16 paired with a frozen-source score below 12/16 indicates an accessible signal whose orientation transfers poorly. Report both regardless of outcome. Remove the two-symbol interaction from the test states as an additive control, which can give at most eight strictly correct pairs. Report original triangle/star anchor results separately.",
+  "predictions": [
+    "For SmolLM2-Instruct at block 30, the fixed original direction ranks at least 12/16 pairs for each of the two new shape vocabularies on original wording.",
+    "At the same endpoint it ranks at least 12/16 for each of the other two vocabularies on original wording.",
+    "With the paraphrased question it ranks at least 12/16 in at least three of the four new vocabularies.",
+    "On the paraphrase the fixed direction leads the model's own yes/no ordering by at least 4/16 pairs in at least three of the four new vocabularies."
+  ],
+  "order": "Publish this registration before measuring any new vocabulary. Collect and publish all original-wording cells including the anchor and the diagnostic within-vocabulary training directions before evaluating the paraphrased prompts. The four new sets and all thresholds stay fixed. Use both releases, run deterministic eager float32 CPU inference and compute statistics in float64.",
+  "verification": "Record every edited input ID, cards, group labels, residuals, lexical logits, score differences, model and tokenizer hashes. Reconstruct lexical logits independently from final RMS normalization and output rows. Replay a card per model, wording and vocabulary independently as a single example and compare with the batched forward pass. Verify primary projections by subtracting independent scalar scores of the two cards. Reproduce both model anchors against the historical counts at both levels.",
+  "scope": "This fixed synthetic panel tests literal repetition of two printed words. There are no sampled seeds, independent population trials, varied initialization gains or critical exponents.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/89522aae3c2a297e66b36adb04d8187cf022d55d/reports/smollm2-symbol-equality/README.md",
+    "https://arxiv.org/abs/2502.02737",
+    "https://aclanthology.org/D19-1275/"
+  ]
+}

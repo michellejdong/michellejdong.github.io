@@ -1,0 +1,59 @@
+{
+  "study": 111,
+  "question": "Does the direction of a half-coordinate replacement explain why an unexpected token can win in Qwen when the distances to both reply states are held fixed?",
+  "parent": {
+    "study": 110,
+    "registration": "9cacca58a8de519ebc87c1b265422e34c8e8d1503f68d17bc4817b15d721b610",
+    "pilot_verification_sha256": "1b6b25f0bb7588b00ca5e528d9a95d6157b1ac67baf6ba783fe2eaefde1cb348"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "depths": [
+        0,
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "qwen2.5-1.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "depths": [
+        0,
+        7,
+        14,
+        21,
+        28
+      ]
+    }
+  },
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "prior": "On two original pilot lookups, the 1.5B model had 15 unexpected first-token wins in 64 native half-coordinate replacements. This design was fixed before generating any reoriented states or inspecting their winners.",
+  "design": "For each archived native half-mask in study 110, let delta=hQ-hS, v=mask*delta, x=(v dot delta)/||delta||^2 and r=||v-x*delta||. Project a new standard Gaussian vector onto the subspace perpendicular to delta and normalize it to u. Read the model at hS+x*delta+r*u. The native and reoriented states have equal distances to both endpoints and identical progress x along their connecting line. Use one independent direction per mask. Both fictional system orientations share the underlying Gaussian draws within each lookup and checkpoint. No further normalization is applied to either state.",
+  "seed": 111079,
+  "draws": 16,
+  "guard_logit": 0.001,
+  "randomness": "Initialize PCG64 using SeedSequence([111079,width,*four_seed_words_from_study_110]). Generate a row-major float64 standard_normal((16,width)) array. Use the same algorithm for the source pilot and its matched original-panel rows.",
+  "sample": "Use both model sizes, both fictional system orientations and all 64 lookups on each word panel. The pilot uses the same first lookup of each original wording as study 110. Only the reserved 1.5B panel is used for the three registered tests.",
+  "eligible": "Use the identical eligibility test from study 110, paired across both system messages within each lookup. Within eligible lookups count all 32 mask-by-system comparisons in both arms. Count an outside win only when the native or reoriented top token is outside the Alibaba/printed-creator pair and that arm's own full-vocabulary runner-up gap exceeds 0.001 in both scans. Include close outcomes in the common trial denominator and report them. Use all 64 planned lookups as the denominator for H2. If no paired lookup is eligible report H1 and H3 as undefined.",
+  "competitor": "For H3, fix the actual midpoint winner j and the first token v of study 110's mean-score shortlist (its highest-scoring outsider at the uniform midpoint). For each reorientation record the float64 sign of their direct logit contrast and the exact probability of v beating j under a uniform perpendicular direction, conditional on x and r. Average these across the same eligible comparisons. Retain all strict signs, including small margins. H3 addresses this two-token event.",
+  "predictions": {
+    "H1_outside_rate": "Across eligible reserved 1.5B trials the rate of qualifying outside winners is at least 10 percentage points lower after reorientation than under the matched native masks.",
+    "H2_lookups": "On at least 40/64 reserved 1.5B lookups the lookup is eligible and the rotated outside count is strictly smaller than the native outside count when pooling the two system messages (32 trials per lookup).",
+    "H3_spherical_probability": "On eligible reserved 1.5B comparisons the absolute difference between the observed challenger-over-reference frequency and its average analytic conditional probability is at most three percentage points."
+  },
+  "checks": "Compare each distance to both endpoints and each projection on their difference before and after reorientation. Independently reconstruct the new edit with a reflection that fixes delta. Compare a complete vocabulary scan to a second scan with different chunk sizes, and recover the original native winners. Verify the conditional probability separately by quadrature or exactly in a low-dimensional test with an interior probability. Report both sizes, ties, paired switch counts, numbers of lookups, draws and seeds.",
+  "interpretation": "A large drop with both distances fixed is evidence that orientation relative to the trained output weights matters for these masked first-token choices. A small difference or a rise would challenge the predicted direction. Each mask is reoriented conditionally. This experiment does not estimate the effect of one common global change of basis on all prompts.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://arxiv.org/abs/2412.15115",
+    "https://transformer-circuits.pub/2023/privileged-basis/index.html",
+    "https://doi.org/10.1214/aoms/1177692644"
+  ]
+}

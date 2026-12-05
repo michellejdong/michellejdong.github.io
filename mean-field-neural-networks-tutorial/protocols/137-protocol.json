@@ -1,0 +1,82 @@
+{
+  "study": 137,
+  "question": "Can the two-word feed-forward interaction generated locally at the answer marker change the model's final preference between the two target label words?",
+  "parent": {
+    "commit": "374f561a55a863639014ae7f4e71bf223aaa896f",
+    "registration_sha256": "c72bc1a3c85db422ef0836d388fdfd423fe03ecf44e527388ea35cd4c7ae2070",
+    "known": "Study 136 measured the generated component N and carried component C. The present study reuses those vectors. Its downstream subtraction interventions have not been measured."
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0,
+      "seed_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2,
+      "seed_index": 1
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "panel": "Sixteen templates, two questions about absent colors and two answer markers per combination and checkpoint. Quote is primary; parenthesis is secondary. Cases share wording. No correct label is specified by the evidence.",
+  "arms": [
+    "00",
+    "10",
+    "01",
+    "11",
+    "11_identity",
+    "minus_generated",
+    "minus_carried",
+    "minus_total",
+    "random0",
+    "random1",
+    "random2",
+    "random3"
+  ],
+  "intervention": "At the final token only, after the first globally mixing block on the actual two-edit input 11, subtract the forward-anchor generated N, carried C, or full feed-forward interaction H from study 136. All remaining layers run normally. The first four arms use the four actual token corners without edits. Identity rewrites 11 with zero displacement. Four controls subtract independent isotropic Gaussian vectors projected perpendicular to N and rescaled to its length in float64. For N=0 use zero controls and mark the record ineligible.",
+  "seed": "For control k=0..3, NumPy Generator(PCG64(SeedSequence([20261130, model seed_index, target pair index, donor pair index, template index, question index, marker index, k]))).",
+  "measurement": "Save both raw logits for the two target label token IDs in the archived fixed order. The final margin m is first word logit minus second. For each displacement v, Delta_v=m11-m(11 minus v). Also record the native interaction I=m11-m10-m01+m00 and the residual I-Delta_N. A sign change indicates a preference reversal between these two labels only.",
+  "eligibility": "Study 136 forward-eligible row, ||N|| / ||native outgoing donor|| > 1e-6, and absolute 11 vs identity margin discrepancy <=0.001 logit. Report all counts, including excluded and near ties. Empty denominators are unresolved.",
+  "predictions": {
+    "H1": "In at least 75% of eligible reserved quote cases in each checkpoint, |Delta_N| exceeds the median of four absolute random-control effects by more than 0.001 logit.",
+    "H2": "In at least 10% of eligible reserved quote cases in each checkpoint, the preference reverses when N is removed, with native and edited margins both farther than 0.001 logit from zero. This is a count over all eligible cases.",
+    "secondary": "Show median absolute effects for N, C, H and the within-case random median, individual combinations, both markers, eligible counts in which removing N shrinks |I|, and ambiguous native margins. Pilot is descriptive."
+  },
+  "verification": "Check 00/10/01/11 against the native endpoint logits archived by study 133 (absolute per-logit discrepancy <=0.002). Replay all 12 arms separately for (template 0, question 0, quote) and (template 15, question 1, parenthesis) per combination. For replay apply the same displacement before the next block and use the full language-model output head. Check both logits against the batched two-row head and compare the log-probability margin to the logit margin (<=0.002). Record replay effects, robust reversals, control lengths and orthogonality, zero-patch differences, model and input file hashes. Report threshold changes if any.",
+  "sources": [
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/136"
+  ]
+}

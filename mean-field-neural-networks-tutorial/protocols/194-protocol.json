@@ -1,0 +1,98 @@
+{
+  "study": 194,
+  "question": "Do Qwen2.5-1.5B-Instruct and the hybrid LFM2-350M reproduce the note-position effect, and does a larger Qwen answer both record questions correctly?",
+  "input_revision": "9392dc0ff68cdd09dc27e7000e389d852d3bbffe",
+  "pilot_parent": "9d1ccfd049d59e904ba219679b0e0b642f240724",
+  "models": {
+    "qwen2.5-1.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "files": {
+        "config.json": "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670",
+        "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "model_type": "qwen2",
+      "width": 1536,
+      "blocks": 28
+    },
+    "lfm2-350m": {
+      "repository": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "files": {
+        "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+        "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+        "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+        "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+        "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+      },
+      "model_type": "lfm2",
+      "width": 1024,
+      "blocks": 16
+    }
+  },
+  "references": {
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "design": "Use the identical short raw-text conflicts and questions from study 193. Preselect four of its six cells: the early and late note with the original fact order, and the fixed middle note with original and swapped central fact orders. Each prompt has a disputed roster word H in a neutral note and another word R only in the contested record. Reuse Qwen2.5-0.5B-Instruct and SmolLM2-135M-Instruct raw readouts at their frozen token IDs; capture two new checkpoints in FP32. Require every word under comparison to be exactly one token under every tokenizer. Verify all Qwen1.5B input IDs against the archived Qwen0.5B IDs and compare literal text for LFM2.",
+  "outcomes": "For any checkpoint, G is its early minus late H-winner count at the original fact order, divided by the number of source questions. For each identical roster, facts, note and header orientation, pair the question about the contested record with the question about the opposite unchanged record. Their correct words are distinct. At each middle fact order a pair succeeds only if both unrestrained greedy outputs are correct. Sum successes over both orders and divide by twice the number of pairs. A fixed word on both questions can never succeed. Ties within 1e-7 are kept in the denominator. Retain all one-question wins, five word scores and ranks, unrestricted top IDs, and middle record-order counts and margins.",
+  "predictions": [
+    "Same-family position transfer. Qwen1.5B's G is at least 0.20 and at least half of Qwen0.5B's positive G, with a positive G in at least five of six held-out groups.",
+    "Paired retrieval. Qwen1.5B exceeds Qwen0.5B by at least ten percentage points in both-questions-correct rate averaged over the two middle record orders, with a strictly higher rate in at least five groups. Merely producing another legal roster word cannot satisfy this test.",
+    "Cross-family comparison. LFM2's G is at least ten percentage points closer to SmolLM2's G than to Qwen0.5B's G in absolute difference, and strictly nearer to SmolLM2 in at least five groups. Compute the pooled distance from pooled signed G values. This test compares complete released checkpoints; architecture, training and size all vary."
+  ],
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "source_questions": 96,
+      "literal_question_pairs": 48,
+      "new_presentations_per_model": 384,
+      "reused_presentations_per_model": 384,
+      "single_replays_per_new_model": 32
+    },
+    "reserved": {
+      "groups": 6,
+      "source_questions": 576,
+      "literal_question_pairs": 288,
+      "new_presentations_per_model": 2304,
+      "reused_presentations_per_model": 2304,
+      "single_replays_per_new_model": 192
+    }
+  },
+  "verification": "Before new inference pair literal texts by prefix equality and require just the two semantically opposite targets. Verify the pair membership at all four arms and all token IDs within Qwen; input text is identical across families. Score the entire output vocabulary of each model. Replay assignment zero in each new arm as independent unbatched inference with NumPy sorting. Read previous raw certificates for both references and reproduce all counts from winning tokens, printed words and literal question pairs. No stochastic sampling or fitted parameters.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/193",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/LiquidAI/LFM2-350M",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

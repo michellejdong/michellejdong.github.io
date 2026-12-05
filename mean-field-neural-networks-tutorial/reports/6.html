@@ -1,0 +1,63 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How many damaged memories can a network recover?">
+<title>Study 6 · What changes when a Hopfield network stores many memories? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 6 · Memory in space and time · Completed</p><h1>What changes when a Hopfield network stores many memories?</h1>
+<p class="lede">At 20% cue damage in both the 128- and 256-neuron models, recall fell from 64/64 at load 1/16 to 1/64 at load 1/4. At width 256 and low load, 63 clean targets were stable. All 63 were recalled at 20% damage, but only 30 at 40%.</p><p><a href="mean-field-results.html#study=6&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>At 20% cue damage, raising the number of memories from one per 16 neurons to one per four reduced recall from 64/64 to 1/64 at both 128 and 256 neurons. At low load, many exact memories also became unreachable when we further damaged the cue. The two failures can be measured separately.</p>
+<p><figure><img alt="Six finite-size heatmaps give recall probabilities and mean target overlaps at three network sizes as the number of memories and number of corrupted bits increase." loading="lazy" src="figures/b5de35565281e0714b98c6c9c248109c0b09936b.webp"/><figcaption><a href="mean-field-results.html#study=6&amp;view=figures&amp;figure=0">Six finite-size heatmaps give recall probabilities and mean target overlaps at three network sizes as the number of memories and number of corrupted bits increase.</a></figcaption></figure></p>
+<p>Read across each panel to damage more bits. Read down to store more memories. Each cell averages over 64 memory sets. The top panels show how often the network ended within 5% of the target bits. The lower panels show how closely the final state matched the target, including trials that missed the recall threshold.</p>
+<p>The one-pattern Hopfield network can recover a stored picture from a cue with some wrong bits. Adding more pictures creates two ways to fail. An intact picture can cease to be stable, or the picture can stay stable while a damaged cue falls into a different state. We will measure the two effects separately. <a href="reports/F02.html">One-pattern baseline</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/6953413/">Hopfield's original paper</a></p>
+<h2>Predictions recorded before simulation</h2>
+<p>At each size of 64, 128, and 256 neurons, draw 64 independent sets of random binary memories. Bits are equally likely to be +1 or −1. For each set, use its first memory as the target. Vary the ratio of memories to neurons over 1/32, 1/16, 1/8, 3/16, 1/4, and 3/8. Smaller loads use prefixes of the same set of memories. Flip exactly the nearest whole number of bits to 0%, 10%, 20%, 30%, or 40% of the target. Use nested flip locations so the easier and harder cues are comparable within each set.</p>
+<p>The <strong>overlap</strong> is the average product of a recovered bit and its target bit. It equals one for an exact match and zero on average for unrelated states. <strong>Recall</strong> means target overlap at least 0.90, or at most 5% wrong bits. We will record exact recall, target stability at the initial clean cue, and final overlaps separately.</p>
+<p><strong>Primary prediction.</strong> At 20% damage, recall probability will be lower at load 1/4 than at load 1/16 at both sizes 128 and 256. At each size, the pointwise 95% paired-bootstrap interval for the low-load minus high-load difference must lie above zero. Failure at either size counts against the joint prediction. Resample complete memory sets 4,000 times. The phase diagrams will show observed finite-size recall probabilities for all sizes.</p>
+<p><strong>A competing explanation.</strong> High load could impair recall mainly by destabilizing the target itself. A shrinking basin of attraction would also impair damaged cues when the original target is still a fixed point. Within each load, compare recall from clean and damaged cues on the same memory sets and report how many have an exactly stable target. At low load, compare 20% and 40% damage among those stable targets. Report the denominator even when a subset is small. These measurements describe finite systems under the update rule below.</p>
+<h2>Dynamics and controls</h2>
+<p>For each pair of distinct neurons, take the sum of their bit products across the stored memories and divide by network size. Set self-couplings to zero. Visit one neuron at a time in a fresh random permutation each sweep, using the same permutation schedule across loads and damage levels within a memory set. At zero temperature each neuron takes the sign of its local weighted input. A zero input leaves the bit unchanged. Stop after a sweep with no flips, or record nonconvergence after 100 sweeps. Use seed 6172026 for stimuli and update order.</p>
+<p>Check that each flip strictly lowers the quadratic Hopfield energy and a reported fixed point is stable at every site. Independently replay selected trajectories by recomputing the full local field at each update. As a control, at each size a single stored memory should correct every tested corruption below 50% in this grid. These deterministic updates use a different clock and temperature from the original one-pattern heat-bath experiment.</p>
+<h2>What happened when we added memories?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Neurons</th>
+<th style="text-align:right">Recall at load 1/16</th>
+<th style="text-align:right">Recall at load 1/4</th>
+<th style="text-align:right">Paired loss in percentage points (95% interval)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">63/64</td>
+<td style="text-align:right">14/64</td>
+<td style="text-align:right">76.6 (65.6 to 85.9)</td>
+</tr>
+<tr>
+<td style="text-align:right">128</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">1/64</td>
+<td style="text-align:right">98.4 (95.3 to 100)</td>
+</tr>
+<tr>
+<td style="text-align:right">256</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">1/64</td>
+<td style="text-align:right">98.4 (95.3 to 100)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two preregistered sizes both met the prediction. At each, 63 memory sets succeeded only at low load and one succeeded at both loads. The 64-neuron row was an additional size check. The intervals resample memory sets, keeping both loads paired. These six tested loads give a finite-size recall diagram. Locating a critical capacity or measuring its exponent would require a finer load grid and extrapolation across sizes. <a href="mean-field-results.html#study=6&amp;view=runs&amp;file=2696b5817e5cc6c82affcc4691616aa39111bea9">Paired outcomes</a> · <a href="mean-field-results.html#study=6&amp;view=runs&amp;file=601fdc7c13a9ac4ffb7722ecf6597a7d10813cde">All 90 cells</a></p>
+<h2>Did the stored state disappear, or did its basin shrink?</h2>
+<p>A <strong>basin of attraction</strong> is the set of starting states that lead to a particular final state under the chosen update dynamics. We sampled one nested set of damaged cues per memory set. At 256 neurons and load 1/16, 63 of 64 intact target patterns were exact fixed points. Within those 63, all 63 were recalled from 20% damage, but only 30 were recalled from 40% damage. The paired loss was 52.4 percentage points (95% interval 39.7 to 65.1). Those particular targets still existed. The harder cues more often landed outside the region that allowed recall.</p>
+<p>At the same size and load 1/4, zero of 64 intact patterns were exact fixed points. Even when initialized with the clean target, only 6 of 64 ended within 5% wrong bits. Here the intact target itself could move under the update. Conditional recall among exactly stable targets is undefined in this cell because its denominator is zero. <a href="mean-field-results.html#study=6&amp;view=runs&amp;file=e5b767378effedcb9f43359d79194ba1643773d3">Stable-target denominators and uncertainty</a></p>
+<p>This gives a controlled example of a memory evaluation with two separate measurements. Test whether a clean target stays put, then test how far its cue can be perturbed while still recovering it. A trained language model would require its own definition of retrieval and a behavioral test for the correct answer.</p>
+<h2>Reproduce the study</h2>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/hopfield_memory_load.py --resume
+python scripts/analyze_hopfield_load.py
+</code></pre>
+<p>All 6,720 trajectories converged. Each of the 960 single-memory controls recovered its target exactly. The runner verifies the energy against the full weight matrix after every sweep. It also compares 30 trajectories with an implementation that recomputes the local field directly for each neuron. The three size folders contain one file per independent memory set, with initial and final energy, total flips, convergence, and target and alternative overlaps. <a href="mean-field-results.html#study=6&amp;view=runs&amp;prefix=data%2Fhopfield-load%2F">Raw trajectories and summaries</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c9da3084073d030df49571ea9c87294cdd8d31ff/scripts/hopfield_memory_load.py">Forward updates and independent replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c9da3084073d030df49571ea9c87294cdd8d31ff/scripts/analyze_hopfield_load.py">Paired uncertainty and figure (private repository)</a></p>
+</article><footer><p>Archived at <code>c9da3084073d030df49571ea9c87294cdd8d31ff</code> · <code>notes/17-hopfield-memory-load.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

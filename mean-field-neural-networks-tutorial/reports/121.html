@@ -1,0 +1,188 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Will extra answer tokens help on new lookup prompts?">
+<title>Study 121 · Do repeated wording and extra answer tokens improve retrieval of both printed labels in Pythia and Qwen? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 121 · Punctuation and word retrieval · Completed</p><h1>Do repeated wording and extra answer tokens improve retrieval of both printed labels in Pythia and Qwen?</h1>
+<p class="lede">Across 8,192 held-out prompts, the three registered predictions missed their thresholds. In the wording where eight tokens added 19/64 paired successes for Qwen base and 10/64 for Instruct in the bin pilot, they added only 1/256 and 0/256 on four new contexts. The opposite wording gained 5/256 and 14/256. All 576 selected token decisions agreed on independent replay, and a second implementation recovered the formatting counts for every output.</p><p><a href="mean-field-results.html#study=121&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The large quotation-mark effect in the red/blue bin pilot largely disappeared on four held-out contexts.</strong> With the same words and the same BA phrasing, extending the answer from one token to eight added 19/64 paired successes for Qwen base in the pilot and 1/256 on crates, tins, cases and trays. For Qwen Instruct the corresponding gains were 10/64 and 0/256. No checkpoint reached the registered ten-point benefit from matching the wording of the facts and query. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=f2af09bae9304d2fd25886b94d8dfe8e5d1ad874">Held-out results</a> · <a href="protocols/121-protocol.json">Registered protocol</a></p>
+<p><figure><img alt="On four held-out contexts, Qwen base emitted only the requested label on both questions by token eight in one of 256 BA configurations. Qwen Instruct did so in zero." loading="lazy" src="figures/3846ba6f7441756f69b7614b5526a727e43e472f.webp"/><figcaption><a href="mean-field-results.html#study=121&amp;view=figures&amp;figure=1">On four held-out contexts, Qwen base emitted only the requested label on both questions by token eight in one of 256 BA configurations. Qwen Instruct did so in zero.</a></figcaption></figure></p>
+<h2>Try the two questions</h2>
+<pre><code class="language-text">The label on the red bin is garden.
+The label on the blue bin is window.
+The red bin has the label
+</code></pre>
+<p>Qwen base continued with <code> "garden".</code> and a newline. With just <strong>red</strong> changed to <strong>blue</strong> in the last line, it continued with <code> "window".</code> and a newline. A quotation mark took the first output position in both answers. A test that looks only at that first position scores both as wrong. There are also cases where giving the model eight tokens lets it repeat a label elsewhere in the text. That is why we archived every continuation and checked where each label appeared. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=eb9facf397490599de77887ec4e71ed30c5e680d">Exact prompts, raw token sequences and decoded text for Qwen base</a></p>
+<h2>Why change the wording?</h2>
+<p>In the preceding study, coordinate-level contributions predicted the cost of grouped edits to an internal model state. The four checkpoints still seldom retrieved both printed labels when we examined the next token. Two possible explanations are that it helps to repeat the words leading up to the answer, or that a model often produces punctuation or an article first. We varied those factors separately. Work on repeated token sequences in transformers motivated the wording control. This experiment measures outputs and cannot identify which attention heads produced them. <a href="reports/120.html">Parent study and held-out results</a> · <a href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html">Olsson and colleagues on induction heads</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>Beginning of a printed fact</th>
+<th>Final question, written as a sentence to complete</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>The red bin has the label garden.</td>
+<td>The red bin has the label</td>
+</tr>
+<tr>
+<td>B</td>
+<td>The label on the red bin is garden.</td>
+<td>The label on the red bin is</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>first letter</strong> in AA, AB, BA and BB gives the wording used for both facts. The <strong>second letter</strong> gives the wording of the question. For example, BA is the prompt above. Comparing AA with BA holds question A fixed. Comparing BB with AB holds question B fixed. We used the same 16 label pairs, tried both assignments of labels to colors, reversed the order of the facts and asked about both bins. This gives 64 configurations and 128 questions per cell per checkpoint, or 2,048 questions in the four-model pilot. The two questions within a configuration differ by exactly one input token. <a href="protocols/121-protocol.json">Protocol committed before this experiment</a></p>
+<p><strong>Models.</strong> Pythia-70M and Pythia-160M are two sizes of EleutherAI’s pretrained transformer language model. Qwen2.5-0.5B base and Qwen2.5-0.5B Instruct are the same nominal size and differ in how they were trained. All four read the same plain text. Instruct also supports a chat format, which is outside this comparison. The protocol names the exact checkpoint revisions and gives a checksum for every weights, tokenizer and configuration file used. <a href="https://arxiv.org/abs/2304.01373">Pythia paper</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=86cb2a84aa400b2e006f009bbe057b7cbcb6a975">Model revisions</a></p>
+<h2>What counts as a correct answer?</h2>
+<ol>
+<li><strong>Immediate preference between two labels.</strong> A <em>logit</em> is a model's score for a possible next token. Both space-prefixed labels are single tokens here. We score one success when the correct label has a strictly higher logit than the other printed label on both questions. Another token can still score higher than either label.</li>
+<li><strong>Greedy generation.</strong> Starting from each prompt, we append the highest-scoring token from the entire vocabulary and feed it back for the next step. We stop at the end-of-sequence token or at the measurement limit. This yields one continuation per question.</li>
+<li><strong>Selective emission.</strong> By the first or eighth generated token, the text must contain the requested label as a whole word and omit the other label. Uppercase and lowercase letters are treated alike. An extra token can confirm a word boundary. For example, “garden” at the cutoff counts if the next token adds a period and does not count if the next token extends it to “gardens.” The extra token cannot introduce an answer. Each configuration requires success on <strong>both</strong> questions. This word-matching score can count a word inside a quotation or a negation. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/analyze_retrieval_wording.py">Scoring code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/check_retrieval_wording.py">Independent boundary checks (private repository)</a></li>
+</ol>
+<h2>Pilot results and predictions</h2>
+<p><strong>On a red-bin/blue-bin pilot, Qwen2.5-0.5B base gave both requested labels in 1 of 64 configurations at the first token and in 20 of 64 within eight tokens when the facts began “The label on …” and the query began “The red bin has the label.”</strong> All 19 newly successful configurations had both answers begin with the requested word after allowing for an opening quotation mark and whitespace. The instruction-tuned Qwen went from 0/64 to 10/64 with that wording. The same extra tokens helped much less when the wording of the facts and the query was reversed. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=b8d789b77b0043b6acd4e628c0e15a964ddc909d">Raw pilot counts</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=aefd3e81060dec7fb56cb8c9dd46407c3a1ec061">Exploratory check of quotation marks</a></p>
+<p><figure><img alt="Two tables show counts out of 64 under four wording combinations. Qwen base and Qwen Instruct most often retrieve both labels when the printed facts use wording B and the question uses A." loading="lazy" src="figures/e7e263105a2e79fd981ae184934ae97ac7435860.webp"/><figcaption><a href="mean-field-results.html#study=121&amp;view=figures&amp;figure=0">Two tables show counts out of 64 under four wording combinations. Qwen base and Qwen Instruct most often retrieve both labels when the printed facts use wording B and the question uses A.</a></figcaption></figure></p>
+<p>The <strong>matching advantage</strong> is the average of two differences in success rates, AA minus BA and BB minus AB. A positive value means repeating the fact wording in the question helped on average. Averaging removes additive effects of either frame alone. It still allows interactions between wording, answer position, tokenization and punctuation. A <strong>percentage point</strong> is the difference between two percentages. Going from 10% to 20% adds 10 percentage points.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Matching advantage for immediate preference</th>
+<th style="text-align:right">Both selectively correct in the original AB wording, token 1 → token 8</th>
+<th style="text-align:right">Matching advantage for eight-token selective emission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">+4.69 points</td>
+<td style="text-align:right">0/64 → 0/64</td>
+<td style="text-align:right">+1.56 points</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">+6.25 points</td>
+<td style="text-align:right">0/64 → 1/64</td>
+<td style="text-align:right">+3.13 points</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">−17.97 points</td>
+<td style="text-align:right">0/64 → 1/64</td>
+<td style="text-align:right">−14.06 points</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">−18.75 points</td>
+<td style="text-align:right">0/64 → 1/64</td>
+<td style="text-align:right">−2.34 points</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the two matching predictions, we registered an average improvement of at least ten percentage points and a nonnegative difference within each question frame in every model. For the answer-length prediction, we registered a ten-point improvement in the original AB wording in each Pythia checkpoint. Each model fell short of its applicable thresholds in this pilot. In the BA wording Qwen base preferred the right word over the other printed label on both questions in 25/64 configurations. Qwen Instruct did so in 30/64. Thus the two-word comparison and actual generated answers give different counts even on the same prompts. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=b8d789b77b0043b6acd4e628c0e15a964ddc909d">Counts, gains and reversals on the same inputs</a></p>
+<p><strong>Where the extra Qwen answers appeared.</strong> After reading the pilot outputs, we checked which answers started with the correct word after optional horizontal whitespace and one optional ASCII double quote. In all 19 newly successful Qwen base BA configurations and all 10 newly successful Qwen Instruct BA configurations, both answers met that rule and at least one began with a quote. All 20 base and 10 Instruct eight-token successes in this cell also survived restricting the search to the first line. In the opposite AB wording, Qwen base's single eight-token success disappeared under the first-line restriction. This additional check was chosen after the pilot and is labeled exploratory in the archive. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=aefd3e81060dec7fb56cb8c9dd46407c3a1ec061">First-line and opening-quote audit</a></p>
+<p>For AI safety evaluations that test whether a model follows supplied facts, the same quoted answer can fail an exact next-token test and pass an answer-text test. Recording both helps identify a formatting error in the evaluation. Even the more generous score required only selective use of a word in a short synthetic lookup. Whether the model asserts the right fact in open-ended answers remains a separate question.</p>
+<h2>Pilot verification</h2>
+<p>All 512 pilot AB prompts agreed with the previous study on the full-vocabulary first token and both candidate scores. A separate scoring program reconstructed the counts from the raw files and checked ten lexical edge cases. For the first and last configuration in each wording cell we replayed both questions, recomputing every generation step from the whole input prefix. All 576 token decisions across the 64 selected prompts agreed with the original cached runs. A <em>cache</em> stores earlier attention computations so a model can generate the next token without processing the entire prefix again. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=4d1900a2a688bfe185a9a2aac8d2a8e600e73e06">Verification by checkpoint</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=8e29bc8ca7cfbdd904ea96fec971a9f6ef0e3c71">Example replay with both token paths</a></p>
+<h2>What transferred to four new contexts?</h2>
+<p>Each checkpoint saw 2,048 held-out questions about crates, tins, cases and trays. The labels and weights stayed fixed. We changed the container noun and color pair together. Within each wording cell there were 256 configurations, each scored on two complementary questions. We counted a paired success only if each answer mentioned its requested label and omitted the other label. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=f2af09bae9304d2fd25886b94d8dfe8e5d1ad874">Registered measurements</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;prefix=data%2Flanguage%2Fretrieval-wording-and-delay%2Freserved%2F">Raw continuations</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Matching advantage for immediate preference</th>
+<th style="text-align:right">Matching advantage for selective emission by token 8</th>
+<th style="text-align:right">Original AB wording, token 1 → token 8</th>
+<th style="text-align:right">Reversed BA wording, token 1 → token 8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">+6.05 points</td>
+<td style="text-align:right">+3.71 points</td>
+<td style="text-align:right">0 → 0</td>
+<td style="text-align:right">0 → 0</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">+7.03 points</td>
+<td style="text-align:right">+3.52 points</td>
+<td style="text-align:right">0 → 5</td>
+<td style="text-align:right">0 → 0</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">−6.05 points</td>
+<td style="text-align:right">−2.15 points</td>
+<td style="text-align:right">5 → 10</td>
+<td style="text-align:right">0 → 1</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">−8.40 points</td>
+<td style="text-align:right">−2.73 points</td>
+<td style="text-align:right">1 → 15</td>
+<td style="text-align:right">0 → 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>All count columns are out of 256 per checkpoint and wording. The two matching predictions required a ten-percentage-point average advantage and a nonnegative difference at each question wording. Both missed their thresholds in all four checkpoints. The answer-length prediction also missed in both Pythias. In AB, an extra seven tokens gained 0/256 for Pythia-70M and 5/256 for Pythia-160M, below the registered ten-point gain. Qwen’s AB counts describe the same comparison. The prediction about delay was registered for Pythia. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=f2af09bae9304d2fd25886b94d8dfe8e5d1ad874">Matched gains, losses and all four wording cells</a></p>
+<p><strong>What happened to the pilot’s quotation-mark effect?</strong> In BA, Qwen base gained 19/64 paired successes in the red/blue bin pilot and just 1/256 in the held-out panel. Qwen Instruct gained 10/64 in the pilot and 0/256 in the held-out panel. The one new base success was a crate lookup and satisfied the same opening-quote check. In the opposite AB wording, five extra base and 14 extra Instruct configurations succeeded. The opening-quote check explained zero and one of these, respectively. Restricting the eight-token AB outcome to the first line gave 9/256 for base and 15/256 for Instruct. The earlier formatting check was defined after reading the pilot and was available before this held-out test. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=aefd3e81060dec7fb56cb8c9dd46407c3a1ec061">Pilot audit</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=00e16d5ec9eab08bcb45770a44e1eea452a4557d">Held-out audit</a></p>
+<p>The bin example identifies a real grading failure. It was a poor predictor of how often that failure would occur with different nouns and colors. This matters for safety tests that check grounding in supplied facts. A grader can allow for an opening quote and still score retrieval on unfamiliar contexts separately. The current design cannot tell whether the bin noun, the red/blue pairing or their combination produced the difference. Crossing nouns with colors while keeping the queried fact fixed can distinguish those explanations. This finite prompt experiment measures behavior at fixed weights. It provides no estimate of a critical exponent.</p>
+<p><strong>Verification.</strong> A second scoring implementation recovered the paired counts and window classifications for all 8,192 held-out prompts. Recomputing the entire input prefix for every generation step on 64 prespecified prompts reproduced all 576 selected token decisions. A separate first-line and opening-quote calculation matched the audit for all 8,192 held-out and 2,048 pilot outputs. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=477aecb5869bd70bf9c95e0f4827811316be4aba">Generation and scoring replay</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=be1673a6199b581dd42a773714ac6da9c26369b1">Held-out formatting replay</a> · <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=b025b26f0c91cb6f50cd62d9cf143c172f375b2a">Pilot formatting replay</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=121&amp;view=runs&amp;file=86cb2a84aa400b2e006f009bbe057b7cbcb6a975">Frozen protocol</a></td>
+<td>Frames, prompts, controls, model hashes, stopping rules and predictions. Generation is deterministic and uses no random seed.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=121&amp;view=runs&amp;prefix=data%2Flanguage%2Fretrieval-wording-and-delay%2Freserved%2F">Held-out archive</a></td>
+<td>All 8,192 held-out prompts, their outputs, registered decisions and formatting replays.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=121&amp;view=runs&amp;prefix=data%2Flanguage%2Fretrieval-wording-and-delay%2Fpilot%2F">Pilot archive</a></td>
+<td>One compressed JSON per model and wording cell. Each contains the prompts, input IDs, both label logits, generated token IDs, best scores, gaps to the second-best token and decoded window text. Each model also has a capture manifest and an independent replay.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/capture_retrieval_wording.py">Collection script (private repository)</a></td>
+<td>Generate the free continuations for each checkpoint and resume from completed cells.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/analyze_retrieval_wording.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/check_retrieval_wording.py">Independent verification (private repository)</a></td>
+<td>Recompute all registered metrics from raw records and optionally replay model predictions.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/audit_retrieval_prefixes.py">Prefix audit (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/35792230d07685db01079222a882c5c5a7973502/scripts/language/plot_retrieval_wording.py">Figure (private repository)</a></td>
+<td>Evaluate the exploratory formatting measures and render the paired counts.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root with the pinned weight folders under <code>WEIGHTS_DIR</code>. Set <code>SPLIT=pilot</code> for the numbers above or <code>SPLIT=reserved</code> for the held-out panel. Scoring, the prefix audit, the figure and the last verification command use the archived records once model replays exist. The reference run used CPU float32, three PyTorch threads and batches of up to 16 equal-length prompts. Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, NumPy 1.26.4 and Matplotlib 3.9.2 were used. <a href="mean-field-results.html#study=121&amp;view=runs&amp;file=b8c224d00361f8a296ac67153f985de3fd6db11c">Environment and file digests</a></p>
+<pre><code class="language-sh">SPLIT=pilot
+for MODEL in pythia70 pythia160 qwen2.5-0.5b qwen2.5-0.5b-instruct
+do
+  python scripts/language/capture_retrieval_wording.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+  python scripts/language/check_retrieval_wording.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+done
+python scripts/language/analyze_retrieval_wording.py --split "$SPLIT"
+python scripts/language/check_retrieval_wording.py --split "$SPLIT"
+python scripts/language/audit_retrieval_prefixes.py --split "$SPLIT"
+python scripts/language/check_retrieval_wording.py --split "$SPLIT" --prefix-audit
+python scripts/language/plot_retrieval_wording.py --split "$SPLIT"
+</code></pre>
+</article><footer><p>Archived at <code>35792230d07685db01079222a882c5c5a7973502</code> · <code>reports/retrieval-wording-and-delay/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

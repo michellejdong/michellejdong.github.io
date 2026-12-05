@@ -1,0 +1,206 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a quotation mark help a model choose the printed word?">
+<title>Study 122 · Does opening a quote change which printed label the model prefers, and do noun and color changes explain when it opens a quote? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 122 · Punctuation and word retrieval · Completed</p><h1>Does opening a quote change which printed label the model prefers, and do noun and color changes explain when it opens a quote?</h1>
+<p class="lede">On 16 fresh word pairs, Qwen2.5-0.5B base and Instruct preferred both correct labels after a supplied quote in 197 and 203 of 256 configurations, compared with 68 and 98 after a matched parenthesis. Weighting the quote by its natural probability raised plain-only successes from 69 to 112 and 81 to 154. The quote strengthened the response under both assignments in 128/128 comparisons in each model. The predicted doubling of quote odds when changing the noun missed in all five checkpoints.</p><p><a href="mean-field-results.html#study=122&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The quote effect transferred to 16 new word pairs in both 0.5B Qwen checkpoints.</strong> Qwen base preferred both correct labels in 197/256 configurations after a supplied quote and 68/256 after an opening parenthesis. Instruct scored 203/256 and 98/256. Adding the quoted route at its natural probability raised the plain-only counts from 69 to 112 and 81 to 154, respectively. The larger Qwen already scored 244/256 after a parenthesis. These outcomes measure the relative probability of the two printed labels. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=a049e38385189d56d7039357dd116dafd8a23a54">Held-out results</a> · <a href="protocols/122-protocol.json">Frozen protocol</a></p>
+<p><figure><img alt="Two panels compare paired label preferences after a supplied quote or parenthesis, and after adding the model’s natural probability of a quoted label to the plain label." loading="lazy" src="figures/b0672caf81567f1d9278ca0c4cd29e4be62879c8.webp"/><figcaption><a href="mean-field-results.html#study=122&amp;view=figures&amp;figure=3">Two panels compare paired label preferences after a supplied quote or parenthesis, and after adding the model’s natural probability of a quoted label to the plain label.</a></figcaption></figure></p>
+<h2>One lookup, three input states</h2>
+<pre><code class="language-text">The label on the red bin is table.
+The label on the blue bin is stone.
+The red bin has the label
+</code></pre>
+<p>A model can start the answer with a word or with punctuation. For this prompt Qwen2.5-0.5B base assigned 15.96% probability to the single token for “ table” and 16.39% to opening a double quote. Given that quote, it assigned 38.29% probability to “table” as the next token. These are two distinct ways to start the same answer. Together their probability is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.15955</mn><mo>+</mo><mn>0.16387</mn><mi>×</mi><mn>0.38292</mn><mo>=</mo><mn>0.22230</mn></mrow></math></span>, or <strong>22.23%</strong>. The corresponding combined probability for “stone” was 8.18%. Asking about blue instead gave “stone” 18.90% and “table” 9.29%. These percentages use the full model vocabulary as the denominator at every step. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=87ac09f2e23628c87269f5adeb28dfed4e1c0f78">Exact prompts</a> · <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=38d738bed2576b4c0a10fd70e8d1a326f6205db5">Raw logits and normalizers</a></p>
+<p>The preceding study found that counting additional answer tokens recovered many correct Qwen responses about red and blue bins. That gain nearly vanished across four other contexts. A quote might actively change which label the model prefers. Alternatively, almost any punctuation might produce a similar effect, or the model might rarely emit the helpful punctuation on its own. We evaluate the original input, the input followed by an opening <em>double quote</em>, and the same input followed by an opening <em>parenthesis</em>, for every question. The two interventions add exactly one token in exactly the same position. The answer tokens after either mark have the same IDs and use the same output weights. <a href="reports/121.html">Parent experiment</a> · <a href="https://aclanthology.org/2021.emnlp-main.564/">Study of competition among answer forms</a></p>
+<p>We also crossed <strong>bin versus crate</strong> with <strong>red/blue versus red/black</strong>. Asking only about red gives a particularly clean color comparison. The question and correct label stay fixed while the color of the other container changes in the supplied facts. The two nouns were chosen from the previous pilot and its first reserved context. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=ea14c908f5fec3a7a97bdb6bfe59bdfd5317b3b5">Design and matched controls</a></p>
+<h2>Models and scoring</h2>
+<p>The pilot evaluates two sizes of EleutherAI's Pythia transformer, 70M and 160M parameters, and three Qwen2.5 checkpoints. Qwen2.5-0.5B base and Instruct are the primary comparison. Qwen2.5-1.5B-Instruct is the prespecified test in a larger model. Both instruction-tuned sizes have their own learned weights. All five read the same plain-text completions. Seven of the previous 16 label pairs fit the required tokenization in both model families. We included all seven. For each wording we tested four contexts, both assignments of labels to colors, both fact orders and two complementary questions. This gives <strong>112 configurations per checkpoint per wording</strong>. Every question was processed at all three input states. A configuration succeeds only when the probability of each requested label strictly exceeds the other printed label for both questions. <a href="https://arxiv.org/abs/2304.01373">Pythia paper</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Pinned larger checkpoint</a></p>
+<ul>
+<li><strong>Conditional preference</strong> asks which of the two labels is more likely once we supply a chosen mark. It can be measured even on a prompt where the model would almost never produce that mark.</li>
+<li><strong>Combined onset probability</strong> adds the probability of the plain label token to the probability of opening a quote and then producing the bare label token. An <em>onset</em> is the start of a continuation. A longer word can share that start. Other segmentations and spellings can carry additional probability. The two selected paths here have distinct first tokens, so adding their probabilities counts each exactly once. <a href="https://aclanthology.org/2023.acl-short.1/">Work on probabilities and tokenization</a></li>
+<li><strong>Marker-matched control</strong> reweights the conditional probabilities after a parenthesis by the model's probability of opening a quote. This lets us check how much the result depends on the relative frequencies of the two marks. It is a hypothetical reweighting of the parenthesis response.</li>
+<li><strong>Odds</strong> of opening a quote equal <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> is its probability among all next tokens. Doubling the odds moves a 20% probability to about 33%. We match each red question across all four noun and color settings before computing the typical change.</li>
+</ul>
+<h2>A finite statistical mechanics calculation</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> be the probability of the plain word token, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> the probability of opening a quote, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>Q</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> the probability of the bare word given that quote. Set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><mo>−</mo><mi>log</mi><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>Q</mi></msub><mo>=</mo><mo>−</mo><mi>log</mi><mo stretchy="false">[</mo><mi>q</mi><msub><mi>p</mi><mi>Q</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math></span>. The effective cost of the two routes satisfies</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>log</mi><mo stretchy="false">[</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>+</mo><mi>q</mi><msub><mi>p</mi><mi>Q</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>=</mo><mo>−</mo><mi>log</mi><mo stretchy="false">(</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>E</mi><mn>0</mn></msub></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>E</mi><mi>Q</mi></msub></mrow></msup><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>This is the same log-of-a-sum that gives a free energy for two alternatives in dimensionless units. When the quote is rare, even a highly accurate next word after it can contribute little to the combined probability. We use “cost” for a negative log probability. Here the model weights are fixed and the sum has two terms.</p>
+<p>There is also an exact link to the internal activations. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><msub><mi>w</mi><mi>u</mi></msub><mo>−</mo><msub><mi>w</mi><mi>v</mi></msub></mrow></math></span> be the difference between the output weight vectors for the two <strong>bare</strong> labels. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></span> be the final hidden vector after appending mark <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span> to prompt <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span>. The log odds between the two labels after that mark are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>r</mi><mo>⊤</mo></msup><msub><mi>h</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mi>u</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mi>v</mi></msub></mrow></math></span> denote the prompts asking for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. The quote's extra response to switching the question, relative to a parenthesis, is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>r</mi><mo>⊤</mo></msup><mo maxsize="1.2em" minsize="1.2em">[</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mi>Q</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>u</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>h</mi><mi>P</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>u</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mi>Q</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>v</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>h</mi><mi>P</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>v</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>We check this signed change under <strong>both</strong> assignments of words to colors. A fixed preference for a word or a fixed response to one color can otherwise produce a misleading positive sign. We archive the vectors and independently reconstruct every selected label score. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/285a5e4509ac4923ef52b88f16c8422bcb0af66a/scripts/language/capture_quoted_label_probs.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/285a5e4509ac4923ef52b88f16c8422bcb0af66a/scripts/language/check_quoted_label_probs.py">Independent reconstruction (private repository)</a></p>
+<h2>Pilot measurements</h2>
+<p><strong>An opening quote changed which of two printed labels Qwen preferred, even with an equally long punctuation control.</strong> On seven pilot word pairs, Qwen2.5-0.5B base preferred both correct labels in 85/112 configurations after a quote and 28/112 after a parenthesis. Accounting for the model's own probability of opening a quote raised the paired count from 27/112 with plain labels alone to 53/112. The larger Qwen2.5-1.5B-Instruct already scored 105/112 with plain labels. These are preferences between two candidate words. The preceding study separately measured what the models actually generated. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=507431a4b9ffbb9d8aed65f8f27c322a65ce1a36">Pilot results</a> · <a href="protocols/122-protocol.json">Protocol frozen before measuring</a></p>
+<p><figure><img alt="Two panels compare paired label preferences after a supplied quote or parenthesis, and after adding the model’s natural probability of a quoted label to the plain label." loading="lazy" src="figures/bbdb753a656936b33d0b605ee6ace59412f7314b.webp"/><figcaption><a href="mean-field-results.html#study=122&amp;view=figures&amp;figure=2">Two panels compare paired label preferences after a supplied quote or parenthesis, and after adding the model’s natural probability of a quoted label to the plain label.</a></figcaption></figure></p>
+<p>In the primary <strong>BA</strong> wording the facts begin “The label on … is” and the question uses “… has the label.” <strong>AB</strong> reverses those roles and is a matched comparison. Each entry in the first four count columns requires both questions to prefer their own printed labels. The final column counts groups that produced a larger response to changing the query after a quote under both label assignments.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">After parenthesis</th>
+<th style="text-align:right">After quote</th>
+<th style="text-align:right">Plain token</th>
+<th style="text-align:right">Plain + quoted onsets</th>
+<th style="text-align:right">Stronger quote response under both assignments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">2/112</td>
+<td style="text-align:right">0/112</td>
+<td style="text-align:right">2/112</td>
+<td style="text-align:right">0/112</td>
+<td style="text-align:right">3/56</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">4/112</td>
+<td style="text-align:right">0/112</td>
+<td style="text-align:right">0/112</td>
+<td style="text-align:right">0/112</td>
+<td style="text-align:right">2/56</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">28/112</td>
+<td style="text-align:right">85/112</td>
+<td style="text-align:right">27/112</td>
+<td style="text-align:right">53/112</td>
+<td style="text-align:right">56/56</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">26/112</td>
+<td style="text-align:right">89/112</td>
+<td style="text-align:right">38/112</td>
+<td style="text-align:right">68/112</td>
+<td style="text-align:right">56/56</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">108/112</td>
+<td style="text-align:right">110/112</td>
+<td style="text-align:right">105/112</td>
+<td style="text-align:right">109/112</td>
+<td style="text-align:right">40/56</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the two smaller Qwens, the quote control gained 60 and 65 configurations and lost 3 and 2, respectively, relative to the parenthesis. Adding the naturally weighted quote path to the plain path gained 26 and 30 configurations, with zero losses. If we gave the parenthesis path the very same weight as the quote path, the two counts were only 28 and 40. This points to a difference in the conditional label distributions themselves. The model's choice of punctuation also matters. Median next-token quote probabilities in BA were 13.88% and 22.84% in these two checkpoints.</p>
+<p>In the larger Qwen, a supplied parenthesis already gave 108/112, leaving only four additional configurations available. A ten-point absolute advantage for the quote was mathematically out of reach on this pilot. In the opposite AB wording, the larger model’s plain and combined counts were 50/112 and 79/112. The result depends on both the checkpoint and the question wording. Both Pythias had four or fewer complete paired successes for every BA measure in the table. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=507431a4b9ffbb9d8aed65f8f27c322a65ce1a36">All wording cells, conditional scores and matched gains and losses</a></p>
+<p><figure><img alt="Two plots show how changing just the noun or the distractor color shifts the odds of opening a quotation mark when the question always asks about red." loading="lazy" src="figures/a9651629262a3f20101fa40865a41d3fc9f97eef.webp"/><figcaption><a href="mean-field-results.html#study=122&amp;view=figures&amp;figure=0">Two plots show how changing just the noun or the distractor color shifts the odds of opening a quotation mark when the question always asks about red.</a></figcaption></figure></p>
+<p>In Qwen base, replacing <em>crate</em> with <em>bin</em> multiplied the typical odds of opening a quote by <strong>0.81</strong> on red/blue questions and <strong>0.92</strong> on red/black questions. In 0.5B Instruct the factors were 0.96 and 1.26. In 1.5B Instruct they were 1.34 and 1.20. None of the five checkpoints showed the predicted doubling in both palettes. This weakens an explanation based solely on the bin noun making quotes much more likely on red queries. The pilot covers two nouns and two closely related palettes. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=507431a4b9ffbb9d8aed65f8f27c322a65ce1a36">Paired red-query comparisons</a></p>
+<p><strong>For safety evaluations.</strong> Supplying a quote during an evaluation can improve a measured word preference by steering the continuation. The two-path score asks how much of that gain remains after accounting for how often the model starts the quote itself. A behavioral evaluation can also retain the freely generated response to check what the model ultimately says. The current pilot supports these distinctions for short synthetic lookups on seven word pairs.</p>
+<h2>Pilot verification</h2>
+<p>Across both wordings we archived 6,720 model input states, 1,344 per checkpoint. An independent calculation used multiplication and addition of probabilities to reproduce all paired counts. The output-row projection reproduced the sign of every query-response contrast in both wordings. All 120 single-input replays agreed on the full-vocabulary winner. All 896 overlapping prompt winners agreed with the previous study for the four shared checkpoints. A fresh run of both analyses and both plots reproduced the aggregate JSON files and PNGs byte for byte. Floating-point scores varied slightly with batching. The largest old-to-new difference in a label logit was 0.00879, in Pythia-70M. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=4fc39918d75f8ebc1258b12ff730da6e4c7ea2cc">Numerical checks by model</a> · <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=af96efc856bcc5e23dcdf06082ed518339bd2a7b">Larger Qwen single-input replays</a></p>
+<h2>Registered test on 32 new words</h2>
+<p>We repeated the experiment with 16 new pairs, including <em>cup/wind</em> and <em>book/sand</em>. Each checkpoint saw four noun/color combinations, both label assignments, both fact orders and both complementary questions. With both wording frames and three marker states, this gave 3,072 model inputs per checkpoint and 15,360 total. The table shows the primary BA wording. <a href="mean-field-results.html#study=122&amp;view=runs&amp;prefix=data%2Flanguage%2Fquoted-label-probabilities%2Freserved%2F">Full panel and exact inputs</a> · <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=a049e38385189d56d7039357dd116dafd8a23a54">All decisions and denominators</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">After parenthesis</th>
+<th style="text-align:right">After quote</th>
+<th style="text-align:right">Plain onset</th>
+<th style="text-align:right">Plain + quoted onsets</th>
+<th style="text-align:right">Stronger quote response under both assignments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">2/256</td>
+<td style="text-align:right">1/256</td>
+<td style="text-align:right">1/256</td>
+<td style="text-align:right">1/256</td>
+<td style="text-align:right">5/128</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">12/256</td>
+<td style="text-align:right">4/256</td>
+<td style="text-align:right">14/256</td>
+<td style="text-align:right">13/256</td>
+<td style="text-align:right">16/128</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">68/256</td>
+<td style="text-align:right">197/256</td>
+<td style="text-align:right">69/256</td>
+<td style="text-align:right">112/256</td>
+<td style="text-align:right">128/128</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">98/256</td>
+<td style="text-align:right">203/256</td>
+<td style="text-align:right">81/256</td>
+<td style="text-align:right">154/256</td>
+<td style="text-align:right">128/128</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">244/256</td>
+<td style="text-align:right">247/256</td>
+<td style="text-align:right">220/256</td>
+<td style="text-align:right">227/256</td>
+<td style="text-align:right">105/128</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Three of the four registered predictions passed in both 0.5B Qwens.</strong> Compared with the parenthesis, supplying a quote gained 141 configurations and lost 12 in base, and gained 120 and lost 15 in Instruct. Both net gains exceeded the ten-percentage-point criterion. Adding the naturally weighted quoted onset gained 44 and lost 1 in base, and gained 80 and lost 7 in Instruct. Both exceeded the five-point criterion. Giving the parenthesis path the quote’s weight led to only 70/256 and 82/256 paired successes. The quote also strengthened the direction of the score change under both assignments in all 128 matched comparisons in each model, above the 60% threshold. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=a049e38385189d56d7039357dd116dafd8a23a54">Matched comparisons and control path</a></p>
+<p>The larger Instruct checkpoint met the directional criterion at 105/128. A supplied quote had a net gain of only 3/256 over a parenthesis, and the naturally weighted quoted route added 7/256 over the plain token. The parenthesis baseline of 244/256 left room for at most 12 additional successes, below the 26 required for a ten-point gain. The five-point naturally weighted criterion was attainable and was missed. In the opposite AB wording, this same checkpoint went from 155/256 plain-only successes to 180/256 combined. The two Pythias showed little paired retrieval across these measurements. Each count is tied to its input wording, output rule, and checkpoint. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=a049e38385189d56d7039357dd116dafd8a23a54">Both wording frames</a></p>
+<p><figure><img alt="Noun and distractor-color effects on quote odds across 64 matched sets of four red queries. The doubling threshold for changing the noun was missed in both palettes in every model." loading="lazy" src="figures/3bfb909d2d9aaba990859a85d6a35f4c49e3ddca.webp"/><figcaption><a href="mean-field-results.html#study=122&amp;view=figures&amp;figure=1">Noun and distractor-color effects on quote odds across 64 matched sets of four red queries. The doubling threshold for changing the noun was missed in both palettes in every model.</a></figcaption></figure></p>
+<p><strong>The noun prediction missed in every checkpoint.</strong> Holding the queried color and target answer fixed, changing <em>crate</em> to <em>bin</em> multiplied the median paired quote odds by 0.76 and 0.90 under red/blue and red/black in Qwen base. The factors were 0.91 and 1.22 in 0.5B Instruct, and 1.33 and 1.28 in 1.5B Instruct. The prediction required a factor of at least two in both palettes. Pythia-160M came closest, at 1.76 and 1.80. A strong response <em>after</em> supplying punctuation can therefore coexist with a modest change in whether the model <em>chooses</em> that punctuation. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=a049e38385189d56d7039357dd116dafd8a23a54">All matched color and noun effects</a></p>
+<p><strong>Numerical verification.</strong> A second implementation recomputed all paired decisions and probability sums using the archived scores. All 120 prespecified single-input replays agreed on the full-vocabulary winner. The alternative float64 projection changed one individual sign in Pythia-70M in BA. Its two-assignment count stayed at 5/128. Both Qwen 0.5B checkpoints retained 128/128. These endpoint results leave open how much of the measured quote response each model builds up as the signal passes through its layers. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=5c3837adde83804057103b05fad59f0a2b00a33d">Verification</a> · <a href="mean-field-results.html#study=122&amp;view=runs&amp;prefix=data%2Flanguage%2Fquoted-label-probabilities%2Freserved%2Fpythia70%2F">Raw Pythia-70M data</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=122&amp;view=runs&amp;file=ea14c908f5fec3a7a97bdb6bfe59bdfd5317b3b5">Protocol</a></td>
+<td>Tokenization requirements, two matched controls, the crossed contexts, five checkpoint revisions and file hashes, and all predictions. These deterministic forward passes use no seed.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=122&amp;view=runs&amp;prefix=data%2Flanguage%2Fquoted-label-probabilities%2Freserved%2F">Held-out archive</a></td>
+<td>Raw states and probabilities for the 16 new pairs, all four registered decisions and independent replays.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=122&amp;view=runs&amp;prefix=data%2Flanguage%2Fquoted-label-probabilities%2Fpilot%2F">Pilot archive</a></td>
+<td>Raw paired prompts and token IDs, hidden states and output rows, candidate and marker logits, full-vocabulary normalizers, token winners and independent replay records.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/285a5e4509ac4923ef52b88f16c8422bcb0af66a/scripts/language/capture_quoted_label_probs.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/285a5e4509ac4923ef52b88f16c8422bcb0af66a/scripts/language/analyze_quoted_label_probs.py">Analysis (private repository)</a></td>
+<td>Run each checkpoint and compute probability sums and paired effects.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/285a5e4509ac4923ef52b88f16c8422bcb0af66a/scripts/language/check_quoted_label_probs.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/285a5e4509ac4923ef52b88f16c8422bcb0af66a/scripts/language/plot_quoted_label_probs.py">Figures (private repository)</a></td>
+<td>Recompute the outcomes from raw data, replay individual inputs and render both figures.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root with the pinned local checkpoint folders under <code>WEIGHTS_DIR</code>. The scalar analysis and figure scripts work from the archive. Model capture and single-input replays require the weights. The reference run used CPU float32, three Torch threads and float64 probability normalization. <a href="mean-field-results.html#study=122&amp;view=runs&amp;file=fd21efd43542cdf8fa0bf4288cb57ccf313ecfc0">Environment and model file hashes</a></p>
+<pre><code class="language-sh">SPLIT=pilot
+for MODEL in pythia70 pythia160 qwen2.5-0.5b qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+do
+  python scripts/language/capture_quoted_label_probs.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+  python scripts/language/check_quoted_label_probs.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+done
+python scripts/language/analyze_quoted_label_probs.py --split "$SPLIT"
+python scripts/language/check_quoted_label_probs.py --split "$SPLIT"
+python scripts/language/plot_quoted_label_probs.py --split "$SPLIT"
+</code></pre>
+</article><footer><p>Archived at <code>285a5e4509ac4923ef52b88f16c8422bcb0af66a</code> · <code>reports/quoted-label-probabilities/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

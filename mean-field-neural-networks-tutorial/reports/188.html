@@ -1,0 +1,79 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does instruction tuning weaken the opposite-address preference?">
+<title>Study 188 · Does instruction tuning change the two-axis lookup pattern on double-negative questions at fixed model size? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 188 · Logical queries and assignments · Completed</p><h1>Does instruction tuning change the two-axis lookup pattern on double-negative questions at fixed model size?</h1>
+<p class="lede">With both conditions negated, Qwen-Instruct recovered 558/576 rotations after flipping both axes and 0/576 at the requested address. Base Qwen recovered 508 and 12. The two-axis advantage grew by 10.8 percentage points, contrary to the predicted reduction. On affirmative counterparts requested-address recovery improved from 6 to 264. All 384 held-out single-input replays and independent movement checks passed.</p><p><a href="mean-field-results.html#study=188&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>When both parts of a query were negated, base Qwen’s candidate scores favored a record that matched the two printed tags. On 576 held-out rotations, flipping both lookup axes recovered 508 movements, compared with 12 at the requested address. On affirmative prompts selecting precisely the same records, those two rules recovered 42 and 6. We now test the base and instruction-tuned Qwen2.5-0.5B releases on the identical token sequences. <a href="reports/187.html">Base checkpoint result</a></p>
+<p>We predict that instruction tuning reduces the advantage of flipping both axes by at least 15 percentage points on double-negative questions, with a reduction in at least five of six held-out word and fact-frame groups. A smaller advantage could arise because every candidate move becomes harder to distinguish. To test for better use of the requested address, we also require the identity decoder to improve by at least ten points, with higher recovery than base, chance and its scrambled-word baseline in five groups. We separately test whether the two-axis advantage persists. <a href="protocols/188-protocol.json">Registered thresholds and competing outcomes</a></p>
+<p>Both checkpoints receive raw text completions. The affirmative counterpart holds the facts, wording order, true record and possible answers fixed. Every pair uses the same target address, individual tokens and scoring margin across checkpoints. The comparison covers 576 directed three-cycles and 108 paired swaps per held-out wording, three vocabularies and two fact frames. We include the nine word-coordinate controls and the 5% margin sensitivity. The scope is these two releases on these prompts. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Instruction-tuned checkpoint</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a></p>
+<h2>Held-out outcome</h2>
+<p>Instruction tuning preserved the two-axis pattern on doubly negated queries. For Qwen2.5-0.5B-Instruct, flipping both lookup axes recovered <strong>558/576 complete rotations (96.9%)</strong>. Reading the requested address recovered <strong>0/576</strong>. The corresponding base checkpoint counts were 508 and 12. Thus the two-axis advantage grew by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mn>558</mn><mo>−</mo><mn>0</mn><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><mn>508</mn><mo>−</mo><mn>12</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>576</mn><mo>=</mo><mn>10.8</mn></mrow></math></span> percentage points. We had predicted a reduction of at least 15 points. Only one of six groups showed a reduction, and none met the registered improvement criterion for the requested address. The alternative prediction of persistent two-axis recovery passed in all six groups. <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=7682625072fed786baf067284cc2c1893fbc2078">Held-out comparisons and group counts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and wording</th>
+<th style="text-align:right">Requested address</th>
+<th style="text-align:right">Flip Zone</th>
+<th style="text-align:right">Flip Set</th>
+<th style="text-align:right">Flip both</th>
+<th style="text-align:right">Abstentions per rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base, affirmative</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">336</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Instruction-tuned, affirmative</td>
+<td style="text-align:right">264</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">160</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td>Base, double negative</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">508</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td>Instruction-tuned, double negative</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">558</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry counts complete directed three-record rotations out of 576. The two wordings ask for the same record in the same four printed facts. On affirmative prompts the requested-address count rose by 258/576 (44.8 percentage points). On double-negative prompts it fell by 12/576 (2.1 points). The registered difference between the two wordings in attenuation of the two-axis advantage was −202/576, or −35.1 points. With the wider 5% margin, the tuned checkpoint still recovered 538/576 double-negative rotations after flipping both axes and zero at the requested address. The pilot alone had suggested attenuation at the 1% margin (12/96). That direction did not hold across the held-out groups. <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=6d256d6391feff89213446a51da725315e3d3b28">Pilot comparison</a> · <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=014ea1dbc4b7a98704a68243d3163f1df049cd2c">Base results</a></p>
+<p><figure><img alt="Advantage of flipping both lookup axes for each Qwen release, wording and vocabulary group" loading="lazy" src="figures/8367dbbb2e031f9a56523c53f72e1eae54cf5557.webp"/><figcaption><a href="mean-field-results.html#study=188&amp;view=figures&amp;figure=0">Advantage of flipping both lookup axes for each Qwen release, wording and vocabulary group</a></figcaption></figure></p>
+<p>For the instruction-tuned checkpoint the two-axis count fell to 40/5,184 when destination word coordinates were scrambled. Its double-negative two-axis count ranged from 82 to 96 of 96 per group. The secondary paired-swap control gave identical decisions for every address choice, including all nine scrambles, and recovered 108/108 aligned double-negative movements. The mean normalized word score on the same questions was 0.337 at the doubly flipped address and −0.308 at the requested address. These are measures of structure in four candidate scores, averaged over fact order and query-clause order. Which word would win on an individual prompt remains an open question. <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=1ec13c620fbb6282bc17b093d5c910fb2e93dac8">Raw double-negative scores</a> · <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=c963541766c30559ebeff162c679020ebf4db552">Per-table evidence and per-movement decisions</a></p>
+<p>The held-out run used 2,304 prompts for each wording. All 4,608 full token sequences matched their base counterparts, and the maximum absolute difference across 384 single-input replays was below 0.000038. The independent solver reconstructed the tables from printed facts, physically reordered their rows and reproduced every aligned and scrambled decision in both releases. Each vocabulary appears under two fact frames, and each of the 288 underlying rotation pairs is read in both directions. These are finite, correlated comparisons from two pinned checkpoints in raw completion format. <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=434e85b7f71daa8f10f4cf66e58b3202aac7382b">Affirmative capture</a> · <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=f8fd3991a535b62afe4fbe5cd7c93b0e2b3d71aa">Double-negative capture</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dfa9985f5bcfaa612b214d059af85e73f9ce63c3/scripts/language/verify_instruction_tuning_address.py">Independent calculation (private repository)</a></p>
+<h2>Collection and replay</h2>
+<p>The parser verifies that every affirmative query and its double-negative counterpart select the same printed record. The capture verifies every token ID, sequence length and candidate word ID against the base release, then checks the selected individual prompts against batched scores. Both wordings have 384 pilot and 2,304 held-out prompts each. The run is resumable in blocks of 96 inputs. <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=7ba28cbd63556c5efc2c7ea3ed13700f590e65e0">Affirmative pilot input</a> · <a href="mean-field-results.html#study=188&amp;view=runs&amp;file=5c5d97162b8e13484bc7c8bad981f0b4118e2ba3">Affirmative held-out input</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dfa9985f5bcfaa612b214d059af85e73f9ce63c3/scripts/language/capture_instruction_tuning_address.py">Collector (private repository)</a></p>
+<p>Both pilot captures are complete. The instruction-tuned release scored 384 affirmative questions and 384 double-negative questions using the same token sequences as the base release. Across 64 prompts rerun individually, the largest absolute difference from the batched scores was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.15</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=188&amp;view=runs&amp;prefix=data%2Flanguage%2Finstruction-tuning-address%2Faffirmative%2Fpilot%2Fqwen2.5-0.5b-instruct%2F">Affirmative pilot scores and token IDs</a> · <a href="mean-field-results.html#study=188&amp;view=runs&amp;prefix=data%2Flanguage%2Finstruction-tuning-address%2Fdouble_negative%2Fpilot%2Fqwen2.5-0.5b-instruct%2F">Double-negative pilot scores and token IDs</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  for condition in double_negative affirmative
+  do
+    python scripts/language/capture_instruction_tuning_address.py --split "$split" --condition "$condition" --threads 3
+    python scripts/language/capture_instruction_tuning_address.py --split "$split" --condition "$condition" --verify
+  done
+  python scripts/language/instruction_tuning_address.py --split "$split"
+  python scripts/language/verify_instruction_tuning_address.py --split "$split"
+done
+python scripts/language/plot_instruction_tuning_address.py
+</code></pre>
+</article><footer><p>Archived at <code>dfa9985f5bcfaa612b214d059af85e73f9ce63c3</code> · <code>reports/instruction-tuning-address/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

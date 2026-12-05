@@ -1,0 +1,44 @@
+{
+  "study": 53,
+  "question": "How much of the apparent sensitivity of a sampled token comes from how two runs share randomness, when their two marginal probability distributions are fixed?",
+  "motivation": "The registered earlier scores at temperature 1.4 gave mean ID-ordered common-uniform disagreement of 61.41% for 16 historical Ministral score pairs, versus 0.64% total variation. The eight new Qwen primer score pairs gave 4.76% versus 0.1145%, and eight new Ministral primer pairs were identical. These scores and ID-order statistics were available when the protocol was written. The shared-Gumbel and frequency-order results had not been calculated. No new model calls are needed for this counterfactual comparison.",
+  "prior_revisions": {
+    "ministral_historical": "e442d3871e2f0fd8d7fd672bfc260a8447c96c10",
+    "both_primer_calibrations": "582baae306b1a80ab3946fbe74c96b05593d4c24"
+  },
+  "inputs": {
+    "historical_pairs": "f77fb47389d321d237edf36febc52cf06ad5e4b6342f1a935673bdd3d2093286",
+    "primer_pairs": "93c1fd373b5173b577b3a5dafcab87953ed8807babd148943702f2aa41f7b281",
+    "model_registry": "5cccccba8b55828be471829d15598b3dea1f43d59a920bb626d60168c16236d3"
+  },
+  "temperature": 1.4,
+  "panels": {
+    "ministral_historical": 16,
+    "qwen_primer": 8,
+    "ministral_primer": 8
+  },
+  "selection": "Use every frozen pair of full-vocabulary score vectors. Within each panel sort by source ID. Reserve odd zero-based ordinals for the decision rules (8 historical Ministral sources and 4 Qwen primer sources). Report the even ordinals separately. The 8 identical Ministral primer pairs are a negative control and never enter ratios with a zero denominator. The split is reserved for this new analysis on existing data. These prompts have appeared in earlier experiments.",
+  "conditions": "Keep both normalized probability vectors and token identities fixed. Compare a single shared uniform in increasing token-ID order, the same uniform with one shared order of decreasing (p_i+q_i)/2 with stable ID tie breaks, and independent exponential clocks indexed by token, shared between p and q (Gumbel-max). Compute the theoretical minimum mismatch TV. Reversing ID order preserves expected uniform mismatch, and jointly permuting labels preserves expected clock mismatch. All three procedures sample from the same marginal distributions.",
+  "metrics": "Compute one disagreement probability per source per method. For each decision panel take the arithmetic mean over sources separately for every method, then form ratios of those means. All three directional rules must hold separately in both reserved panels for their joint prediction to pass. Preserve each panel's decision if the other one fails.",
+  "tests": {
+    "maximum_clock_to_tv_ratio": 1.5,
+    "minimum_proportional_reduction_from_frequency_order": 0.75,
+    "minimum_frequency_order_to_clock_ratio": 2
+  },
+  "competing_explanations": "If raw probability mass movement largely determines fixed-seed variability, two plausible ways to share randomness should give similar mismatches. Token order can instead move many inverse-CDF boundaries while changing very little marginal probability. A shared clock for each token removes this dependence on numbering. The analytic TV bound constrains clocks but does not determine the three empirical thresholds.",
+  "secondary": "For each ID and frequency order compute exact official-stop disagreement from the union of stop intervals, plus the absolute difference in total stop probability. The latter is the minimum achievable binary stop disagreement. Report the full-vocabulary draws and stop decisions from the native clock simulation as an implementation check. The exact per-token clock formula and general bounds apply without fitting.",
+  "verification": "Derive the same-ID probability for independent exponential clocks. Check the fast likelihood-ratio sort with direct per-token integration for up to 64 categories on every source (32 highest pooled masses and 32 evenly spaced IDs). Check three exact rational examples, zero-support categories, reversed order and unchanged-distribution controls. Directly simulate 2,048 independent full-vocabulary clock races for the first reserved source per panel. Archive both IDs, stop flags, a deterministic PCG64 seed, and a 99.9% Wilson interval for each mismatch rate. Report any interval miss separately from the three substantive hypotheses.",
+  "simulation": {
+    "replicates_per_panel": 2048,
+    "base_seed": 4871,
+    "batch_size": 8,
+    "generator": "NumPy Generator(PCG64(base_seed + panel index)), exponential draws in C order. The panel order is ministral_historical, qwen_primer, ministral_primer."
+  },
+  "scope": "This offline analysis changes the paired sampling algorithm and holds model outputs fixed. It addresses reproducibility of one-token evaluations. It estimates neither a network critical point nor a change in task safety.",
+  "sources": [
+    "https://proceedings.mlr.press/v97/oberst19a.html",
+    "https://proceedings.neurips.cc/paper_files/paper/2021/hash/e143c01e314f7b950daca31188cb5d0f-Abstract.html",
+    "https://arxiv.org/abs/1903.00632",
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp"
+  ]
+}

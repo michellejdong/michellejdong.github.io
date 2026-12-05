@@ -1,0 +1,121 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does replacing a word mainly favor its own addressed record?">
+<title>Study 258 · Does changing one record’s filler steer the answer more strongly when the query addresses that record? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 258 · Address-specific effects and calibration · Completed</p><h1>Does changing one record’s filler steer the answer more strongly when the query addresses that record?</h1>
+<p class="lede">The held-out gain was +0.008 logit on base and +0.030 on tuned, below 0.10 in all 32 table omissions. Off-address copying reached 9.580 and 10.079 logits. All 16,384 restored scores matched.</p><p><a href="mean-field-results.html#study=258&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 32 held-out factual tables, asking about the edited record added 0.008 logit to the copying response in the base checkpoint and 0.030 logit after instruction tuning.</strong> Both were below the registered 0.10-logit threshold. Changing the filler still shifted its log odds against the alternative by 9.580 and 10.079 logits when the question asked about a different record.</p>
+<p>On 32 held-out tables, the calibrated word-pair forecast reduced pooled directional error by 5.10% against its mean control and the component-factor forecast increased error by 9.73% against its mean. Predicting zero difference beat both. The scaled forecast’s mean was +17.67 points and the observed mean was −53.57. The earlier endpoint combines scores from many ways of filling the table. A direct comparison can tell us whether a particular substituted word moves the output because the prompt contains it, or because the question asks about its record. <a href="reports/257.html">Opposite mask rotations</a></p>
+<p>I leave three factual records intact. In the fourth I use one filler in the forward rotation and a different filler in the backward rotation. I ask all four original questions about each version of the same table. Every pair of questions therefore sees the same changed word, table facts and header. For example, if the filler changes in Set B, Zone X, one question addresses that record and three address other records. The copying response can be positive even on those other queries. <a href="reports/253.html">Earlier rotation design</a> · <a href="reports/252.html">Three disjoint factual panels</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mo>+</mo></msub><mo>,</mo><msub><mi>f</mi><mo>−</mo></msub></mrow></math></span> be the two fillers and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mo>+</mo></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>,</mo><msub><mi>x</mi><mo>−</mo></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo></mrow></math></span> the two prompts ending in the same query. I measure the change in the log odds of the first filler against the second,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo>=</mo><mo maxsize="1.2em" minsize="1.2em">[</mo><msub><mi>ℓ</mi><mrow><msub><mi>f</mi><mo>+</mo></msub></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mo>+</mo></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><msub><mi>ℓ</mi><mrow><msub><mi>f</mi><mo>−</mo></msub></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mo>+</mo></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>−</mo><mo maxsize="1.2em" minsize="1.2em">[</mo><msub><mi>ℓ</mi><mrow><msub><mi>f</mi><mo>+</mo></msub></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mo>−</mo></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><msub><mi>ℓ</mi><mrow><msub><mi>f</mi><mo>−</mo></msub></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mo>−</mo></msub><mo stretchy="false">(</mo><mi>q</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>The vocabulary normalizer cancels within each bracket. I subtract the mean of the three off-address responses from the response on the addressed query. A query-independent preference for the newly printed word cancels in this second difference. I average over four edited records and four header orders within a table, then average the 32 tables equally. Within each table, every edited record contributes once to the addressed mean and three times to the off-address mean. The same balance holds for each query. Any additive effect of an intrinsically easy query or an especially easy-to-copy filler cancels from their difference. The selected headers put each listed word in each header position exactly once.</p>
+<p><strong>My prediction is an addressed-query gain of at least 0.10 logit on the fresh reference panel, for both the base and instruction-tuned checkpoints.</strong> This corresponds to a factor of about 1.11 in the relative odds change. Each checkpoint must also show a positive gain on both printed lists, in at least six of the eight template blocks, and against every one of the three wrong-query means. I report the two checkpoint decisions separately and keep the signed gains even when a threshold fails. The raw off-address response measures copying shared with questions about other records. <a href="protocols/258-protocol.json">Registered comparison and counts</a></p>
+<p>The 32 reference tables supply the prospective test under the two quarter-turns. Two other panels of 32 tables already have the necessary native scores from different experiments. I register this new outcome before extracting it on either earlier panel. The fresh run includes 8,192 single-record prompt evaluations and 2,048 evaluations with all records restored. Each yields eight word scores. All input changes, source hashes, tokenizers and independently replayed scores can be checked on the saved record lines and logits. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base snapshot</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned snapshot</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 research report</a></p>
+<h2>Two archived panels</h2>
+<p>I reconstructed each changed word and each queried record from the literal prompts. Each row below averages 2,048 matched changes in log odds, with 32 tables contributing equally. The fresh reference panel uses the same four header orders, scoring rule and thresholds.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Earlier panel</th>
+<th>Checkpoint</th>
+<th style="text-align:right">Addressed query</th>
+<th style="text-align:right">Other three queries</th>
+<th style="text-align:right">Addressed minus others</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prospective</td>
+<td>Base</td>
+<td style="text-align:right">+9.613</td>
+<td style="text-align:right">+9.620</td>
+<td style="text-align:right">−0.007</td>
+</tr>
+<tr>
+<td>Prospective</td>
+<td>Instruction-tuned</td>
+<td style="text-align:right">+10.167</td>
+<td style="text-align:right">+10.145</td>
+<td style="text-align:right">+0.021</td>
+</tr>
+<tr>
+<td>Repeat</td>
+<td>Base</td>
+<td style="text-align:right">+9.521</td>
+<td style="text-align:right">+9.514</td>
+<td style="text-align:right">+0.007</td>
+</tr>
+<tr>
+<td>Repeat</td>
+<td>Instruction-tuned</td>
+<td style="text-align:right">+10.138</td>
+<td style="text-align:right">+10.091</td>
+<td style="text-align:right">+0.047</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each value is in logits. The raw arrays retain all four responses on each edited table. <a href="mean-field-results.html#study=258&amp;view=runs&amp;file=089861e95d8b1fd8df138cd566427703b180c1bc">Table and block results</a> · <a href="mean-field-results.html#study=258&amp;view=runs&amp;file=0f1d12c27ec619b43c11ff4b3e0292108b74196d">Prospective-panel contrasts</a> · <a href="mean-field-results.html#study=258&amp;view=runs&amp;file=2bf16d58c5bf0bc9dd5dcdb720ee24f00e7560ec">Repeat-panel contrasts</a></p>
+<h2>Results on the prospective test</h2>
+<p>For each of the 32 tables I changed one filler, held the two candidate words fixed, and evaluated all four queries. Each checkpoint contributed 2,048 paired changes in log odds across the four headers. Of these, 512 addressed the edited record and 1,536 addressed one of the other three. Each table contributed equal weight.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Addressed</th>
+<th style="text-align:right">Other three queries</th>
+<th style="text-align:right">Gain</th>
+<th style="text-align:right">Cloud-list gain</th>
+<th style="text-align:right">Brick-list gain</th>
+<th style="text-align:right">Positive blocks</th>
+<th style="text-align:right">Range after omitting one table</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td style="text-align:right">9.5880</td>
+<td style="text-align:right">9.5800</td>
+<td style="text-align:right">+0.0080</td>
+<td style="text-align:right">+0.0146</td>
+<td style="text-align:right">+0.0014</td>
+<td style="text-align:right">7/8</td>
+<td style="text-align:right">+0.0035 to +0.0127</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">10.1091</td>
+<td style="text-align:right">10.0794</td>
+<td style="text-align:right">+0.0296</td>
+<td style="text-align:right">+0.0512</td>
+<td style="text-align:right">+0.0081</td>
+<td style="text-align:right">5/8</td>
+<td style="text-align:right">+0.0196 to +0.0363</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both gains were positive on both printed lists. The base checkpoint’s three wrong-query means were 9.5728, 9.5697 and 9.5974 logits. The last exceeded the addressed response. The tuned checkpoint beat all three wrong-query means but fell short of the six-block requirement. Both missed the primary gain threshold over the full panel and in every one-table omission. These are 32 overlapping sensitivity checks on the same panel. <a href="mean-field-results.html#study=258&amp;view=runs&amp;file=5170b5aadee0a8cbdb0a0283f094d2943325a383">Per-table responses, alternative queries and decisions</a> · <a href="mean-field-results.html#study=258&amp;view=runs&amp;file=ede771b05319400a165ac98fb65ff3e0df82cb3d">Held-out raw contrasts</a></p>
+<p><figure><img alt="Copying when another record is queried and the addressed-query gain on each of the three panels" loading="lazy" src="figures/5bbc5dda3167d9c6c75ceabe9f9fb64f555e7e33.webp"/><figcaption><a href="mean-field-results.html#study=258&amp;view=figures&amp;figure=0">Copying when another record is queried and the addressed-query gain on each of the three panels</a></figcaption></figure></p>
+<p>The raw word substitution raises the relative score of the newly presented filler by a large amount for all four questions. Querying that record adds little to the average effect with this pair of alternative words. A different test puts both fillers in the same prompt and exchanges the records that hold them. Their counts then stay fixed, so a change in their relative score across queries can reveal sensitivity to which word occupies the requested record.</p>
+<h2>Independent reconstruction and replay</h2>
+<p>The fresh run completed 16 checkpoint, header and rotation batches, yielding 81,920 word scores on 10,240 prompt evaluations. All 16,384 restored scores matched the old captures. The two rotations also agreed on all 8,192 paired restored comparisons. The largest difference on 2,560 individually replayed word scores from 320 prompts was 0.00002098 logit. All replayed four-way and unrestricted winners agreed. A separate calculation identified the edited fact and the location named by the query from the sentences, then reconstructed every score contrast, table gain and decision across all 96 tables. <a href="mean-field-results.html#study=258&amp;view=runs&amp;prefix=data%2Flanguage%2Fcopying-a-filler-at-the-queried-record%2Fcontrols%2F">Native replay ledgers</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb/scripts/language/verify_queried_record_copying.py">Independent calculation (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with the pinned base and instruction-tuned snapshots in <code>WEIGHTS_ROOT</code>. When the study archives are in separate worktrees, pass their data directories with <code>--study-248</code>, <code>--study-249</code>, <code>--study-252</code>, <code>--study-253</code> and <code>--study-257</code>. Each checkpoint, header and rotation has a separate saved capture. A restart verifies completed batches. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb/scripts/language/queried_record_copying.py">Input preparation and scoring (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb/scripts/language/verify_queried_record_copying.py">Independent reconstruction (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb/scripts/language/capture_queried_record_copying.py">Native capture and replay (private repository)</a></p>
+<pre><code class="language-sh">set -- --weights-root "$WEIGHTS_ROOT"
+python scripts/language/queried_record_copying.py prepare "$@"
+python scripts/language/verify_queried_record_copying.py inputs "$@"
+python scripts/language/verify_queried_record_copying.py limits "$@"
+python scripts/language/queried_record_copying.py archives "$@"
+python scripts/language/verify_queried_record_copying.py archives "$@"
+python scripts/language/capture_queried_record_copying.py capture "$@"
+python scripts/language/capture_queried_record_copying.py verify "$@"
+python scripts/language/verify_queried_record_copying.py controls "$@"
+python scripts/language/queried_record_copying.py score "$@"
+python scripts/language/verify_queried_record_copying.py results "$@"
+python scripts/language/plot_queried_record_copying.py
+</code></pre>
+</article><footer><p>Archived at <code>d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb</code> · <code>reports/copying-a-filler-at-the-queried-record/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

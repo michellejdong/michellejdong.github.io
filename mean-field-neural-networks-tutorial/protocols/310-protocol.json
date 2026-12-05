@@ -1,0 +1,35 @@
+{
+  "study": 310,
+  "question": "When the four-word list moves behind the facts, does the scored-word contrast follow the factual role or the later section?",
+  "prediction": "I predict that the instruction-tuned checkpoint retains the factual-role pattern for edits outside the question on the edited word. The same-role template must reproduce the two late contrasts within 0.35 of the early role separation, with a signed coefficient of at least 0.50 and the prespecified split checks. A closer role template alone does not satisfy the prediction.",
+  "control": "For each of the four Study 309 versions of a donor, exchange the entire initial list stanza (including its two newlines) with the complete records and distractors (including their final newline). Keep the question last. Require an exact token-span permutation for every input, identical length and identical token positions for the question. In each order, exchange the same two original words with their alternates between the list and the factual slots. Keep the separately matched prompts retaining the companion pair. Hold the recipient, readout, intervention direction, scale, donor and factorial row fixed.",
+  "estimand": "For each recipient define F_o and H_o as the companion-retained minus scored-retained signed donor response in the facts and list, for early-list o=0 and late-list o=1. Average the four matched donors within recipient before scoring. D_o=F_o-H_o. Same-role error E_r is sqrt((SS(F1-F0)+SS(H1-H0))/(2 SS(D0))). Same-position error E_p interchanges F0 with H0. Report A=dot(D0,D1)/SS(D0), the signed preference E_p^2-E_r^2, the late/early separation norm, each site's signed shift, and the common shift divided by RMS(D0). Repeat before averaging donors. Retain raw sums, denominators and any undefined metric.",
+  "decision": "Require positive reference sums and early role-separation RMS at least 0.25 of the observed target RMS, target RMS at least 0.25 of direct RMS, and original-donor forecast error <=0.25 of target RMS. Score both checkpoints separately. Role transfer requires E_r<=0.35 and A>=0.50 pooled, E_r<=0.50 and A>0 on all eight registered halves and at least 12 of 16 paired omissions. Order transfer uses E_p with the same thresholds and A<=-0.50 pooled, A<0 on splits. Otherwise retain a mixed or poorly transferred pattern. Report the directions and magnitudes even when both templates miss. Any failed direct perturbation check makes the model conclusion numerically unresolved. A pilot is descriptive only.",
+  "sample": "Use all 256 original recipients per edit arm (four panels, 16 layout groups, two queries, two assignments). Process both edit arms and readouts, four matched donors per case. Layout group zero is the 16-case-per-arm tuned pilot included in the full panel. The 28,672 new order-specific forward sequences and 57,344 gradients per checkpoint are compared with the exact Study 309 archives. Count paired donor uses as repeated measurements, not independent cases. The primary cell is the tuned checkpoint, edited word, edited record outside the question. The base checkpoint and other cells are matched controls.",
+  "verification": "Re-encode both orders with the pinned tokenizer. Replay plus/minus step perturbations at the final token attention output for both arms, four site/retention versions, four donors, and 16 rows. Reuse Study 309's independently recovered recipient direction and scale, early matched logits and validation tuples. Independently reduce stored full-vocabulary word logits to centered differences by successive factorial contrasts. Compare four forecasts in each order, four early/late site gaps, both role separations, their difference and the common shift. Errors use the RMS of the direct target on the very same held-out cells. Require, at 1/16, maximum donor-level absolute derivative discrepancy <=0.002 raw logits per unit dose on both orders and every aggregate RMS discrepancy <=0.02 of direct RMS. Archive 2,048 new sequence evaluations per tuple, plus 2,076 reused early evaluations (including 28 clean recipient evaluations). One separate pilot tuple and eight full validation tuples fixed by Study 309 with seed 307. Independently verify the two-template identity using sums of squares and the dot product.",
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "validation_seed": 307,
+  "derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "scope": "Moving the list changes distance to the question and what preceding sections each token can attend to. These two orders test the transfer of the measured pattern and cannot identify a unique binding, distance, or attention mechanism. Finite matched prompts and two fixed model checkpoints supply no critical-point test.",
+  "primary_sources": [
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html"
+  ],
+  "error_decomposition": "Also recover each squared template error as the common shift sum of squares plus one quarter of the separation change (same role) or separation sum (same order), all divided by the early separation sum of squares. The shared shift raises both errors equally.",
+  "parent": "f889bae870078090a85a773342b0505baa6a7c1d",
+  "source_panel": "data/language/moving-scored-words-between-the-header-and-facts",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

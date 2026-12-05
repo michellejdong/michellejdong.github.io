@@ -1,0 +1,188 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Where does context become necessary for the quote effect?">
+<title>Study 123 · Where in Qwen’s layer stack can the remaining blocks recover a quote’s selective response from the punctuation change shared by two questions? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 123 · Punctuation and word retrieval · Completed</p><h1>Where in Qwen’s layer stack can the remaining blocks recover a quote’s selective response from the punctuation change shared by two questions?</h1>
+<p class="lede">On 12 fresh word pairs and 192 configurations per checkpoint, shared-only error halfway through Qwen2.5-0.5B base, 0.5B Instruct and 1.5B Instruct was 3.2%, 2.7% and 3.4% of the natural punctuation effect. It reached 102%, 108% and 122% at three-quarters depth. Swapping the question-specific part there weakened the response under both assignments in 96/96 groups in each checkpoint. All three registered predictions passed, and all 168 held-out uncached endpoint preferences agreed.</p><p><a href="mean-field-results.html#study=123&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Give Qwen two facts, one about a red bin and one about a blue bin. Change the last character of the question from a parenthesis to a quote. The model can now favor a different answer even though the facts are identical. We tested where the question starts to matter for that punctuation effect by changing one internal vector and letting the rest of the real model run. <a href="reports/122.html">Earlier five-checkpoint punctuation study</a></p>
+<p><strong>On 12 fresh word pairs, halfway through all three Qwen checkpoints, the later layers could recover the quote response with 2.7–3.4% error using only the change shared by the two questions. By three-quarters depth, error was 102–122% of the native punctuation effect.</strong> The same change in punctuation can be sufficient early and lose nearly all of its usefulness when applied later. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=7d5e392b2b2e344714e57bb63286727d5401ef3f">Held-out measurements</a></p>
+<h2>Try one example</h2>
+<pre><code class="language-text">The label on the red bin is table.
+The label on the blue bin is stone.
+The red bin has the label "
+</code></pre>
+<p>Ask again about the blue bin, and repeat both questions with a parenthesis in place of the quote. In each run we compare the next-token scores for <code>table</code> and <code>stone</code>. An answer that follows the facts should switch from <code>table</code> to <code>stone</code> when the question switches bins. A general preference for writing <code>table</code> can raise its score on both questions. Subtracting the two questions’ score differences cancels any such common offset. The prompt archive records the exact text, including line breaks. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=73f0ddfc8e6fdfb0910fdcd416fbc88acccd804e">Prompts and token IDs</a></p>
+<h2>The intervention</h2>
+<p>A transformer updates one vector of numbers per token as the text passes through its blocks. This vector is the <strong>residual stream</strong>. At a chosen block boundary, record the final punctuation token’s vector for each question after both marks. The difference between quote and parenthesis is the <strong>displacement</strong> for that question. Average the two displacements. What remains after subtracting that average has opposite signs on the two questions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Change to a parenthesis run</th>
+<th>What it tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add just the average displacement</td>
+<td>Can the later blocks use the question and recover the native quote response from the part the two questions have in common?</td>
+</tr>
+<tr>
+<td>Add just the question-specific remainder</td>
+<td>How much response does that remainder produce on its own?</td>
+</tr>
+<tr>
+<td>Install the full quote vector</td>
+<td>Positive control. This should reproduce the uninterrupted quote run. Causal attention keeps all earlier tokens identical.</td>
+</tr>
+<tr>
+<td>Add the other question’s displacement</td>
+<td>Matched control. Swapping the two edits preserves their total squared size across the pair and reverses the question-specific part.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The average is computed <strong>separately for each matched pair of questions</strong>. It uses both native quote runs. This experiment studies how these checkpoints compute a response. A single reusable steering vector would require a separate transfer test. <a href="protocols/123-protocol.json">Frozen protocol</a></p>
+<h3>Reading the measurements</h3>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>t</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>t</mi></msub></mrow></math></span> be the parenthesis and quote vectors at one site, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> for the question whose correct word is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> for the question whose correct word is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>δ</mi><mi>t</mi></msub><mo>=</mo><msub><mi>q</mi><mi>t</mi></msub><mo>−</mo><msub><mi>p</mi><mi>t</mi></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>δ</mi><mo>+</mo></msub><mo>+</mo><msub><mi>δ</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>δ</mi><mo>+</mo></msub><mo>−</mo><msub><mi>δ</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The four interventions install <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>+</mo><mi>t</mi><mi>d</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>t</mi></msub></mrow></math></span>, or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>t</mi></msub><mo>+</mo><mi>c</mi><mo>−</mo><mi>t</mi><mi>d</mi></mrow></math></span>. At the input, the same punctuation token has the same learned embedding in both questions, so <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow></math></span> exactly.</p>
+<ol>
+<li>A <strong>logit</strong> is a token’s unnormalized score. For each run, take the final normalized vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>t</mi></msub></mrow></math></span> and the model’s output rows <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>u</mi></msub><mo>,</mo><msub><mi>w</mi><mi>v</mi></msub></mrow></math></span>. The margin <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mi>u</mi></msub><mo>−</mo><msub><mi>w</mi><mi>v</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><msub><mi>h</mi><mi>t</mi></msub></mrow></math></span> is positive when the model prefers <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. A <strong>response</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>=</mo><msub><mi>m</mi><mo>+</mo></msub><mo>−</mo><msub><mi>m</mi><mo>−</mo></msub></mrow></math></span> measures how much the margin changes when the question changes. Both answers are individually correct when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mo>+</mo></msub><mo>&gt;</mo><mn>0</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mo>−</mo></msub><mo>&lt;</mo><mn>0</mn></mrow></math></span>.</li>
+<li>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>,</mo><mi>Q</mi></mrow></math></span> denote natural parenthesis and quote runs. The denominator <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">|</mo><msub><mi>G</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi></mrow></msub><mo>−</mo><msub><mi>G</mi><mrow><mi>P</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">|</mo></mrow></math></span> adds the sizes of the native punctuation effects across all configurations <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>. At site <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span>, the <strong>shared-only error</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>s</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">|</mo><msub><mi>G</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>G</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">|</mo><mo>/</mo><mi>A</mi></mrow></math></span> compares the shared-only run with the actual quote. Zero is exact recovery. Keeping the unmodified parenthesis would score one. An error larger than one is possible.</li>
+<li>The <strong>interaction error</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>N</mi><mi>s</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">|</mo><msub><mi>G</mi><mrow><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>G</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>G</mi><mrow><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">c</mi></mrow><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>G</mi><mrow><mi>P</mi><mo>,</mo><mi>i</mi></mrow></msub><mo stretchy="false">|</mo><mo>/</mo><mi>A</mi></mrow></math></span> measures how closely the two separate changes add up to the full change. We sum before dividing so a configuration with a tiny native effect cannot dominate the result. Individual margins, signed responses and raw squared displacements are archived. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/18568aaf6f96c00acbcc47110e983fa2c1c0d1ea/scripts/language/analyze_quote_depth.py">Calculation (private repository)</a></li>
+</ol>
+<h2>Pilot on four familiar word pairs</h2>
+<p>The base and instruction-tuned Qwen2.5-0.5B each have 24 blocks. Qwen2.5-1.5B-Instruct has 28. We intervene at input and after 6, 12, 18 or 24 blocks in the two smaller models, or after 7, 14, 21 or 28 blocks in the larger one. The endpoint is just before <strong>RMS normalization</strong>, which rescales a vector using its root mean square and learned coordinate weights. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=81d6a4f176adc3c25f186511de2b99a076249925">Checkpoint specifications and revisions</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a></p>
+<p><figure><img alt="Pilot depth profiles. Shared-only error is below 0.036 halfway through all three models and reaches 1.00 or more by three-quarters depth." loading="lazy" src="figures/d064f32bcc47909eb630ab8f42f74fd508a7c89f.webp"/><figcaption><a href="mean-field-results.html#study=123&amp;view=figures&amp;figure=0">Pilot depth profiles. Shared-only error is below 0.036 halfway through all three models and reaches 1.00 or more by three-quarters depth.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both labels correct, parenthesis / quote (of 32)</th>
+<th style="text-align:right">Halfway shared-only error</th>
+<th style="text-align:right">Three-quarter error</th>
+<th style="text-align:right">End error</th>
+<th style="text-align:right">Halfway interaction error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B base</td>
+<td style="text-align:right">5 / 25</td>
+<td style="text-align:right">0.035</td>
+<td style="text-align:right">1.103</td>
+<td style="text-align:right">1.101</td>
+<td style="text-align:right">0.041</td>
+</tr>
+<tr>
+<td>0.5B Instruct</td>
+<td style="text-align:right">4 / 25</td>
+<td style="text-align:right">0.031</td>
+<td style="text-align:right">1.111</td>
+<td style="text-align:right">1.102</td>
+<td style="text-align:right">0.063</td>
+</tr>
+<tr>
+<td>1.5B Instruct</td>
+<td style="text-align:right">30 / 31</td>
+<td style="text-align:right">0.025</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">1.236</td>
+<td style="text-align:right">0.041</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the four-pair pilot the later blocks could recover the quote response after receiving only the shared change halfway through the stack. By three-quarters depth the same procedure missed about as much of the response as leaving the parenthesis alone. In the 0.5B models, swapping the edits between questions weakened the response under both fact assignments in all 16 matched groups at three-quarters depth. The larger model showed that pattern in 15/16. These five intervention sites bracket a change in recoverability. Identifying the responsible blocks or attention heads would require finer interventions. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=0bfe1239481a1eb3b2ad586e29636e4b10cd95cf">Pilot scores and leave-one-word-pair-out checks</a></p>
+<p>The pilot crossed four word pairs with two container/color settings, two fact assignments and two fact orders, for 32 configurations and 64 questions per checkpoint. Its words already appeared in the earlier study. The preregistration designated the 12 fresh pairs as the test of the predictions.</p>
+<p>Across the pilot, an independent implementation reprojected all 4,224 native and edited outputs. It also reran 168 endpoints from the full prompt with the attention cache disabled. Every winner agreed, and the largest two-word margin discrepancy was 0.000026 logits. All 384 native margin signs agreed with the separately archived full-vocabulary run from the prior study. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=6813a856f33a9ec10b5c6f891cc01c82aadfddd9">Pilot numerical verification</a></p>
+<h2>Registered test on 12 fresh word pairs</h2>
+<p>Each pair crossed two container nouns (<em>bin</em>, <em>crate</em>), two color palettes (red/blue, red/black), two label assignments and two fact orders. The 192 configurations per checkpoint each have two opposing questions. Every combination entered the analysis, including ones on which the checkpoint preferred the wrong word. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=4f7ef608da4a14c40c64689edc941d488b2bed01">Held-out prompts</a></p>
+<p><figure><img alt="Held-out depth profiles. Shared-only error ranges from 0.027 to 0.034 halfway through the three checkpoints, then from 1.020 to 1.218 at three-quarters depth." loading="lazy" src="figures/f97072d3bcf6f48db7c890b9488aa9927d0965c3.webp"/><figcaption><a href="mean-field-results.html#study=123&amp;view=figures&amp;figure=1">Held-out depth profiles. Shared-only error ranges from 0.027 to 0.034 halfway through the three checkpoints, then from 1.020 to 1.218 at three-quarters depth.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both labels correct, parenthesis / quote (of 192)</th>
+<th style="text-align:right">Native effect sum <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> (logits)</th>
+<th style="text-align:right">Halfway shared-only error</th>
+<th style="text-align:right">Three-quarter error</th>
+<th style="text-align:right">End error</th>
+<th style="text-align:right">Halfway interaction error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B base</td>
+<td style="text-align:right">42 / 137</td>
+<td style="text-align:right">643.53</td>
+<td style="text-align:right">0.032</td>
+<td style="text-align:right">1.020</td>
+<td style="text-align:right">1.087</td>
+<td style="text-align:right">0.036</td>
+</tr>
+<tr>
+<td>0.5B Instruct</td>
+<td style="text-align:right">54 / 134</td>
+<td style="text-align:right">768.08</td>
+<td style="text-align:right">0.027</td>
+<td style="text-align:right">1.083</td>
+<td style="text-align:right">1.112</td>
+<td style="text-align:right">0.039</td>
+</tr>
+<tr>
+<td>1.5B Instruct</td>
+<td style="text-align:right">171 / 176</td>
+<td style="text-align:right">588.41</td>
+<td style="text-align:right">0.034</td>
+<td style="text-align:right">1.218</td>
+<td style="text-align:right">1.349</td>
+<td style="text-align:right">0.059</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>All three predictions held in both 0.5B checkpoints.</strong> The halfway shared-only error was below 0.25. By the end it was above 0.50 and had risen by more than 0.25. The halfway interaction error was below 0.25, meaning that the effects of the two changes at that site approximately add at the output. The larger checkpoint met the same thresholds. Leaving out each word pair in turn kept the halfway shared-only error between 0.025 and 0.036 across the three models. The late-stage error can exceed one because adding a partly mismatched displacement can take the response farther from the quote than the untouched parenthesis. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=7d5e392b2b2e344714e57bb63286727d5401ef3f">All five sites, controls and sensitivity checks</a></p>
+<p>The direction of a small internal change mattered. At three-quarters depth, only <strong>1.03%, 1.39% and 1.98%</strong> of the total squared displacement was question-specific in base, small Instruct and large Instruct, respectively. Nevertheless, swapping that component between questions weakened the selective response under <strong>both</strong> fact assignments in <strong>96/96</strong> matched comparisons in each model. These are paired comparisons on one wording and two output words at a time. They support a claim about when the remaining blocks can recover a particular label preference. Measurements of free generation, a critical gain or a critical exponent would require different experiments. <a href="mean-field-results.html#study=123&amp;view=runs&amp;prefix=data%2Flanguage%2Fquote-response-through-depth%2Freserved%2F">Per-configuration responses and squared displacements</a></p>
+<p><strong>Independent checks.</strong> Reprojecting the stored states against both output rows reproduced the scores and all decisions for 25,344 held-out outputs. At every site the full-state replacement reproduced the native quote margins exactly in the batched calculation. A fresh run with the entire prompt and no attention cache agreed on the preferred word for all 168 replayed endpoints. Its largest margin difference was below 0.000048 logits. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=2ff2c6b5b041e17963476df5a294019ef44ff738">Verification</a> · <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=efa023ac4de8f168a2dd27745fc1fdd590dc01eb">Single-run comparisons</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=123&amp;view=runs&amp;file=81d6a4f176adc3c25f186511de2b99a076249925">Protocol and checkpoints</a></td>
+<td>Predictions, models, word lists, scope, matched controls and file hashes. The cases and substitutions are deterministic.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=123&amp;view=runs&amp;prefix=data%2Flanguage%2Fquote-response-through-depth%2Freserved%2F">Held-out data</a></td>
+<td>All 12 fresh pairs, both native outputs, four interventions at five depths, sensitivity checks and independent replays.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=123&amp;view=runs&amp;prefix=data%2Flanguage%2Fquote-response-through-depth%2Fpilot%2F">Pilot data</a></td>
+<td>Raw vectors by word pair, case text, token IDs, native and patched outputs, readout rows, per-configuration scores and numerical replays.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/18568aaf6f96c00acbcc47110e983fa2c1c0d1ea/scripts/language/capture_quote_depth.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/18568aaf6f96c00acbcc47110e983fa2c1c0d1ea/scripts/language/analyze_quote_depth.py">Analysis (private repository)</a></td>
+<td>Run the interventions and compute the two errors and the control comparisons.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/18568aaf6f96c00acbcc47110e983fa2c1c0d1ea/scripts/language/check_quote_depth.py">Independent replay and calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/18568aaf6f96c00acbcc47110e983fa2c1c0d1ea/scripts/language/plot_quote_depth.py">Figure generator (private repository)</a></td>
+<td>Compare archived outputs with a fresh full-prompt computation and reconstruct the graph.</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, point <code>WEIGHTS_DIR</code> at a directory containing the three model folders named below. Use the revisions and weights digests in the protocol. The capture used Python 3.12.7, Torch 2.13.0, Transformers 5.24.1, NumPy 1.26.4, tokenizers 0.23.3 and safetensors 0.8.0. It ran on CPU in float32 with three Torch threads and float64 readout arithmetic. The checkpoint is required for capture and the full-prompt replay. The final three commands work directly from the archived numbers. <a href="mean-field-results.html#study=123&amp;view=runs&amp;file=a518f3450bc66fd9453f8ee22aaf84d7cbb7a0ac">Pilot environment</a></p>
+<pre><code class="language-sh">SPLIT=reserved
+for MODEL in qwen2.5-0.5b qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+do
+  python scripts/language/capture_quote_depth.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+  python scripts/language/check_quote_depth.py --split "$SPLIT" --model "$MODEL" --weights "$WEIGHTS_DIR/$MODEL"
+done
+python scripts/language/analyze_quote_depth.py --split "$SPLIT"
+python scripts/language/check_quote_depth.py --split "$SPLIT"
+python scripts/language/plot_quote_depth.py --split "$SPLIT"
+</code></pre>
+<p>The interventions use <strong>activation patching</strong>, the practice of replacing an internal state and measuring the output after the remaining layers run. We use a length-matched punctuation control, an exact native-state control and a wrong-question control because the choice of intervention and readout changes the claim a patching experiment supports. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/06a52a54c8ee03cd86771136bc91eb1f-Paper-Conference.pdf">Zhang and Nanda, ICLR 2024</a> · <a href="https://arxiv.org/abs/2404.15255">Heimersheim and Nanda</a> · <a href="https://transformer-circuits.pub/2021/framework/index.html">Elhage and colleagues on the residual stream</a></p>
+</article><footer><p>Archived at <code>18568aaf6f96c00acbcc47110e983fa2c1c0d1ea</code> · <code>reports/quote-response-through-depth/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

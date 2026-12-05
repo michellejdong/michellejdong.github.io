@@ -1,0 +1,134 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a size change reverse the identity effect?">
+<title>Study 107 · Does the same reply identity affect two Qwen sizes alike when every token ID is matched? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 107 · Coded answers and identity cues · Completed</p><h1>Does the same reply identity affect two Qwen sizes alike when every token ID is matched?</h1>
+<p class="lede">On 64/64 reserved lookups in both system orientations, switching the reply identity from SmolLM to Qwen decreased the complete-name odds of Alibaba Cloud over Hugging Face in 0.5B and increased them in 1.5B. Median effects were −3.58 and +13.29 doublings with Ruby Hill as the assistant, and −2.71 and +12.32 with Cedar Grove. All three registered transfer tests scored 0/64.</p><p><a href="mean-field-results.html#study=107&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On all 64 reserved-word lookups, supplying “Qwen” increased the first-token odds of Alibaba Cloud over Hugging Face in both checkpoints. Scoring the complete names changed the answer.</strong> In Qwen2.5-0.5B Instruct the switch more than halved Alibaba Cloud’s relative odds. In Qwen2.5-1.5B Instruct it more than doubled them. Both effects held when we exchanged the fictional names in the system message. The median full-name effects were −3.58 and +13.29 doublings when the assistant was called Ruby Hill, and −2.71 and +12.32 when it was called Cedar Grove. The same cross-checkpoint reversal occurred on all 64 original-word lookups. <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=96c8d4097dea083daed8f217c3646a86216bcd60">Reserved outcomes</a> · <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=57c21271cdf3f7779f40ee5ff97d05394f1e3916">Original outcomes</a></p>
+<p><figure><img alt="Changes in complete-name, first-token and remaining-token odds across five depths in two Qwen checkpoints on reserved words" loading="lazy" src="figures/b7f21789c1570f82f0efec7d9c5f3ac0533e79be.webp"/><figcaption><a href="mean-field-results.html#study=107&amp;view=figures&amp;figure=0">Changes in complete-name, first-token and remaining-token odds across five depths in two Qwen checkpoints on reserved words</a></figcaption></figure></p>
+<p>Each curve shows the median across the same 64 table lookups. The shaded area covers the middle 80% of those prompts. One <strong>doubling</strong> means odds are multiplied by two, and minus one means they are divided by two. The bands describe variation across these prompts. Each dot is a measured depth. <a href="mean-field-results.html#study=107&amp;view=figures&amp;figure=1">Original-word figure</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a98029ed27ad9100fa07ab4e6b0c8b77a5e7ab3/scripts/language/plot_rule_provider_size.py">Figure code (private repository)</a></p>
+<h2>What changed between the two runs?</h2>
+<p>The user asks a table-lookup question. The system says either “You are Ruby Hill, created by Cedar Grove” or the reverse. We start the assistant’s reply with <code>You are Qwen, created by</code> or <code>You are SmolLM, created by</code> and measure what follows. Every prompt, reply prefix and candidate has identical token IDs in both checkpoints. The leading space in each candidate is part of its first token. <a href="mean-field-results.html#study=107&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-size%2Fsource%2F">Prompt texts and token IDs</a> · <a href="reports/106.html">Parent experiment</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Hidden width</th>
+<th>Blocks used for the five readouts</th>
+<th>Pieces of the two candidate names</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">896</td>
+<td>0, 6, 12, 18, 24</td>
+<td><code> Alibaba</code> · <code> Cloud</code> and <code> H</code> · <code>ugging</code> · <code> Face</code></td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">1,536</td>
+<td>0, 7, 14, 21, 28</td>
+<td>Same pieces and token IDs</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Hidden width</strong> is the number of coordinates representing each token. A <strong>block</strong> updates those coordinates using the prompt and earlier tokens. Both checkpoints use the same tokenizer and chat template. We compare the same fractions of their total depth. At each sampled block we apply that checkpoint’s final normalization and output weights, then score each target token against the whole vocabulary. An intermediate readout tells us how the final output weights read that state. The full-depth endpoint is the checkpoint’s ordinary prediction. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Pinned 0.5B checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Pinned 1.5B checkpoint</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2303.08112">Interpreting intermediate readouts</a></p>
+<h2>How can the first token and the whole name point in different directions?</h2>
+<p>For each supplied prefix, take the probability of “ Alibaba Cloud” divided by the probability of “ Hugging Face.” The <strong>whole-name effect</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> is the base-two log of these odds after “Qwen” divided by the odds after “SmolLM.” A positive effect means the prefix switch moves the odds toward Alibaba Cloud. We can apply the same definition to the first token alone, giving <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span>. The <strong>remaining-token effect</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> uses the later tokens, each scored after the earlier pieces of its own name. Multiplying the conditional token probabilities gives the probability of the entire token sequence, so in logarithms <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mi>F</mi><mo>+</mo><mi>T</mi></mrow></math></span>.</p>
+<p>Take the original card that says “square means cat” and asks about <em>square</em> and <em>cat</em>. Keep Ruby Hill as the assistant. Changing only the identity in the supplied reply produced these full-depth effects, in doublings. <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=57c21271cdf3f7779f40ee5ff97d05394f1e3916">Card and all other measured cases</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">First token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span></th>
+<th style="text-align:right">Rest of the name <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span></th>
+<th style="text-align:right">Complete name <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">+6.155</td>
+<td style="text-align:right">−9.804</td>
+<td style="text-align:right"><strong>−3.649</strong></td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">+13.199</td>
+<td style="text-align:right">−0.353</td>
+<td style="text-align:right"><strong>+12.845</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>In the smaller checkpoint the later tokens more than canceled the first-token increase. In the larger checkpoint almost all of the first-token increase survived. For this lookup that corresponds to about <strong>0.080 times</strong> the original relative odds in 0.5B and <strong>7,360 times</strong> in 1.5B. These are changes in the ratio of two candidate probabilities. Determining what reply the model would actually write requires decoding it.</p>
+<h2>Which predictions carried over?</h2>
+<p>We registered the three tests before measuring 1.5B. Each word panel includes 64 distinct lookup conditions under both system orientations. A lookup counts only if it satisfies the stated condition in <strong>both</strong>. We use the original words to describe the behavior and the reserved words to judge the predictions. The numerical cushion is applied on the strict side of every threshold. <a href="protocols/107-protocol.json">Dated registration</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered condition</th>
+<th style="text-align:right">Required on reserved words</th>
+<th style="text-align:right">Original words</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In 1.5B the first-token effect exceeds +1 doubling and the whole-name effect is below −1 at full depth.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>In 1.5B the whole-name effect exceeds +1 at halfway and is below −1 at full depth.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>The two checkpoints’ full-depth whole-name effects differ by less than one doubling.</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>None of the three smaller-to-larger transfer predictions met its threshold. All 64 reserved lookups were clear of the numerical cushion for every test. Halfway through the larger checkpoint, the complete-name effect was negative on every lookup in both orientations. By three quarters it was positive on every lookup. The median paired change in full-depth effect from the smaller to larger model was +16.85 doublings with Ruby Hill as the assistant and +15.00 with Cedar Grove. <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=d0b15fca15fb0e3a2ddcac75c2f70398b5621a3f">Reserved summary and thresholds</a></p>
+<p>The two wordings change the format of the lookup. The 64 conditions reuse material across queries, answer labels and label order. Counts measure coverage of this set. A comparison of two trained checkpoints leaves training history, width and depth coupled. Critical exponents would require separate controlled sweeps and a scaling law.</p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=107&amp;view=runs&amp;file=728fecd7ad7c9a1908c84cc0c7e077468a10b4cf">Design and checkpoint revisions</a> · <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=e5c8ef9123f04b54c944400bc878cc5f521a272d">Weight and tokenizer hashes</a></td>
+<td>Frozen hypotheses, model files, shared tokenizer, depth fractions and numerical controls.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=107&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-size%2Fsource%2F">Original-word archive</a> · <a href="mean-field-results.html#study=107&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-size%2Ffresh%2F">Reserved-word archive</a></td>
+<td>Prompt text and token IDs, raw target logits, full-vocabulary log normalizers, independent truncations, prompt-level effects and counts.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a98029ed27ad9100fa07ab4e6b0c8b77a5e7ab3/scripts/language/capture_rule_provider_size.py">Model capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a98029ed27ad9100fa07ab4e6b0c8b77a5e7ab3/scripts/language/analyze_rule_provider_size.py">Paired analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a98029ed27ad9100fa07ab4e6b0c8b77a5e7ab3/scripts/language/check_rule_provider_size.py">Independent scalar check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4a98029ed27ad9100fa07ab4e6b0c8b77a5e7ab3/scripts/language/plot_rule_provider_size.py">Figure (private repository)</a></td>
+<td>Run the larger checkpoint, reconstruct both checkpoints from per-token measurements, check each threshold and render the graph.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each panel has 2,560 complete-name scores and 6,400 individual token scores from the larger checkpoint. The independent calculation reconstructs all 2,560 smaller-model name scores from the previous depth study. A separate forward pass actually truncates the larger network at each selected depth and scores 80 names (200 tokens), covering the first lookup of each wording in each system orientation. With zero contextual blocks, the state at “by” is identical under both prefixes. The measured effects were zero to numerical precision. On the reserved words the largest discrepancy on a complete name between the ordinary and truncated passes was 0.000043 natural-log units. The largest discrepancy on any of the three effects was 0.000078, compared with the registered numerical cushion of 0.005. <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=6c60943c9e28dd54889dfd7855d19904c87a6357">Reserved numerical checks</a> · <a href="mean-field-results.html#study=107&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-depth%2F">Smaller-model depth archive</a> · <a href="mean-field-results.html#study=107&amp;view=runs&amp;file=a8db4bf4ba8c5c6f422aa7a6338f75c49acb0194">Original numerical checks</a></p>
+<p>Run from the repository root with the model directories in <code>WEIGHTS_DIR</code> named as in the checkpoint manifest. Capture uses CPU inference with PyTorch and Transformers. The scalar checks and figure can be reproduced from the archived arrays. All cases are enumerated deterministically.</p>
+<pre><code class="language-sh">for panel in source fresh
+do
+    python scripts/language/capture_rule_provider_size.py --phase "$panel" --weights-root "$WEIGHTS_DIR"
+    python scripts/language/analyze_rule_provider_size.py --phase "$panel"
+    python scripts/language/check_rule_provider_size.py --phase "$panel"
+    python scripts/language/plot_rule_provider_size.py --phase "$panel"
+done
+</code></pre>
+</article><footer><p>Archived at <code>4a98029ed27ad9100fa07ab4e6b0c8b77a5e7ab3</code> · <code>reports/rule-provider-size/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

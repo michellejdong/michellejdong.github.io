@@ -1,0 +1,59 @@
+{
+  "study": 287,
+  "question": "Does the effect of reversing the other header pair stay tied to the same question when the four factual sentences reverse?",
+  "parent": "bdb92e5981e35d9097eb4a01877583d1056ea8b2",
+  "source_panel": "data/language/reversing-the-words-in-the-other-pair/fresh",
+  "reference_cohort": "rotated",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "capture_sources": [
+    {
+      "folder": "data/language/changing-one-header-word-at-a-time",
+      "revision": "bdb92e5981e35d9097eb4a01877583d1056ea8b2"
+    },
+    {
+      "folder": "data/language/predicting-a-third-header-word",
+      "revision": "c32f30e94c501d014209039e743984c6bc7b2a73"
+    },
+    {
+      "folder": "data/language/following-a-header-word-across-positions",
+      "revision": "d30d05a46359775c971bb42f113db336f52141d9"
+    }
+  ],
+  "design": "Take all 32 groups in Study 286’s fresh rotated cohort. For every header, assignment, edit and question, reverse the four complete factual record sentences in their four existing line slots. The two filler lines keep their text and positions. Preserve the header, question, record-to-label assignments and answer candidates byte for byte. Cross the reversal with all four header orders, including the original and double swap. Collect only target inputs that have no earlier native measurement. Recover exact matches from both pinned checkpoint archives and publish their row indices.",
+  "readout": "For signed within-pair contrast W, let A, B, L, R denote neither header pair reversed, both reversed, only the focal pair reversed and only the other pair reversed. The other pair’s average signed change is D=((R−A)+(B−L))/2. Use the source table’s D as the forecast of the reversed table’s D without fitting or rescaling. Compute both target gaps after subtracting the same table’s two off-target gaps on average. Raw and generic corrections are secondary.",
+  "competing_explanations": "A header effect can carry across record order because both target questions share a word preference. The direction can instead track which question is asked or depend on a particular placement of the four facts. Following the other question on exactly the same table controls for the shared preference. The two questions use the same ascending pair of candidate token IDs.",
+  "predictions": "On the tuned checkpoint, total source-to-target agreement is predicted to be at least +0.10. After centering the two target questions within each table, agreement is predicted to be at least +0.05. Negative cutoffs of equal magnitude register reversal. Each decision requires the same sign within both physical pairs, both word families and at least 12 of 16 paired block omissions. A smaller, mixed or undefined comparison is unresolved. The base checkpoint is a prespecified replication.",
+  "matched_controls": "Freeze three numeric predictions for each corrected target margin before collecting new logits: the source effect, its negative and its value for the other target question on that table. Matched and sign-reversed predictions share every squared magnitude. Matching and swapping questions exchange exactly the two values and preserve their mean and energy per table. Compare each with zero. Keep the original source and reversed target paired by literal input, including both values for each deletion.",
+  "statistics": "For source x and target y, use C=2 mean(xy)/(mean(x²)+mean(y²)). For the question contrast, use c_x=(x_0−x_1)/2 and c_y=(y_0−y_1)/2 in the same formula. Score MSE for all four forecasts. Swapped-question minus matched MSE equals 4 mean(c_x c_y). Sign-reversed minus matched MSE equals 4 mean(xy). A zero denominator leaves that decision undefined. Report the share of target energy in question differences and the pooled MSEs so an improvement over a control is distinguishable from an improvement over zero.",
+  "synthetic_seed": 287,
+  "denominators": {
+    "factual_pairs": 16,
+    "groups": 32,
+    "physical_header_pairs": 2,
+    "assignments": 2,
+    "record_edits": 3,
+    "target_questions": 2,
+    "literal_questions": 5,
+    "corrected_margins_per_checkpoint": 768,
+    "paired_question_contrasts_per_checkpoint": 384,
+    "omissions": 16,
+    "groups_per_omission": 24,
+    "target_strings": 30720
+  },
+  "sources": [
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "historical_check": "Within each of the two Study 286 cohorts, pair the two groups of each factual-pair ID. Check that the header, question, fact bindings and filler slots agree and that the facts rotate by one slot. This retrospective calculation scores 16 group pairs (384 target margins and 192 question contrasts); the predeclared primary decision uses the new four-sentence reversal."
+}

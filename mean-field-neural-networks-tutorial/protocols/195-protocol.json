@@ -1,0 +1,49 @@
+{
+  "study": 195,
+  "question": "With the same two questions, answer words and token counts, do model scores recover both reversed assignments?",
+  "parent_registration": "5ed523c45b4d40aa601b650268adc4ce10031286070af67767b0457f2d639879",
+  "parent_pilot_revision": "15fd950b51c71af405bbefa61ab25bbf6a78faf3",
+  "models": {
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "conditions": [
+    "middle_original",
+    "middle_swapped"
+  ],
+  "design": "Sort the two exact query strings and two true words for each pair. Within each vocabulary and wording group, match two fact contexts with both questions and both words identical, and opposite correct assignments. The strict subset has the same token-ID multiset in both contexts for each corresponding question in all four checkpoints and both fact orders. Report all remaining matched contexts separately. The input selection and tests were established before calculating these assignment contrasts.",
+  "scores": "Let x and y be the logit of canonical word A minus B for query 0 and 1. The sign of d=(x-y)/2 selects the assignment. Multiply by the true orientation for a signed correctness margin. The rowwise choices restricted to A and B are both correct iff orientation*d > |(x+y)/2| + 1e-7. Assess unrestricted choices independently using the full-vocabulary top two. Compare both mirrored contexts at the same fact order. Retain ties, same-sign assignments and reversed-both outcomes in the denominator.",
+  "control": "A shared per-word offset cancels in the assignment contrast. Scores determined by the literal query and token multiset cannot switch assignments between the two strict contexts. Apply the same averaged canonical assignment score to both twins as a matched control. Enumerate both permutations with normalized log probabilities as an independent computation. An independent fair choice in each context has 25% expected two-context recovery. This reference supplies no sampling-based inference.",
+  "predictions": {
+    "large_recovers": "Qwen2.5-1.5B-Instruct correct on both contexts in at least 35% of strict exchanges and above 25% in five of six groups.",
+    "small_reverses": "For Qwen2.5-0.5B-Instruct, reversing both assignments is at least ten percentage points more common than recovering both, with a positive difference in five of six groups.",
+    "liquid_gain": "LFM2-350M exceeds Qwen2.5-1.5B-Instruct on correct strict exchanges by at least ten percentage points, with a positive difference in five of six groups."
+  },
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "source_pairs": 48,
+      "matched_exchanges": 20,
+      "strict_exchanges": 16,
+      "strict_order_presentations": 32,
+      "unmatched_contexts": 8
+    },
+    "reserved": {
+      "groups": 6,
+      "source_pairs": 288,
+      "matched_exchanges": 96,
+      "strict_exchanges": 48,
+      "strict_order_presentations": 96,
+      "unmatched_contexts": 96
+    }
+  },
+  "interpretation": "The assignment decoder is supplied the two true words. Greedy success is scored separately. Strict twins still differ in the order of roster labels and may differ in other record details. The repeated orders share contexts.",
+  "sources": [
+    "https://doi.org/10.1002/nav.3800020109",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/180",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/188",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/194"
+  ]
+}

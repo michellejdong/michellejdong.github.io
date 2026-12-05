@@ -1,0 +1,75 @@
+{
+  "study": 77,
+  "question": "Does the Qwen state-dependent readout reversal transfer to SmolLM2-135M, and does the answer depend on which ending token we track?",
+  "parent": "9e21df80d3e945c66a58e7d9d5372ec682e4f7fc",
+  "known_before_measurement": "At scaled projection −0.25 the Qwen end-of-text readout difference on base states changes sign between 0.25 and 0.5 times the earlier length. At full length the Qwen base and Instruct state signs are negative and positive. SmolLM2's published base generation configuration uses ID 0 for EOS, and its Instruct release uses ID 2. No SmolLM2 hidden state, clean rank, crossed readout, or edit outcome from these prompts has been examined.",
+  "models": {
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "weight_sha256": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+      "eos": 0
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "weight_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "eos": 2
+    }
+  },
+  "width": 576,
+  "vocabulary": 49152,
+  "blocks": 30,
+  "targets": {
+    "common_text_ending": 0,
+    "chat_message_ending": 2
+  },
+  "reference_excluded_ids": [
+    0,
+    2
+  ],
+  "qwen_inputs_sha256": "5521bb84a2f7232cbdb5f92dc361f30f880ee09c2eb17cb7d0752f3f7b85ad9b",
+  "cards": [
+    32,
+    63
+  ],
+  "panel": "Use the 32 Qwen study 75 filler token sequences without padding. Decode with the pinned Qwen2.5-0.5B tokenizer without skipping special tokens or cleaning spaces. Encode the exact same UTF-8 strings with each pinned SmolLM2 tokenizer with automatic special tokens disabled, without a chat template. Require identical token IDs across SmolLM2 arms and exact text round trips. Archive strings, token IDs, lengths, offsets or masks, prompt-specific borrowed relative lengths and native logits or their independently verified ranks. No prompt selection based on outcomes.",
+  "length_rule": "For each prompt multiply the previous Qwen dimensionless relative length by the clean SmolLM2 state norm and α. This matches physical length relative to each state's norm. It need not match distance to a SmolLM2 decision boundary. Record this limitation.",
+  "amplitudes": [
+    0,
+    0.125,
+    0.25,
+    0.5,
+    1,
+    2
+  ],
+  "scaled_latitude": -0.25,
+  "axis": "Use the Instruct effective ID 0 row minus the mean effective output row excluding 0 and 2, normalized to unit length. Use exactly this axis for both target IDs, both hidden states, and both readouts. Standardized projection is sqrt(576) times the edit direction's dot product with the axis.",
+  "comparison": "For each target, compute the expected number of rival tokens above it. For each state source define Delta as the Instruct-readout mean minus the base-readout mean. Summing exact one-rival spherical caps yields the expectation even if rivals are dependent. Cross both states with both readouts in the checkpoint's published channel ordering. Score all 49,152 tokens with smaller-ID-first ties. Report both target tokens on both checkpoints, and distinguish each checkpoint's configured EOS from the other marker. Mark separate odd/even prompt halves as descriptive.",
+  "predictions": [
+    "At alpha=1 the common text ending, ID 0, has negative Delta on SmolLM2 base states and positive Delta on Instruct states, as in Qwen.",
+    "At ID 0 on the full panel the first sampled positive-to-negative base-state change is bracketed by two strictly positive alpha values, with an upper endpoint at most 1. The Instruct-state change is positive at both ends. Report every sign crossing and the two prompt halves even if the forecast fails.",
+    "For the shared states, axis and readouts at alpha=1, the absolute readout-by-state interaction for ID 2 is at most half that for ID 0. The interaction is Delta on Instruct states minus Delta on base states. A larger magnitude, or zero for the ID 0 denominator, fails this target-specific prediction.",
+    "Freeze the complete map first. At alpha=0.5 and 1, independently sampled readout differences for both target IDs and both state sources must each fall within three paired direction standard errors of their geometric values (eight comparisons).",
+    "At alpha=1 in the native Instruct state and readout, ID 2 wins at least one percentage point more often than ID 0 on this matched filler panel. Count both on the same edits and report the paired standard error, including a null result."
+  ],
+  "validation": {
+    "seed": 202611290770,
+    "directions": 256,
+    "directions_per_batch": 32,
+    "amplitudes": [
+      0.5,
+      1
+    ],
+    "audit_card": 49,
+    "audit_directions": 4,
+    "design": "Use PCG64 child spawn keys (batch,) and pair the same unit tangent across prompts, states, heads, targets and lengths. Archive full-vocabulary winning IDs and both target ranks; report a denominator of 8,192 edits per head and state per amplitude. Independently sort the vocabulary and replay the actual output normalization for the announced audit cases."
+  },
+  "sources": [
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/9e21df80d3e945c66a58e7d9d5372ec682e4f7fc/reports/qwen-readout-crossover/README.md",
+    "https://dlmf.nist.gov/8.17"
+  ]
+}

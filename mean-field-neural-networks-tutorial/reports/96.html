@@ -1,0 +1,299 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can one card provide its own curvature correction?">
+<title>Study 96 · Can measurements from separate rule rows and the opposite diagonal predict a joint rule swap? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 96 · Rules, tags and calibration · Completed</p><h1>Can measurements from separate rule rows and the opposite diagonal predict a joint rule swap?</h1>
+<p class="lede">On 128 reserved pairs per checkpoint, the same-card correction reduced quarter-distance error from 86.3% to 54.8% in SmolLM2 and from 73.0% to 58.1% in Qwen 0.5B. LFM2’s error rose from 89.9% to 105.4%. None met the 25% local-error target. Qwen answered both prompts correctly on 40/128 repeated-value pairs and 9/128 distinct-value pairs.</p><p><a href="mean-field-results.html#study=96&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose a card asks whether “circle” goes with “cat.” One table says “circle means cat” and “square means dog.” Swapping the two right-hand words changes the correct answer. Our earlier experiment found that restoring the lengths of the two word vectors gave little advantage over moving nearby words on the reserved vocabulary. Here we test a different explanation. The model might respond to <strong>how the two table rows change together</strong>. We compare SmolLM2-135M-Instruct, LFM2-350M, and Qwen2.5-0.5B-Instruct on exactly the same cards. <a href="reports/95.html">Word-vector length experiment</a></p>
+<h2>A grid of rule changes</h2>
+<p>Each row has its own slider. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> the row uses its word from the yes-correct rule. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> it uses its word from the no-correct rule. Zero gives that position the average of its two word vectors. At each distance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> we try every combination of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>a</mi></mrow></math></span>, zero, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mi>a</mi></mrow></math></span>. The center is shared between the two distances, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>4</mn></mrow></math></span>, for 17 distinct settings per card. The following grid shows the full-distance experiment. The no-correct and yes-correct assignments depend on which words the card asks about.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>First table row ↓ / second table row →</th>
+<th>No-rule word</th>
+<th>Midpoint</th>
+<th>Yes-rule word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No-rule word</td>
+<td>Both follow the no rule</td>
+<td>Only row one changes</td>
+<td>Both rows name the same value</td>
+</tr>
+<tr>
+<td>Midpoint</td>
+<td>Only row two changes</td>
+<td>Shared reference</td>
+<td>Only row two changes</td>
+</tr>
+<tr>
+<td>Yes-rule word</td>
+<td>Both rows name the same value</td>
+<td>Only row one changes</td>
+<td>Both follow the yes rule</td>
+</tr>
+</tbody>
+</table></div>
+<p>The four full-distance corners can be printed as ordinary sentences and checked against the stated lookup table. The other settings include synthetic word vectors. A <strong>score</strong> here is the natural logarithm of the model’s probability mass for four spellings of yes divided by its mass for four spellings of no. Its sign determines the model’s closed-set answer.</p>
+<h2>Two ways to forecast the joint change</h2>
+<p>The <strong>target</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> is the average score at the two same-sign corners minus the center score. It measures the shift shared by the two swap directions. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> in the same way using the two opposite-sign corners. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> by moving each row separately, averaging its two signed settings, subtracting the center, and then adding the contributions of the two rows.</p>
+<p>The first prediction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>. It holds exactly whenever the two row contributions add independently. The second prediction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>U</mi><mo>−</mo><mi>C</mi></mrow></math></span>. It uses one additional measurement, how the pair responds along the other diagonal. Both predictions can be made while hiding the two target corners. A matched control keeps <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> from the current card and takes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> from its partner, where only the proposed partner word in the underlying card changes. <a href="protocols/96-protocol.json">Registered design and checkpoint revisions</a> · <a href="https://proceedings.neurips.cc/paper/2020/hash/443dec3062d0286986e21dc0631734c9-Abstract.html">Background on measuring interactions</a></p>
+<p>To see why the second prediction might work, imagine a score equal to the product of the two slider positions. Moving either slider alone gives zero. The same-sign corners give <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>a</mi><mn>2</mn></msup></mrow></math></span>, and the opposite-sign corners give <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></math></span>. In this case <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mn>0</mn></mrow></math></span> misses the whole effect and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>U</mi><mo>−</mo><mi>C</mi><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></math></span> recovers it. A score proportional to the <strong>squares</strong> of both sliders, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup></mrow></math></span>, behaves differently. Both diagonals bend the same way, and the second prediction gets its sign wrong. This gives a precise way to decide what the grid can explain.</p>
+<p>For any grid, define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><mo stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>C</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi><mo>=</mo><mo stretchy="false">(</mo><mi>T</mi><mo>+</mo><mi>C</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>−</mo><mi>U</mi></mrow></math></span>. Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>U</mi><mo>+</mo><mi>J</mi><mo>+</mo><mi>K</mi></mrow></math></span> and the error of the second prediction is exactly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>K</mi></mrow></math></span>. Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span> changes sign between the two diagonals and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> stays the same. In a smooth local expansion the first possible terms are proportional to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>s</mi><mn>1</mn><mn>2</mn></msubsup><msubsup><mi>s</mi><mn>2</mn><mn>2</mn></msubsup></mrow></math></span>, respectively. The two measured distances test the size of those finite effects in trained models. <a href="https://itl.nist.gov/div898/handbook/pri/section4/pri43.htm">NIST on models for factorial experiments</a> · <a href="https://dlmf.nist.gov/3.4#iii">NIST on finite differences</a></p>
+<h2>What would change the interpretation?</h2>
+<p>We include all 128 orange-ink rule pairs in each vocabulary. This keeps the four question wordings, both physical orders and both candidate partners. Each model is evaluated separately. Circle/square and cat/dog give the initial comparison. The new row combinations on star/heart and oak/pine are reserved for three predictions.</p>
+<ol>
+<li>At full distance, the average error of adding the two separate row effects reaches at least 25% of the mean absolute target shift.</li>
+<li>At quarter distance, using the opposite corners from the correct card reduces error by at least 10% of that distance’s mean absolute target, compared with <strong>each</strong> of the additive and exchanged-partner controls.</li>
+<li>At quarter distance, the corrected prediction has normalized error of at most 25% and at most half its full-distance normalized error.</li>
+</ol>
+<p>The common denominator is the mean absolute observed target, with absolute errors taken separately for each card before averaging. We report the accuracy of yes/no decisions at ordinary text corners separately. A model could have a predictable response to changing the table and still give the wrong answer.</p>
+<h2>Original-word results</h2>
+<p><strong>Distance changed which calculation worked best in all three models.</strong> At quarter distance, measuring the opposite corners on the same card improved the forecast compared with adding separate row effects or using the other partner’s corners. At full distance, adding the separate row effects gave the smaller error in every checkpoint. These measurements compare two distances on fixed prompt paths.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Row change</th>
+<th style="text-align:right">Add separate row effects</th>
+<th style="text-align:right">Use same-card opposite corners</th>
+<th style="text-align:right">Use other partner’s corners</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Full</td>
+<td style="text-align:right">32.1%</td>
+<td style="text-align:right">37.2%</td>
+<td style="text-align:right">56.3%</td>
+</tr>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Quarter</td>
+<td style="text-align:right">61.3%</td>
+<td style="text-align:right">38.7%</td>
+<td style="text-align:right">148.7%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Full</td>
+<td style="text-align:right">60.6%</td>
+<td style="text-align:right">105.3%</td>
+<td style="text-align:right">109.1%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Quarter</td>
+<td style="text-align:right">84.8%</td>
+<td style="text-align:right">59.5%</td>
+<td style="text-align:right">108.5%</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td>Full</td>
+<td style="text-align:right">80.7%</td>
+<td style="text-align:right">197.3%</td>
+<td style="text-align:right">201.4%</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td>Quarter</td>
+<td style="text-align:right">85.2%</td>
+<td style="text-align:right">39.3%</td>
+<td style="text-align:right">76.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry is the mean absolute prediction error divided by the mean magnitude of the measured joint shift on the same 128 pairs. For example, 39.3% means the average error was about two-fifths of the average measured shift. <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=1eefca3921655404f6adea7bee40a97ca96e17e6">SmolLM2 results</a> · <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=63355c0756e6f9707ebd07cec066df19b799452b">LFM2 results</a> · <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=5e1f5c0074f1a6a2ebc0b22583773f2d751bfa8f">Qwen results</a></p>
+<p><figure><img alt="At quarter distance, using opposite corners on the same card gives the lowest prediction error in SmolLM2, LFM2, and Qwen. At full distance, adding the effects from the separate rows performs best in all three." loading="lazy" src="figures/aa3a76aef63507f9dd9f4f192761239f44ae74a0.webp"/><figcaption><a href="mean-field-results.html#study=96&amp;view=figures&amp;figure=1">At quarter distance, using opposite corners on the same card gives the lowest prediction error in SmolLM2, LFM2, and Qwen. At full distance, adding the effects from the separate rows performs best in all three.</a></figcaption></figure></p>
+<p>Qwen showed the largest change in the accuracy of the corrected forecast. On just <strong>9/128</strong> cards did the correction beat adding the rows at full distance. At quarter distance it did so on <strong>118/128</strong>. The mean absolute interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>K</mi><mo stretchy="false">|</mo></mrow></math></span> dropped from 0.07219 to 0.00664 log-odds units. Because the corrected error is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo stretchy="false">|</mo><mi>K</mi><mo stretchy="false">|</mo></mrow></math></span> on each card, the full-distance correction could miss by more than the size of the target response itself. <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=ffafe1f7f76661f19310fa8fbf912519470d786b">Qwen card-level scores and interaction terms</a></p>
+<h3>Did the models give the right answer on real text?</h3>
+<p>The same-sign full corners print two distinct values, and the opposite-sign full corners repeat one value on both relevant rows. Each condition has 256 distinct printed prompts per checkpoint, grouped into 128 pairs with one yes-correct and one no-correct prompt. The last two columns require <strong>both</strong> answers in the pair to be correct.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Correct on distinct values</th>
+<th style="text-align:right">Correct on repeated values</th>
+<th style="text-align:right">Both correct, distinct values</th>
+<th style="text-align:right">Both correct, repeated values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">126 / 256</td>
+<td style="text-align:right">113 / 256</td>
+<td style="text-align:right">3 / 128</td>
+<td style="text-align:right">2 / 128</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">128 / 256</td>
+<td style="text-align:right">128 / 256</td>
+<td style="text-align:right">0 / 128</td>
+<td style="text-align:right">0 / 128</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td style="text-align:right">137 / 256</td>
+<td style="text-align:right">163 / 256</td>
+<td style="text-align:right">15 / 128</td>
+<td style="text-align:right">36 / 128</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, LFM2 answered 128/256 individual prompts correctly in each condition and got both answers right on 0/128 pairs. Qwen got both right on 15/128 pairs with distinct values and 36/128 pairs with repeated values. Score prediction and prompt accuracy give different information about following a rule. The behavioral evidence here covers a fixed family of printed lookup cards. Applying it to a safety evaluation would require testing accuracy on that evaluation’s prompts.</p>
+<h3>One Qwen card, step by step</h3>
+<p>The first archived card in the original wording asks whether circle goes with cat. The two changing rows are the square entry (rows of the grid below) and the circle entry (columns). Each number is Qwen’s measured yes/no log odds. Positive numbers favor yes.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Square entry ↓ / circle entry →</th>
+<th style="text-align:right">No-rule word</th>
+<th style="text-align:right">Halfway</th>
+<th style="text-align:right">Yes-rule word</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No-rule word</td>
+<td style="text-align:right">−0.36410</td>
+<td style="text-align:right">−0.38485</td>
+<td style="text-align:right">−0.37345</td>
+</tr>
+<tr>
+<td>Halfway</td>
+<td style="text-align:right">−0.39898</td>
+<td style="text-align:right">−0.39319</td>
+<td style="text-align:right">−0.31980</td>
+</tr>
+<tr>
+<td>Yes-rule word</td>
+<td style="text-align:right">−0.57113</td>
+<td style="text-align:right">−0.26935</td>
+<td style="text-align:right">−0.25953</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>The two target corners average to about −0.31182. Subtracting the center, −0.39319, gives an observed shift of <strong>+0.08137</strong>.</li>
+<li>Changing the rows separately gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mo>+</mo><mn>0.09989</mn></mrow></math></span>. Using the opposite corners gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><mo>−</mo><mn>0.07910</mn></mrow></math></span>, so the corrected forecast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>U</mi><mo>−</mo><mi>C</mi><mo>=</mo><mo>+</mo><mn>0.27888</mn></mrow></math></span> overshoots the full-swap shift.</li>
+<li>At quarter distance on this same card, adding the rows gave −0.00815. The opposite-corner correction gave +0.00776 and recovered the direction of the observed +0.02139 shift.</li>
+</ol>
+<p>All four printed corners still favored <strong>no</strong>, even though two tables made <strong>yes</strong> correct. This card shows how successfully anticipating a score movement and correctly following the rule can come apart. <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=8b670049995d6f6a2afe4c01760e6b39cd3f1971">Raw Qwen inputs and scores for this wording</a></p>
+<p>Across the three models, 6,528 card-and-coordinate settings yielded 52,224 raw answer-token scores. A separate cached-prefix pass reproduced all 6,528 checked token scores within 0.000056. We also compared 1,536 margins with earlier experiments. The largest difference was below 0.000040. All six pooled target magnitudes exceeded their numerical floors. The next test uses star/heart and oak/pine with the same predictors, controls, and thresholds. <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=c7dc6f17c40ccc985d3776c39a7db0638f30c694">Independent checks and raw-data hashes</a></p>
+<h2>Reserved-word results</h2>
+<p>The frozen comparison on star/heart and oak/pine reproduced the benefit of measuring opposite corners at quarter distance in <strong>two of three</strong> checkpoints. LFM2 changed the conclusion. Its error rose from 89.9% to 105.4% when we included the same-card opposite corners, even though using those corners had helped on the original words. Each row below uses the same 128 reserved pairs per model. An error above 100% means the average miss exceeded the average size of the measured shift.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Row change</th>
+<th style="text-align:right">Add separate rows</th>
+<th style="text-align:right">Use same-card opposite corners</th>
+<th style="text-align:right">Use other partner’s corners</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Full</td>
+<td style="text-align:right">54.7%</td>
+<td style="text-align:right">84.9%</td>
+<td style="text-align:right">102.1%</td>
+</tr>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Quarter</td>
+<td style="text-align:right">86.3%</td>
+<td style="text-align:right">54.8%</td>
+<td style="text-align:right">122.4%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Full</td>
+<td style="text-align:right">105.8%</td>
+<td style="text-align:right">286.3%</td>
+<td style="text-align:right">289.7%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Quarter</td>
+<td style="text-align:right">89.9%</td>
+<td style="text-align:right">105.4%</td>
+<td style="text-align:right">180.1%</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td>Full</td>
+<td style="text-align:right">111.8%</td>
+<td style="text-align:right">308.5%</td>
+<td style="text-align:right">322.1%</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td>Quarter</td>
+<td style="text-align:right">73.0%</td>
+<td style="text-align:right">58.1%</td>
+<td style="text-align:right">152.9%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Full and quarter-distance prediction errors on reserved words. Adding the rows performs best at full distance for all three models and at quarter distance for LFM2. The same-card correction performs best at quarter distance for SmolLM2 and Qwen." loading="lazy" src="figures/0cb2a0c94ff6bcff2e4c9507acc346bb351c4b6c.webp"/><figcaption><a href="mean-field-results.html#study=96&amp;view=figures&amp;figure=0">Full and quarter-distance prediction errors on reserved words. Adding the rows performs best at full distance for all three models and at quarter distance for LFM2. The same-card correction performs best at quarter distance for SmolLM2 and Qwen.</a></figcaption></figure></p>
+<p>All three models met the first prediction about the limits of adding separate rows at full distance. SmolLM2 and Qwen met the second prediction about the value of a matched measurement at quarter distance. None met the third prediction’s 25% local accuracy target. The quarter-distance correction beat adding the rows on 110/128 individual pairs in SmolLM2, 58/128 in LFM2, and 85/128 in Qwen. These two edit distances measure prediction error along particular input paths. Establishing a critical exponent would require a scaling law and an independently supported critical point. <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=7b9799ab0c197ddb5cccdb96c2c442267653bc6d">SmolLM2 measurements</a> · <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=89a76abb168a31a39e2f3a41f8979bea152d31cb">LFM2 measurements</a> · <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=52314d8c7e6a9bb4c2caffda874b2dbec6f0509c">Qwen measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Correct on distinct values</th>
+<th style="text-align:right">Correct on repeated values</th>
+<th style="text-align:right">Both correct, distinct values</th>
+<th style="text-align:right">Both correct, repeated values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">125 / 256</td>
+<td style="text-align:right">108 / 256</td>
+<td style="text-align:right">6 / 128</td>
+<td style="text-align:right">2 / 128</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">128 / 256</td>
+<td style="text-align:right">128 / 256</td>
+<td style="text-align:right">0 / 128</td>
+<td style="text-align:right">0 / 128</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td style="text-align:right">125 / 256</td>
+<td style="text-align:right">168 / 256</td>
+<td style="text-align:right">9 / 128</td>
+<td style="text-align:right">40 / 128</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why did Qwen improve when a word repeated?</strong> On this vocabulary Qwen got both decisions right in 40 repeated-value pairs and nine distinct-value pairs. Repetition makes two explanations possible. The model might look up the right row more reliably, or it might favor the answer suggested by how often a word appears in the table. Swapping two values while keeping their frequencies fixed lets us distinguish those explanations.</p>
+<p>The reserved panel produced 52,224 raw answer-token scores. The independent replay on 6,528 token scores differed by at most 0.000052, and all 1,536 earlier margin comparisons agreed within 0.000001. Every pooled target cleared its numerical floor. <a href="mean-field-results.html#study=96&amp;view=runs&amp;file=1f7e82caa6060d2c81924e3541bf622318744848">Verification record and data hashes</a></p>
+<h2>Reproducing the comparison</h2>
+<p>The capture program saves the eight raw answer-token scores at every grid setting, the token IDs and locations of both changed values, and the actual text and labels for all four full-distance corners. The individual-card file gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span>, and the corrected prediction. The model summaries contain the pooled and wording-specific results. Model inference uses the native chat wrapper, CPU float32, and the archived checkpoint and tokenizer checksums. Software versions for this run were PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, NumPy 1.26.4, and Matplotlib 3.9.2. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2f3c33dcd269727406b108d4abc624533cb80ea4/scripts/language/capture_rule_row_interactions.py">Capture program (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2f3c33dcd269727406b108d4abc624533cb80ea4/scripts/language/analyze_rule_row_interactions.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2f3c33dcd269727406b108d4abc624533cb80ea4/scripts/language/check_rule_row_interactions.py">Independent verifier (private repository)</a></p>
+<p>The second calculation starts from the yes-correct assignment only, exchanges its two row values to reconstruct the other assignment, and builds each mixture in double precision before the float32 forward pass. It keeps the prefix in memory and scores the final token separately. An independent calculation then adds and subtracts individual corner residuals to recover both interaction terms and recomputes the yes/no score from the eight raw values. Additive, product, and squared-product functions with known answers test the algebra. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Checkpoint for SmolLM2</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Checkpoint for LFM2</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Checkpoint for Qwen</a></p>
+<p>Set <code>WEIGHTS_DIR</code> to the folder with the three pinned checkpoints. The expected subdirectory names are <code>smollm2-135m-instruct</code>, <code>lfm2-350m</code>, and <code>qwen2.5-0.5b-instruct</code>. To repeat the model runs, use a separate checkout and an empty output folder for that vocabulary. In an existing checkout the capture command verifies and resumes saved groups. The analysis, verification and plot run directly on archived outputs.</p>
+<pre><code class="language-sh">export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 VECLIB_MAXIMUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+python scripts/language/capture_rule_row_interactions.py --phase source --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_row_interactions.py --phase source
+python scripts/language/check_rule_row_interactions.py --phase source
+python scripts/language/plot_rule_row_interactions.py --phase source
+</code></pre>
+<p>Use <code>--phase fresh</code> in each command to reproduce the reserved-word comparison.</p>
+</article><footer><p>Archived at <code>2f3c33dcd269727406b108d4abc624533cb80ea4</code> · <code>reports/rule-row-interactions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,75 @@
+{
+  "study": 157,
+  "question": "Can mechanically exchanging the two printed label words at inference identify the correct four-cell assignment better than using two equivalent record orders?",
+  "timing": "Earlier studies measured responses to changing labels and the performance of decoders given the true partition. A supervised pilot fit improved some joint counts while sacrificing container retrieval. These outcomes motivated the present decoder. Its rule-blind single-list scores and LFM2 benchmark outputs have not been evaluated.",
+  "source": {
+    "commit": "9ca47c53a45ccd0da6cc01417756ff0aabe5c799",
+    "protocol": "4669f594e8e0b3b263349c7d32f7c9b115b7eed72305378b0478874e523ec1b5",
+    "panels": {
+      "pilot": {
+        "prompts": "906e812ba8add2d61018b5464ad627fd85cfec08eca282d9d07a2f1fe089c458",
+        "results": "489350343350d41354eae11f34199a8efee928cffc54bcdd9baab92415ee4724"
+      },
+      "reserved": {
+        "prompts": "42eed05ced387f51e0a9b8cd13e52b0e31d0bf59f6084330635aca002440880d",
+        "results": "bf8c6643186d518456545847d26c6bb0f0a3bfc960ddf1a5d3e2b54f8460804d"
+      }
+    }
+  },
+  "new_checkpoint": {
+    "repo": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "chat_template.jinja": "5504d163d879bfb6fd4135b7fa3d56768b2e69dd718338f7b146750289f46ab0",
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "generation_config.json": "0f678f07a00ae4bdeb2b2bd5f37988a4b33a87686d9103fefe08de7a46522373",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835"
+    }
+  },
+  "splits": {
+    "pilot": {
+      "pair_ids": [
+        0,
+        15
+      ],
+      "contexts": "pilot",
+      "groups": 2,
+      "orders": 4,
+      "pairs_per_rule": 8
+    },
+    "reserved": {
+      "pair_ids": [
+        1,
+        2,
+        6,
+        9,
+        12,
+        14
+      ],
+      "contexts": "reserved",
+      "groups": 24,
+      "orders": 4,
+      "pairs_per_rule": 96
+    }
+  },
+  "orders": "For the matched six-checkpoint experiment, cell at printed position j is j XOR k, for k=0,1,2,3 in container-major order. Reversal maps every selected order to another selected order. Test on all word pairs, contexts and 24 orders in the original held-out panel as a separate robustness check on the five archived checkpoints (1,152 pairs or 2,304 lists per rule).",
+  "treatment": "Use the first-minus-second candidate logit in each cell. For the same query, interchange every occurrence of the two candidate words in the printed labels of the four facts, keeping record order, attributes and the query fixed. Reuse the same candidate order for both forwards. The swap-difference margin is half the original margin minus half the exchanged margin. Choose the two cells with the largest resulting margins for the first word when the middle gap exceeds 0.002 logits. Otherwise abstain and retain the case in its denominator. No fit, rule identity or test answer is available to this decoder. Each input is a four-query list. The second view costs four more forward queries. The exchange rewrites the examples that are visible in the prompt.",
+  "controls": "Raw uses the original margins. The cost-matched order control reverses the four printed facts without changing their labels and averages the two margin vectors. The swap-mean control averages exactly the same original and exchanged outputs as the intervention, without changing the sign. Every method has the same six balanced output assignments and threshold.",
+  "primary": "Use exact accuracy on each four-query LIST as the primary outcome. Giving both assignments opposite predictions by construction can inflate paired accuracy even when the information in a single list has not increased. Also report exact paired accuracy, correct partition regardless of orientation, correct label orientation among correct partitions, and abstentions. A rule-blind coupling-only comparator chooses uniformly between trusting the original raw result or the relabeled raw result and mirrors that decision on the opposite list. Its expected paired success rate equals raw single-list accuracy. This is an exact expectation with no sampling.",
+  "predictions": {
+    "H1": "For Qwen2.5-0.5B base and, prospectively, LFM2-350M on the matched held-out panel, swap-difference joint single-list accuracy will exceed the stronger of raw and order reversal by at least five percentage points, and its balanced single-list accuracy will be at least that of raw. Apply the same test separately at the other four checkpoints and in the large archived sensitivity panel.",
+    "H2": "On the same panels, the sign-aligned swap difference will exceed the swap mean by at least ten percentage points in single-list accuracy averaged equally over the three rules. Report the changes in joint partition selection and the paired coupling-only comparator even if both registered predictions fail."
+  },
+  "validation": "Select companions by rewriting the actual printed text. Check that both operations are involutions, that candidate tokens occur twice in the facts, that every rewritten lookup is unchanged, and that all cells and assignments are covered. Independently select companions by coordinates and enumerate all six candidate assignments using the two raw logit tables. Check the swap odd/even identities and the independent coupling-only expectation using parsed answer keys. Use the primary float64 head projection, native float32 and a common single-prompt replay subset. Archive raw candidate scores or a pinned reference, individual predicted assignments and gaps, denominators, revisions, source hashes and runnable commands.",
+  "lfm_capture": "Use the pinned LiquidAI/LFM2-350M release in CPU float32 eager mode with three threads, no sampling, no chat wrapper and the tokenizer's add_special_tokens=False. Store the exact token rows. Gather the two candidate scores at the final input position using the released output head. Save its float64 projection and a float32 readout. Independently replay every prompt for the first registered word pair in each context and the identity/reversed orders. Compare a standard full-vocabulary forward on six rows (12 queries) per split with the candidate projections. All registered pilot and held-out words, colors and containers were checked for single-token availability before measuring the model. This is an architecture transfer on matched prompts. Model families also have different training histories.",
+  "sources": [
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/LiquidAI/LFM2-350M",
+    "https://arxiv.org/abs/2303.03846",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/6dacf0a139d23ef956c106cf0e9b92783723c3c9/reports/cue-calibration/README.md"
+  ]
+}

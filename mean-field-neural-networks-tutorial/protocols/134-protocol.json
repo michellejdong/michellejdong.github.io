@@ -1,0 +1,89 @@
+{
+  "study": 134,
+  "question": "At what depth can two printed words jointly change the hidden state at the answer marker in Qwen and LFM2?",
+  "parent": {
+    "commit": "010f645d5162527e1cdc67805f7eb80367fd5f0a",
+    "registration_sha256": "e1a1af9e20752d11f26d8415f63e9a9334d1c6d801ebcc5f7d9a7cddc6561d4c",
+    "inputs": "Reuse the native donor and target token IDs, both marked positions and answer-marker IDs under data/language/word-midpoint-norm-control. No hidden-state results from this experiment have been measured."
+  },
+  "models": {
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "prefix": [
+        "conv3",
+        "conv3",
+        "full_attention"
+      ],
+      "first_global_depth": 3
+    },
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "prefix": [
+        "full_attention",
+        "full_attention",
+        "full_attention"
+      ],
+      "first_global_depth": 1
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "panel": "All 16 templates per word combination, both neutral color questions and both answer markers. One record here is one template, question and answer marker (64 per model per combination). The primary binary endpoint uses the opening quote (32 per model per combination). Treat related templates and questions as repeated measurements.",
+  "depths": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "arms": [
+    "00",
+    "10",
+    "01",
+    "11",
+    "00_duplicate"
+  ],
+  "measurement": "Use the four native token-ID prompts at the corners. Change each printed position between its own donor and target word. Record pre-final-normalization residual vectors h at the last answer-marker token after the embedding lookup (depth 0) and immediately after each of the first three complete blocks. The matched 00 duplicate goes through the same pipeline. Compute V=(h11-h10)-(h01-h00), and relative magnitude r=||V||_2/||h00||_2 separately at each depth. A zero denominator is unresolved. All differences and norms use float64 on native float32 states.",
+  "structural_control": "Independently propagate Boolean input dependencies at every position. A unit-stride, causal width-three convolution reads the previous two positions and the current one. An unrestricted causal attention block can read the entire prefix. Also calculate reachability from distance at the marker: before a global block a word is reachable after d consecutive width-three local blocks exactly when distance <= 2*d. Compare the two computations. If either changed position is unreachable, the signed vector must vanish for deterministic exact arithmetic. A reachable position only permits a dependency.",
+  "predictions": {
+    "H1": "On every reserved Qwen and LFM2 quote record at every depth where either word is unreachable, r <= 1e-7, with no exceptions. A violation stronger than the duplicate residual floor challenges the implementation or assumed model dependencies.",
+    "H2": "Among reserved quote records with both words reachable at the first global block and duplicate ratio <=1e-7, at least 75% have r > 1e-5 at that block in each checkpoint separately. Fewer than 75% challenges immediate measurable joint influence. Publish the exact numerator, denominator and full distribution. Parenthesis results are descriptive.",
+    "matched_controls": "Duplicate 00 at the marker must reproduce within 1e-7 relative norm for qualification. As a detection control, the single first-word edit must change its own input embedding by relative norm greater than 1e-5. Report single-word changes at the answer marker and the number of excluded records."
+  },
+  "verification": "Archive per-record input identifiers, layer and distance metadata, raw squared norms/inner products for the three donor-referenced corner differences, and independently computed vector norms, including all duplicate controls. At row 0/question 0/quote and row 15/question 1/parenthesis for each word combination, save four full raw marker vectors at all depths and independently replay the full backbone one native sequence at a time. Compare direct versus Gram-matrix relative magnitudes to 1e-7 absolute, compare replayed relative magnitudes to 2e-5, and report any threshold-decision changes.",
+  "provenance": "Local CPU float32, no training, dropout disabled, native token IDs, fixed model revisions. Use the same input manifest as study 133. Record weight-file identities and hashes from the prior archive, actual local hashes, software versions and sequence counts.",
+  "sources": [
+    "https://huggingface.co/LiquidAI/LFM2-350M/blob/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e/config.json",
+    "https://huggingface.co/docs/transformers/model_doc/lfm2",
+    "https://arxiv.org/abs/2511.23404",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json",
+    "https://arxiv.org/abs/2412.15115"
+  ]
+}

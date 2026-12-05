@@ -1,0 +1,187 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can sensitivities from other prompts predict the target edit?">
+<title>Study 306 · Can gradients for the same words on four disjoint prompt contexts predict how the target’s directly invisible block-24 write changes its final word gap? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 306 · Attention pathways and word scores · Completed</p><h1>Can gradients for the same words on four disjoint prompt contexts predict how the target’s directly invisible block-24 write changes its final word gap?</h1>
+<p class="lede">Four disjoint donor contexts with both word pairs matched predicted the edited word’s response on 256 edits outside the question. Normalized RMS errors were 4.66% on tuned and 5.94% on base. The sign-optimized other-word errors were 93.7% and 96.9%. Both checkpoints passed direct model checks using 5,344 sequence evaluations apiece.</p><p><a href="mean-field-results.html#study=306&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 256 edits outside the question, four fixed donor contexts predicted the edited word’s response with normalized RMS errors of 0.047 on the instruction-tuned checkpoint and 0.059 on base. The corresponding coefficients along the measured response were 0.997 and 0.981. A zero forecast has error one.</p>
+<p>In Study 305 I reflected the part of the block-24 attention write that has zero direct projection on both scored word pairs. The final word response changed even though the direct scores and the write length stayed fixed. That leaves a question about context. A downstream sensitivity shared across prompts might account for the response. Alternatively, a write might align well with the gradient measured on its own prompts and poorly with gradients measured elsewhere. <a href="reports/305.html">Study 305, including its full-network checks</a></p>
+<h2>A prediction from four other contexts</h2>
+<p>A case consists of 16 prompts that cross layout, factual edits and the question. For target case <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>t</mi></msub></mrow></math></span> be the signed mean attention write at the final token of block 24. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>m</mi><mo stretchy="false">~</mo></mover><mi>t</mi></msub></mrow></math></span> is its readout-matched reflection, then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mi>t</mi></msub><mo>−</mo><msub><mover><mi>m</mi><mo stretchy="false">~</mo></mover><mi>t</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> is the component orthogonal to both direct word readouts. On the target prompts its measured local effect on word pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>O</mi><mrow><mi>t</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>J</mi><mrow><mi>t</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>−</mo><msub><mi>R</mi><mrow><mi>t</mi><mo>,</mo><mi>w</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> are the native and reflected derivatives in physical unit-word coordinates. I save every forecast before loading the target responses for scoring. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=8ef4769894aae3e8b57b6d3e7d07c14091759c4e">Pinned donor matches, prompt groups and checkpoint identities</a></p>
+<p>For each target I use four donor cases, one from each source block of the opposite layout family. Each donor changes header vocabulary and assignment while preserving the query, edit arm and both <strong>ordered</strong> output-word pairs. I check that all of its input token sequences are disjoint from the target’s. The physical direction of the intervention is the same <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> for the recipient and every donor.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>d</mi></msub></mrow></math></span> be the target and donor mean inverse RMS on the native final residuals. The donor gradient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mrow><mi>d</mi><mo>,</mo><mi>w</mi></mrow></msub></mrow></math></span> in Study 305 includes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>d</mi></msub></mrow></math></span> and uses raw word-logit units. To put its forecast on the target’s scale, I multiply by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>/</mo><msub><mi>a</mi><mi>d</mi></msub></mrow></math></span> and divide by the length of the output-word difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>. The four donors <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> get equal weights.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>O</mi><mo>^</mo></mover><mrow><mi>t</mi><mo>,</mo><mi>w</mi></mrow></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac><munder><mo>∑</mo><mrow><mi>d</mi><mo>∈</mo><mi>M</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></munder><mfrac><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow><mrow><msub><mi>a</mi><mi>d</mi></msub></mrow></mfrac><mspace width="0.167em"></mspace><mfrac><mrow><msubsup><mi>H</mi><mrow><mi>d</mi><mo>,</mo><mi>w</mi></mrow><mrow><mi mathvariant="sans-serif">T</mi></mrow></msubsup><msub><mi>c</mi><mi>t</mi></msub></mrow><mrow><mo>‖</mo><mi>w</mi><mo>‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>This uses the target write, its two-word plane and its native normalization. All downstream gradients in the forecast come from other contexts. Hernandez et al. used averaged Jacobians to estimate linear relation decoders across subjects. This experiment tests a different quantity, the local response to an attention intervention in a fixed-word contrast. Park, Choe and Veitch discuss word-difference geometry and interventions in linear representations. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf#page=3">Linear relation decoders</a> · <a href="https://proceedings.mlr.press/v235/park24c.html">Linear representation geometry</a></p>
+<h2>Controls and interpretation</h2>
+<p>I run two controls on the same donor states and the same target write. The first reads the other ordered word pair, divided by its own physical word norm. Both words have zero direct projection on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span>. The second reads the correct word but sets the four donor weights to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn></mrow></math></span> in ascending block order. This preserves the squared length of the weights and cancels a gradient shared equally across donors. For each control I record the error under both global signs.</p>
+<p>I predict accurate transfer for the edited word on the tuned checkpoint when the question is about the other records. I score the full casewise curve using <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><mo>‖</mo><mover><mi>O</mi><mo>^</mo></mover><mo>−</mo><mi>O</mi><mo>‖</mo><mo>/</mo><mo>‖</mo><mi>O</mi><mo>‖</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mo>∑</mo><mi>O</mi><mover><mi>O</mi><mo>^</mo></mover><mo>/</mo><mo>∑</mo><msup><mi>O</mi><mn>2</mn></msup></mrow></math></span>. A zero forecast gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><mn>1</mn></mrow></math></span>. Accurate transfer requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>≤</mo><mn>0.25</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.80</mn><mo>≤</mo><mi>A</mi><mo>≤</mo><mn>1.20</mn></mrow></math></span> pooled, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>≤</mo><mn>0.40</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> on all eight registered halves and at least 12 of 16 paired block omissions. If both sign-optimized controls have errors at least 0.25 larger, the result supports word specificity against those controls. Poor transfer requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>≥</mo><mn>0.75</mn></mrow></math></span> pooled and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>≥</mo><mn>0.60</mn></mrow></math></span> in the same split checks. I retain intermediate outcomes, weak references and signed retention along the target’s direct pattern. <a href="protocols/306-protocol.json">Prediction, thresholds and controls recorded before measurement</a></p>
+<p>Each checkpoint has 256 cases per edit arm and 7,040 distinct target prompts. Different forecasts can reuse a donor. The split comparisons describe this finite set of prompts and checkpoints. Transfer here concerns new prompt contexts for the same ordered words.</p>
+<h2>Independent perturbations</h2>
+<p>I use the seed-302 recipient cases selected in Study 304. There are eight full-check tuples, two per vocabulary panel and one per source block. Their 224 distinct recipient inputs are disjoint from the pilot recipients and the full-check recipients in Study 305. Across those eight checks, 56 recipient sequences also occur as donors for a different case. Each recipient is disjoint from its own four donors. The 224 recipient sequences and 896 donor sequences together cover 1,064 distinct inputs. I retokenize the prompts and reconstruct <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> from singleton model passes and a least-squares projection using the actual vocabulary head. I then add <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>±</mi><mi>h</mi><msub><mi>s</mi><mi>i</mi></msub><msub><mi>c</mi><mi>t</mi></msub></mrow></math></span> to the attention output at each recipient and donor prompt, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> is its factorial sign. I use the target’s fixed scale in the final readout in all five contexts. Centered differences at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>8</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span> test the distinct donor responses as well as their mean and the two controls.</p>
+<p>Per checkpoint, the full independent check evaluates 16 edit rectangles in five contexts each, with four perturbations on 16 prompts per context. The 5,120 perturbed sequences plus 224 native singleton sequences give 5,344 full-vocabulary evaluations. The smaller step must agree within 0.002 raw logits per unit dose on every individual context. Its RMS errors on the recipient and on the four-donor mean must each be at most 2% of the recipient’s direct RMS in every edit-arm and word combination. The saved checks include the four word scores on every prompt, full-vocabulary top IDs, individual derivatives, and the squared denominators. <a href="https://arxiv.org/abs/2403.00745">Attribution patching and numerical checks</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Full transfer comparison</h2>
+<p>Each row covers 256 edits. The sign-optimized controls use the more favorable of their two <strong>global</strong> signs. Source gradients and their physical scales are fixed before scoring.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th>Scored word</th>
+<th style="text-align:right">Four-donor error</th>
+<th style="text-align:right">Coefficient</th>
+<th style="text-align:right">Other-word error</th>
+<th style="text-align:right">Balanced error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.044</td>
+<td style="text-align:right">0.982</td>
+<td style="text-align:right">0.916</td>
+<td style="text-align:right">0.995</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.359</td>
+<td style="text-align:right">0.922</td>
+<td style="text-align:right">6.511</td>
+<td style="text-align:right">1.017</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.047</td>
+<td style="text-align:right">0.997</td>
+<td style="text-align:right">0.937</td>
+<td style="text-align:right">0.998</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.410</td>
+<td style="text-align:right">0.894</td>
+<td style="text-align:right">5.823</td>
+<td style="text-align:right">1.050</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.056</td>
+<td style="text-align:right">0.978</td>
+<td style="text-align:right">0.965</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.527</td>
+<td style="text-align:right">0.809</td>
+<td style="text-align:right">7.610</td>
+<td style="text-align:right">1.082</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.059</td>
+<td style="text-align:right">0.981</td>
+<td style="text-align:right">0.969</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.476</td>
+<td style="text-align:right">0.827</td>
+<td style="text-align:right">6.805</td>
+<td style="text-align:right">1.083</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Measured and predicted local word responses for the matched forecast and both controls" loading="lazy" src="figures/1b23f678e6176461b67908304754ae8dd378553b.webp"/><figcaption><a href="mean-field-results.html#study=306&amp;view=figures&amp;figure=0">Measured and predicted local word responses for the matched forecast and both controls</a></figcaption></figure></p>
+<p>Each point is one edit outside the question. Both axes use the RMS of the measured orthogonal response for that checkpoint. The dashed diagonal is exact prediction.</p>
+<p>The edited-word forecast on tuned met the registered accuracy and word-specificity rules. Errors ranged from 0.040 to 0.054 across eight halves and from 0.044 to 0.051 across 16 paired block omissions. The orthogonal and direct sums of squares were 0.0595827 and 0.0761203. The signed direct-orthogonal cross-product was 0.0660178. The donor prediction retained 99.9% of that cross-product. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=8523f7c8f8d26957a8fa5ba3c05fd6351a5ecfb3">Forecasts, both signs of each control and split denominators</a></p>
+<p>The edited-word forecast on base met the registered accuracy and word-specificity rules. Errors ranged from 0.051 to 0.065 across eight halves and from 0.056 to 0.062 across 16 paired block omissions. The orthogonal and direct sums of squares were 0.0630474 and 0.0892806. The signed direct-orthogonal cross-product was 0.0732107. The donor prediction retained 98.3% of that cross-product. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=917c58286dc1c2461aa26e6513f319f2ff54f4a4">Forecasts, both signs of each control and split denominators</a></p>
+<p>The unedited word fell in the intermediate category for both edit arms on both checkpoints. On edits outside the question its errors were 41.0% on tuned and 47.6% on base. The low edited-word error therefore has a narrower scope than a claim of equally accurate transfer for both word pairs.</p>
+<p>The matched donors still printed the target words as factual labels. A paired substitution of those four labels can test whether transfer persists when each donor omits the words being scored.</p>
+<h2>Independent full-model measurements</h2>
+<p>On tuned, the independent intervention used 16 recipient rectangles, 224 distinct recipient prompts and 896 distinct donor prompts. Across the entire check there were 1,064 distinct token sequences and 5,344 full-vocabulary sequence evaluations. The largest smaller-step discrepancy on an individual recipient or donor was 5.42e-05 raw logits per unit dose. The largest smaller-step RMS discrepancy on either the recipient or donor mean was 0.170% of direct RMS. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=c3f8d9236c861d7b1c3d0a7763876b0197fc2367">Per-donor predictions in word-logit units</a> · <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=ea47cfc0fd20fc15c7dbe2f6c6b96b6987aae2c2">Raw scores, perturbations and numerical errors</a></p>
+<p>On base, the independent intervention used 16 recipient rectangles, 224 distinct recipient prompts and 896 distinct donor prompts. Across the entire check there were 1,064 distinct token sequences and 5,344 full-vocabulary sequence evaluations. The largest smaller-step discrepancy on an individual recipient or donor was 5.48e-05 raw logits per unit dose. The largest smaller-step RMS discrepancy on either the recipient or donor mean was 0.323% of direct RMS. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=959de167c1e47256784cc304ccbccd06365c491b">Per-donor predictions in word-logit units</a> · <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=172cd58b0cbf8117fe7a12d2f2df819bfd3400e2">Raw scores, perturbations and numerical errors</a></p>
+<h2>First layout group</h2>
+<p>The tuned pilot covers 16 cases per edit arm in one layout group. Errors are divided by the RMS of the measured orthogonal response. A zero prediction has error one. The last two columns give the smaller error for the two signs of each control.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th>Scored word</th>
+<th style="text-align:right">Four-donor error</th>
+<th style="text-align:right">Coefficient along measured response</th>
+<th style="text-align:right">Other-word error</th>
+<th style="text-align:right">Sign-balanced error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td>edited</td>
+<td style="text-align:right">0.0504</td>
+<td style="text-align:right">0.9966</td>
+<td style="text-align:right">0.9340</td>
+<td style="text-align:right">0.9968</td>
+</tr>
+<tr>
+<td>Queried</td>
+<td>unedited</td>
+<td style="text-align:right">0.5246</td>
+<td style="text-align:right">0.9023</td>
+<td style="text-align:right">8.6816</td>
+<td style="text-align:right">0.9831</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>edited</td>
+<td style="text-align:right">0.0341</td>
+<td style="text-align:right">1.0025</td>
+<td style="text-align:right">0.9183</td>
+<td style="text-align:right">0.9876</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>unedited</td>
+<td style="text-align:right">0.4103</td>
+<td style="text-align:right">0.7976</td>
+<td style="text-align:right">6.0177</td>
+<td style="text-align:right">0.8741</td>
+</tr>
+</tbody>
+</table></div>
+<p>On 16 tuned pilot edits outside the question, the four-donor forecast had normalized RMS error 0.034 and coefficient 1.002 along the target word response. The sign-optimized other-word and sign-balanced controls had errors 0.918 and 0.988. The target orthogonal sum of squares was 0.0093656. The direct sum of squares was 0.0130102. The signed cross-product between them was 0.0109145, and the donor forecast retained 100.3% of that cross-product. The full-panel decision uses all 16 layout groups. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=31bb200619b822d09116d42a5eabea64138cfad4">Per-donor predictions in word-logit units</a> · <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=3372933bc991672f2bb436c07de8f03af79587c7">Both signs of each control and all denominators</a></p>
+<p>The independent perturbations passed the registered error bounds. The two edit rectangles together used 28 distinct recipient prompts and 104 distinct donor prompts. Across 668 full-model sequences, the largest smaller-step discrepancy for an individual context was 3.08e-05 raw logits per unit dose. The largest RMS discrepancy on the recipient or donor mean was 0.239% of direct RMS across arms and words. <a href="mean-field-results.html#study=306&amp;view=runs&amp;file=6476a2e8c693d4ccd3978c1736b0d8fe3b3a00e0">Numerical checks and raw four-word scores</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the study branches containing the parent commits named in the protocol and design. Set WEIGHTS_ROOT to the folder with the two pinned checkpoints. The forecast and score commands use archived gradients. Only the independent perturbations load the model. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_block24_gradient_transfer.py
+for model in instruct base; do
+    python scripts/language/transfer_block24_word_gradients.py --model "$model" --phase predict
+    python scripts/language/transfer_block24_word_gradients.py --model "$model" --phase score
+    python scripts/language/replay_block24_gradient_transfer.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/verify_block24_gradient_transfer.py --model "$model"
+done
+python scripts/language/plot_block24_gradient_transfer.py
+</code></pre>
+<p>The verification command independently recovers the forecasts and controls from the parent gradients and the finite differences from the saved word scores. It runs without model weights.</p>
+<p>For the tuned pilot, add <code>--pilot</code> to each model-specific command. The numerical checks save each complete recipient and its donors together so that an interrupted run can resume.</p>
+</article><footer><p>Archived at <code>26beb0c2cb939be5f2f2b93c69b2440ddf65e50e</code> · <code>reports/transferring-the-block-24-word-gradient-across-contexts/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

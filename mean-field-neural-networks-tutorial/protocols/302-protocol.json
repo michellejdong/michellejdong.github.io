@@ -1,0 +1,64 @@
+{
+  "study": 302,
+  "question": "In the final 15 blocks of SmolLM2-135M, do the attention updates or the feed-forward (MLP) updates at the last prompt token contribute more to the signed final edited-word response?",
+  "prediction": "On the instruction-tuned other-record edit I predict a larger native-aligned contribution from attention. The final token can receive information about the edited records from earlier positions through attention. A larger feed-forward contribution would favor local transformation of information already present in the last-token state. Comparable contributions or unstable signs leave the comparison open.",
+  "design": "Keep Study 301's sixteen layout groups, four vocabulary panels, two reciprocal query pairs and two assignments, with both factual edit arms and both word directions. In each native forward separately record the last-token outputs of self-attention and the MLP after their output projections in blocks 16 through 30. Measure the residual after block 15 and before final RMSNorm. Apply the same learned gain, physical word-weight difference and native rectangle-mean inverse RMS to every term. Each pair of terms shares the same block, inputs and readout. The queried edit, unedited words and base checkpoint are matched secondary comparisons.",
+  "identity": "For U the signed native final readout in units of word-difference length, M the midpoint projection, A_j and F_j the two native writes, U = M + sum_j(A_j+F_j) up to roundoff. Measure b_X = sum(U*X)/sum(U^2) over cases. The primary contrast G = sum_j(b_Aj-b_Fj). Archive raw projections before factorial differencing, mean scales, per-case signed readouts, net signed contributions, per-layer contributions, sums of squares and RMS sizes. Opposing terms can produce negative slopes and slopes above one.",
+  "matched_control": "Enumerate all 32,768 ways to swap the two source labels independently within the 15 matched blocks. Every allocation has the same observed writes, prompts, directions, and one contribution per group per block. Report the fraction whose absolute pooled gap equals or exceeds the observed value. This is a descriptive source-label control. Also report the share of individual blocks favoring each source. A dominant single block can produce a large net difference with weak word-source consistency across blocks.",
+  "rule": "Primary outcome is the pooled tuned other-edit, edited-word G. Call a source larger if its pooled native-aligned advantage is at least 0.20, the advantage has the same strict sign on all eight query/family/header/facts halves, and it has that sign on at least 12 of the 16 paired block omissions. Use the same rule symmetrically for MLP and attention. Otherwise unresolved. Report zero native-energy cells as undefined. The within-layer label comparison is secondary. The first layout group is a pilot and never decides the registered test.",
+  "verification": "For every case reproduce Study 301's full native and direct midpoint projections and compare final minus midpoint to the sum of all 30 projected writes. In a separate held-out replay use complete singleton model forwards on retokenized text. Recover attention from the residual just after attention minus the block input, and the MLP from the block output minus the residual just after attention. Measure all 30 writes using these boundary differences and independently reconstruct the factorial contrast of fourth-corner word logits. Check the native output against the full vocabulary head and both source sums against the primary capture. Require all signed gaps and the summed native closure within 0.0008 logits, and held-out RMS disagreement in each of the two source totals below 1% of native edited-word RMS on each arm. Seed 302 selects one tuple per prior source block, two per vocabulary panel, excluding pilot measurement rows and prior 300/301 direct-replay rows. The pilot replay independently checks one tuple across both edit arms. Validation checks reuse the named finite panel and do not estimate out-of-population generalization.",
+  "interpretation": "Signed contributions describe the native computation at a fixed linear readout. Changes that would follow an intervention on a sublayer are outside this decomposition. The study uses two fixed 30-block checkpoints and tests no scaling or critical-point claim.",
+  "blocks": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
+  "seed": 302,
+  "logit_tolerance": 0.0008,
+  "relative_replay_tolerance": 0.01,
+  "cases_per_arm": 256,
+  "rectangles_per_checkpoint": 512,
+  "distinct_prompts_per_checkpoint": 7040,
+  "pilot_rectangles": 32,
+  "heldout_rectangles": 16,
+  "primary_sources": [
+    {
+      "title": "A Mathematical Framework for Transformer Circuits",
+      "url": "https://transformer-circuits.pub/2021/framework/index.html"
+    },
+    {
+      "title": "Transformer Feed-Forward Layers Are Key-Value Memories",
+      "url": "https://arxiv.org/abs/2012.14913"
+    },
+    {
+      "title": "SmolLM2 model report",
+      "url": "https://arxiv.org/abs/2502.02737"
+    },
+    {
+      "title": "Root Mean Square Layer Normalization",
+      "url": "https://arxiv.org/abs/1910.07467"
+    }
+  ],
+  "parent": "6c93279583280c8a64d0f51ede1bace67ef22492",
+  "source_panel": "data/language/carrying-the-midpoint-edit-to-the-final-residual",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

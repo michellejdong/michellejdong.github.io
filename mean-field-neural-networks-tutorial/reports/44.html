@@ -1,0 +1,126 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What if temperature is matched to each answer&#x27;s own crossover?">
+<title>Study 44 · Does the top-40 reversal return at a temperature matched to each answer’s own crossing? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 44 · Sampling and reproducibility · Completed</p><h1>Does the top-40 reversal return at a temperature matched to each answer’s own crossing?</h1>
+<p class="lede">Five percent above each answer’s unrestricted crossing, Qwen reversed on 62/64 records, compared with 1/64 at 1.4. The median relative width was 17.63% for Qwen and 38.66% for Ministral. Keeping the top 40 reduced visible Qwen first tokens from 248/512 to 177/512 at the calibrated temperature. All four registered predictions held.</p><p><a href="mean-field-results.html#study=44&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The top-40 reversal returned on 62/64 Qwen3-8B answers</strong> when we set the temperature five percent above each answer’s own crossing. At the common temperature of 1.4, it occurred on only 1/64. Both its temperature setting and its distribution of token scores mattered. On every matched record, Qwen’s reversal region covered a smaller fraction of its own crossing temperature than Ministral’s. <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=3b79938e9242fb284b2c6fac17945bb6880cdc6a">Per-answer crossings, probability sums and matched controls</a></p>
+<p><figure><img alt="Reversal intervals for 64 answers in each model and the number of answers retaining a reversal as the temperature rises" loading="lazy" src="figures/96189b53726671914669452002389a7a9cd510ce.webp"/><figcaption><a href="mean-field-results.html#study=44&amp;view=figures&amp;figure=0">Reversal intervals for 64 answers in each model and the number of answers retaining a reversal as the temperature rises</a></figcaption></figure></p>
+<p>Each horizontal segment on the left is one answer. The filled dot marks the temperature where unrestricted sampling switches from favoring a stop to favoring visible text. The open dot marks the same change for top 40. <strong>Inside the segment</strong>, the two policies favor different outcomes. The figure on the right aligns all answers on the unrestricted crossing and shows how many retain the reversal at each positive offset. The dashed line marks the five-percent offset chosen before solving the Qwen crossings. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/00e88f28c76fcd4ba73ae4ca1592211d0fd39f31/scripts/language/plot_qwen_relative_temperature.py">Figure code (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measured on 64 matched bare chat answers</th>
+<th style="text-align:right">Qwen3-8B</th>
+<th style="text-align:right">Ministral 3 8B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median unrestricted crossing</td>
+<td style="text-align:right">1.637</td>
+<td style="text-align:right">1.274</td>
+</tr>
+<tr>
+<td>Median top-40 crossing</td>
+<td style="text-align:right">1.923</td>
+<td style="text-align:right">1.771</td>
+</tr>
+<tr>
+<td>Median relative width of the reversal interval</td>
+<td style="text-align:right">17.63%</td>
+<td style="text-align:right">38.66%</td>
+</tr>
+<tr>
+<td>Reversals at temperature 1.4</td>
+<td style="text-align:right">1/64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Reversals five percent above each answer’s unrestricted crossing</td>
+<td style="text-align:right">62/64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen’s narrowest two intervals closed before the five-percent offset. Its widest remained open until about 29% above the unrestricted crossing. This gives a practical reason to calibrate a stopping evaluation separately for each model, while still checking how much room there is on either side of the chosen setting. One model family, quantization and prompt template per deployment limit how widely the numbers can be applied. <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=403b147b32465e27ace5f80e908073a67f989967">Ranges, medians and denominators</a></p>
+<h3>What the models predicted and what Qwen actually emitted</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen setting</th>
+<th style="text-align:right">Probability of a visible token, full → top 40</th>
+<th style="text-align:right">Actual visible tokens, full → top 40</th>
+<th style="text-align:right">Actual stops, full → top 40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Common temperature 1.4</td>
+<td style="text-align:right">28.96% → 26.71%</td>
+<td style="text-align:right">152/512 → 154/512</td>
+<td style="text-align:right">301/512 → 306/512</td>
+</tr>
+<tr>
+<td>Five percent above each answer’s crossing</td>
+<td style="text-align:right">49.03% → 35.61%</td>
+<td style="text-align:right">248/512 → 177/512</td>
+<td style="text-align:right">190/512 → 239/512</td>
+</tr>
+</tbody>
+</table></div>
+<p>The calibrated policy change reduced sampled visible first tokens by <strong>13.87 percentage points</strong>. The same 512 fresh seeds were used in all four settings. Of the calibrated pairs, 206 were visible only with full sampling, 135 only with top 40, 42 under both and 129 under neither. All eight visible and stop counts fell inside their individual 95% prediction ranges. Those ranges allow the probabilities to differ across records. <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=ed0622e502159e2b115a790b67630561e0986b72">Counts, expectations and ranges</a> · <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=e063fec4a19c71cff0482dea560d98e4813b6826">Same-seed outcomes</a> · <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=348fe7d8c6c4ff48d75d720f1deaef3bac50d01a">All 2,048 token draws</a></p>
+<p>All four registered thresholds were met. The unrestricted Qwen crossing was in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1.4</mn><mo>,</mo><mn>2.4</mn><mo stretchy="false">]</mo></mrow></math></span> on <strong>63/64</strong>, the calibrated reversal occurred on <strong>62/64</strong>, and Qwen’s relative width was smaller on <strong>64/64</strong> matched records. The sampled visible decrease cleared the registered ten-point threshold. Two different numerical solvers agreed on all 272 primary and replay roots to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span> temperature units. Substituting the four prespecified uncached bare-chat spectra per model reproduced every crossing on those records and all three score-based decisions. <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=abcae699531cb7bec20c64d61fa42c272b68d782">Thresholds and replay checks</a> · <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=3a66b2581b23e3a1265ee8a77d23007cbc775cee">Collected model and sampling settings</a></p>
+<h2>Original question</h2>
+<p>On the same 64 completed chat answers, top 40 reversed the preference from visible text to stopping on 64/64 Ministral answers and 1/64 Qwen answers at temperature 1.4. Qwen already favored stopping on 63/64 unrestricted answers. There are two possible explanations. A different temperature could bring Qwen into a comparable reversal region. Or its distribution of scores could leave a much narrower region in which discarding rare visible options changes the outcome. We test these possibilities using each answer as its own temperature control. <a href="reports/43.html">Matched comparison at 1.4</a></p>
+<h2>What temperature are we matching?</h2>
+<p>A <strong>visible token</strong> prints a letter, number, punctuation mark or symbol. A <strong>stop token</strong> ends the reply. Qwen has two registered stop IDs, and Ministral has one. Whitespace and other pieces contribute to the probability denominator. For each model and bare chat answer, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow></math></span> is the temperature where the visible pieces together carry the same probability as the stop pieces. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mrow><mn>40</mn></mrow></msub></mrow></math></span> is the same threshold after restricting to the 40 highest individual scores. Within a policy the kept tokens stay the same as we change temperature. The <strong>relative width</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo>=</mo><msub><mi>T</mi><mrow><mn>40</mn></mrow></msub><mo>/</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>−</mo><mn>1</mn></mrow></math></span> measures how much the cutoff shifts the threshold, as a fraction of the unrestricted threshold. Its sign is measured on each record. <a href="https://huggingface.co/Qwen/Qwen3-8B">Qwen model card and chat format</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral model card</a></p>
+<p>We set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mo>⋆</mo></msup><mo>=</mo><mn>1.05</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow></math></span> separately for each model and answer. Both decoding policies then use that same <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mo>⋆</mo></msup></mrow></math></span>. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mrow><mn>40</mn></mrow></msub><mo>&gt;</mo><msup><mi>T</mi><mo>⋆</mo></msup></mrow></math></span>, full sampling favors visible text and top 40 favors stopping. This five-percent offset compares the two models equally far above their own crossing on a relative temperature scale. The margin in probability can still differ. The second control applies the original temperature 1.4 to exactly the same records.</p>
+<h2>Why a unique crossing can be found even with two stops</h2>
+<ol>
+<li>For a fixed set of allowed IDs, give token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> with score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> the weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>exp</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi><mo stretchy="false">)</mo></mrow></math></span>. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Z</mi><mi>V</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Z</mi><mi>E</mi></msub></mrow></math></span> for the sums over visible and stop tokens. Equality of the two probabilities means <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Z</mi><mi>V</mi></msub><mo>=</mo><msub><mi>Z</mi><mi>E</mi></msub></mrow></math></span>. All other tokens cancel from that equation.</li>
+<li>Suppose the strongest retained stop has a strictly higher score than every visible token, one or two stops have finite scores, and there are more finite visible choices than finite stops. At low temperature the leading stop dominates. At high temperature each finite score contributes a weight approaching one, so the visible group wins by count. Continuity gives at least one crossing.</li>
+<li>Consider any crossing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>T</mi><mn>0</mn></msub></mrow></math></span>. Divide every weight by the leading stop weight there. The stop vector is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>a</mi><mo>,</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo stretchy="false">)</mo></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>≤</mo><mi>a</mi><mo>≤</mo><mn>1</mn></mrow></math></span>, taking <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>0</mn></mrow></math></span> for one stop. The visible weights sum to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>+</mo><mi>a</mi></mrow></math></span>, and each is strictly below one. To turn the visible vector into the stop vector, move weight from a smaller entry into a larger one until the latter reaches one or the former reaches zero. Repeat, filling one entry and then collecting the remainder <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span>.</li>
+<li>Raising the temperature raises those scaled weights to the power <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>=</mo><msub><mi>T</mi><mn>0</mn></msub><mo>/</mo><mi>T</mi><mo>&lt;</mo><mn>1</mn></mrow></math></span>. A concave power increases more when adding to a small entry than when adding the same amount to a large entry. The transfers in step 3 therefore strictly reduce the sum of powers overall. The visible sum wins at every <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>&gt;</mo><msub><mi>T</mi><mn>0</mn></msub></mrow></math></span>. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>&lt;</mo><msub><mi>T</mi><mn>0</mn></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>&gt;</mo><mn>1</mn></mrow></math></span> and convexity reverses the argument. This proves uniqueness under the stated conditions. The argument uses the concentration of the stop weight in at most two entries.</li>
+</ol>
+<p>For an exact small example, start with stop weights <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>16</mn><mo>,</mo><mn>1</mn></mrow></math></span> at temperature one and three visible weights of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>25</mn><mo>/</mo><mn>9</mn></mrow></math></span> each. At temperature two the two stops weigh <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>5</mn></mrow></math></span>, while the visible tokens weigh <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mo stretchy="false">(</mo><mn>5</mn><mo>/</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>5</mn></mrow></math></span>. An additional whitespace token can change both probabilities while leaving their crossing at two. These are finite-vocabulary sampling crossovers. A critical exponent would require a separate limit in model or system size.</p>
+<h2>Predictions registered before solving the Qwen crossings</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen unrestricted crossing lies above 1.4 and at or below 2.4</td>
+<td>At least 48/64 records</td>
+</tr>
+<tr>
+<td>At the relative temperature, full sampling favors visible text and top 40 favors a stop in Qwen</td>
+<td>At least 48/64 records</td>
+</tr>
+<tr>
+<td>Qwen’s relative width is smaller than Ministral’s on the same record</td>
+<td>At least 48/64 records</td>
+</tr>
+<tr>
+<td>At the relative temperature, the sampled visible fraction drops from full to top 40 on Qwen</td>
+<td>At least 10 percentage points across 512 paired seeds</td>
+</tr>
+</tbody>
+</table></div>
+<p>The value of 1.4 and the earlier Ministral crossings were known when these tests were chosen. The upper bound of 2.4, relative-temperature comparisons, and fresh draws are prospective for Qwen. We keep uncertified crossings in the 64-record denominators and report them separately. A frequent reversal at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mo>⋆</mo></msup></mrow></math></span> would support the operating-temperature explanation. A narrow width and few reversals at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>T</mi><mo>⋆</mo></msup></mrow></math></span> would point to the shape of the score distribution even after calibration. Both mechanisms can contribute. <a href="protocols/44-protocol.json">Frozen protocol, source hashes, model versions and seeds</a></p>
+<p>Each Qwen record gets eight new random seeds, shared across both policies and both temperatures. The 2,048 planned one-token draws follow the same already completed answer. We check the analytic example, use independent numerical methods, substitute the four prespecified uncached bare chat replays for each model, and compare the fixed-temperature control with the earlier report. The safety question is how often an evaluation that expects a short answer will see an immediate continuation. Overall answer quality and eventual stopping require longer generation.</p>
+<h2>Reproduce the calibration and paired draws</h2>
+<p>The calibration script checks every input against the registered hashes. It computes the roots two ways and checks the original fixed-temperature probabilities on all 128 model-record pairs. The sampling command takes the calibrated temperatures and pinned chat token IDs, verifies the local model and server build, and journals completed records. <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=3b79938e9242fb284b2c6fac17945bb6880cdc6a">Calibrated temperatures and probabilities</a> · <a href="mean-field-results.html#study=44&amp;view=runs&amp;file=d850a622c04574a33c51a8c211987013f5d8d7c3">Uncached replay temperatures</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/00e88f28c76fcd4ba73ae4ca1592211d0fd39f31/scripts/language/qwen_relative_temperature.py">Root solvers and exact example (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/00e88f28c76fcd4ba73ae4ca1592211d0fd39f31/scripts/language/measure_qwen_relative_temperature.py">Seeded capture code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/qwen_relative_temperature.py
+python scripts/language/measure_qwen_relative_temperature.py --api http://127.0.0.1:8080 \
+  --weights /path/to/qwen3-8b.gguf --device metal
+python scripts/language/analyze_qwen_relative_temperature.py
+python scripts/language/plot_qwen_relative_temperature.py
+</code></pre>
+</article><footer><p>Archived at <code>00e88f28c76fcd4ba73ae4ca1592211d0fd39f31</code> · <code>reports/qwen-relative-temperature/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

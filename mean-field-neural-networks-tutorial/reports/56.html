@@ -1,0 +1,116 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can adding the same amount to every hidden feature change a word?">
+<title>Study 56 · Does adding the same amount to every channel of one token change a trained model’s next-token distribution? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 56 · Hidden edits and decision boundaries · Completed</p><h1>Does adding the same amount to every channel of one token change a trained model’s next-token distribution?</h1>
+<p class="lede">Across 32 reserved signed edits per model, mean total variation was 0.026% in Pythia-70M and 1.69% in Qwen2.5-0.5B. All top tokens stayed fixed. Both Qwen predictions passed, and all three Pythia precision thresholds failed.</p><p><a href="mean-field-results.html#study=56&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Adding the same small amount to every feature of the final prompt token moved <strong>0.026% of next-token probability mass in Pythia-70M</strong> and <strong>1.69% in Qwen2.5-0.5B</strong>, on average. The most likely next token stayed the same in every one of the 32 reserved comparisons per model. Pythia’s response was small relative to equal-length random edits, but larger than all three tolerances we set for it before measuring. <a href="protocols/56-protocol.json">Preregistered tests</a> · <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=d0a4b3349523184000813258b024663a42cd3220">Full results</a></p>
+<p><figure><img alt="On the reserved cards, an equal shift in all features barely moves Pythia’s next-token distribution. In Qwen, it moves nearly as much probability as random shifts of the same size." loading="lazy" src="figures/f45d369701113e949b0dcffbb7d6798a58fc75fc.webp"/><figcaption><a href="mean-field-results.html#study=56&amp;view=figures&amp;figure=0">On the reserved cards, an equal shift in all features barely moves Pythia’s next-token distribution. In Qwen, it moves nearly as much probability as random shifts of the same size.</a></figcaption></figure></p>
+<p>Each triangle represents one signed edit on one of 16 reserved prompts. Upward triangles add the chosen vector and downward triangles subtract it. The vertical axis shows <strong>total variation</strong> as a percentage on a logarithmic scale. A value of 1% means that reallocating 1% of the probability mass would turn one next-token distribution into the other. The dark bar is the average of the signed comparisons. <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=dda412330a80de701e46ac64d47cb3ed690c333d">Every observation</a></p>
+<h2>From a vector to a testable prediction</h2>
+<p>A <strong>token</strong> is one unit of model input. Its <strong>embedding</strong> is a vector of numbers, one per feature or <strong>channel</strong>. The <strong>residual stream</strong> carries this vector through the model. Each block adds attention and feedforward updates. The output head converts the final normalized vector to a score called a <strong>logit</strong> for every possible next token. Softmax turns these scores into probabilities. The <strong>greedy token</strong> is the one with the highest score.</p>
+<p>Pythia-70M is a six-block, 512-channel base language model. It centers its inputs with LayerNorm before both residual branches and again before the output head. Qwen2.5-0.5B is a 24-block, 896-channel base language model that uses root-mean-square normalization, or <strong>RMSNorm</strong>. Both checkpoints are pretrained and use their released vocabulary and output weights. <a href="https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42">Pinned Pythia checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Pinned Qwen checkpoint</a></p>
+<p>Suppose a token has just three features, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></math></span>. Its mean is 4. After adding 1 to every feature, the vector becomes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>7</mn><mo stretchy="false">)</mo></mrow></math></span> and the mean becomes 5. Subtracting the mean gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math></span> in both cases. Its variance is also unchanged. In exact arithmetic, LayerNorm therefore obeys</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>a</mi><mrow><mn mathvariant="bold">1</mn></mrow><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mn mathvariant="bold">1</mn></mrow></mrow></math></span> is the vector with every coordinate equal to one. A branch that receives identical normalized inputs produces the same update. Adding the residual connection carries the original offset through each block. Terminal LayerNorm then removes it, so the idealized model gives identical next-token probabilities. Fixed learned scales, offsets, and the small stabilizer in LayerNorm preserve this identity. <a href="https://arxiv.org/abs/1607.06450">Layer normalization</a></p>
+<p>RMSNorm divides each feature by the root mean square of all features, with a small positive stabilizer. It keeps information about the average feature value. Adding the same offset can affect the normalized direction, the updates and the learned output. The size of that response still depends on the trained model. <a href="https://arxiv.org/abs/1910.07467">Root mean square layer normalization</a></p>
+<h2>How large was the difference?</h2>
+<p>Each prompt asked whether two marks matched and instructed the model to ignore a color. The edit affected only the embedding of the final colon in <code>Answer:</code>. Every intervention had Euclidean length equal to 10% of that embedding’s length. We compared positive and negative uniform shifts with two directions drawn at random, centered across features and scaled to the same length. A duplicated clean input measured the numerical floor for an identical run. The same model, prompt and learned output head were used for all eight conditions. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/996138b1eb849e3e88c32eff2d937747ab9bc71c/scripts/language/cards.py">Prompt definitions (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/996138b1eb849e3e88c32eff2d937747ab9bc71c/scripts/language/pretrained_channel_shifts.py">Measurement code (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved result</th>
+<th style="text-align:right">Pythia-70M</th>
+<th style="text-align:right">Qwen2.5-0.5B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean mass moved by the uniform shift</td>
+<td style="text-align:right">0.02594%</td>
+<td style="text-align:right">1.68951%</td>
+</tr>
+<tr>
+<td>Mean mass moved by the matched random shifts</td>
+<td style="text-align:right">1.20615%</td>
+<td style="text-align:right">2.11523%</td>
+</tr>
+<tr>
+<td>Uniform / random response</td>
+<td style="text-align:right">2.15%</td>
+<td style="text-align:right">79.87%</td>
+</tr>
+<tr>
+<td>Most likely token changed, uniform</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Most likely token changed, random</td>
+<td style="text-align:right">1/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Preferred answer changed between the two supplied tokens, uniform</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Preferred answer changed between the two supplied tokens, random</td>
+<td style="text-align:right">4/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>The models each preferred the correct restricted answer on 8 of 16 clean reserved cards. Comparing just the two tokens corresponding to “ yes” and “ no” measures a different choice from unrestricted vocabulary ranking. A stable preference can keep an incorrect answer stable. The second set of 16 cards is reported separately. Its Qwen uniform shifts changed the restricted answer once in 32 comparisons. The cards share a task and the signed edits reuse the same prompt. The counts describe this panel. <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=d0a4b3349523184000813258b024663a42cd3220">Reserved and descriptive panels</a></p>
+<p><strong>Two of five predictions passed.</strong> Both were Qwen predictions. Its uniform shift moved more than the predicted 0.2% mean probability and more than 15% as much mass as a random shift. In Pythia the worst uniform shift moved 0.04166%, above the registered 0.001% limit. The largest discrepancy from carrying the input offset through the network was 0.000405 relative to the clean state’s length, above the 0.0001 limit. Its uniform/random mean response ratio of 2.15% also exceeded the 1% criterion. The duplicated clean condition gave zero variation in both models. <a href="protocols/56-protocol.json">Original decision rules</a></p>
+<h2>How much depends on arithmetic?</h2>
+<p>An independent forward pass on reserved card 17 started from ordinary token IDs, edited the embedding through a hook and ran the released language-model interface two conditions at a time. It reproduced all <strong>1,617,920</strong> saved logits for the eight conditions in both models exactly. Reapplying each native output head to the saved final vectors also recovered all 512 distributions’ most likely tokens and their reported total variations to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=9404c2823ec9ee9a37189dac392055dc1408b186">Verification data</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/996138b1eb849e3e88c32eff2d937747ab9bc71c/scripts/language/verify_pretrained_channel_shifts.py">Independent replay (private repository)</a></p>
+<p>Computing just the final dot products in 64-bit arithmetic gave a further clue. Pythia’s logits on this card ranged from 229 to 1,078. Reprojecting the same hidden vectors changed some logits by up to 0.001584 and a reported total variation by up to 0.000166. Both exceeded the verifier’s original absolute agreement tolerances. All vocabulary winners still matched, and every dot product lay inside its ordinary float32 rounding bound. Qwen’s largest corresponding differences were 0.0000183 in logits and 0.00000271 in total variation. These measurements isolate the output-head contribution on one card. They leave open how much discrepancy accumulates in the preceding blocks. <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=9404c2823ec9ee9a37189dac392055dc1408b186">Per-condition precision comparison</a></p>
+<p>For a robustness evaluation, the result changes what we would record. A top-token-only check misses Qwen’s distribution shift. A high-precision readout check matters when interpreting Pythia’s much smaller shift. Both comparisons involved continuous internal edits on one task. The two models also differ in size, weights and training. Neither measured response establishes overall safety or a critical exponent.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File or directory</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/56-protocol.json">Protocol</a> and <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=2fe618b80835f9c838bbcac8b1d85a3b2d09175f">checkpoint manifest</a></td>
+<td>Predictions, split, seeds, immutable model revisions and SHA-256 hashes</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=56&amp;view=runs&amp;prefix=data%2Flanguage%2Fpretrained-channel-shifts%2Fpythia70%2F">Pythia raw data</a> and <a href="mean-field-results.html#study=56&amp;view=runs&amp;prefix=data%2Flanguage%2Fpretrained-channel-shifts%2Fqwen2.5-0.5b%2F">Qwen raw data</a></td>
+<td>One archive per card with native input IDs, exact edits, every block’s final-token vector, final normalized states, target scores, and vocabulary winners. Card 17 includes every vocabulary score</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=56&amp;view=runs&amp;file=dda412330a80de701e46ac64d47cb3ed690c333d">Card-level outcomes</a> and <a href="mean-field-results.html#study=56&amp;view=runs&amp;file=d0a4b3349523184000813258b024663a42cd3220">summary</a></td>
+<td>All 512 observations, denominators and decisions on both splits</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/996138b1eb849e3e88c32eff2d937747ab9bc71c/scripts/language/analyze_pretrained_channel_shifts.py">Analysis and figure (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/996138b1eb849e3e88c32eff2d937747ab9bc71c/scripts/language/verify_pretrained_channel_shifts.py">verification (private repository)</a></td>
+<td>Regenerate the figure, recompute the summary and replay the trained output heads</td>
+</tr>
+</tbody>
+</table></div>
+<p>The recorded CPU environment used PyTorch 2.13.0, Transformers 4.48.3 and NumPy 1.26.4. From the repository root, the following commands fetch only the pinned files and reproduce the captures, summary and checks. Each capture verifies file hashes and resumes completed cards.</p>
+<pre><code class="language-sh">python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+from huggingface_hub import snapshot_download
+manifest = json.loads(Path("data/language/pretrained-channel-shifts/checkpoints.json").read_text())
+for name, spec in manifest.items():
+    snapshot_download(spec["repo"], revision=spec["revision"],
+                      allow_patterns=list(spec["files"]), local_dir=Path("weights") / name)
+PY
+python scripts/language/pretrained_channel_shifts.py --weights-root weights
+python scripts/language/analyze_pretrained_channel_shifts.py
+python scripts/language/verify_pretrained_channel_shifts.py --weights-root weights
+</code></pre>
+</article><footer><p>Archived at <code>996138b1eb849e3e88c32eff2d937747ab9bc71c</code> · <code>reports/pretrained-channel-shifts/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

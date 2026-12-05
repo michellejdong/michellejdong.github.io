@@ -1,0 +1,70 @@
+{
+  "study": 133,
+  "question": "Does restoring midpoint embedding lengths remove the uneven two-word interaction in Qwen, and does the same control work in a hybrid LFM2 model?",
+  "parent": {
+    "commit": "2d48ae3991756d00d58440ddedfc45af660ce6c1",
+    "registration_sha256": "665085227a4213c370f1ddc1e26a8280670c747728bdb49040cc508aca9e7c04",
+    "other_native_corners": "study 128 forward and study 129 opposite-edge certified LFM2 captures"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "role": "primary",
+      "architecture": "dense causal transformer",
+      "straight": "Reuse study 132 raw grids and replay certificates."
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "role": "cross-architecture replication",
+      "architecture": "short convolutions and attention",
+      "straight": "Collect straight and radius-restored grids in this study."
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "known": "The five held-out straight paths in Qwen2.5 Instruct gave 238.27 logits of absolute deviations from a uniform interaction and 225.66 logits of absolute first-quarter extrapolation errors at the quote. LFM2 has actual-token corner measurements here but no published interpolated two-word grid. Study 95 separately tested a single-word-vector length correction on a rule task. No score from either restored path in this study is known.",
+  "interventions": "For each of the two edited tokens independently, use x at 0, y at 1 and m=(x+y)/2 at 1/2 for the straight control. For the treatment change only that midpoint to m*((||x||+||y||)/2)/||m||. Assert positive norms. The replacement keeps the straight midpoint direction, restores the arithmetic mean of endpoint lengths, and leaves all four actual-token corners, all other positions, token IDs, candidates, weights and prompts fixed. At the center both tokens are treated. Apply the exact same intervention within each model, with the same physical template and marker. Archive each original midpoint length, target length, positive gain and cosine.",
+  "endpoints": "Use the registered nine-point method, the same two unseen-color questions, both markers and both readout orientations from study 132. For each physical template and direction let I be the full four-corner interaction and J the four quarter contributions. E=sum|J-I/4| and P=sum|4*J00-I| across the matched split; J00 is the quarter next to that readout's donor. Use the same I in both conditions. Compare absolute sums against their straight-path values so a change in the total local mass cannot move the denominator. The physical replication is across checkpoints, and records are matched within models.",
+  "predictions": {
+    "H1": "At a quote on the five reserved edges, E_restored/E_straight <= 0.75 for each checkpoint. A ratio above 0.75 changes the interpretation that midpoint shortening accounts for at least a quarter of the observed unevenness.",
+    "H2": "P_restored/P_straight <= 0.75 at the quote for each checkpoint. An increase means norm restoration makes first-quarter extrapolation less accurate on this panel.",
+    "secondary": "Record both markers, both readout orientations, counts, native magnitudes, per-edge and pooled absolute sums, and ratios. A straight denominator <=1e-6 is unresolved. The primary outcome is the reserved Qwen comparison; LFM2 has a separate decision. Report both without pooling. Do not infer that architecture alone caused any difference."
+  },
+  "counts": "One pilot edge has 16 physical templates per model; five held-out edges have 80. Each new model-path and edge has 320 fractional inputs, plus independent single-sequence replays on all nine points of two prespecified cases. Qwen's straight grid is reused. The pilot therefore requires 960 fresh fractional inputs and the five reserved edges require 4,800 across both models.",
+  "verification": "Compute the norm-restored vector in batch, independently replay using the convex combination and normalization in float64, and test collinearity, target lengths and exactly identical discrete corners. Recompute E and P directly from the four raw token logits per site with independent scalar sums. Reproduce study 132 baseline statistics for Qwen, and independently replay both paths in LFM2. Save checkpoint file hashes, library versions, seeds or deterministic input definition, raw scores and denominators.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/132",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/95",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://huggingface.co/LiquidAI/LFM2-350M"
+  ]
+}

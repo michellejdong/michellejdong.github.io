@@ -1,0 +1,363 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a correction for repeated nouns transfer to unfamiliar nouns?">
+<title>Study 212 · Does the interaction between two occupied notes require repeating the same unlisted noun, or does it transfer to two different nouns at the same positions? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 212 · Notes, wording and score transfer · Completed</p><h1>Does the interaction between two occupied notes require repeating the same unlisted noun, or does it transfer to two different nouns at the same positions?</h1>
+<p class="lede">On three held noun pairs the repeated-noun correction predicted 7,333/9,216 affirmative and 7,560/9,216 doubly negated winners, gains of 12.19 and 11.66 percentage points over addition. Winner transfer met the registered test in 5/6 groups. Energy retention cleared both polarities in 2/6 groups, and the pooled score gain over the repeated midpoint missed 5%. Frozen pilot multipliers reduced pooled squared error by 13.66% and 17.03% but met the threshold in 4/6 groups.</p><p><a href="mean-field-results.html#study=212&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across three held rosters, the first note raised its unlisted noun’s mean log odds against the four listed words by 2.994 for affirmative queries and 4.120 under double negation. The second copy changed them by −0.395 and +0.537. This diminishing response passed the registered test in all six roster and factual-order groups. Both the complete sentence and its noun repeated. Would the response change if the same sentence frame named two different nouns? <a href="reports/211.html">Preceding two-slot experiment</a></p>
+<p>I keep the two occupied slots and vary one noun inside the sentence “The note mentions WORD.” Throughout the equations, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> is the original unlisted noun, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> is its partner, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span> is “The ink is dry.” The records keep their original Set and Zone addresses. The two-note sentences have the same frame whether the words match or differ.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Word roster</th>
+<th>Original noun <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span></th>
+<th>Partner <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pilot</td>
+<td>fork</td>
+<td>spoon</td>
+</tr>
+<tr>
+<td>Held 1</td>
+<td>horse</td>
+<td>sheep</td>
+</tr>
+<tr>
+<td>Held 2</td>
+<td>chair</td>
+<td>desk</td>
+</tr>
+<tr>
+<td>Held 3</td>
+<td>bread</td>
+<td>cake</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each noun occupies one tokenizer ID. In the four comparisons from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>A</mi></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>B</mi></mrow></math></span> to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>A</mi></mrow></math></span>, exactly one ID changes. The other noun, all four factual word positions, punctuation, question and prompt length stay fixed. The original noun is unlisted within its own roster. Each held roster has its own related noun pair and appears under both factual field orders. An effect shared by these noun pairs can still depend on their meanings or on other words shared by the two notes. <a href="protocols/212-protocol.json">Registered word pairs, tokenizer IDs and counts</a></p>
+<h2>Measure an interaction separately for each word pair</h2>
+<p>In <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow></math></span>, the first subscript describes the slot after fact two and the second describes the slot after fact three. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> be the log odds of one listed record word against another. For each <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></math></span> in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">{</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">}</mo></mrow></math></span>, first measure the change from adding a note at the earlier slot with the later note present, then subtract the same change with ink in the later slot,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>F</mi><mi>y</mi></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>x</mi><mi>F</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>F</mi><mi>F</mi></mrow></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>The nine layouts provide all four interaction terms. The earlier experiment supplies <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mi>F</mi><mo>,</mo><mi>A</mi><mi>F</mi><mo>,</mo><mi>F</mi><mi>A</mi><mo>,</mo><mi>A</mi><mi>A</mi></mrow></math></span>. I measure <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>F</mi><mo>,</mo><mi>F</mi><mi>B</mi><mo>,</mo><mi>B</mi><mi>B</mi></mrow></math></span> before forecasting the two mixed targets <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi><mo>,</mo><mi>B</mi><mi>A</mi></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Then</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>−</mo><mi>M</mi><mo>=</mo><mfrac><mrow><msub><mi>L</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>L</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>In this comparison, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> each occur equally often in the early and late positions on both sides. Any separate effect of a noun at a fixed position cancels. I also compare the mean squares of the individual interactions on the two sides. Two large interactions can point in opposite directions, so the mean-square comparison and the signed comparison answer different questions. <a href="https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm">Factorial coding and orthogonal contrasts</a></p>
+<h2>Predict what happens when the nouns differ</h2>
+<p>The prospective forecast is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mi>L</mi><mo>^</mo></mover><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><msub><mi>L</mi><mrow><mi>x</mi><mi>F</mi></mrow></msub><mo>+</mo><msub><mi>L</mi><mrow><mi>F</mi><mi>y</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>F</mi><mi>F</mi></mrow></msub><mo>+</mo><mi>S</mi></mrow></math></span> for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mi>y</mi><mo>=</mo><mi>A</mi><mi>B</mi><mo>,</mo><mi>B</mi><mi>A</mi></mrow></math></span>. Before measuring either target, the program saves four predictions for every question.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th>Information used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average interaction from the two repeated nouns</td>
+<td>Add <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> to the two marginal changes measured against ink</td>
+</tr>
+<tr>
+<td>No interaction</td>
+<td>Add just the two marginal changes to the double-ink score</td>
+</tr>
+<tr>
+<td>Repeated midpoint</td>
+<td>Use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>L</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> for both targets</td>
+</tr>
+<tr>
+<td>Original noun’s interaction</td>
+<td>Add only <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub></mrow></math></span> to the no-interaction prediction</td>
+</tr>
+</tbody>
+</table></div>
+<p>Averaging the first forecast across its two targets gives exactly the repeated midpoint. Its forecast for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi></mrow></math></span> differs from that midpoint by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>A</mi><mi>F</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>B</mi><mi>F</mi></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>F</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi>F</mi><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Its forecast for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>A</mi></mrow></math></span> differs by the negative of the same amount. Thus it can beat the midpoint only by correctly assigning different changes to the two orders.</p>
+<p>There is also a direct check on squared error. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>I</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The errors of transferring <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> to the two targets are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>−</mo><mi>S</mi><mo>+</mo><mi>O</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>−</mo><mi>S</mi><mo>−</mo><mi>O</mi></mrow></math></span>, taking observed minus predicted. Their average squared value across questions and word pairs is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><mo stretchy="false">(</mo><mi>M</mi><mo>−</mo><mi>S</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mi>⟩</mi><mo>+</mo><mi>⟨</mi><msup><mi>O</mi><mn>2</mn></msup><mi>⟩</mi></mrow></math></span>. The independent verifier uses the original logits to reconstruct both predictions and both contributions. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/note_word_repetition_scores.py">Scoring program (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/verify_note_word_repetition.py">Independent reconstruction (private repository)</a></p>
+<h2>Predictions registered before inference</h2>
+<ol>
+<li><strong>Changing one noun reaches the answer.</strong> Across the four single-token edges, the RMS change in record-word log odds is at least 0.25 and at least 5% change the unique four-word winner.</li>
+<li><strong>Most interaction energy requires the repeated word.</strong> The RMS interaction on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>A</mi><mo>,</mo><mi>B</mi><mi>B</mi></mrow></math></span> reaches 0.50 log units, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi><mo>,</mo><mi>B</mi><mi>A</mi></mrow></math></span> retain at most half their mean squared interaction, and the RMS balanced difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>−</mo><mi>M</mi></mrow></math></span> is at least 0.50.</li>
+<li><strong>The interaction persists with two different words.</strong> The competing prediction requires the same 0.50 repeated-interaction floor, at least 75% as much interaction energy on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi><mo>,</mo><mi>B</mi><mi>A</mi></mrow></math></span>, and a cosine of at least 0.75 between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span>. Intermediate or oppositely signed results can miss both predictions.</li>
+<li><strong>The repeated interaction predicts mixed scores.</strong> Transferring <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> reduces mean squared error at least 25% relative to the no-interaction forecast and improves on the repeated midpoint by at least 5% of no-interaction error.</li>
+<li><strong>It predicts the winning record word.</strong> Transferring <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> gains at least three percentage points of four-word accuracy relative to no interaction over both targets combined. Each order must also improve individually.</li>
+<li><strong>The original word’s saturation depends on hearing that word again.</strong> For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>R</mi><mi>A</mi></msub><mo>=</mo><mi>log</mi><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>−</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></msubsup><mi>log</mi><msub><mi>P</mi><mi>j</mi></msub></mrow></math></span>, the mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub></mrow></math></span> is at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>0.25</mn></mrow></math></span>. Changing the other slot’s noun to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> increases the marginal effect of adding <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> by at least 0.25 in each position. The two increases are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub></mrow></math></span> for an early <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>I</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo>−</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub></mrow></math></span> for a late <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>.</li>
+</ol>
+<p>Every cutoff in a held test must hold jointly on affirmative and doubly negated questions in the pooled results, in each query wording and in at least five of six roster-by-factual-order groups. A winning tie receives zero forecast credit and stays in the denominator. A zero denominator gives an undefined ratio. The repeated queries and assignments belong to a finite set of tables. <a href="protocols/212-protocol.json">Registered thresholds and matched controls</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Per split</th>
+<th style="text-align:right">Pilot</th>
+<th style="text-align:right">Held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New next-token readouts</td>
+<td style="text-align:right">7,680</td>
+<td style="text-align:right">46,080</td>
+</tr>
+<tr>
+<td>Reused readouts</td>
+<td style="text-align:right">6,144</td>
+<td style="text-align:right">36,864</td>
+</tr>
+<tr>
+<td>Matched questions per polarity</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">4,608</td>
+</tr>
+<tr>
+<td>Mixed forecast targets per polarity</td>
+<td style="text-align:right">1,536</td>
+<td style="text-align:right">9,216</td>
+</tr>
+<tr>
+<td>New single-input replays</td>
+<td style="text-align:right">640</td>
+<td style="text-align:right">3,840</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every raw capture includes the top two vocabulary tokens, a log normalizer, candidate logits and ranks. The four records and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> have candidate readouts in all nine cells. The five new layouts also retain the sixth candidate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>. The original-word saturation test uses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>R</mi><mi>A</mi></msub></mrow></math></span>, which is measurable in every cell. Careful matching of the literal prompt is motivated by experiments measuring sensitivity to prompt form. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/6c0e99d736da621403018ca7b32b1a4d-Abstract-Conference.html">Sclar et al.</a></p>
+<h2>Single-roster pilot with <em>fork</em> and <em>spoon</em></h2>
+<p>Replacing one occurrence of <em>fork</em> with <em>spoon</em>, or the reverse, changed the leading listed word on <strong>581 of 3,072 one-token comparisons for affirmative questions and 767 of 3,072 under double negation</strong>. Each denominator covers four comparisons at each of 768 matched questions. The RMS change in record-word log odds was 2.395 and 2.048 natural log units. The unrestricted vocabulary winner changed on 674 and 924 comparisons. All endpoints had unique winners. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=ff74acee18405bedf65b0456ff7bb7cffd8b1605">Pilot counts for each one-token substitution</a></p>
+<p>The mixed nouns retained <strong>83.2% of the repeated nouns’ mean squared interaction for affirmation and 64.8% under double negation</strong>. The respective cosines between the mean repeated and mixed interactions were 0.940 and 0.936. The interaction thus pointed in a similar direction when the nouns differed, while its magnitude depended on query polarity. Neither competing energy prediction met its pilot cutoffs across both polarities. The registered repetition-specific prediction allows at most 50% retained energy, and the persistence prediction requires at least 75%.</p>
+<p>Using the average of the two repeated-noun interactions to forecast both mixed orders reduced squared log-odds error by <strong>77.9% for affirmation and 72.3% under double negation</strong> relative to adding the two single-slot changes alone. Each estimate uses 9,216 pairwise log odds from 1,536 targets. The forecast also improved on the repeated midpoint by 5.92% and 8.53% of the no-interaction squared error. Across the two orders it predicted the model’s winning record word on <strong>1,289/1,536 and 1,223/1,536</strong> targets, compared with 924/1,536 and 921/1,536 for the additive forecast. When <em>fork</em> came first, the midpoint matched two more winners than the transferred interaction for affirmation and 13 more under double negation. When <em>spoon</em> came first, transferring the interaction gained 37 and 53 winners over the midpoint. Each accuracy cell below has 768 targets. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=dc95dea4a305149aa6a0210ab0dfcc6e6d3ea37b">Frozen mixed-noun forecasts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast for the two mixed orders</th>
+<th style="text-align:right">RMS log-odds error, affirmative / doubly negated</th>
+<th style="text-align:right">Correct at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi></mrow></math></span>, affirmative / doubly negated</th>
+<th style="text-align:right">Correct at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>A</mi></mrow></math></span>, affirmative / doubly negated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average repeated interactions</td>
+<td style="text-align:right">1.979 / 1.680</td>
+<td style="text-align:right">666 / 672</td>
+<td style="text-align:right">623 / 551</td>
+</tr>
+<tr>
+<td>Add the single-slot changes</td>
+<td style="text-align:right">4.214 / 3.194</td>
+<td style="text-align:right">445 / 424</td>
+<td style="text-align:right">479 / 497</td>
+</tr>
+<tr>
+<td>Use the repeated midpoint</td>
+<td style="text-align:right">2.229 / 1.921</td>
+<td style="text-align:right">668 / 685</td>
+<td style="text-align:right">586 / 498</td>
+</tr>
+<tr>
+<td>Transfer the original noun’s interaction</td>
+<td style="text-align:right">2.490 / 2.504</td>
+<td style="text-align:right">677 / 641</td>
+<td style="text-align:right">592 / 466</td>
+</tr>
+</tbody>
+</table></div>
+<p>For <em>fork</em>’s own log odds against the listed words, the interaction from repeating <em>fork</em> was −4.100 for affirmation and −4.181 under double negation. When <em>fork</em> occupied the earlier slot, changing its later neighbor to <em>spoon</em> reduced the size of that penalty by 1.500 and 1.482 log units. When <em>fork</em> occupied the later slot, changing its earlier neighbor reduced the penalty by 2.895 and 3.778 units. The one-token effect on winners, both forecast tests and the original noun’s saturation each met the pooled pilot cutoffs and the cutoffs under both query wordings. The held test uses <em>horse/sheep</em>, <em>chair/desk</em> and <em>bread/cake</em> under both factual field orders. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=8ebe599c9ac4d94c8540c3aaf521d3c4e8697706">Nine-layout measurements</a></p>
+<p><figure><img alt="Record-word interaction magnitude and the original noun’s signed interaction when the two notes repeat a noun or use different nouns." loading="lazy" src="figures/e80a40b0e4f117063dd947cafb17d3b900ae949f.webp"/><figcaption><a href="mean-field-results.html#study=212&amp;view=figures&amp;figure=0">Record-word interaction magnitude and the original noun’s signed interaction when the two notes repeat a noun or use different nouns.</a></figcaption></figure></p>
+<p>The pilot combines 7,680 fresh readouts and 6,144 readouts from study 211’s four layouts. Before any mixed-noun capture finished, a separate calculation reconstructed all 3,072 target forecasts from the seven calibration layouts. All 640 single-input replays preserved the leading vocabulary token. Two of 3,840 candidate ranks changed, both for <em>spoon</em> on affirmative questions. On Set-first question 89 with the partner noun beside ink, its rank moved from 1,509 to 1,510. On Zone-first question 99 with ink before the partner noun, its rank moved from 69 to 70. The maximum replay difference in pairwise candidate log odds was 0.00002432. <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/1921c5ba8158ff7be60bd82e5da4c66e3f322c9a">Prospective pilot forecast commit (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/verify_note_word_repetition.py">Independent raw-logit and winner reconstruction (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/plot_note_word_repetition.py">Figure code (private repository)</a></p>
+<h2>Three held rosters</h2>
+<p>A one-token change in a note changed which of the four record words led on <strong>4,121 of 18,432 comparisons for affirmative queries and 3,862 of 18,432 under double negation</strong>. The leading word in the full vocabulary changed on 5,679 and 6,177 comparisons. All endpoints had a unique winner. The one-token substitutions changed pairwise record-word log odds by 2.429 and 2.040 RMS natural log units. These counts cover four comparisons per matched question. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=2c2cb370eba4002e56425c5f195c67cf9ad2077b">Counts and denominators</a></p>
+<p>The two mixed orders retained <strong>84.1% and 79.9%</strong> of the repeated orders’ mean squared interaction. The cosines of the mean repeated and mixed interaction vectors were 0.864 and 0.888. Both pooled estimates and both query wordings met the persistence cutoffs, but only the two <em>chair/desk</em> groups met them across both polarities. For <em>bread/cake</em> the energy ratios ranged from 58% to 70% across polarity and factual field order. For <em>horse/sheep</em> they fell to 55% and 56% under double negation. Neither registered account of the interaction energy generalized to five groups. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=9ec7ce7b666a9ec84f9d6a007db53266f274ca22">Held nine-layout measurements</a></p>
+<p>The repeated interaction predicted <strong>7,333 of 9,216 and 7,560 of 9,216</strong> mixed-target winners. Adding the two single-slot effects predicted 6,210 and 6,485. The gains were 12.19 and 11.66 percentage points, and the winner test passed in five groups. The exception was <em>bread/cake</em> with Set before Zone, where double-negated winner accuracy fell by 1.37 points. These forecasts predict the model’s leading listed word. Each accuracy cell below has 4,608 targets, and each pooled log-odds error uses six word pairs on each of 9,216 targets per polarity.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast for the two mixed orders</th>
+<th style="text-align:right">RMS log-odds error, affirmative / doubly negated</th>
+<th style="text-align:right">Correct at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mi>B</mi></mrow></math></span>, affirmative / doubly negated</th>
+<th style="text-align:right">Correct at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mi>A</mi></mrow></math></span>, affirmative / doubly negated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average repeated interactions</td>
+<td style="text-align:right">2.241 / 1.802</td>
+<td style="text-align:right">3,660 / 3,754</td>
+<td style="text-align:right">3,673 / 3,806</td>
+</tr>
+<tr>
+<td>Add the single-slot changes</td>
+<td style="text-align:right">3.859 / 3.280</td>
+<td style="text-align:right">3,112 / 3,284</td>
+<td style="text-align:right">3,098 / 3,201</td>
+</tr>
+<tr>
+<td>Use the repeated midpoint</td>
+<td style="text-align:right">2.277 / 1.872</td>
+<td style="text-align:right">3,673 / 3,737</td>
+<td style="text-align:right">3,627 / 3,723</td>
+</tr>
+<tr>
+<td>Transfer the original noun’s interaction</td>
+<td style="text-align:right">2.338 / 1.934</td>
+<td style="text-align:right">3,628 / 3,707</td>
+<td style="text-align:right">3,661 / 3,788</td>
+</tr>
+</tbody>
+</table></div>
+<p>The repeated interaction reduced squared error against the additive forecast by <strong>66.27% and 69.81%</strong>. Against the midpoint of the two repeated layouts, its advantage was only <strong>1.09% and 2.40% of additive error</strong>, below the registered 5% in both polarities. The midpoint already contains the mean correction shared by the two mixed orders. The extra precision gained by assigning different effects to the two noun orders was small. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=2ee4f2e2e44995b14858b7396881287e4baa8580">Prospectively saved four-way forecasts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered test</th>
+<th>Pooled</th>
+<th>Both query wordings</th>
+<th style="text-align:right">Roster and field-order groups</th>
+<th>Held result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Changing one noun reaches the winning word</td>
+<td>Yes</td>
+<td>Yes</td>
+<td style="text-align:right">6/6</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Most interaction energy requires the same noun</td>
+<td>No</td>
+<td>No</td>
+<td style="text-align:right">0/6</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>At least 75% of energy persists with different nouns</td>
+<td>Yes</td>
+<td>Yes</td>
+<td style="text-align:right">2/6</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>The repeated interaction predicts mixed scores</td>
+<td>No</td>
+<td>No</td>
+<td style="text-align:right">0/6</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>It predicts the winning record word</td>
+<td>Yes</td>
+<td>Yes</td>
+<td style="text-align:right">5/6</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>The original noun’s saturation depends on its repetition</td>
+<td>Yes</td>
+<td>Yes</td>
+<td style="text-align:right">5/6</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<p>Repeating the original noun reduced its own relative log odds by 3.390 and 3.583 beyond the sum of the two single-slot changes. When it occupied the earlier slot, replacing its later neighbor relieved 2.317 and 2.784 log units of this penalty. When it occupied the later slot, replacing the earlier neighbor relieved 1.730 and 2.058 units. Five of six groups met the registered saturation test. These effects concern this checkpoint and the three noun pairs on these prompts.</p>
+<p><figure><img alt="Held interaction magnitude for repeated and mixed notes and signed interaction in the original noun’s log odds." loading="lazy" src="figures/41a3b27edc37a0d0c277c9d76eb920d7223eb911.webp"/><figcaption><a href="mean-field-results.html#study=212&amp;view=figures&amp;figure=1">Held interaction magnitude for repeated and mixed notes and signed interaction in the original noun’s log odds.</a></figcaption></figure></p>
+<p>The held comparison combined 46,080 new readouts with 36,864 archived readouts. I froze and independently reconstructed the forecasts from seven calibration layouts before the first held mixed-target batch. Reading the saved raw logits independently reproduced the nine-layout measurements, winner counts and registered decisions. All 3,840 single-prompt replays preserved the vocabulary winner. Eight of 23,040 candidate ranks moved by one place, and the largest replay difference in pairwise log odds was 0.00002384. <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/1af5aff7824cfe9bf7fc1659a26b87f14c12beb4">Forecast commit before the first held mixed target (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/verify_note_word_repetition.py">Independent reconstruction (private repository)</a></p>
+<h2>Can one pilot coefficient improve the held forecast?</h2>
+<p>The pilot’s mean repeated and mixed interactions pointed in nearly the same direction, yet the two mixed nouns had lower mean squared interaction. That leaves open whether adjusting the magnitude would improve prediction on other noun pairs. I registered this follow-up after the <em>fork/spoon</em> pilot, while the held calibration layouts were running and before either held mixed order was measured. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=8da13b72da1a9fad1b496c9b9135b007894d39a2">Follow-up registration and matched controls</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>A</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>+</mo><msub><mi>I</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>I</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>I</mi><mrow><mi>B</mi><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> in record-word log odds. If I multiply the repeated interaction by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span>, the errors across the two mixed orders average to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>M</mi><mo>−</mo><mi>a</mi><mi>S</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>O</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. Least squares gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mi>⟨</mi><mi>S</mi><mo>,</mo><mi>M</mi><mi>⟩</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>S</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. I fit one coefficient per polarity on the published pilot and freeze it for every held roster and query wording. The matched control is the original forecast with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow></math></span>. I predict both pilot coefficients will be below one and will reduce held squared error by at least 5% under each polarity, each query wording and in five of six roster-by-factual-order groups.</p>
+<p>The fitted coefficients were <strong>0.851 for affirmation and 0.762 under double negation</strong>. Each fit used 9,216 pilot word-pair observations. I recovered both coefficients independently from all nine layouts’ original logits. The fit pools the two wordings within each polarity. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=64ffb6cce36659ae9a7ac04d1f46ea466a2fff12">Frozen pilot coefficients</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/277ad2bec980c891f883a1c1f25a6677f7387f16">Registration before held mixed-noun measurements (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/note_word_interaction_scale.py">Scale calculation and independent checks (private repository)</a></p>
+<h3>Three-roster test of the pilot coefficients</h3>
+<p>The two frozen pilot coefficients reduced held squared error by <strong>13.66% for affirmation and 17.03% under double negation</strong>. Both query wordings cleared the registered 5% threshold. Four of the six roster and factual-order groups cleared it across both polarities, one short of the five required. Both <em>horse/sheep</em> groups and both <em>bread/cake</em> groups benefited. For <em>chair/desk</em>, shrinking the correction increased error under both field orders. Under double negation the increases were 6.66% with Set first and 25.16% with Zone first. The best descriptive coefficients for these two groups were 0.914 and 0.955, both above the frozen 0.762. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=80fade7a86263649418550ee894758fbda9b5292">Held error and matched controls by group</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held forecast or error component</th>
+<th style="text-align:right">Affirmative</th>
+<th style="text-align:right">Doubly negated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pilot multiplier used in the forecast</td>
+<td style="text-align:right">0.851</td>
+<td style="text-align:right">0.762</td>
+</tr>
+<tr>
+<td>Best descriptive multiplier on held scores</td>
+<td style="text-align:right">0.790</td>
+<td style="text-align:right">0.791</td>
+</tr>
+<tr>
+<td>Squared error with unit coefficient</td>
+<td style="text-align:right">5.023</td>
+<td style="text-align:right">3.247</td>
+</tr>
+<tr>
+<td>Squared error with pilot coefficient</td>
+<td style="text-align:right">4.337</td>
+<td style="text-align:right">2.694</td>
+</tr>
+<tr>
+<td>Unit error from a different magnitude</td>
+<td style="text-align:right">0.749</td>
+<td style="text-align:right">0.564</td>
+</tr>
+<tr>
+<td>Unit error from a different direction</td>
+<td style="text-align:right">3.604</td>
+<td style="text-align:right">2.161</td>
+</tr>
+<tr>
+<td>Unit error from the order of the nouns</td>
+<td style="text-align:right">0.671</td>
+<td style="text-align:right">0.523</td>
+</tr>
+</tbody>
+</table></div>
+<p>To see how much error a single coefficient can remove, I project the mean mixed interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> onto the mean repeated interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span>. With <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mo>*</mo></msub><mo>=</mo><mi>⟨</mi><mi>S</mi><mo>,</mo><mi>M</mi><mi>⟩</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>S</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>, the unit forecast’s squared error is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>a</mi><mo>*</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="false" stretchy="false">‖</mo><mi>S</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>M</mi><mo>−</mo><msub><mi>a</mi><mo>*</mo></msub><mi>S</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><mi>O</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. The three terms measure a change of magnitude along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span>, a change of direction, and disagreement between the two mixed orders. Here the norm averages over the 55,296 pairwise target comparisons per polarity, with each matched question contributing equally. The direction term accounts for 72% and 67% of unit error. A single multiplier can capture only the component along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span>.</p>
+<p>The scaled predictions matched <strong>7,422 and 7,704 of 9,216</strong> winners, net gains of 89 and 144 over the unit forecast. The coefficients used for these predictions came entirely from <em>fork/spoon</em>. The held coefficients in the table describe the measurements after scoring. The smaller average interaction energy also came mainly from a change in the mean vector. The repeated-minus-mixed differences in its squared norm were 2.783 and 2.670, compared with differences of 0.029 and 0.038 in the within-pair spread. <a href="mean-field-results.html#study=212&amp;view=runs&amp;file=8f4a81333aa07dcfb9c486873410182c311b7ff1">Frozen held predictions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/note_word_interaction_scale.py">Independent raw-logit calculation and planted tests (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Set WEIGHTS_ROOT to the directory holding the pinned LFM2-350M release. The panel builder checks each tokenizer ID. The forecast verifier reads only the seven layouts available before either mixed target is measured. The final verifier reconstructs all nine layouts, ties, word-pair margins, single-token switches and registered outcomes. Inference uses eager CPU float32 with three threads. The planted tests use seed 212. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Checkpoint and tokenizer</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/068f169a768977696ab7f7469e03eb9863365d1d/scripts/language/note_word_repetition_panels.py">Panel builder (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/note_word_repetition_panels.py --split "$split" --weights-root "$WEIGHTS_ROOT"
+  for cell in bf fb bb ab ba
+  do
+    if [ "$cell" = ab ]; then
+      python scripts/language/note_word_repetition_scores.py --split "$split" --freeze
+      python scripts/language/verify_note_word_repetition.py --forecasts "$split"
+      if [ "$split" = reserved ]; then
+        python scripts/language/note_word_interaction_scale.py --freeze
+      fi
+    fi
+    for order in set_first zone_first
+    do
+      for mask in affirmative both_negated
+      do
+        python scripts/language/note_word_repetition_panels.py --split "$split" \
+          --capture "${cell}_${order}_${mask}" --weights-root "$WEIGHTS_ROOT"
+      done
+    done
+  done
+  python scripts/language/note_word_repetition_scores.py --split "$split"
+  python scripts/language/verify_note_word_repetition.py --split "$split"
+  if [ "$split" = pilot ]; then
+    python scripts/language/note_word_interaction_scale.py --fit
+  else
+    python scripts/language/note_word_interaction_scale.py --score
+  fi
+done
+python scripts/language/verify_note_word_repetition.py --inputs
+python scripts/language/verify_note_word_repetition.py --planted
+python scripts/language/plot_note_word_repetition.py --split pilot
+python scripts/language/plot_note_word_repetition.py --split reserved
+python scripts/language/note_word_interaction_scale.py --planted
+</code></pre>
+</article><footer><p>Archived at <code>068f169a768977696ab7f7469e03eb9863365d1d</code> · <code>reports/note-word-repetition/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

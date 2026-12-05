@@ -1,0 +1,48 @@
+{
+  "study": 231,
+  "question": "Do LFM2 and SmolLM2 agree on which record assignments have similar query-edit responses, even though their individual word-margin edits failed to transfer?",
+  "parent_revision": "d1f6df99ec5a3acf2356243d8d71df4158022914",
+  "study_229_revision": "ad8bd5afba73ba139d396ddc61cc8354fa0c92cc",
+  "study_230": {
+    "registration": "df560fc4c4c23512ad1b80b9d1114a3f859a35776cffd3dddd1c379eeea023e9",
+    "result_sha256": "903f385eb75234548e139c3d95ca8d69e9c63be6f00e4b6564d216cbf1c31237",
+    "forecast_sha256": "70eaaf888f8647fb8764f798905ec10b7d3162e1907320c58dbd9e5ad87ea7f8",
+    "words_sha256": "5b77f4d1387102838b1c9f9f23c35694cc0a9a30fe3ab9ebbe6c541f3e9dfa2e",
+    "inputs_sha256": "24ce261f070cbdb2f917f0abd85ec3bc212e9842a39c7942f8134f8fd289bb0e"
+  },
+  "study_229": {
+    "registration": "31134cbf4c988f7063bb2d2eef142fa502d801688551e95c02fe9b90758e0bf1",
+    "quartet_audit_sha256": "47894fa432f08648f9303ed2d12c621bc12424af0c786e1947083f3e8cc4edb4",
+    "forecast_sha256": "06c0a6efea00af6544a4d1ea5512ad0b8cca51e6669bded915ba8eae86d898fc",
+    "result_sha256": "ee9ec4d26f95bace28b314aac78cd428280bcf0286ca11c0e1c6178532fa2374"
+  },
+  "readout": "Use the 723 shared unprinted word strings and full checkpoint readouts from study 230. Retain the two edit routes and every one of the 16 equally weighted eight-assignment blocks. For a source Set (Zone) edit use the change from 00 to 10 (01). For the target use 01 to 11 (10 to 11). Use unscaled LFM profiles. Distances normalized within a block are invariant to a positive scalar and to rotation of its word coordinates.",
+  "competing_explanations": "One possibility is common relations among assignments expressed along different word directions. Another is that only within-checkpoint edit structure is reproducible. If the native comparisons pass and cross-checkpoint geometry fails on both cohorts, I will retain the checkpoint-specific interpretation at the registered resolution.",
+  "metric": "Before calculating distances center each assignment's edit over its selected words. Within an eight-assignment block compute squared Euclidean distances between all 28 pairs and U-center the hollow matrix. Take the cosine between the upper triangles of the two U-centered distance matrices. This removes additive assignment norm terms. Sort words by SHA-256 of their exact UTF-8 string (break a tie by original index); split alternating entries into A (362) and B (361). The primary block score averages source A versus target B and source B versus target A. Also report the all-words scores. A zero squared norm makes that block's comparison undefined; if any required block is undefined, the corresponding overall decision is undefined.",
+  "groups": "Compare LFM2 source to SmolLM2 target, SmolLM2 source to its own target, and LFM2 source to its own target. Test Set and Zone separately. Aggregate by averaging the 16 equally weighted block scores, and show both eight-block printed-table averages.",
+  "prediction": "I predict positive shared assignment geometry on at least one route. A route must have pooled cross-checkpoint alignment at least 0.15, positive observed alignment exceeding the mean of seven cyclic wrong assignments on each printed table, and a pooled one-sided randomization p at most 0.01 in BOTH the archived and fresh cohorts. Apply the same rules to each native control separately. Report a failed native control as a limit on interpreting cross-checkpoint failure. Preserve all six observed scores in each cohort.",
+  "controls": "In each block simultaneously permute target rows and columns, retaining distances and all row norms. Average seven nonidentity cyclic shifts as a transparent control. Also use 4096 random sets of 16 independent uniform permutations of eight assignments, NumPy PCG64 seed 231031; generate the permutations once and reuse for all routes and cohorts. Use (1 + number of null averages at least observed)/(4096 + 1). This tests alignment relative to reassigning the fixed labels; it is not population sampling. Verify U-centering by separately projecting the 28 distances away from the eight assignment indicators. Test invariance on a synthetic word rotation and a pure additive-radius control.",
+  "cohorts": "Archive study 229's original 128 quartets as discovery. For a fresh cohort, in each of the same 16 oriented address blocks enumerate its other anchor rows among the 24 assignments, excluding all previous anchor and diagonal rows. From those remaining take the eight smallest SHA-256 keys of the UTF-8 text 'assignment-geometry-231/{block_id}/{absolute_row}', breaking ties by row number, then order those eight by row number. Join the literal one-Set, one-Zone and joint edits within each layout and assert that all 8192 fresh strings are disjoint from the old 8192 before fresh model inference. Audit all edges in both tokenizers. Reuse an existing raw checkpoint readout only if its literal string, input tokens and checkpoint match. Evaluate the fresh cohort independently with the same metric, scales, halves, layout signs, and thresholds.",
+  "seeds": {
+    "label_permutations": 231031,
+    "synthetic_checks": 231032
+  },
+  "denominators": {
+    "cohorts": 2,
+    "quartets_each": 128,
+    "blocks_each": 16,
+    "assignments_each_block": 8,
+    "unordered_assignment_pairs_each_block": 28,
+    "layouts": 16,
+    "query_addresses": 4,
+    "words": 723,
+    "random_label_permutations": 4096
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d1f6df99ec5a3acf2356243d8d71df4158022914/reports/cross-checkpoint-query-edits/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ad8bd5afba73ba139d396ddc61cc8354fa0c92cc/reports/query-address-square/README.md",
+    "https://proceedings.mlr.press/v97/kornblith19a.html",
+    "https://doi.org/10.1214/14-AOS1255",
+    "https://mariarizzo.github.io/energy/reference/centering.html"
+  ]
+}

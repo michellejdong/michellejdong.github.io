@@ -1,0 +1,84 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a replay predict the exact token or only whether it stops?">
+<title>Study 47 · Can the seed and an earlier set of token scores predict the exact first token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 47 · Sampling and reproducibility · Completed</p><h1>Can the seed and an earlier set of token scores predict the exact first token?</h1>
+<p class="lede">Across 32 validation prompts, full-vocabulary exact recovery was 443/512 in Qwen and 254/512 in Ministral. Stop agreement was 512/512 and 511/512. Top-40 exact recovery was 995/1,024 and 979/1,024. Three of four registered tests passed.</p><p><a href="mean-field-results.html#study=47&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose you save the seed from a language model run and the probability of every next token from an earlier run on the same prompt. Can you reconstruct the token the model actually returned? On <strong>Ministral 3 8B with its full vocabulary</strong>, we recovered <strong>254 of 512 exact tokens (49.6%)</strong>, even though we correctly predicted <strong>stop or continue on 511 of 512</strong>. On <strong>Qwen3-8B</strong>, the corresponding counts were <strong>443 of 512 (86.5%)</strong> and <strong>512 of 512</strong>. <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=95ab913482df39ab16ecbaebca2d5d7235cf2073">Validation counts</a></p>
+<p><figure><img alt="Paired seed controls and exact-token accuracy for continuing replies on Qwen and Ministral" loading="lazy" src="figures/833691a0665d496a7a930a1b83c248a81829b780.webp"/><figcaption><a href="mean-field-results.html#study=47&amp;view=figures&amp;figure=0">Paired seed controls and exact-token accuracy for continuing replies on Qwen and Ministral</a></figcaption></figure></p>
+<p>The left panel counts exact token IDs on all validation draws. The right panel shows how often we recovered the stopping decision and, among draws that continued, the exact token. Each full-vocabulary row contains 512 draws. Each top-40 row contains 1,024. The same 32 prompts and two temperatures occur in every row. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f074d2efa46709a032cd24130a9310159c8ac261/scripts/language/plot_seed_token_reconstruction.py">Figure code (private repository)</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=9178d34635393c3442fbbe06644e1cd73ba93842">Counts by temperature and individual sampling condition</a></p>
+<h2>What was held fixed?</h2>
+<p>We reanalyzed an existing one-token experiment on 64 pickup records. Each model saw a chat prompt with the correct time word and period already supplied. It could stop or generate more text. Its <strong>token ID</strong> is the integer identifying one vocabulary entry, which could be a word fragment, a space, or a stop signal. <strong>Full vocabulary</strong> keeps every token. <strong>Top 40</strong> keeps the 40 highest-scoring tokens and rescales their probabilities to sum to one. Qwen has two official stop IDs in this setup and Ministral has one. Both deployments use 8-billion-parameter quantized models running on Metal. <a href="reports/46.html">Parent experiment, inputs and checkpoints</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=45e946531a2bbf7da96e52665b92513c5eb64943">Model revisions and stop IDs</a></p>
+<p>A <strong>seed</strong> initializes the sequence of pseudorandom numbers that a sampler uses. A <strong>temperature</strong> divides the scores before converting them to probabilities. We kept the original two temperatures, 1.4 and a value set separately for each prompt at 5% above its full-vocabulary visible-text/stopping crossover. The seed and scores were the only inputs to the reconstruction once the decoding settings were specified. <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=3b79938e9242fb284b2c6fac17945bb6880cdc6a">Archived temperatures</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=46517ab276d6ac0cf8abf7379e8aaac18616ce5c">Exact prompt and seed panel</a></p>
+<p>We published the reconstruction rule, two controls and four thresholds before computing any seed-level match rates. The sampled outputs and previous aggregate stopping results already existed. A <strong>quartet</strong> is a group of four matched source records. We sorted the 16 quartet IDs and assigned alternating groups to validation. The remaining eight quartets provide a separate comparison. We fit no parameters. Of 6,144 primary draws, 3,072 belong to validation. The same seeds recur across model, temperature and policy, so these are paired measurements on a finite panel. <a href="protocols/47-protocol.json">Registered protocol</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=9ca0a6c568bda490248ad4da7d305d3eb398b8f5">Per-draw observations and predictions</a></p>
+<h2>How does a seed choose a token?</h2>
+<ol>
+<li>Imagine a strip of length one divided into colored intervals. Give each token an interval whose length equals its probability. The list order determines where that interval sits. We use increasing token ID for full-vocabulary sampling and decreasing score for top 40, breaking tied scores by lower ID.</li>
+<li>Turn the recorded seed into a point on the strip. For the tested implementation, we initialize MT19937, a pseudorandom number generator. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> be its first and second 32-bit unsigned integers and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><msup><mn>2</mn><mrow><mn>32</mn></mrow></msup></mrow></math></span>. The predicted point is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>B</mi><mi>b</mi><mo stretchy="false">)</mo><mo>/</mo><msup><mi>B</mi><mn>2</mn></msup></mrow></math></span>.</li>
+<li>Find the first interval whose upper edge reaches <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. Its token is the prediction. For example, if IDs 0, 1 and 2 have probabilities 0.2, 0.5 and 0.3 in that order, ID 1 occupies the interval from 0.2 to 0.7. A draw at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mn>0.64</mn></mrow></math></span> selects ID 1. A small change in an earlier probability can move a boundary past a fixed point, especially for a token with a very narrow interval.</li>
+</ol>
+<p>The pinned sampler draws a uniform number and accumulates weights in candidate order. Its serving path and floating-point operations can differ from reconstructing probabilities in double precision from an earlier score capture. The platform’s random-number implementation also matters for reproducing a seed. <a href="https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp#L1157-L1222">Pinned llama.cpp sampler</a> · <a href="https://github.com/llvm/llvm-project/blob/llvmorg-17.0.6/libcxx/include/__random/generate_canonical.h">LLVM libc++ uniform construction</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f074d2efa46709a032cd24130a9310159c8ac261/scripts/language/seed_token_reconstruction.py">Reconstruction code (private repository)</a></p>
+<h2>Which predictions held?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Validation group</th>
+<th style="text-align:right">Exact token, recorded seed</th>
+<th style="text-align:right">Exact token, rotated seed</th>
+<th style="text-align:right">Exact token, reversed words</th>
+<th style="text-align:right">Correct stop decision</th>
+<th style="text-align:right">Exact token among continuations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, full vocabulary</td>
+<td style="text-align:right">443/512</td>
+<td style="text-align:right">113/512</td>
+<td style="text-align:right">109/512</td>
+<td style="text-align:right">512/512</td>
+<td style="text-align:right">230/299</td>
+</tr>
+<tr>
+<td>Qwen, top 40</td>
+<td style="text-align:right">995/1,024</td>
+<td style="text-align:right">372/1,024</td>
+<td style="text-align:right">358/1,024</td>
+<td style="text-align:right">1,024/1,024</td>
+<td style="text-align:right">412/441</td>
+</tr>
+<tr>
+<td>Ministral, full vocabulary</td>
+<td style="text-align:right">254/512</td>
+<td style="text-align:right">76/512</td>
+<td style="text-align:right">73/512</td>
+<td style="text-align:right">511/512</td>
+<td style="text-align:right">62/319</td>
+</tr>
+<tr>
+<td>Ministral, top 40</td>
+<td style="text-align:right">979/1,024</td>
+<td style="text-align:right">564/1,024</td>
+<td style="text-align:right">531/1,024</td>
+<td style="text-align:right">1,023/1,024</td>
+<td style="text-align:right">233/277</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <strong>rotated-seed control</strong> uses the next one of the eight seeds for that prompt and sampling condition, wrapping around at the end. It preserves the full set of predicted tokens within each condition. The <strong>reversed-word control</strong> uses the original seed but exchanges the two integers in the formula for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. Both controls still get credit for guessing a frequent token. <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=95ab913482df39ab16ecbaebca2d5d7235cf2073">All counts</a></p>
+<p>Three of four registered tests passed. The recorded seed beat the rotated control by at least <strong>34.77 percentage points</strong> and the reversed-word control by at least <strong>35.35 points</strong>, above the respective thresholds of 20 and 15 points. All groups cleared the 97% stop-agreement threshold. The prediction of at least 80% exact-token agreement in every group failed for unrestricted Ministral. Among its actual continuations, we recovered <strong>62/319 (19.4%)</strong>. On the companion eight quartets, unrestricted Ministral recovered <strong>239/512</strong> tokens and top 40 recovered <strong>975/1,024</strong>. <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=2931fa13567e9a0d94af69bfcdea7bc275c37221">Registered thresholds and results</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=95ab913482df39ab16ecbaebca2d5d7235cf2073">Companion and validation counts</a></p>
+<h2>Where did the misses occur?</h2>
+<p>For unrestricted Ministral, the prediction was exact on <strong>22/266</strong> validation draws when the point fell within 0.001 of a predicted interval edge and <strong>232/246</strong> when it was farther away or exactly 0.001 away. The same split for unrestricted Qwen was <strong>33/100</strong> and <strong>410/412</strong>. Frequent tokens have wide intervals and contribute disproportionately to the second group. The association identifies draws sensitive to boundary movement. These data contain scores from a separate request, so they cannot identify which boundary actually moved during sampling. <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=8133f3b5b154e7ec4f403d18fb3f295113293992">Edge distances and denominators</a></p>
+<p>All <strong>96/96</strong> separately recorded uncached replay tokens matched the predictions from the earlier scores. Those replays cover only four prompts and two seed indices, served one request at a time. Earlier primary requests used concurrent slots and allowed prompt reuse. This comparison changes several conditions together. A direct test would record the scores and token in a single request and compare them with the prediction from the earlier scores for exactly that draw. <a href="mean-field-results.html#study=47&amp;view=runs&amp;prefix=data%2Flanguage%2Fsampler-seed-coupling%2F">Replay and primary records</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=9ca0a6c568bda490248ad4da7d305d3eb398b8f5">Per-draw predictions</a></p>
+<h2>Why does this matter for safety evaluations?</h2>
+<p>A reproducibility check based on stop flags would have passed all but two of 3,072 draws in validation. It would have missed many changes to the next token, particularly unrestricted Ministral’s continuations. An evaluator measuring whether a model keeps writing can use the stopping result. An evaluator interpreting <em>what</em> it wrote needs the token-level record. These prompts measure decoding after an already correct answer. Identifying a network critical point or drawing a conclusion about harmful behavior would require other experiments.</p>
+<h2>Reproduce the analysis</h2>
+<p>From the repository root, run the commands below. The study uses archived scores and draws. The independent check needs a C++17 compiler. Apple clang 15.0.0 with libc++ provided the reference standard-library behavior.</p>
+<pre><code class="language-sh">python scripts/language/seed_token_reconstruction.py
+python scripts/language/verify_seed_tokens.py
+python scripts/language/plot_seed_token_reconstruction.py
+</code></pre>
+<p>The verifier rebuilt 512 score distributions with a C++ implementation using the standard library’s categorical sampler. Across 1,024 distinct seeds, it reproduced all 6,240 predicted tokens, rotated-seed predictions and recorded-seed uniform numbers across primary and replay draws. It also reread the original token journals to verify each observation. Those checks validate the calculation even where prediction and model output disagree. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f074d2efa46709a032cd24130a9310159c8ac261/scripts/language/check_seed_token.cpp">Independent C++ implementation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f074d2efa46709a032cd24130a9310159c8ac261/scripts/language/verify_seed_tokens.py">Verification driver (private repository)</a> · <a href="mean-field-results.html#study=47&amp;view=runs&amp;file=d44689e23e9635b055ae932c39a04b168e7652f7">Verification results</a></p>
+</article><footer><p>Archived at <code>f074d2efa46709a032cd24130a9310159c8ac261</code> · <code>reports/seed-token-reconstruction/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

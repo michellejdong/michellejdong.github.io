@@ -1,0 +1,41 @@
+{
+  "study": 49,
+  "question": "When Ministral repeats a sampling request, how much more often do tokens differ across probability-reporting settings than within the same setting?",
+  "parent_commit": "e05536c546aa13d2089f5432d936608b23401f9b",
+  "known": "Study 48 returned different token IDs on 27/64 scored/plain pairs. It had one request of each type per seed. Ordinary repeat variability is an alternative explanation.",
+  "older_forecasts_sha256": "4c76ba46e61ba6749ff287fe1c48884f34df1c4429b2a65aa0744faa487e7bb3",
+  "older_results_sha256": "3c5df3711de5271fe62eae2ac31915f95aa73cf05f6f38747dcae003d1e53791",
+  "source_panel_sha256": "b9cc5e40f68e91f99856e3cc67f597dbedcf823e07335250970d50d012342408",
+  "model": "Ministral 3 8B Instruct 2512, Q4_K_M",
+  "upstream_revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "server_build": "b1-f5e6915c2",
+  "records": 16,
+  "seeds_per_record": 6,
+  "base_seed": 3793,
+  "seeds": "Use exactly the 16 Study 48 source prefixes. Seed i = draw_seed(3793,'report-repeat/{i}',source_id) for i=0,...,5. Check disjointness from both earlier seed panels.",
+  "orders": [
+    "PPSS",
+    "PSPS",
+    "PSSP",
+    "SPPS",
+    "SPSP",
+    "SSPP"
+  ],
+  "allocation": "Within each source, sort the six seed indices by the SHA256 hex digest of UTF-8 '3793/order/{source_id}/{i}' and assign the six listed orders in that order. Use each sequence once per source. Visit one seed round across all sources at a time. Keep each four-request sequence in order. Up to four source records run concurrently, with prompt reuse enabled.",
+  "request": "Copy the Study 48 decoding settings, weights, build, cached four-slot Metal deployment, full vocabulary, temperature 1.4. S requests all 131072 pre-sampling probabilities. P requests zero. The measured outputs are the original token IDs, content, stop reasons, ancillary slot/cache counts, the number of probability entries and the returned sampled-token probability when present. The probability vectors were measured in Study 48. This study tests repeat token disagreement.",
+  "endpoint": "On each seed, let B be the fraction of four scored/plain cross pairs that differ in token ID. Let W be the fraction of two within-setting pairs (S1/S2, P1/P2) that differ. Average B, W and B−W across the 96 equally weighted four-request runs. Give separate PP, SS and stop-flag disagreement counts, all pair denominators and the six scheduled orders. The four cross pairs share observations. Report per-source results as well.",
+  "interpretation": "If settings are sampled independently from fixed conditional categorical laws p and q, E[B−W]=0.5*sum_i(p_i−q_i)^2. In sequential serving, cache state and concurrent requests may correlate outcomes. Treat B−W as a paired descriptive contrast for the balanced schedule and report mismatch rates by request-position separation.",
+  "tests": {
+    "within_token_disagreement_minimum": 0.2,
+    "absolute_cross_minus_within_token_disagreement_maximum": 0.1,
+    "maximum_cross_or_within_stop_disagreement": 0.05
+  },
+  "falsifier": "An excess above ten percentage points in absolute value would reject the forecast of similar within-setting and cross-setting disagreement for this schedule. A large positive excess specifically favors a contribution from reporting mode or its interaction with serving state.",
+  "denominator": "96 fresh seeds, six on each of 16 records, 384 actual requests, 384 cross pairs and 192 within pairs (96 PP, 96 SS).",
+  "verification": "Exhaustively test the population identity on synthetic binary laws before running the model. Independently count across- and within-setting agreements from the observed token histograms, reconstruct stop flags from official ID 2, and verify each scheduled order, request count, seed, prefix and recorded server configuration. Preserve a missing probability report as an observed outcome if a token ID was returned.",
+  "sources": [
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md",
+    "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+  ]
+}

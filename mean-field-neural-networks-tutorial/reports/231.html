@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can two models agree about similarity while disagreeing about the actual edit?">
+<title>Study 231 · Do the checkpoints agree on which assignments have similar query-edit responses even when individual word effects fail to transfer? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 231 · Word identity and position · Completed</p><h1>Do the checkpoints agree on which assignments have similar query-edit responses even when individual word effects fail to transfer?</h1>
+<p class="lede">On two disjoint cohorts of 128 quartets, Set alignment was 0.554 and 0.507, and Zone alignment was 0.548 and 0.564. Fresh wrong-assignment controls scored 0.073 and 0.039. Both routes beat the controls on both tables. No pooled randomization reached the matched score in 4,096 draws on either route or cohort.</p><p><a href="mean-field-results.html#study=231&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>SmolLM2’s own Set and Zone edits predicted its held word-margin changes. LFM2’s size-matched edits on those same words increased error. The models could still agree about which record assignments respond similarly if they express that information along different word directions. I will test that possibility by comparing the 28 distances among eight assignments within each block. <a href="reports/230.html">Held word-level transfer test</a></p>
+<p>I keep the same 723 unprinted output words, split deterministically into halves of 362 and 361. For each assignment I center its word profile within its half. I form the matrix of squared distances among the assignments and U-center it to remove effects that add separately for either member of a pair. I then compare the resulting distances across disjoint word halves and repeat with the halves exchanged. Equal weighting gives each of the 16 blocks one vote. <a href="https://mariarizzo.github.io/energy/reference/centering.html">U-centering formula</a> · <a href="https://doi.org/10.1214/14-AOS1255">Székely and Rizzo</a> · <a href="https://proceedings.mlr.press/v97/kornblith19a.html">Kornblith et al. on representation similarity</a></p>
+<p>I predict that at least one coordinate will show shared assignment geometry. I require mean alignment of at least 0.15, positive alignment exceeding the average of seven wrong assignments on each printed table, and a one-sided randomization value of at most 0.01. I apply these rules first to the archived 128 quartets and then to 128 new quartets with disjoint prompt strings. Both cohorts must pass on the same coordinate. I apply the same tests within each checkpoint to measure how well the comparison recovers its own edit structure. <a href="protocols/231-protocol.json">Predictions, controls, seeds and denominator</a></p>
+<h2>First cohort</h2>
+<p>On the archived assignments, the checkpoints agreed about which edits behaved similarly. The Set alignment was <strong>0.554</strong> and the Zone alignment was <strong>0.548</strong>, using disjoint output words on the two sides. Circularly reassigning the target responses gave 0.217 and 0.280. Both matched alignments exceeded their circular controls on each printed table, and none of 4,096 independently permuted sets of assignments matched the observed pooled score. The randomization value is 1/4,097 on both routes. It describes the fixed correspondence among these 16 blocks. <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=a002a48675c40285550aafcb1dcf112751e43748">Full results by checkpoint, table and word split</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source and target</th>
+<th style="text-align:right">Set alignment</th>
+<th style="text-align:right">Zone alignment</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 and SmolLM2</td>
+<td style="text-align:right">0.554</td>
+<td style="text-align:right">0.548</td>
+</tr>
+<tr>
+<td>LFM2 and LFM2</td>
+<td style="text-align:right">0.773</td>
+<td style="text-align:right">0.695</td>
+</tr>
+<tr>
+<td>SmolLM2 and SmolLM2</td>
+<td style="text-align:right">0.904</td>
+<td style="text-align:right">0.864</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry averages 16 blocks of eight assignments. The cross-checkpoint Set alignments on the cloud and brick tables were 0.610 and 0.499. The corresponding Zone alignments were 0.539 and 0.558. An independent implementation fit an additive effect for each member of an assignment pair by least squares. Its residuals reproduced the U-centered scores and the permutation comparisons. A synthetic rotation gave alignment one, and a pure additive-radius matrix gave zero residual. <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=74b8786b8c34a9e7930356605b2910d8825f8398">Block scores, permutation draws and word halves</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3a8073f25cae624388a256a183008793a75b7583/scripts/language/verify_assignment_geometry_across_checkpoints.py">Independent calculations (private repository)</a></p>
+<h2>Fresh cohort</h2>
+<p>I selected eight previously unused assignments in each of the same 16 address blocks, giving 128 more groups of four queries. I matched the four literal strings separately in every layout. The resulting 8,192 prompt strings have zero overlap with the first cohort. I retokenized them with each checkpoint and checked all 16,384 single-coordinate substitutions. Each changed exactly one token. This fixes the new prompts and assignment identities before measuring the fresh geometry. Confirmation requires the same route to pass on this cohort. <a href="mean-field-results.html#study=231&amp;view=runs&amp;prefix=data%2Flanguage%2Fassignment-geometry-across-checkpoints%2Ffresh%2F">Fresh prompt strings and token IDs</a> · <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=fd5b687f04bbffcc3159e848803491803cb0c9b7">Cohort hashes</a> · <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=2ce0ccfd5852814efaf733aa8fd9104d7c82334e">Assignment and word indices</a></p>
+<p>The first SmolLM2 layout supplied all four addresses on the 128 new assignments (512 prompts). On 16 single-prompt replays, all 11,568 shared-word logits agreed within 0.000019, and the unrestricted winner agreed on 16 of 16. These are replay checks for the new prompts. The fresh alignment requires both checkpoints across the 16 layouts. <a href="mean-field-results.html#study=231&amp;view=runs&amp;prefix=data%2Flanguage%2Fassignment-geometry-across-checkpoints%2Fcaptures%2Fsmollm2%2Fff_set_first_set_negated%2F">First fresh logits and replays</a></p>
+<p>All 16 SmolLM2 layouts supplied 8,192 fresh responses. Their 185,088 common-word logits agreed with separate single-prompt calls within 0.000023. The unrestricted winner agreed on all 256 replays. <a href="mean-field-results.html#study=231&amp;view=runs&amp;prefix=data%2Flanguage%2Fassignment-geometry-across-checkpoints%2Fcaptures%2Fsmollm2%2F">Complete SmolLM2 scores and replays</a></p>
+<p>For LFM2 I matched the current checkpoint, complete prompt strings and precise input-token sequences against the archived final hidden states. This recovered 1,472 states. The other 6,720 required new inference. Each layout reuses 46 Set-only and 46 double-edit responses. The states are read through the same pinned output weights in double precision for both reused and newly measured responses. I also compare the four displayed-word logits with the older direct measurements on every prompt. <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=fbc4d95af8956dc1afdd268e24d86e711b7ad09d">Per-layout archive matches and counts</a> · <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=46215c1e746516dedb6c91306eeae505c2330b87">Archive row indices</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3a8073f25cae624388a256a183008793a75b7583/scripts/language/capture_lfm_assignment_geometry.py">LFM2 capture and checks (private repository)</a></p>
+<h2>Confirmation on new assignments</h2>
+<p>The fresh Set alignment was <strong>0.507</strong> and the fresh Zone alignment was <strong>0.564</strong>. The mean of the seven cyclic wrong-assignment controls fell to 0.073 and 0.039. Each matched score exceeded its control on both printed tables. None of the 4,096 randomly reassigned sets of 16 blocks reached either observed pooled score, giving a conditional one-sided value of 1/4,097 on each route. Both routes met the prediction on <strong>both</strong> cohorts. <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=758555e07aca54f03df306950ed178ba046806e4">Fresh results and two-cohort decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source and target</th>
+<th style="text-align:right">Fresh Set</th>
+<th style="text-align:right">Set cyclic control</th>
+<th style="text-align:right">Fresh Zone</th>
+<th style="text-align:right">Zone cyclic control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 and SmolLM2</td>
+<td style="text-align:right">0.507</td>
+<td style="text-align:right">0.073</td>
+<td style="text-align:right">0.564</td>
+<td style="text-align:right">0.039</td>
+</tr>
+<tr>
+<td>LFM2 and LFM2</td>
+<td style="text-align:right">0.760</td>
+<td style="text-align:right">0.079</td>
+<td style="text-align:right">0.741</td>
+<td style="text-align:right">0.065</td>
+</tr>
+<tr>
+<td>SmolLM2 and SmolLM2</td>
+<td style="text-align:right">0.915</td>
+<td style="text-align:right">0.074</td>
+<td style="text-align:right">0.883</td>
+<td style="text-align:right">0.045</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Block alignments and cyclic controls for the original and fresh cohorts" loading="lazy" src="figures/ae53a3a977a553c311023e68cfbf165cbdb85e6c.webp"/><figcaption><a href="mean-field-results.html#study=231&amp;view=figures&amp;figure=0">Block alignments and cyclic controls for the original and fresh cohorts</a></figcaption></figure></p>
+<p>The corresponding fresh cross-checkpoint scores were 0.486 and 0.527 on the cloud and brick tables for Set, and 0.545 and 0.583 for Zone. Using all 723 words on both sides gave pooled scores of 0.511 and 0.570. The primary comparison scored different words on the two sides and removed the additive contribution of each member of an assignment pair. A least-squares calculation starting from the raw layout logits independently reproduced the alignments and randomization results. <a href="mean-field-results.html#study=231&amp;view=runs&amp;file=d71375217dde4b9392746005f65683e7a3ad0c74">Per-block scores, label permutations and controls</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3a8073f25cae624388a256a183008793a75b7583/scripts/language/plot_assignment_geometry.py">Figure code (private repository)</a></p>
+<p>I captured the 6,720 missing LFM2 states and combined them with 1,472 archived states. On 256 single-prompt replays, including 32 from the reused states, all 185,088 common-word logits agreed within 0.00000172. All 32,768 displayed-word logits also agreed with the earlier prompt measurements within 0.000023. Every fresh LFM2 winner matched the archived winner, and all 512 single-prompt replays across the two checkpoints reproduced the top prediction. <a href="mean-field-results.html#study=231&amp;view=runs&amp;prefix=data%2Flanguage%2Fassignment-geometry-across-checkpoints%2Fcaptures%2Flfm2%2F">LFM2 states, scores and direct replays</a></p>
+<p>These two checkpoints consistently grouped assignments in a similar way across two disjoint cohorts, even though the word-specific predictions in study 230 failed. A pair of assignments can share a pattern of positional swaps however the four printed words are named. Completing all 24 assignments within each block would let me measure that contribution exactly and test whether matching the printed-word identities adds anything.</p>
+<h2>Reproduce the study</h2>
+<p>Set the study variables to their data directories and <code>WEIGHTS_ROOT</code> to the directory containing both pinned checkpoints. The discovery calculation reads the archived logits from studies 229 and 230. Both capture commands resume completed layouts and batches. LFM2 reads the original states from study 224 and the complementary-query states from study 228.</p>
+<pre><code class="language-sh">set -- --study-230 "$STUDY230" --study-229 "$STUDY229" --study-228 "$STUDY228" --study-224 "$STUDY224" --study-221 "$STUDY221" --study-219 "$STUDY219" --study-220 "$STUDY220" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/verify_assignment_geometry_across_checkpoints.py known "$@"
+python scripts/language/assignment_geometry_across_checkpoints.py prepare "$@"
+python scripts/language/verify_assignment_geometry_across_checkpoints.py inputs "$@"
+python scripts/language/assignment_geometry_across_checkpoints.py discovery "$@"
+python scripts/language/verify_assignment_geometry_across_checkpoints.py discovery "$@"
+python scripts/language/capture_smollm_assignment_geometry.py capture "$@"
+python scripts/language/capture_smollm_assignment_geometry.py verify "$@"
+python scripts/language/capture_lfm_assignment_geometry.py join "$@"
+python scripts/language/capture_lfm_assignment_geometry.py capture "$@"
+python scripts/language/capture_lfm_assignment_geometry.py verify "$@"
+python scripts/language/assignment_geometry_across_checkpoints.py confirmation "$@"
+python scripts/language/verify_assignment_geometry_across_checkpoints.py confirmation "$@"
+python scripts/language/plot_assignment_geometry.py
+</code></pre>
+</article><footer><p>Archived at <code>3a8073f25cae624388a256a183008793a75b7583</code> · <code>reports/assignment-geometry-across-checkpoints/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

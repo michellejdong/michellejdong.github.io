@@ -1,0 +1,81 @@
+{
+  "question": "Can token ordering predict how reusing a seed links stopping under unrestricted versus top-40 sampling, and does changing only the second seed break that link?",
+  "parent_commit": "4a16f7b159aa9884c72b95e7cd5e74e06f932ae0",
+  "known_before_registration": "Study 45's eight-token Qwen endpoints produced 89/512 both visible and zero both silent at the calibrated temperatures. At fixed 1.4 only two pairs were both visible. On those 2,048 trajectories, silence coincided with an immediate stop. Study 42's Ministral pairs mostly retained visible tokens switched on by the full policy. These and previously published single-policy probabilities motivated the ordering hypothesis. No new seed in this protocol has been queried.",
+  "frozen_inputs": {
+    "calibration_protocol_sha256": "5cccccba8b55828be471829d15598b3dea1f43d59a920bb626d60168c16236d3",
+    "temperatures_sha256": "4ee9b774d7bb589daf98047e8d237d2addc2a335b4a107e07759c0ed639afd38",
+    "qwen_panel_sha256": "d8599a6dc7116ccad9d1919f5bd986a801167b92e315a4c97497814e30b80cb7",
+    "ministral_boundaries_sha256": "b61545d48ca2e456249b33673220c2dee1c7ace4872605b0d48a6ff0507cd6d6",
+    "qwen_prior_pairs_sha256": "aa36036ca8ae4c9b09f94d571eb8d41602c653272dd306a9b0e74e49c892ee4d",
+    "ministral_prior_samples_sha256": "920d5b231ed9247f8a5021ac9ee349bf972ddf40f09212f8ac9b63eb70adffd6"
+  },
+  "models": [
+    "qwen",
+    "ministral"
+  ],
+  "model_provenance": "Inherit both exact model revisions, GGUF digests, full score manifests, class maps and official stop IDs from the pinned Study 44 protocol. Keep the same native-chat bare completed answer in each deployment.",
+  "server_build": "b1-f5e6915c2",
+  "sources": 64,
+  "temperatures": [
+    "fixed",
+    "relative"
+  ],
+  "fixed_temperature": 1.4,
+  "relative_factor": 1.05,
+  "draws_per_record": 8,
+  "seed": 3181,
+  "seed_rule": "For each zero-based i and each source ID use draw_seed(3181,'stop-coupling/shared/{i}',source_id) or draw_seed(3181,'stop-coupling/independent/{i}',source_id). The same two seeds apply to both temperatures and models. Require 1,024 distinct new seeds and check disjointness from the relevant earlier Qwen and Ministral studies.",
+  "arms": {
+    "full_shared": {
+      "top_k": 0,
+      "seed": "shared"
+    },
+    "top40_shared": {
+      "top_k": 40,
+      "seed": "shared"
+    },
+    "top40_independent": {
+      "top_k": 40,
+      "seed": "independent"
+    }
+  },
+  "primary_draws": 6144,
+  "replay_draws": 96,
+  "replay_indices": [
+    0,
+    1
+  ],
+  "replay_quartet": "0bd096f97db33403",
+  "observables": "Both-stop fraction J: share of seed pairs where both returned token IDs are in that model's official stop set. Compare full_shared + top40_shared against the same full_shared + top40_independent. Also report both marginal stop counts, all four 2x2 cells, model, temperature, denominator and replay agreement. The same full draw appears in both comparisons.",
+  "forecast": "Normalize saved scores separately for each policy, source and temperature. Stop weights occupy subintervals of [0,1) in a stated token order. Predict the shared-seed J from the length of the overlap for full ordered by ascending token ID and the top 40 ordered by descending score (lower ID breaks ties). Contrast ordering both policies by descending score. A different independent uniform predicts the product of per-record stop probabilities. Average casewise probabilities equally. Give marginal-only Frechet bounds per source before averaging. Write exact forecasts to the review branch before collecting fresh draws.",
+  "predictions": [
+    {
+      "metric": "Maximum absolute error of the ID/rank shared-stop prediction in Qwen at the two temperatures",
+      "direction": "at_most",
+      "threshold": 0.06
+    },
+    {
+      "metric": "Maximum absolute error of the ID/rank shared-stop prediction in Ministral at the two temperatures",
+      "direction": "at_most",
+      "threshold": 0.06
+    },
+    {
+      "metric": "Smaller of the two Qwen independent-minus-shared observed joint-stop fractions",
+      "direction": "at_least",
+      "threshold": 0.1
+    },
+    {
+      "metric": "Smaller of the two Ministral shared-minus-independent observed joint-stop fractions",
+      "direction": "at_least",
+      "threshold": 0.05
+    },
+    {
+      "metric": "Maximum absolute error of the independent product prediction across both models and temperatures",
+      "direction": "at_most",
+      "threshold": 0.06
+    }
+  ],
+  "denominator": "512 pairs per model, temperature and coupling. Eight seed pairs on each of 64 named records. The two temperatures, arms, models and replayed seeds are matched, not independent sample replicates.",
+  "verification": "Check overlap by a second method on sorted interval boundaries, exact synthetic order-swap and independent-product controls, bounds, and agreement with archived per-policy stop masses. Run two designated seeds per record on the four predesignated sources serially with prompt reuse disabled. Independently count the four joint outcomes from token IDs and compare seeded output with the backend stop reason. Report realized marginal and joint rates, without imposing common-random-number semantics on the serving implementation."
+}

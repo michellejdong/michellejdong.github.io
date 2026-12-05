@@ -1,0 +1,52 @@
+{
+  "study": 165,
+  "question": "When only four of the eight presented records are retained, do the identities of the three distractors determine whether a model recovers the queried facts?",
+  "timing": "Registered before constructing or scoring any shortened prompts. The train/moon source pilot and the OPT held-out floor in study 163 motivated this test. Full-length prompts and their outcomes come from study 163. The new prospective evidence comes from the shortened presentations of these same facts.",
+  "source_study": 163,
+  "source_protocol_sha256": "dfb5d5952526f44b05f49fc2e4edf3e9cce823be9ab7a65dd795dd29cfd7a0fd",
+  "models": {
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987"
+  },
+  "rotations": [
+    0,
+    3
+  ],
+  "translations": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "field_normals": [
+    1,
+    2,
+    4
+  ],
+  "parity_normal": 7,
+  "rule_masks": [
+    3,
+    5,
+    6
+  ],
+  "threshold": 0.002,
+  "design": "For each genuine source prompt at either named rotation, keep the queried record and the three other cells in its half of a fixed partition. Take the four retained records in source order and copy the original final question unchanged. For the three single-field partitions, cells in each half agree on color, container or place. For the fourth they agree on the parity of all three binary fields. Partitioning sees only the question, fields and normal, never the printed answer. All halves have two copies of each word. For every rotation, query and normal the eight translations place the target twice in each of four serial positions. Run each distinct shortened text once, archive the mapping, restore all prespecified observation weights.",
+  "measurement": "For each normal and eight-cell list, average its signed word margin for each query over all eight translations and predict four copies of each word using the existing 0.002-logit abstention rule. Use the same unrestricted four-of-eight decoder for every condition, including the source eight-record baseline. Each list costs eight questions times eight planned translations for either length. Also report actual unique computations, tokens, all single-order accuracy, opposite-word ranking, and paired gains/losses against source. The uniform single-field arm averages three independently scored exact decisions. Within each target rule two field splits hold an active cue constant and one holds an unused cue constant. These retrospective contrasts explain the intervention; no deployment arm uses the answer rule for routing.",
+  "denominators": "One disjoint pilot group and eighteen reserved word-pair/context groups from study 163. Each group has three rules, two orientations, two rotations and eight translations. Therefore 12 original eight-reading decisions per group, 216 reserved decisions per fixed partition per model, 432 active-field decisions, 216 inactive and 648 pooled single-field decisions. Factors are repeated presentations of these fixed facts.",
+  "predictions": {
+    "H1": "On Qwen, the uniform single-field reduction increases exact eight-answer accuracy by at least 10 percentage points over the matched eight-record source and improves it strictly in at least 12 of 18 held-out groups.",
+    "H2": "On OPT, the same uniform single-field reduction improves exact eight-answer accuracy by at least 5 percentage points overall relative to its source baseline.",
+    "H3": "Separately for each checkpoint, holding an active field constant beats holding the unused field constant by at least 5 percentage points. An active split leaves one other visible field sufficient to determine the printed label within a half. An inactive split still requires the two active bits.",
+    "H4": "Separately for each checkpoint, parity splitting comes within 5 percentage points of the active-field accuracy and exceeds the inactive-field accuracy by at least 5 points. A parity split also makes a single visible field sufficient but keeps all three fields variable. Failure would distinguish the partitions despite their shared one-field solution."
+  },
+  "verification": "Parse every source and reduced question independently, recover the target and answers from printed records, check word counts, slot balance and exact stability of the source text subsequence. Rebuild both corpora in a clean directory. Pin CPU checkpoints and deterministic float32 inference. For each split independently repeat all distinct shortened texts for the first word pair, first rotation, first rule and both orientations in each context one at a time. Enumerate all 70 balanced answer assignments independently; compare every primary source baseline to the original raw logits. Retain actual missed and spoiled assignments, per-group and per-rule counts, replay deviations and a planted exact/tie case.",
+  "sources": [
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/163",
+    "https://arxiv.org/abs/2205.01068"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "study": 281,
+  "question": "Can the measured interactions between two header words predict what happens when a third word changes?",
+  "motivation": "For the rotated instruction-tuned tables, Study 280 reduced the squared error of the two-word forecasts from 0.01772 to 0.00868 when it used the identities of the changed words. The relative reduction was 51.02%. A nonzero error remained. That error could contain pair-specific responses that persist when one more word changes, or a common correction for the number of changed words. All four possible three-word headers on each matched group are prospective.",
+  "prediction": "I predict that including the measured interactions for the three specific pairs in a held-out triple will lower the mean squared error of its same-table corrected target margin by at least 15% relative to using the average pair correction. The pooled correction can win under the symmetric rule. A small advantage or disagreement between families leaves the identity of the relevant pair interactions unresolved.",
+  "primary_model": "instruct",
+  "primary_order": "rotated",
+  "orders": [
+    "rotated",
+    "original"
+  ],
+  "record_assignments": [
+    "original",
+    "exchanged"
+  ],
+  "row_seed": 248021,
+  "selection": "Use every one of the 128 groups in each record order from Study 280. The word pairs, token roster, factual tables, question forms, factual assignments, target words, neutral/focal/sham edits and cue questions are fixed at the preceding design. All four three-word changes enter for each group. Each header is indexed by the single unchanged role.",
+  "matched_controls": "For each literal input, let d0, di, dij, dF be the signed higher-ID minus lower-ID target-word gaps at the natural, single, double and full headers. Define si=di−d0 and bij=dij−di−dj+d0. For triple T, L_T=d0+sum(i in T) si. Freeze Q_T=L_T+sum(i<j in T) bij and C_T=L_T+0.5 sum(all six pairs) bij. Both methods keep the three named single-word effects. Each pair occurs in two of the four triples, so the forecasts have the same average over omitted roles for every question. Freeze the two controls L_T and dF−s_missing as well. No fitting, weighting or shrinkage based on the new outcomes.",
+  "estimand": "Apply each forecast and the measured triple to both target questions. For each target subtract the mean gap on the two off-target questions after the identical record edit. Primary loss is the squared difference of these corrected margins, equally weighted over 128 groups, two assignments, four triples, three edits and two targets in each checkpoint and order. Report each method’s MSE in squared logits. Repeat for the uncorrected margin and for the margin corrected by the generic cue.",
+  "decision": "Use R=(MSE_C−MSE_Q)/max(MSE_C,MSE_Q), taking zero when both errors vanish. Favor Q when R>=0.15, R is positive in both families and at least 12 of 16 paired block omissions favor Q. Favor C when R<=−0.15 with reversed signs under both restrictions. Otherwise report unresolved. Show both forecasts beside the first-order and opposite-endpoint controls. A win against the pooled correction can coincide with an increase in error compared with single words alone.",
+  "four_word_endpoint": "Retrospective check after registration. From previous experiments predict the already measured four-word gap using d0+sum si and using d0+sum si+sum bij. Compare both to dF on 1,536 same-table corrected target margins per checkpoint and order. Archive group-level MSE, both word families and all 16 matched omissions. This endpoint is secondary because the natural, single, double and full headers have already been measured.",
+  "full_cube": "After the prospective triple outcomes arrive, the 16 subsets of the four substitutions are all measured. For each triple h_T=d_T−Q_T. The fourth difference is h_F=dF−sum(triples) d_T+sum(pairs) dij−sum(singles) di+d0. The four-word residual after the quadratic forecast equals sum_T h_T+h_F. For same-table corrected margins report the mean squared individual third differences, mean squared sum, mean squared fourth difference and twice the mean signed product. Check that the latter three quantities sum to the full quadratic MSE. Include the cross term even if it offsets both squared terms.",
+  "verification": "Check all 30,720 input strings for previous capture, factual label agreement and exact distances of three tokens to the natural header and one to the full header. Verify distances to every measured pair. Recover all 46,080 two-word anchor gaps per checkpoint from pinned native logits. Publish both checkpoints’ numerical forecasts before measuring any triple. Rerun every 32nd new input individually and compare an independent last-hidden-state projection on row seven of each batch. Independently reconstruct the literal target pair, forecast errors, omissions, decisions and alternating subset sums. Test a planted four-role table and the pooled, identity-specific and tied decisions.",
+  "denominators": {
+    "record_orders": 2,
+    "factual_assignments": 2,
+    "header_roles": 4,
+    "measured_header_pairs": 6,
+    "three_word_subsets": 4,
+    "groups_per_order": 128,
+    "groups_per_family": 64,
+    "groups_per_factual_pair": 8,
+    "factual_pairs": 16,
+    "template_blocks": 8,
+    "paired_block_omissions": 16,
+    "groups_per_omission": 96,
+    "unique_prompts_per_order_assignment_triple": 1920,
+    "unique_new_prompts_per_order": 15360,
+    "unique_new_prompts": 30720,
+    "new_checkpoint_prompt_evaluations": 61440,
+    "new_roster_word_logits": 491520,
+    "margins_per_forecast_per_order_checkpoint": 6144,
+    "four_word_margins_per_order_checkpoint": 1536,
+    "complete_16_condition_tables_per_order_checkpoint": 3840,
+    "reused_native_pair_gaps_per_checkpoint": 46080,
+    "individual_reruns_per_checkpoint": 960,
+    "independent_projections_per_checkpoint": 240
+  },
+  "scope": "This measures predictive transfer for the same four lexical exchanges and factual templates across two record orders and two related checkpoint revisions. The units, signs and magnitudes depend on the signed target-word gap and the calibration cue. MSE on held-out three-word headers supplies the prospective test.",
+  "paired_study": "ee58e99365496d766ebd85f9109d20346d06489d",
+  "single_study": "bbfbc456a9c4cf47a3fadd5400c8f179896a9980",
+  "hybrid_study": "3e8c9d6d1602451ca128fc29be784a1a3bde4c85",
+  "crossed_study": "a85a605a4297b25a2777bfbfbeed822f080ffbc4",
+  "rotated_study": "59673fc66b4c1dd9492c8a720886cfd6741f0bcf",
+  "original_study": "efef067f75e30b7408161d460f0af17007fc1765",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "generic_calibration": "82a003ba038b9a11b21a1d3e67b0e72f39e2c9c0"
+  },
+  "word_pairs": [
+    [
+      "cloud",
+      "brick"
+    ],
+    [
+      "book",
+      "fox"
+    ],
+    [
+      "glass",
+      "bean"
+    ],
+    [
+      "shell",
+      "star"
+    ]
+  ],
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ee58e99365496d766ebd85f9109d20346d06489d/reports/predicting-two-word-header-changes/README.md",
+    "https://pubsonline.informs.org/doi/10.1287/moor.25.2.157.12225",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/bbfbc456a9c4cf47a3fadd5400c8f179896a9980/reports/changing-one-header-word-at-a-time/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3e8c9d6d1602451ca128fc29be784a1a3bde4c85/reports/separating-header-words-from-record-words/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/a85a605a4297b25a2777bfbfbeed822f080ffbc4/reports/crossing-word-lists-with-record-templates/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/59673fc66b4c1dd9492c8a720886cfd6741f0bcf/reports/asking-about-the-other-two-records/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/efef067f75e30b7408161d460f0af17007fc1765/reports/restoring-record-order-for-off-target-questions/README.md",
+    "https://aclanthology.org/2023.acl-long.783/"
+  ]
+}

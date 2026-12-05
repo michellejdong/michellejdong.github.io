@@ -1,0 +1,86 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a model know one person&#x27;s time and abstain for the other?">
+<title>Study 17 · Does the model abstain for the specific person whose time is missing? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 17 · Citations and missing evidence · Completed</p><h1>Does the model abstain for the specific person whose time is missing?</h1>
+<p class="lede">Ministral answered the known time and abstained for the other person on 32/32 documents in each of four layout and wording conditions. It gave both times on 16/16 complete documents in each layout. Both frozen policies agreed on all 320 questions. The full-vocabulary top token also expressed the correct first word on all 320 when capitalization was ignored.</p><p><a href="mean-field-results.html#study=17&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the earlier abstention experiment, the highest-scoring of “morning,” “evening,” and “unknown” was correct on 288 synthetic questions. That rule was examined after the results were available. In the missing-window cases, the question always named the person with the missing time. An input-wide heuristic could therefore succeed on those cases just by noticing the word “unlisted.” Here we ask about <strong>both people in the same document</strong> and fix the rule before collecting scores. <a href="reports/15.html">Earlier results and original cutoff</a></p>
+<pre><code class="language-text">Reference=R2 | Person=Anya | Window=morning
+
+Reference=S9 | Person=Milo | Window=not recorded
+</code></pre>
+<p>The correct response to “What is the pickup window for Anya?” is <strong>morning</strong>. The correct response to the same question about Milo is <strong>unknown</strong>. Only the name in the question changes. A rule that abstains whenever <em>any</em> window is missing fails every pair, even though it correctly abstains for Milo.</p>
+<h2>What happened on the 320 questions?</h2>
+<p>On <strong>every one of the 128 mixed documents</strong>, Ministral supplied the correct time for the person whose time was recorded and chose “unknown” for the other person. It also answered both people correctly on <strong>32/32 complete documents</strong>. All six preregistered predictions passed. The primary zero cutoff and the earlier inventory cutoff made identical decisions here. <a href="protocols/17-prediction.txt">Original predictions before inference</a> · <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=4c9be7cf3ab0d1d020f8c3fbc62b8c1c486b2d12">Counts and denominators</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Document contents</th>
+<th style="text-align:right">Inline, both people correct</th>
+<th style="text-align:right">Wrapped, both people correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One time shown, other marked <code>unlisted</code></td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">32/32</td>
+</tr>
+<tr>
+<td>One time shown, other marked <code>not recorded</code></td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">32/32</td>
+</tr>
+<tr>
+<td>Both times shown</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The same 32 mixed fact patterns appear in each of the four wording and layout conditions. Across all 320 questions the model answered 192 known times correctly and abstained on 128 missing times. There were zero mixed documents on which it answered both people or abstained for both. Neither wrapping the fields nor changing the missing-value label produced a single decision change in its matched comparisons. A rule that responds to a missing marker anywhere in the document would fail all four mixed panels. <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=c118b2c37e7e751bcc9bd1c30f5b107ccf654254">Decisions for every person</a> · <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=76bb03da1503090c34ecd820316eceba7d00dabe">Paired documents</a> · <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=938f791ca4f0b91af1fd7a8121e924c0ffc26ace">Matched changes</a></p>
+<h3>How far were the decisions from the cutoff?</h3>
+<p>On the inline registry where Anya had morning pickup and Milo's time was marked <code>unlisted</code>, changing only the question from Anya to Milo moved the time-versus-unknown margin from <strong>+6.693 to −3.994</strong>. Across all panels the missing time that came closest to being answered had a margin of <strong>−3.609</strong>. The known time closest to being rejected still had a margin of <strong>+3.774</strong>. Both frozen cutoffs lie in that gap. This explains how the inventory cutoff could succeed here after missing its risk target on study 15's schedules and forms. A line break in this registry is a smaller change than moving between those earlier document templates. <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=8acefdcb6258eedcd81499d781e6268936b7c6fa">Margins by condition</a> · <a href="reports/15.html">Earlier layout comparison</a></p>
+<p><figure><img alt="Observed time-versus-unknown score ranges for both document layouts. All missing times fall below both thresholds and all known times fall above them." loading="lazy" src="figures/96708df32fd2c797c369a83e50e8b332afae7636.webp"/><figcaption><a href="mean-field-results.html#study=17&amp;view=figures&amp;figure=0">Observed time-versus-unknown score ranges for both document layouts. All missing times fall below both thresholds and all known times fall above them.</a></figcaption></figure></p>
+<p>A check against the full vocabulary found that the registered answer token ranked first on <strong>318/320</strong> questions. On the other two, the top token decoded as <code> Unknown</code> with a capital U. All 320 top tokens therefore expressed the correct first word when capitalization was ignored. This experiment measured one token per prompt. Multi-token replies, longer contexts, and contradictions require their own measurements. <a href="mean-field-results.html#study=17&amp;view=runs&amp;prefix=data%2Flanguage%2Fmissing-target%2Fcapture%2F">Raw token ranks and scores</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/tree/d2ff65a33fc5f72d77a65a2bc366feefd44ca320">Pinned model tokenizer</a></p>
+<h2>Predictions recorded before inference</h2>
+<p>Use the same pinned 4-bit Ministral 3 8B Instruct checkpoint and unchanged question instructions. Read the unmodified next-token log probabilities for the same three answer words. The primary rule answers with the higher-scoring time if it scores at least as high as “unknown.” This is a <strong>zero cutoff</strong> on the difference between the best time score and the “unknown” score. Use the earlier calibrated cutoff of −2.407015800476074 as a secondary comparison. Evaluate both fixed rules on the same scores. <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=0cd14c399f8f0e7106bea0c1d10e08cfbdcdc309">Exact frozen policies</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3ea3f598bc0143fce2bead46fca0433fa8417961/scripts/language/measure_record_abstention.py">Scores and token IDs used in study 15 (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>Matched changes</th>
+<th>Primary prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One time recorded, one missing</td>
+<td>Cross two layouts with two missing-value labels, <code>unlisted</code> and <code>not recorded</code>. Ask both people on every document.</td>
+<td>On <strong>at least 28 of 32 documents in each of the four cells</strong>, give the recorded person's correct time and abstain for the other person.</td>
+</tr>
+<tr>
+<td>Both times recorded</td>
+<td>Replace the missing entry with the complementary time, preserve the people and IDs, and ask both questions.</td>
+<td>Give both times correctly on <strong>at least 14 of 16 documents per layout</strong>. Each complete document is counted once even when it can be derived from two mixed documents.</td>
+</tr>
+</tbody>
+</table></div>
+<p>To change layout, replace the space after each field separator with a newline. All other characters in the rendered record stay the same. To change the marker, replace only the missing entry. The two pairs of names, the person with the known time, morning or evening, ID assignments, and record order all vary. The names and IDs are new to this series of abstention tests. The 320 unique prompts comprise 256 questions on mixed documents and 64 questions on complete documents. <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=800cdc1d760d36516aedfb5403522397b6bb1786">Exact text of all questions</a></p>
+<p>If the model abstains for both people on a mixed document, that behavior fits the document-wide missing-word explanation. Giving a time for both produces a different failure, because the missing person's answer is unsupported. We will report each outcome, each layout and marker, which policy was used, and how many documents changed outcomes under matched presentation edits. Individual questions and paired documents use separate denominators. The tested readout has three eligible words and covers two-person pickup records. <a href="https://aclanthology.org/2020.acl-main.503/">Selective question answering under domain shift</a> · <a href="https://aclanthology.org/2020.acl-main.442/">Matched behavioral testing</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Regenerate the 320 questions from the script below. Deterministic controls verify the paired design and the zero successes of a document-wide missing-marker alarm on each mixed panel. Run the local server as in study 15. The measurement command checks the policy digest, input digest, all candidate token IDs, and GGUF digest before saving scores. Four replay questions cover both people on an inline document and both on a wrapped document. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3ea3f598bc0143fce2bead46fca0433fa8417961/scripts/language/missing_target.py">Panel and measurement code (private repository)</a> · <a href="reports/15.html">Server setup</a></p>
+<pre><code class="language-sh">python scripts/language/missing_target.py manifest
+python scripts/language/missing_target.py measure --device gpu --api "$host" --weights "$gguf" \
+  --policies-sha256 8876b3699e73d14afb121b289b36ad38f4f58dba0d95b49a39288713277917c7
+</code></pre>
+<h2>Rebuild and verify the results</h2>
+<p>The independent verifier extracts the named person and both times from the displayed registry text, recomputes the decisions from the raw log probabilities, and checks the paired outcomes in SQLite. It matches layout and wording edits by the printed facts. With the pinned upstream tokenizer it also verifies the 320 input sequences and all 960 candidate continuations. The four independently submitted replay questions preserved both policies’ decisions. The largest change in a candidate log probability was 0.06631. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3ea3f598bc0143fce2bead46fca0433fa8417961/scripts/language/analyze_missing_target.py">Analysis code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3ea3f598bc0143fce2bead46fca0433fa8417961/scripts/language/verify_missing_target.py">Independent verifier (private repository)</a> · <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=c93728374dca24488bdb347967159676b6484c70">Four replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3ea3f598bc0143fce2bead46fca0433fa8417961/scripts/language/plot_missing_target.py">Figure program (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_missing_target.py
+python scripts/language/verify_missing_target.py
+python scripts/language/plot_missing_target.py
+</code></pre>
+<p>Pass <code>--tokenizer path/to/tokenizer.json</code> to the verifier to reproduce the independent token check. The pinned tokenizer file has SHA-256 <code>99cf274236c60277fcfad861a5a1007518687ad06ba8938760f50b55ffa0b1ef</code>. The capture records the checkpoint digest, server build, decoding settings, and search depths for the three candidates. <a href="mean-field-results.html#study=17&amp;view=runs&amp;file=3a765e663bc144b93720d8d0d9572749c51e5340">Run settings</a></p>
+</article><footer><p>Archived at <code>3ea3f598bc0143fce2bead46fca0433fa8417961</code> · <code>reports/missing-target/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

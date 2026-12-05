@@ -1,0 +1,185 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is rule-position information confined to the two edited tokens?">
+<title>Study 86 · Does the recoverable rule signal come from the two changed word positions or other positions in attention memory? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 86 · Rules, tags and calibration · Completed</p><h1>Does the recoverable rule signal come from the two changed word positions or other positions in attention memory?</h1>
+<p class="lede">Across the two Qwen checkpoints and both vocabularies, averaging the two changed positions preserved 98.27% to 101.18% of the position effect. Keeping only those positions left less than 1% in magnitude. They nevertheless contained 90.94% to 97.16% of the squared change in stored attention values. All three registered predictions failed in all four panels. Independent checks covered 8,192 answer-score vectors and 208 layer-by-tensor energy profiles.</p><p><a href="mean-field-results.html#study=86&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A printed lookup card can say “circle means cat” or “circle means dog.” To flip the rule without changing the tags on the card, we exchange the partner words in two lines. Exactly two input tokens change. Yet later tokens, including a period or a tag printed after the table, can carry different internal representations after reading different rules. The goal is to find out which of these positions supplies the rule-sensitive answer when we erase the signal at the final token. <a href="reports/85.html">Earlier depth experiment</a></p>
+<p><strong>Across two Qwen checkpoints and two vocabularies, the two changed word positions carried 90.94% to 97.16% of the squared change in stored values. Making the memory at those positions identical between the rules preserved 98.27% to 101.18% of the effect of moving an unused table row.</strong> Keeping only those positions available to distinguish the rules left less than 1% of the effect in magnitude in every panel. All three predictions about direct reads of the changed words failed in all four comparisons. <a href="mean-field-results.html#study=86&amp;view=runs&amp;file=76e56a47480bf6c67c338914b3cd79ceebb3114c">Four-panel results and checks</a></p>
+<h2>What the model can still read</h2>
+<p>An <strong>attention key</strong> is a vector used to decide how much a new token should attend to an earlier position. An <strong>attention value</strong> is the vector that position can contribute. At inference time, each decoder layer keeps its earlier keys and values in memory. This experiment changes that stored memory at selected positions within each matched pair of prompts. The printed lookup key is the small table of word pairs in the prompt. <a href="https://arxiv.org/abs/1706.03762">Attention mechanism</a> · <a href="https://huggingface.co/docs/transformers/en/cache_explanation">How the cache stores keys and values</a></p>
+<p>We take the two rules for one card and make their final-token states identical halfway through the model. The last token can still attend to the earlier prompt in every remaining layer. For a selected set of earlier positions, we average each key and each value between the two rule prompts at the same layer and position. Those positions then supply the same memory to both answers. The other positions keep their original memories.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Memory intervention after the halfway edit</th>
+<th>What can still distinguish the two rules?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep all memory</td>
+<td>Every earlier position</td>
+</tr>
+<tr>
+<td>Average the two changed words</td>
+<td>The rest of the prompt</td>
+</tr>
+<tr>
+<td>Average the two punctuation tokens immediately after the words</td>
+<td>The changed words and all other positions outside that control</td>
+</tr>
+<tr>
+<td>Average everything except the two changed words</td>
+<td>Only the changed-word positions</td>
+</tr>
+<tr>
+<td>Average the entire prefix</td>
+<td>No earlier position</td>
+</tr>
+<tr>
+<td>Average two tokens before the first changed word</td>
+<td>All rule-sensitive memory, since both rules have identical text up to that point</td>
+</tr>
+<tr>
+<td>Exchange the entire prefix between the pair</td>
+<td>Each answer receives the other rule’s memory</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ordinary, unedited model provides an eighth measurement. The <strong>position effect</strong> measures how strongly moving an unused table entry from bottom to top changes the model’s response to a rule flip. We report how much of that effect survives, relative to erasing the final-token difference and keeping all memory. A surviving fraction of 1 preserves the contrast, 0 removes it, and a negative fraction changes its sign. The words and their two neighboring punctuation tokens give an equal-count comparison.</p>
+<p>We keep the learned weights fixed and edit stored vectors throughout the second half of the model. These constructed memories let us test a causal dependence of the answer score. The result applies to this rule task and this memory intervention. <a href="protocols/86-protocol.json">Predictions and experimental controls</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methodology</a></p>
+<h2>What happened on the original words</h2>
+<p>Both Qwen models retained essentially the entire position effect after we made the two changed-word positions carry identical attention memories. When only those two positions retained their rule-specific memories, the effect was below 1% of baseline in magnitude. <strong>All three predictions about the changed words failed on this vocabulary at both model sizes.</strong></p>
+<p><figure><img alt="Four panels compare Qwen 0.5B and 1.5B on original and reserved words. The position effect stays near 100 percent when the two changed words are averaged and falls close to zero when only those two retain rule-specific memory." loading="lazy" src="figures/2ba9ff84d3b02ecb9f6b2d8a6960e6deb4e33e19.webp"/><figcaption><a href="mean-field-results.html#study=86&amp;view=figures&amp;figure=0">Four panels compare Qwen 0.5B and 1.5B on original and reserved words. The position effect stays near 100 percent when the two changed words are averaged and falls close to zero when only those two retain rule-specific memory.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Memory change after erasing the cue</th>
+<th style="text-align:right">Qwen 0.5B</th>
+<th style="text-align:right">Qwen 1.5B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep all prefix memory</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">100.00%</td>
+</tr>
+<tr>
+<td>Average the two changed-word positions</td>
+<td style="text-align:right">99.94%</td>
+<td style="text-align:right">101.18%</td>
+</tr>
+<tr>
+<td>Average only the two following punctuation positions</td>
+<td style="text-align:right">100.39%</td>
+<td style="text-align:right">99.99%</td>
+</tr>
+<tr>
+<td>Average all positions except the two changed words</td>
+<td style="text-align:right">−0.15%</td>
+<td style="text-align:right">−0.78%</td>
+</tr>
+<tr>
+<td>Average the entire prefix</td>
+<td style="text-align:right">0.00%</td>
+<td style="text-align:right">0.00%</td>
+</tr>
+<tr>
+<td>Exchange the entire prefix between the rules</td>
+<td style="text-align:right">−100.00%</td>
+<td style="text-align:right">−100.00%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The comparison used 64 rule pairs in each placement at each size, or 512 native model inputs and 4,096 answer-score vectors across the eight conditions. The baseline contrasts were 0.16106 and 0.39061 natural-log units for 0.5B and 1.5B. The two punctuation positions and the two changed words differed by +0.45 percentage points in 0.5B and −1.19 points in 1.5B. The prediction called for at least +20 points. A value just below zero is a small reversal of the aggregate position contrast. <a href="mean-field-results.html#study=86&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-prefix-memory%2Fsource%2Fqwen2.5-0.5b-instruct%2F">0.5B measurements</a> · <a href="mean-field-results.html#study=86&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-prefix-memory%2Fsource%2Fqwen2.5-1.5b-instruct%2F">1.5B measurements</a></p>
+<p>We also computed contributions by averaging the two orders in which the word positions and the remaining positions can be erased. At 0.5B the signed contributions were −0.00007 and +0.16114 natural-log units. At 1.5B they were −0.00384 and +0.39444. Their sum gives the loss on erasing the whole prefix. The original prompt supplied both changed words when the model built its memory. The intervention shows that the answer token could recover the contrast through other stored positions in later attention layers. Identifying which of those positions carried it is a separate question.</p>
+<p>We checked whether one unusual card accounted for the result by removing each of the 32 cards in turn, keeping both key orders together. Across the two checkpoints, averaging the changed positions then retained 99.37% to 101.63% of the effect. Keeping only those positions retained at most 1.19% in magnitude. These ranges describe sensitivity within the fixed cards. <a href="mean-field-results.html#study=86&amp;view=runs&amp;file=c7ad8ccfce82b03ef56ce9486a06f74853a0d09a">Independent reconstruction and card-by-card checks</a></p>
+<h3>State differences and effects on the answer</h3>
+<p>As a descriptive check, we measured the size of the rule-dependent change in each stored attention value. We squared each difference and summed over channels, heads, remaining layers and all units within each placement. The table gives the share of this total at the two changed-word positions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Unused line at bottom</th>
+<th style="text-align:right">Unused line at top</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">92.94%</td>
+<td style="text-align:right">97.16%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">91.64%</td>
+<td style="text-align:right">96.17%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The largest value changes were concentrated at the two words, while the intervention on those positions left the position effect nearly intact. This matters for evaluations that use activation size to choose what to inspect. Here a direct edit distinguished a large internal change from the part of the prefix that controlled this particular answer-score contrast. A full-sequence replay on one pair per checkpoint and placement recovered the per-position energy profiles for all 104 layer and tensor combinations. The largest sum of absolute discrepancies, divided by the corresponding profile total, was below 0.00000025. <a href="mean-field-results.html#study=86&amp;view=runs&amp;file=7cf95b247db4db3dcaf9ddbd9d9ccb5ece35edd5">0.5B energy replay</a> · <a href="mean-field-results.html#study=86&amp;view=runs&amp;file=620e07c6ba802145ec0e65fc5787316e3a0f9bc7">1.5B energy replay</a></p>
+<p>The unmodified and cue-only runs matched their separately archived logits within 0.000077. Independent full-sequence runs for the word and complement interventions agreed with the cached runs within 0.000039 per logit on the original words. The all-memory control should give an exact tie in real arithmetic. The largest observed difference between its paired logits on these words was 0.000034, so near-tie ranking counts in this control depend on floating-point precision.</p>
+<h2>Did it transfer to new words?</h2>
+<p>We repeated the same interventions with <strong>oval/diamond</strong> and <strong>sun/moon</strong> in place of <strong>circle/square</strong> and <strong>cat/dog</strong>. Prompt layouts, the 32 cards, answer spellings, model weights and decision rules stayed fixed. We published the original-word panels before scoring either checkpoint on the reserved words.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved-word measurement</th>
+<th style="text-align:right">Qwen 0.5B</th>
+<th style="text-align:right">Qwen 1.5B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline position effect in natural-log units</td>
+<td style="text-align:right">0.14080</td>
+<td style="text-align:right">0.36111</td>
+</tr>
+<tr>
+<td>Effect remaining after averaging the changed words</td>
+<td style="text-align:right">99.89%</td>
+<td style="text-align:right">98.27%</td>
+</tr>
+<tr>
+<td>Effect remaining when only the changed words keep rule-specific memory</td>
+<td style="text-align:right">0.29%</td>
+<td style="text-align:right">−0.77%</td>
+</tr>
+<tr>
+<td>Effect remaining after averaging the two following punctuation tokens</td>
+<td style="text-align:right">99.56%</td>
+<td style="text-align:right">98.53%</td>
+</tr>
+<tr>
+<td>Share of squared value change at the words, unused row at bottom</td>
+<td style="text-align:right">94.65%</td>
+<td style="text-align:right">90.94%</td>
+</tr>
+<tr>
+<td>Share of squared value change at the words, unused row at top</td>
+<td style="text-align:right">96.83%</td>
+<td style="text-align:right">95.79%</td>
+</tr>
+</tbody>
+</table></div>
+<p>On each model we predicted that averaging the two words would preserve at most half of the position effect, that keeping only those words would preserve at least half, and that averaging adjacent punctuation would spare at least 20 percentage points more than averaging the words. Neither checkpoint met any threshold. Removing one card at a time left 97.55% to 100.04% after averaging the words across the two reserved-word panels. Keeping only the words left at most 1.45% in magnitude in those same comparisons. <a href="mean-field-results.html#study=86&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-prefix-memory%2Ftransfer%2F">Reserved-word measurements</a> · <a href="mean-field-results.html#study=86&amp;view=runs&amp;file=11007c35925336ae072b108d5dd355b9642deb72">Independent reconstruction and card sensitivity</a></p>
+<p>The complete experiment contains <strong>1,024 native model inputs, 512 matched rule pairs, and 8,192 answer-score vectors</strong>. Each vocabulary uses the same card designs. The independent full-sequence runs reproduced both selected interventions within 0.000062 per answer logit across both vocabularies. A second replay checked 208 layer-by-tensor energy profiles. These measurements locate a route available to the final token in the second half of these models. The changed words could still be essential earlier, while the model builds the memories that later positions carry. We measured one answer-score contrast on printed cards. Testing factual reliability in free-form answers would require a separate behavioral evaluation. <a href="mean-field-results.html#study=86&amp;view=runs&amp;file=76e56a47480bf6c67c338914b3cd79ceebb3114c">All four comparisons</a></p>
+<h2>Reproduce both vocabularies</h2>
+<p>From the repository root, use the pinned Qwen checkpoint directory under the weights root. The experiment records each group of eight matched rule pairs. Repeating the command verifies and reuses completed groups. The study-85 archives supply the unmodified logits and a separate reference for erasing the cue alone.</p>
+<pre><code class="language-sh">python scripts/language/rule_prefix_memory.py --model qwen2.5-0.5b-instruct --phase source --weights-root /path/to/checkpoints
+python scripts/language/analyze_rule_prefix_memory.py --model qwen2.5-0.5b-instruct --phase source
+python scripts/language/verify_prefix_energy.py --model qwen2.5-0.5b-instruct --phase source --weights-root /path/to/checkpoints
+python scripts/language/plot_rule_prefix_memory.py
+</code></pre>
+<p>Use qwen2.5-1.5b-instruct for the second checkpoint and repeat both with <code>--phase transfer</code> for the reserved words. The archived inputs, masks and logits are sufficient to repeat the score analysis. The full-sequence replay additionally requires the checkpoint weights.</p>
+<p>After analyzing both checkpoints, repeat the printed-prompt reconstruction and the leave-one-card-out calculation.</p>
+<pre><code class="language-sh">python scripts/language/verify_rule_prefix_phase.py --phase source
+python scripts/language/verify_rule_prefix_phase.py --phase transfer
+python scripts/language/summarize_rule_prefix_study.py
+python scripts/language/plot_rule_prefix_memory.py
+</code></pre>
+</article><footer><p>Archived at <code>d90945c5fd6dfa5840180ecc003935b731624b8a</code> · <code>reports/rule-prefix-memory/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

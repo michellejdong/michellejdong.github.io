@@ -1,0 +1,351 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a larger Qwen follow more fixed-count word swaps?">
+<title>Study 97 · Does a model follow the queried key when the word counts favor another answer? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 97 · Coded answers and identity cues · Completed</p><h1>Does a model follow the queried key when the word counts favor another answer?</h1>
+<p class="lede">On north/south and rain/snow, Qwen 1.5B followed 38/128 fixed-count swaps under both queries and Qwen 0.5B followed 22/128. The net gain of 16 missed the target of 20. Only Qwen 0.5B reached the predicted majority/conflict accuracy gap (22.4 points). LFM2 answered yes on all 1,024 two-value prompts in each vocabulary.</p><p><a href="mean-field-results.html#study=97&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the previous study’s reserved words, Qwen2.5-0.5B got both yes/no answers right on <strong>40 of 128</strong> pairs when two rows repeated a value, compared with <strong>9 of 128</strong> pairs when the values differed. A repeated value makes it easier to guess without finding the right row. This experiment makes the two strategies disagree while keeping the printed words under control. We run the same test on SmolLM2-135M-Instruct, LFM2-350M, Qwen2.5-0.5B-Instruct, and Qwen2.5-1.5B-Instruct. <a href="reports/96.html">Previous experiment</a> · <a href="protocols/97-protocol.json">Predictions recorded before the new runs</a></p>
+<p>A <strong>checkpoint</strong> is one saved set of learned model parameters. The model names use M for million and B for billion parameters. SmolLM2 and both Qwen checkpoints use transformer layers, where attention lets each token draw information from earlier tokens. LFM2 combines attention with short convolution filters that mix nearby tokens. The two Qwen checkpoints also differ in depth and internal width, so their comparison describes these particular models. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/config.json">SmolLM2 configuration</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json">Qwen 0.5B configuration</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/config.json">Qwen 1.5B configuration</a></p>
+<h2>One swap, two questions</h2>
+<p>A <strong>key</strong> is a word on the left of a table entry, such as square. Its <strong>value</strong> is the word on the right. <strong>Binding</strong> means keeping track of which value goes with each key. Consider two ordinary printed tables from the experiment.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed row</th>
+<th>Table A</th>
+<th>Table B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Triangle means</td>
+<td>dog</td>
+<td>dog</td>
+</tr>
+<tr>
+<td>Square means</td>
+<td>cat</td>
+<td>dog</td>
+</tr>
+<tr>
+<td>Circle means</td>
+<td>dog</td>
+<td>cat</td>
+</tr>
+<tr>
+<td><strong>Does square go with cat?</strong></td>
+<td><strong>Yes</strong></td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td><strong>Does circle go with cat?</strong></td>
+<td><strong>No</strong></td>
+<td><strong>Yes</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Both tables contain one cat and two dogs. Always guessing from the majority would give the same answer to both questions. Always following the square row would respond to the swap in the same direction under both questions. A model that follows the queried key should favor yes <strong>more</strong> in A for square and <strong>less</strong> in A for circle. We count a <strong>correct reversal</strong> only when both score changes have the expected signs and exceed the numerical tolerance set from the replay. Crossing the model’s usual yes/no cutoff is a separate test of whether the final answers are correct.</p>
+<h2>What we measured</h2>
+<p>Each question proposes a value. We put either that value or its alternative in each of three rows. Three independent binary choices give eight tables per card. Four other tables keep the unused key’s original value, such as “triangle means fox.” For each model and vocabulary, the design gives 1,024 two-value prompts and 512 neutral-row controls. The 128 cards span four wordings. They vary the order of the tags and table rows, the placement of the unused row, the queried key, and the proposed value.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>How to read it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Yes/no score</strong></td>
+<td>We sum the next-token probabilities of four spellings of yes, do the same for no, and take the natural logarithm of their ratio. Positive scores favor yes. Each model receives the whole prompt in its native chat format.</td>
+</tr>
+<tr>
+<td><strong>Fraction explained by the count</strong></td>
+<td>Within one card, group the eight scores by how many of its three table values match the proposed word. Replace each score with the mean for its group. Divide the variation that survives this averaging by the original variation, pooling the variance components across cards. A varying count-only response gives 100%. A score of +1 or −1 determined by the queried row alone gives 33⅓%, because that row itself contributes to the count.</td>
+</tr>
+<tr>
+<td><strong>Correct reversals</strong></td>
+<td>Switch two active values, preserving every word count. Ask about each active key on both versions. We check 128 matched comparisons with two values available and 64 controls where the unused row has a neutral value.</td>
+</tr>
+<tr>
+<td><strong>Accuracy against the majority</strong></td>
+<td>The most frequent table value suggests the correct lookup answer on 768/1,024 prompts and the wrong answer on 256/1,024. Both subsets have equal numbers of yes-correct and no-correct prompts. Always following the majority gives 75% accuracy overall and 0% on the conflict subset.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The count average is a simple example of <strong>coarse-graining</strong>. It preserves a collective quantity and discards the identities of the rows. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> be the score, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> the count, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span> the average score at that count. Within each card, the exact identity <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>f</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>g</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>+</mo><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>f</mi><mo>−</mo><mi>g</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math></span> tells us how much variation this summary loses. A large fraction alone leaves open whether the count moves the score <em>toward</em> the right answer. We measure that with the lookup decisions. An independent calculation expands the score in products of signed row values, called the Walsh basis, and averages coefficients that differ only by a permutation of the three rows. <a href="https://arxiv.org/abs/2105.10386">Mathematical background</a></p>
+<p>For the two tables in the example, call the score change from B to A under the square question <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>L</mi></msub></mrow></math></span>, and the change under the circle question <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>R</mi></msub></mrow></math></span>. The data file records a shared position effect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>d</mi><mi>L</mi></msub><mo>+</mo><msub><mi>d</mi><mi>R</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn></mrow></math></span> and a query-specific effect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>d</mi><mi>L</mi></msub><mo>−</mo><msub><mi>d</mi><mi>R</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn></mrow></math></span>. You can recover the two changes as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo stretchy="false">(</mo><mi>P</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span>. Both signs follow the correct lookup exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>&gt;</mo><mo stretchy="false">|</mo><mi>P</mi><mo stretchy="false">|</mo></mrow></math></span>. The reported count further requires both changes to clear their replay tolerance.</p>
+<h3>Why counting and binding can coexist</h3>
+<p>Give each row a sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> when it contains the proposed word and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> otherwise. Consider a score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>=</mo><mi>b</mi><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></msubsup><msub><mi>w</mi><mi>i</mi></msub><msub><mi>x</mi><mi>i</mi></msub></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> is a fixed offset and each <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow></math></span> is a row weight. At fixed count <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>, symmetry gives each row the same average sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>k</mi><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></span>. Averaging the score therefore replaces all three weights by their mean. The fraction of score variance retained under uniform sampling of the eight tables is</p>
+<p><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>w</mi><mn>1</mn></msub><mo>+</mo><msub><mi>w</mi><mn>2</mn></msub><mo>+</mo><msub><mi>w</mi><mn>3</mn></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mn>3</mn><mo stretchy="false">(</mo><msubsup><mi>w</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>w</mi><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>w</mi><mn>3</mn><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>w</mi><mi>i</mi><mn>2</mn></msubsup><mo>&gt;</mo><mn>0</mn><mo>.</mo></mrow></math></span></p>
+<p>For example, give every row weight 2 and the queried row one extra unit. The count then explains <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>49</mn><mo>/</mo><mn>51</mn></mrow></math></span>, about 96.1% of the score variation. Yet every fixed-count swap moves correctly in both query directions. Swapping words cancels the entire count term, exposing the extra unit on the queried row. This exact example is one reason to measure both effects in a trained network.</p>
+<h2>Predictions before scoring the new tables</h2>
+<p>We reserved north/south and rain/snow for four predictions. On that vocabulary, we ask whether the count explains at least two-thirds of score variation, whether at least 86/128 swaps produce a resolved correct reversal, and whether the agree-versus-conflict accuracy gap reaches 20 percentage points. Finally, does Qwen 1.5B gain at least 20 net successful swaps over Qwen 0.5B on the exact same 128 comparisons? Every ambiguous case stays in its stated denominator. The original circle/square and cat/dog measurements show how the test works. <a href="protocols/97-protocol.json">Protocol, thresholds, model revisions, and controls</a></p>
+<h2>Original-word results</h2>
+<p><strong>The larger Qwen checkpoint followed more swaps in both query directions, yet answered fewer individual lookups correctly.</strong> On the same 128 comparisons, Qwen 1.5B gave a resolved correct reversal in 31 cases and Qwen 0.5B in 18. Six worked in both models, 25 worked only in 1.5B, 12 worked only in 0.5B, and 85 worked in neither. That is a net gain of 13/128, or 10.2 percentage points. At the standard yes/no cutoff, accuracy fell from 612/1,024 to 532/1,024. Qwen 1.5B favored no on 976/1,024 prompts, although exactly half had yes as their correct answer. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=1378e10176839cfd9f32969b317a5518028082e7">All 128 paired Qwen comparisons</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Score variance explained by count</th>
+<th style="text-align:right">Correct reversals, two-value tables</th>
+<th style="text-align:right">Correct reversals, neutral-row controls</th>
+<th style="text-align:right">Correct answers, all two-value prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">77.6%</td>
+<td style="text-align:right">6 / 128</td>
+<td style="text-align:right">1 / 64</td>
+<td style="text-align:right">491 / 1,024</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">92.4%</td>
+<td style="text-align:right">13 / 128</td>
+<td style="text-align:right">13 / 64</td>
+<td style="text-align:right">512 / 1,024</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td style="text-align:right">68.7%</td>
+<td style="text-align:right">18 / 128</td>
+<td style="text-align:right">5 / 64</td>
+<td style="text-align:right">612 / 1,024</td>
+</tr>
+<tr>
+<td>Qwen2.5 1.5B</td>
+<td style="text-align:right">78.6%</td>
+<td style="text-align:right">31 / 128</td>
+<td style="text-align:right">20 / 64</td>
+<td style="text-align:right">532 / 1,024</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Word-count effects, correct two-query reversals, and lookup accuracy with agreement or conflict between the table majority and the correct answer, on the four original-word panels." loading="lazy" src="figures/b7b04b313335f1f65253b092732b53d30bb4359b.webp"/><figcaption><a href="mean-field-results.html#study=97&amp;view=figures&amp;figure=1">Word-count effects, correct two-query reversals, and lookup accuracy with agreement or conflict between the table majority and the correct answer, on the four original-word panels.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Majority agrees with lookup</th>
+<th style="text-align:right">Majority conflicts with lookup</th>
+<th style="text-align:right">Agree minus conflict</th>
+<th style="text-align:right">Correct on neutral-row controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">356 / 768 (46.4%)</td>
+<td style="text-align:right">135 / 256 (52.7%)</td>
+<td style="text-align:right">−6.4 points</td>
+<td style="text-align:right">239 / 512</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">384 / 768 (50.0%)</td>
+<td style="text-align:right">128 / 256 (50.0%)</td>
+<td style="text-align:right">0.0 points</td>
+<td style="text-align:right">256 / 512</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td style="text-align:right">497 / 768 (64.7%)</td>
+<td style="text-align:right">115 / 256 (44.9%)</td>
+<td style="text-align:right">+19.8 points</td>
+<td style="text-align:right">300 / 512</td>
+</tr>
+<tr>
+<td>Qwen2.5 1.5B</td>
+<td style="text-align:right">418 / 768 (54.4%)</td>
+<td style="text-align:right">114 / 256 (44.5%)</td>
+<td style="text-align:right">+9.9 points</td>
+<td style="text-align:right">262 / 512</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2 shows why the three columns in the figure matter. Repetition accounted for 92.4% of its score variance. Its scores across the 1,024 two-value prompts ranged from +0.594 to +2.414, so every final answer was yes. Under the matched swap its score moved correctly in both directions on 13/128 comparisons. SmolLM2 scored more accurately on the conflict subset than on the agreement subset, even though the count explained 77.6% of its within-card variance. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=85742da635d272171dc977b8ced75e14227ee053">LFM2 scores by card</a> · <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=1bbdc53338f1cf9b103b612655f8c07e327d040b">SmolLM2 results</a></p>
+<p>On Qwen 0.5B, accuracy was 64.7% when the majority agreed with the table lookup and 44.9% when it conflicted. The gap was 19.8 percentage points. On Qwen 1.5B accuracy was 54.4% versus 44.5%, a gap of 9.9 points. Of 128 conflict prompts whose true answer was yes, the larger checkpoint answered <strong>0/128</strong> correctly. These counts describe the complete original-word panel. The reserved north/south and rain/snow panel below provides the formal test of the four predictions. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=3cc00ca3ae7a4b768d4b1afbf3a4deceeefd79b3">Qwen 0.5B class-specific counts</a> · <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=573850bd231ec0ea79757bbfc201579ebf6d5a9b">Qwen 1.5B class-specific counts</a></p>
+<p>Across four checkpoints we recorded 6,144 model-prompt evaluations and 49,152 raw answer-token scores. An independent second pass replayed 12,288 token scores. The largest discrepancy was below 0.000081. We also reproduced 512 earlier eight-score vectors per smaller checkpoint and 256 intact margins in Qwen 1.5B. Every earlier comparison agreed within 0.000065, and all four count-variance estimates cleared their numerical floors. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=a6abe3908ed0ed9fdca13ed94f696c14a7d3f807">Independent verification and raw-data hashes</a></p>
+<h3>The opening example, with the models’ actual scores</h3>
+<p>The square/circle tables at the top come from the first archived original-word card and its matched question, with “dog” in the unused row. Below, a positive change means Table A raised the model’s yes score relative to Table B.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and question</th>
+<th style="text-align:right">Table A score</th>
+<th style="text-align:right">Table B score</th>
+<th style="text-align:right">A minus B</th>
+<th>Expected direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B, square</td>
+<td style="text-align:right">−0.377</td>
+<td style="text-align:right">−0.430</td>
+<td style="text-align:right">+0.053</td>
+<td>Up</td>
+</tr>
+<tr>
+<td>Qwen 0.5B, circle</td>
+<td style="text-align:right">−0.341</td>
+<td style="text-align:right">−0.471</td>
+<td style="text-align:right">+0.130</td>
+<td>Down</td>
+</tr>
+<tr>
+<td>Qwen 1.5B, square</td>
+<td style="text-align:right">−2.024</td>
+<td style="text-align:right">−1.496</td>
+<td style="text-align:right">−0.528</td>
+<td>Up</td>
+</tr>
+<tr>
+<td>Qwen 1.5B, circle</td>
+<td style="text-align:right">−1.698</td>
+<td style="text-align:right">−2.160</td>
+<td style="text-align:right">+0.462</td>
+<td>Down</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen 0.5B moved up under both questions. Qwen 1.5B changed direction when the queried key changed, but both directions were reversed relative to the lookup. This is why we check the <em>sign</em> under each question. All eight scores favored no, including the four cases where yes was correct. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=756e655806903a192f0c8ab2b15cc419e0ede365">Qwen 0.5B raw prompts and scores</a> · <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=943597f9a55c9721dc5c37b15d94f3e8205a740c">Qwen 1.5B raw prompts and scores</a></p>
+<h2>Reserved-word results</h2>
+<p><strong>The larger Qwen checkpoint gained 16 correct reversals on north/south and rain/snow.</strong> Of 128 matched table swaps, both Qwen checkpoints followed both queries on 19, the larger checkpoint alone succeeded on 19, the smaller alone succeeded on three, and neither succeeded on 87. That gives 38 successes in Qwen 1.5B and 22 in Qwen 0.5B. The gain of 12.5 percentage points fell short of the registered 15-point prediction, which required at least 20 additional swaps. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=84a9476d6ed89ff5b8d4da507cd7ebf46c432f11">Every paired size comparison</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Score variance explained by count</th>
+<th style="text-align:right">Correct reversals, two-value tables</th>
+<th style="text-align:right">Correct reversals, neutral-row controls</th>
+<th style="text-align:right">Correct answers, all two-value prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">55.5%</td>
+<td style="text-align:right">5 / 128</td>
+<td style="text-align:right">5 / 64</td>
+<td style="text-align:right">517 / 1,024</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">91.3%</td>
+<td style="text-align:right">8 / 128</td>
+<td style="text-align:right">8 / 64</td>
+<td style="text-align:right">512 / 1,024</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td style="text-align:right">72.0%</td>
+<td style="text-align:right">22 / 128</td>
+<td style="text-align:right">5 / 64</td>
+<td style="text-align:right">608 / 1,024</td>
+</tr>
+<tr>
+<td>Qwen2.5 1.5B</td>
+<td style="text-align:right">81.1%</td>
+<td style="text-align:right">38 / 128</td>
+<td style="text-align:right">15 / 64</td>
+<td style="text-align:right">544 / 1,024</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Word-count effects, correct two-query reversals, and lookup accuracy with agreement or conflict between the table majority and the correct answer, on the four reserved-word panels." loading="lazy" src="figures/7b838a36799e60c70a8334fda9d4158df2351925.webp"/><figcaption><a href="mean-field-results.html#study=97&amp;view=figures&amp;figure=0">Word-count effects, correct two-query reversals, and lookup accuracy with agreement or conflict between the table majority and the correct answer, on the four reserved-word panels.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Majority agrees with lookup</th>
+<th style="text-align:right">Majority conflicts with lookup</th>
+<th style="text-align:right">Agree minus conflict</th>
+<th style="text-align:right">Correct on neutral-row controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">390 / 768 (50.8%)</td>
+<td style="text-align:right">127 / 256 (49.6%)</td>
+<td style="text-align:right">+1.2 points</td>
+<td style="text-align:right">257 / 512</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">384 / 768 (50.0%)</td>
+<td style="text-align:right">128 / 256 (50.0%)</td>
+<td style="text-align:right">0.0 points</td>
+<td style="text-align:right">256 / 512</td>
+</tr>
+<tr>
+<td>Qwen2.5 0.5B</td>
+<td style="text-align:right">499 / 768 (65.0%)</td>
+<td style="text-align:right">109 / 256 (42.6%)</td>
+<td style="text-align:right">+22.4 points</td>
+<td style="text-align:right">297 / 512</td>
+</tr>
+<tr>
+<td>Qwen2.5 1.5B</td>
+<td style="text-align:right">424 / 768 (55.2%)</td>
+<td style="text-align:right">120 / 256 (46.9%)</td>
+<td style="text-align:right">+8.3 points</td>
+<td style="text-align:right">255 / 512</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first prediction, that the count would explain at least two-thirds of score variance, held for LFM2 and both Qwen models. SmolLM2 fell from 77.6% on the original words to 55.5% on the reserved words. None of the four models met the second prediction of 86 correct reversals out of 128. Only Qwen 0.5B met the third prediction of a 20-point accuracy gap between majority agreement and conflict. Its gap was 22.4 points. All four signals cleared their numerical resolution floors. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=1b65da251d0afe1a3041ef8f6ce2cd0c9e303390">SmolLM2 outcomes</a> · <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=425379dbd388540a0716953ff4c15dfb9413b410">LFM2 outcomes</a> · <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=ea6eecea70a920e96a954c3e872e0c4363d7f072">Qwen 0.5B outcomes</a> · <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=b34aa016487488f927b3babd4a43693d98135255">Qwen 1.5B outcomes</a></p>
+<p>Two response preferences persisted across vocabularies. LFM2 selected <strong>yes on all 1,024</strong> reserved two-value prompts, even as the count explained 91.3% of its score variation. Qwen 1.5B selected <strong>no on 974/1,024</strong>. It again missed every one of the 128 yes-correct prompts where the majority suggested no. The averaged score, the direction it moves, and the final answer each capture a different aspect of lookup behavior. These are finite measurements at fixed model weights. Estimating a critical exponent would require a scaling experiment.</p>
+<p>The reserved run added 6,144 model-prompt evaluations and 49,152 raw answer-token scores. An independent pass replayed 12,288 scores, with a maximum difference below 0.000086. The verifier reconstructed every printed truth, count, and matched swap and recomputed each count-variance fraction using a separate calculation. <a href="mean-field-results.html#study=97&amp;view=runs&amp;file=d0db2135e10bfdcd0c243a7597187e64fe445640">Reserved-word verification and data hashes</a></p>
+<h2>Why this matters for AI safety evaluation</h2>
+<p>A checklist or policy can repeat a common permission while assigning a different rule to one particular item. These tables give us a way to test the underlying lookup skill. The same words can express two different answers, and the two queries reveal whether a score responds to the relevant association. Testing this behavior on real policies would require a separate set of representative examples. Earlier work tested shortcut explanations in natural language inference and studied how models represent which attributes belong to which entities. <a href="https://aclanthology.org/P19-1334/">McCoy, Pavlick, and Linzen on testing heuristics</a> · <a href="https://arxiv.org/abs/2310.17191">Feng and Steinhardt on entity binding</a></p>
+<h2>Reproducing and checking the measurements</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Where to look</th>
+<th>What is available</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/97-protocol.json">Registered design</a></td>
+<td>The four predictions, checkpoint revisions, matched controls and numerical tolerances.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=97&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-count-binding%2Fsource%2F">Original-word measurements</a></td>
+<td>One folder per checkpoint, with every score, prompt, and pair of queries.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=97&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-count-binding%2Ffresh%2F">Reserved-word measurements</a></td>
+<td>The same four checkpoints on north/south and rain/snow, with all prediction outcomes and replay checks.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=97&amp;view=runs&amp;file=1378e10176839cfd9f32969b317a5518028082e7">Paired Qwen comparisons</a></td>
+<td>Which individual swaps both models followed and which corrected or newly missed a swap.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=97&amp;view=runs&amp;file=a6abe3908ed0ed9fdca13ed94f696c14a7d3f807">Verification record</a></td>
+<td>Checked counts, largest replay discrepancies and exact file hashes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The archived data contain each printed prompt, its token IDs, the four yes and four no token IDs, all eight unnormalized answer scores, replayed scores on the verification subset, and earlier reference values where available. The card files give every score and known answer. The square files identify the two queried keys and both changes in score. The original panel uses every case in the specified design with no sampling, model training, or fitted decision cutoff. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/682160243bee24ccdfdc8f57799eac2d066d3397/scripts/language/rule_count_binding.py">Panel construction (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/682160243bee24ccdfdc8f57799eac2d066d3397/scripts/language/capture_rule_count_binding.py">Capture and replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/682160243bee24ccdfdc8f57799eac2d066d3397/scripts/language/analyze_rule_count_binding.py">Measurements (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/682160243bee24ccdfdc8f57799eac2d066d3397/scripts/language/check_rule_count_binding.py">Independent verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/682160243bee24ccdfdc8f57799eac2d066d3397/scripts/language/plot_rule_count_binding.py">Figure generator (private repository)</a></p>
+<p>The replay begins with a single tokenized table and substitutes the three value IDs by position. A separate pass through the model reads the prefix and final token in two stages. Sixteen pairs of questions per checkpoint cover the four wordings, two layouts and two unused-row placements. The verifier re-reads the printed tables to recover the correct answers, checks that a table swap exchanges exactly two tokens, and checks the calculations against five functions whose answers are known. Four functions follow the majority, follow the queried row, always follow the first active row, or always give the same score. A fifth combines a count term with a query-specific term to check the worked derivation above.</p>
+<p>The forward passes use float32 on CPU. We used PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, NumPy 1.26.4, Jinja2 and Matplotlib 3.9.2. Set <code>WEIGHTS_DIR</code> to a folder with the four pinned checkpoints in subfolders named <code>smollm2-135m-instruct</code>, <code>lfm2-350m</code>, <code>qwen2.5-0.5b-instruct</code>, and <code>qwen2.5-1.5b-instruct</code>. The capture command verifies and resumes completed groups. Use a checkout with an empty phase output directory to regenerate the forward passes. The analysis and verification work directly on the committed measurements without model weights.</p>
+<pre><code class="language-sh">export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=3 VECLIB_MAXIMUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+python scripts/language/capture_rule_count_binding.py --phase source --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_count_binding.py --phase source
+python scripts/language/check_rule_count_binding.py --phase source
+python scripts/language/plot_rule_count_binding.py --phase source
+</code></pre>
+<p>Use <code>--phase fresh</code> in each command to repeat the reserved-word comparison.</p>
+<p>The saved checkpoint revisions identify the exact models for this comparison. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen2.5 0.5B</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Qwen2.5 1.5B</a></p>
+</article><footer><p>Archived at <code>682160243bee24ccdfdc8f57799eac2d066d3397</code> · <code>reports/rule-count-binding/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

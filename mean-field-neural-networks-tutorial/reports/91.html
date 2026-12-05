@@ -1,0 +1,123 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a single cutoff exploit all correctly ranked rule changes?">
+<title>Study 91 · Does the limit on recovering lookup pairs with one cutoff recur in SmolLM2 and LiquidAI LFM2? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 91 · Rules, tags and calibration · Completed</p><h1>Does the limit on recovering lookup pairs with one cutoff recur in SmolLM2 and LiquidAI LFM2?</h1>
+<p class="lede">On star/heart and oak/pine, SmolLM2 ranked 130 of 256 rule pairs in the correct order, but at most 17 shared a cutoff. For LFM2 the counts were 149 and 23. The cutoffs fitted on the original words recovered 8/256 pairs in each model, compared with 13 for SmolLM2 and 0 for LFM2 at the default cutoff.</p><p><a href="mean-field-results.html#study=91&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>When Qwen 1.5B saw two cards with opposite correct answers, one yes/no cutoff could recover at most 66 of 256 pairs on a new vocabulary. That left 93 pairs with correctly ordered scores outside even the best common cutoff. This study tests whether two other released models exhibit the same limitation on the same user messages. <a href="reports/90.html">Qwen results and explanation of the bounds</a></p>
+<p><strong>The cutoff limit replicated on the reserved words.</strong> A single threshold could recover at most 17 of SmolLM2’s 130 correctly ordered pairs and 23 of LFM2’s 149. In both checkpoints the cutoff learned on the original vocabulary recovered 8/256 pairs. One model had gained eight pairs, while the other had lost five.</p>
+<p><strong>SmolLM2-135M-Instruct</strong> is a 30-layer language model with a Llama-style attention architecture. <strong>LFM2-350M</strong> has 16 layers and combines short convolutions with attention. Each receives the same user text in its own released chat format. The model size, training and chat formatting vary together, so this comparison describes the two checkpoints. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a></p>
+<p>Every pair contains a yes-correct card and its no-correct twin. Their two scores define an interval of possible yes/no cutoffs if the yes-correct card scores higher. We count how many such intervals contain the same point. The primary prediction is that fewer than half of the individually recoverable pairs will overlap at one cutoff on star/heart and oak/pine, in each model. We also measure how many answers a cutoff fitted on the original circle/square and cat/dog cards recovers on those new words. Each vocabulary has 256 pairs per model. <a href="protocols/91-protocol.json">Registered predictions, controls, and checkpoints</a></p>
+<h2>How much could a single cutoff recover on the original words?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Ordinary cutoff</th>
+<th style="text-align:right">Best shared cutoff</th>
+<th style="text-align:right">Individually recoverable</th>
+<th style="text-align:right">Individual answers, ordinary → fitted</th>
+<th style="text-align:right">Fitted cutoff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">6/256</td>
+<td style="text-align:right">13/256</td>
+<td style="text-align:right">123/256</td>
+<td style="text-align:right">252 → 262 out of 512</td>
+<td style="text-align:right">+0.06799</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">0/256</td>
+<td style="text-align:right">22/256</td>
+<td style="text-align:right">148/256</td>
+<td style="text-align:right">256 → 269 out of 512</td>
+<td style="text-align:right">+1.13866</td>
+</tr>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">28/256</td>
+<td style="text-align:right">39/256</td>
+<td style="text-align:right">140/256</td>
+<td style="text-align:right">272 → 277 out of 512</td>
+<td style="text-align:right">−0.06038</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">0/256</td>
+<td style="text-align:right">62/256</td>
+<td style="text-align:right">165/256</td>
+<td style="text-align:right">256 → 300 out of 512</td>
+<td style="text-align:right">−1.56132</td>
+</tr>
+</tbody>
+</table></div>
+<p>LFM2 favored <strong>yes on all 512 prompts</strong>. Qwen 1.5B favored <strong>no on all 512</strong> with the same user messages. Both got exactly half of the individual decisions right and zero rule pairs entirely right. The signed cutoff they needed therefore went in opposite directions. LFM2 ranked 148 pairs in the correct order, but only 22 of those intervals could share a cutoff. In SmolLM2, only 13 of 123 could share one. These are fitted results. The star/heart and oak/pine cards provide the transfer test in these two checkpoints. <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=075581aa42bac12899f3097d92e0d7fa58211d2b">SmolLM2 scores</a> · <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=98d4e10b1b42d8ab46457f3a5ce90e4e61f63fcc">LFM2 scores</a> · <a href="reports/90.html">Qwen comparison</a></p>
+<p><figure><img alt="Four checkpoints compare the number of pairs recoverable with one threshold versus a separate threshold for each pair. On the reserved words the best shared cutoff reaches 17 pairs in SmolLM2 and 23 in LFM2." loading="lazy" src="figures/99e223b563b685d7519dbe817b05072b4b16d680.webp"/><figcaption><a href="mean-field-results.html#study=91&amp;view=figures&amp;figure=0">Four checkpoints compare the number of pairs recoverable with one threshold versus a separate threshold for each pair. On the reserved words the best shared cutoff reaches 17 pairs in SmolLM2 and 23 in LFM2.</a></figcaption></figure></p>
+<p>Both new checkpoints saw the same 512 user messages. Their native tokenizers and chat formats produced 96 tokens per SmolLM2 prompt and 71 per LFM2 prompt. Distinct training, model sizes, and prompt formatting remain possible explanations of differences between checkpoints. Replaying 512 unedited answer scores with a separate prefix pass agreed within 0.000046 per score. A separate interval sweep recovered each optimum and verified the counts for every wording. Both thresholds were frozen before scoring the new vocabulary. <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=0833236b5d2e93da871a38a45f8a668e39cb4c9c">Full-precision cutoffs</a> · <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=98e2e98393d29bafa6891cf1d487194c68b51c70">Independent verification</a></p>
+<h2>What transferred to star/heart and oak/pine?</h2>
+<p>Each row uses the same 256 rule pairs. The frozen cutoff came entirely from circle/square and cat/dog. The <strong>best shared cutoff</strong> is an upper bound computed with the benefit of every test label. The final percentage divides that upper bound by the number of individually recoverable pairs.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Default pairs correct</th>
+<th style="text-align:right">Frozen cutoff</th>
+<th style="text-align:right">Best shared cutoff</th>
+<th style="text-align:right">Individually recoverable</th>
+<th style="text-align:right">Fraction sharing one cutoff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">130</td>
+<td style="text-align:right">13.1%</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">149</td>
+<td style="text-align:right">15.4%</td>
+</tr>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">132</td>
+<td style="text-align:right">28.0%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">159</td>
+<td style="text-align:right">41.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The primary prediction required fewer than half of the correctly ordered pairs to admit one cutoff in each new checkpoint. It held in both. Even a cutoff picked using the reserved labels could add at most four correct pairs in SmolLM2 and 23 in LFM2, below the registered 26-pair gain. At the frozen cutoff, LFM2 improved from 256 to 264 individual decisions correct out of 512. SmolLM2 slipped from 255 to 251. Only LFM2 passed the individual-accuracy prediction. <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=3bfbb37fac1e10ef36cd11a46af8ef4f743e4023">Held-out checks</a> · <a href="reports/90.html">Qwen comparison</a></p>
+<p><strong>Where did the remaining 248 misses come from?</strong> In SmolLM2, 126 pairs were reversed or tied, 113 more could not share the best cutoff, and nine more were lost in transfer. LFM2’s corresponding counts were 107, 126, and 15. The largest part of LFM2’s loss came from correctly ordered pairs needing different cutoffs. We can test a possible explanation by measuring how strongly each card favors yes or no when both relevant table entries have their answer words replaced by the same word. <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=de710a680e92febc063f9ebd42b005a4ab83cbe8">SmolLM2 counts</a> · <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=1506d899364e740a56fa73c557f70b5ee7c5530e">LFM2 counts</a></p>
+<p>Across both vocabularies the study scored 2,048 prompts in the two new checkpoints. We recomputed 1,024 answer scores using an independent prefix pass. The largest discrepancy was below 0.000054 per score. A separate calculation reconstructed the answers from the printed tables, the common-cutoff ceiling, and each failure count. <a href="mean-field-results.html#study=91&amp;view=runs&amp;file=60e7de9200bb55c5fb556cfc3d2bd7caef48df06">Complete verification</a></p>
+<h3>Reproduce both vocabulary panels</h3>
+<p>Place the pinned weights in directories named <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code> inside the same weights directory. Run these commands from the repository root. The independent check and figure use the saved answer scores.</p>
+<pre><code class="language-sh">for phase in source fresh
+do
+  python scripts/language/rule_cutoff_families.py --phase "$phase" --weights-root /path/to/checkpoints
+done
+python scripts/language/check_rule_cutoff_families.py
+python scripts/language/plot_rule_cutoff_families.py
+</code></pre>
+</article><footer><p>Archived at <code>67920b35f71aa987691410d0c2604bb1e6553c93</code> · <code>reports/rule-cutoff-families/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

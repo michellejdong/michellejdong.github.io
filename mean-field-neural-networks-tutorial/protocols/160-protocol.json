@@ -1,0 +1,41 @@
+{
+  "study": 160,
+  "question": "Can four fixed presentations approximate eight without knowing which attributes determine the answer, and does that approximation recover the printed labels?",
+  "timing": "Registered after the two-reading Qwen pilot and before computing any four-reading statistic or running OPT on these panels. Qwen held-out inference was already in progress.",
+  "source": {
+    "panel_commit": "308a4ad65a4fff8512e4e34864708cf3d2f556d9",
+    "panel_protocol_sha256": "3719ef948673d48894721641dfc44386f91f3838c8a69bd131a91bebb37cd627",
+    "qwen_model": "Qwen/Qwen2.5-0.5B",
+    "qwen_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt_model": {
+      "repository": "facebook/opt-125m",
+      "model_type": "opt",
+      "width": 768,
+      "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+      "files": {
+        "config.json": "54162c9cd0377110df1859dfabebb106fc0988c8aadb88207ce1ee0d34985df6",
+        "generation_config.json": "d37de99f9835d7a4d0916257f724504d12c4a668f36a50b2d42e09ba4ebd05d5",
+        "tokenizer_config.json": "d1e4185b43a0a06421ab7218d5c1a775350bd13024507b34fbed25dcf6c14c6b",
+        "special_tokens_map.json": "0f3cd5f307a2735cfee31ddf33be88655e8be165ee2cdc26ced966f04258adf0",
+        "vocab.json": "06b4d46c8e752d410213d9548eb27a54db70fda0319b6271fb8d59dead5e1cab",
+        "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+        "pytorch_model.bin": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"
+      }
+    }
+  },
+  "design": "Keep the eight printed facts, lookup text, two word candidates, truth rule, polarity, and rotation fixed. The eight offsets b are the full reference. Use the four b satisfying parity(n & b)=t, with both possible t evaluated separately, never chosen by the labels. The primary four-reading procedure fixes n=7. The cost-matched comparison uses n in {3,5,6} uniformly, each as an independent four-reading decision. At every printed position all four methods balance each attribute individually. Only n=7 balances each pair. Enumerate all 70 ways to take four offsets out of eight to verify the complete balanced subset and report aligned and nonaligned controls as diagnostics.",
+  "measurement": "Each lookup gives the first candidate logit minus the second candidate logit. Center over the eight queried cells separately within each offset for the RMS error. Decode by assigning the first word to the four cells with highest averaged margins. Abstain when the fourth-to-fifth gap is at most 0.002 logits. Count abstentions as incorrect against the key and as disagreement with a resolved reference. Parse the printed answers. Compare predictions and gaps with exhaustive maximization over all 70 legal assignments using candidate logits.",
+  "unit": "One distinct eight-offset reference per word pair, context, rotation, rule and polarity. Both halves of each plane are actual four-order decisions. The pilot has 42 references, 84 treatment and 252 control decisions, and 336 original orders. The reserved panel has 168 references, 336 treatment and 1008 control decisions, and 1344 original orders. For eight questions per decision, one/four/eight readings cost 8/32/64 model prompts. No anchor repetitions or independence assumptions.",
+  "hypotheses": {
+    "H1": "On the reserved panel, the n=7 centered RMS error relative to the eight-order reference is at most 0.75 times the equal-mixture control RMS, with strictly smaller error in at least three of the four word-pair/context groups. Pool squared errors before taking the square root. For a zero control RMS report the ratio as undefined and evaluate by the underlying inequality.",
+    "H2": "The n=7 assignment agrees with the resolved eight-order reference on at least 90% of eligible four-order decisions. Report all full-reference abstentions and every denominator. If no references resolve, this criterion cannot be evaluated.",
+    "H3": "On the printed keys n=7 exact-eight accuracy exceeds the equal control mixture by at least five percentage points and is within five percentage points of the eight-reading accuracy. Report all underlying counts, single reads, all planes and splits."
+  },
+  "replication": "Assess the three thresholds separately for the pinned Qwen2.5-0.5B and independently pretrained OPT-125M checkpoints on identical plain-text prompts. Both use deterministic CPU float32 inference with separate tokenizers, individual-prompt repeats on the first word pair and rotation of each context, and twelve ordinary full-vocabulary output comparisons per split. Archive raw token IDs, candidate logits, revisions, per-list margins and assignments, sample sizes, pilot diagnostics and held-out results. No random seed applies to finite enumeration and deterministic inference.",
+  "sources": [
+    "https://arxiv.org/abs/2105.10386",
+    "https://arxiv.org/abs/2205.01068",
+    "https://huggingface.co/facebook/opt-125m/tree/27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987"
+  ]
+}

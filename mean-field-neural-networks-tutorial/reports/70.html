@@ -1,0 +1,201 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is the end token unusually sensitive after matching the prompt?">
+<title>Study 70 · Can ordinary tokens match end-of-text under the same wording? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 70 · Hidden edits and decision boundaries · Completed</p><h1>Can ordinary tokens match end-of-text under the same wording?</h1>
+<p class="lede">At 1.5B both controls stayed in range on both prompt halves. End-of-text’s positive-side share exceeded the mean ordinary share by 3.19 percentage points (95% interval +2.37 to +4.12), inside the registered ten-point equivalence margin. Both 0.5B halves missed the matching rule. The independent checkpoint heads reproduced all 224 checked winning IDs across 131,072 isotropic decisions and 98,304 signed-arm decisions.</p><p><a href="mean-field-results.html#study=70&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>When we chose comparison tokens on “ticket” questions, three of four became much rarer than end-of-text on the “tag” questions. Here we keep the tag wording and split its 32 prompts in half. We choose controls on one half, test them on the other, then switch their roles. <strong>Cross-fitting</strong> means that a prompt never helps to choose the controls used to evaluate it. Each half contains 16 prompts, four of each layout, and eight of each correct answer. Prior results on these prompts are public within this project. Independent random edits supply the new test observations. <a href="reports/69.html">Previous study</a> · <a href="protocols/70-protocol.json">Locked protocol</a></p>
+<h2>Why one random direction can speak to several tokens</h2>
+<p>Imagine drawing an arrow from the center of a globe. Label the tip with the token that wins after we move the model’s final state in that direction. Now turn the globe so the output direction of one token points north. Among all the places labeled with that token, what fraction are in the northern hemisphere?</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> be a uniform unit direction, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> the chosen token’s unit output axis, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mi>I</mi></msub><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo></mrow></math></span> the winning token on a uniformly selected prompt <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> in the evaluation fold. Reflect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> across the equator by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo>=</mo><mi>U</mi><mo>−</mo><mn>2</mn><mo stretchy="false">(</mo><mi>a</mi><mi>·</mi><mi>U</mi><mo stretchy="false">)</mo><mi>a</mi></mrow></math></span>. The reflection preserves length and surface area. Of the pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>,</mo><mi>R</mi><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo></mrow></math></span>, one direction lies on each side, apart from the zero-probability equator. Folding the whole sphere north therefore samples its northern hemisphere uniformly. Folding south samples its southern hemisphere uniformly. <a href="https://web.stanford.edu/class/cme324/classics/householder.pdf">Householder’s reflection</a></p>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi></mrow></math></span> for the probabilities that token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> wins under a northern or southern edit. Each hemisphere has probability one-half under a uniform edit, so whenever the token has positive win probability,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>h</mi></mrow><mrow><mi>h</mi><mo>+</mo><mi>l</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>I</mi></msub><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo>=</mo><mi>t</mi><mo>,</mo><mtext> </mtext><mi>a</mi><mi>·</mi><mi>U</mi><mo>&gt;</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>Y</mi><mi>I</mi></msub><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo>=</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>a</mi><mi>·</mi><mi>U</mi><mo>&gt;</mo><mn>0</mn><mo>∣</mo><msub><mi>Y</mi><mi>I</mi></msub><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo>=</mo><mi>t</mi><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>The left side is what we estimated by scoring both signs of an edit in the previous study. The right side needs one full-vocabulary evaluation of each random direction and a dot product for each target. The equality concerns the share of all wins. Measuring whether <em>the same prompt changes its decision</em> between two edits still requires paired outcomes.</p>
+<h2>What would change the interpretation?</h2>
+<p>We predict that matching within one wording will produce usable baseline-frequency matches in at least three of the four combinations of checkpoint and prompt fold. At least one checkpoint should also have enough independent winning directions on both folds. At each checkpoint that clears those checks, we predict that end-of-text’s positive-side share is within ten percentage points of the average share for the two ordinary controls. The analysis keeps all controls chosen in advance, including a control that later becomes rare. <a href="protocols/70-protocol.json">Prediction, seeds, uncertainty, and verification</a></p>
+<h2>Controls chosen before the new edits</h2>
+<p>The two 0.5B fitting halves selected the same pair in reverse order. At 1.5B, the token “Do” appeared in both selections and its companion changed. Every selected token met the fitting limits on frequency and centered row length. The table counts earlier edits on the opposite half of the prompts. Each row has 16,384 opportunities per token.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen</th>
+<th style="text-align:right">Fold to evaluate</th>
+<th style="text-align:right">End-of-text fitting wins</th>
+<th>First ordinary token and wins</th>
+<th>Second ordinary token and wins</th>
+<th style="text-align:right">Ordinary tokens meeting both limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">658</td>
+<td>Period + newline (624), 408</td>
+<td>Nonbreaking space (4102), 1,090</td>
+<td style="text-align:right">2 of 30 eligible</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">743</td>
+<td>Nonbreaking space (4102), 1,091</td>
+<td>Period + newline (624), 458</td>
+<td style="text-align:right">2 of 35</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">504</td>
+<td>“Do” (5404), 472</td>
+<td>“No” (2753), 437</td>
+<td style="text-align:right">5 of 30</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">578</td>
+<td>Space + period (659), 724</td>
+<td>“Do” (5404), 493</td>
+<td style="text-align:right">5 of 33</td>
+</tr>
+</tbody>
+</table></div>
+<p>As a check on the derivation, consider a circle on which the target wins only for angles between 0° and 120°. With the positive axis pointing right, 90° of its 120° winning arc lies on the positive side. Of 3,600 evenly spaced directions, 900 of 1,200 wins lay on that side. Explicitly reflecting each direction yielded 1,800 positive-arm wins and 600 negative-arm wins. Each calculation gives exactly 75%. <a href="mean-field-results.html#study=70&amp;view=runs&amp;file=3aa6b54a256bce17ed08a0c314a47e39f6ad5562">Counts, prompt IDs, source hashes, and selected axes</a> · <a href="mean-field-results.html#study=70&amp;view=runs&amp;file=c92b8b36fd44c65e2d328ad299a52a2d8276b9fa">All candidate tokens</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/faa40e863570cc9baa090dcd742b9b3da127c5f7/scripts/language/qwen_crossfit_token_controls.py">Runnable fitting and circle calculation (private repository)</a></p>
+<h2>What changed when the wording stayed the same?</h2>
+<p><strong>At 1.5B both ordinary controls stayed within the registered frequency range in each fold. End-of-text put 3.19 percentage points more of its wins on the positive side than the two ordinary controls averaged across folds.</strong> The 95% interval was +2.37 to +4.12 points. This clears the prespecified criterion for practical equivalence, which allowed differences up to ten points in either direction. It also resolves a small difference in favor of end-of-text for this panel.</p>
+<p>At 0.5B, the period + newline token won only 43.1% and 44.1% as often as end-of-text on the two evaluation folds. Both ratios missed the 50% minimum. Its companion, a nonbreaking space, remained in range on both. The average difference in positive-side share was +0.295 points (95% interval +0.076 to +0.592). The comparison remains unresolved under the registered rules. <a href="mean-field-results.html#study=70&amp;view=runs&amp;file=f5f754e5832a3e42c77df999ec1eda5d90e5f4d0">Results and interval for each fold</a></p>
+<p><figure><img alt="Each row compares a token’s fitting and held-out frequency relative to end-of-text, and its positive-side share measured with isotropic and explicitly reflected edits. Only the period plus newline leaves the shaded frequency range, in both 0.5B folds." loading="lazy" src="figures/fa6e6df6ca6a96310f04297027541ff5bb3a7603.webp"/><figcaption><a href="mean-field-results.html#study=70&amp;view=figures&amp;figure=0">Each row compares a token’s fitting and held-out frequency relative to end-of-text, and its positive-side share measured with isotropic and explicitly reflected edits. Only the period plus newline leaves the shaded frequency range, in both 0.5B folds.</a></figcaption></figure></p>
+<p>On the left a ratio of 1 means that a token wins as often as end-of-text. The green band shows the registered range from half as often to twice as often. Diamonds and dots refer to separate sets of prompt-and-direction observations. On the right, the two estimates of the same population share use independent directions. Their largest difference across the twelve rows was 1.94 percentage points.</p>
+<h3>Counts behind the comparison</h3>
+<p>Each row has <strong>32,768 isotropic opportunities</strong> (16 prompts × 2,048 directions). “Positive / all” counts how many of that token’s wins occurred with a positive projection on its own axis. The independent check has <strong>4,096 opportunities per sign</strong> (16 prompts × 256 directions). Within each fold, all three targets share the same 32,768 isotropic observations.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen</th>
+<th style="text-align:right">Test fold</th>
+<th>Token</th>
+<th style="text-align:right">Positive / all isotropic wins</th>
+<th style="text-align:right">Distinct directions with a win / 2,048</th>
+<th style="text-align:right">Independent positive / negative arm wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">0</td>
+<td>End-of-text</td>
+<td style="text-align:right">1,388 / 1,388</td>
+<td style="text-align:right">190</td>
+<td style="text-align:right">241 / 0</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">0</td>
+<td>Period + newline</td>
+<td style="text-align:right">598 / 598</td>
+<td style="text-align:right">122</td>
+<td style="text-align:right">174 / 0</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">0</td>
+<td>Nonbreaking space</td>
+<td style="text-align:right">2,150 / 2,151</td>
+<td style="text-align:right">310</td>
+<td style="text-align:right">526 / 0</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">1</td>
+<td>End-of-text</td>
+<td style="text-align:right">1,242 / 1,242</td>
+<td style="text-align:right">187</td>
+<td style="text-align:right">229 / 0</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">1</td>
+<td>Nonbreaking space</td>
+<td style="text-align:right">2,206 / 2,219</td>
+<td style="text-align:right">363</td>
+<td style="text-align:right">535 / 0</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td style="text-align:right">1</td>
+<td>Period + newline</td>
+<td style="text-align:right">545 / 548</td>
+<td style="text-align:right">137</td>
+<td style="text-align:right">160 / 1</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">0</td>
+<td>End-of-text</td>
+<td style="text-align:right">1,437 / 1,437</td>
+<td style="text-align:right">202</td>
+<td style="text-align:right">412 / 0</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">0</td>
+<td>“Do”</td>
+<td style="text-align:right">961 / 979</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">278 / 10</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">0</td>
+<td>“No”</td>
+<td style="text-align:right">1,040 / 1,121</td>
+<td style="text-align:right">309</td>
+<td style="text-align:right">233 / 15</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">1</td>
+<td>End-of-text</td>
+<td style="text-align:right">1,299 / 1,299</td>
+<td style="text-align:right">195</td>
+<td style="text-align:right">382 / 0</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">1</td>
+<td>Space + period</td>
+<td style="text-align:right">1,569 / 1,594</td>
+<td style="text-align:right">316</td>
+<td style="text-align:right">382 / 2</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td style="text-align:right">1</td>
+<td>“Do”</td>
+<td style="text-align:right">915 / 935</td>
+<td style="text-align:right">304</td>
+<td style="text-align:right">259 / 11</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Two of four folds</strong> met the matching limits, short of the prediction of at least three. All twelve rows exceeded the minimum of 50 wins across eight independent directions. One of two checkpoints had two comparable folds, as predicted. At that checkpoint the registered equivalence prediction held. Bootstrap intervals resample whole directions across prompts, folds, and tokens. With zero observed negative-side end-of-text wins, these empirical intervals cannot capture the frequency of an unseen rare event. The preceding study recorded two such wins at 1.5B under an independent set of sign-paired edits. <a href="reports/69.html">Earlier counts</a></p>
+<p>For safety evaluation, a large share of end-token wins on one side of a chosen axis can look striking in isolation. At 1.5B “No” also put 92.8% of its wins on its own positive side, and “Do” exceeded 97% on both folds. Testing matched ordinary tokens puts the size of the stopping effect in context. The measurements apply to the first greedy choice after a specified internal edit on these synthetic prompts.</p>
+<h2>Directory and reproduction</h2>
+<ul>
+<li><a href="protocols/70-protocol.json">Protocol</a> and <a href="mean-field-results.html#study=70&amp;view=runs&amp;file=3aa6b54a256bce17ed08a0c314a47e39f6ad5562">fitting records</a> contain the folds, token IDs, seeds, checkpoint revisions, prior data hashes, and checks.</li>
+<li><a href="mean-field-results.html#study=70&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-crossfit-token-controls%2Fqwen2.5-0.5b-instruct%2F">0.5B raw measurements</a> and <a href="mean-field-results.html#study=70&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-crossfit-token-controls%2Fqwen2.5-1.5b-instruct%2F">1.5B raw measurements</a> contain all 131,072 isotropic decisions and all 98,304 signed-arm decisions, along with card IDs, projections, verifiable direction seeds, native checks, and bootstrap draws. <a href="mean-field-results.html#study=70&amp;view=runs&amp;file=b723bbb04aacb1be0e15b83ab6e64575973b872e">Per-prompt counts</a></li>
+<li>The original normalization and output heads reproduced all 224 checked winner IDs on the lowest-numbered prompt of each fold. A separate implementation reconstructed 72 endpoint counts, 27,648 projection signs, and all 4,000 model-level bootstrap contrasts. <a href="mean-field-results.html#study=70&amp;view=runs&amp;file=e49aaea5eecb184e1af07bbe84bdc10b55530d08">Independent verification</a></li>
+<li>The weights came from the two pinned instruction-tuned checkpoints. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen2.5-0.5B-Instruct</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Qwen2.5-1.5B-Instruct</a></li>
+</ul>
+<p>Set <code>WEIGHTS</code> to the directory containing the two checkpoint folders. From the repository root, run</p>
+<pre><code class="language-sh">python scripts/language/qwen_crossfit_token_controls.py --weights-root "$WEIGHTS"
+python scripts/language/measure_qwen_crossfit_token_controls.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_qwen_crossfit_token_controls.py
+python scripts/language/verify_qwen_crossfit_token_controls.py
+</code></pre>
+</article><footer><p>Archived at <code>faa40e863570cc9baa090dcd742b9b3da127c5f7</code> · <code>reports/qwen-crossfit-token-controls/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

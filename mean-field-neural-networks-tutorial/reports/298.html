@@ -1,0 +1,184 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="If the question stays fixed, do preferred words follow the edit?">
+<title>Study 298 · When only the two records outside the question are edited, does the sentence-order response favor the queried words or the edited words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 298 · Attention pathways and word scores · Completed</p><h1>When only the two records outside the question are edited, does the sentence-order response favor the queried words or the edited words?</h1>
+<p class="lede">Tuned queried-word selectivity changed from +0.887 on its own edit to -0.875 on the other edit. The preferred words followed the edit on both arms in 852/1,024 matched tuned cases and 857/1,024 on base. The independent word-logit tolerance confirmed 810 and 809 of those switches, respectively. Each checkpoint replayed 24,576 distinct inputs.</p><p><a href="mean-field-results.html#study=298&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The tuned response favored the edited words on both arms under the registered rule. Among 1,024 matched comparisons, the queried words had greater absolute alignment in 934 cases when I edited their records. When I edited the other records, the direction of those other printed words was stronger in 934 cases. Angular selectivity for the queried words changed from +0.887 to -0.875.</p>
+<p>In Study 297 the tuned checkpoint favored the printed answer words over their absent counterparts on 981 of 1,024 sentence-order contrasts. The two printed words belonged to the records I both queried and edited. This leaves two explanations. The model might emphasize the words selected by the question, or it might emphasize the words whose assignments changed. I separate the two by moving the factual edit to the other records while keeping all four words in the prompt. <a href="reports/297.html">Study 297 report, inputs and readouts</a></p>
+<p>Study 291 measured how much the header response changed when I moved the edit between record pairs, at a fixed question and readout. Its tuned conflict statistic favored editing the queried pair (+0.425 with Zone first). Here I keep the header and edit arm fixed, change the sentence order, and compare the directions of two fully printed word pairs on that state. The earlier result gives a reason the queried direction might still win when the edits occur elsewhere. <a href="reports/291.html">Earlier conflict comparison</a></p>
+<h2>One question pair and two possible edits</h2>
+<p>I take one factual table with four address-word records. Two reciprocal questions ask for the word at one address or the other in the queried pair. For each question I compare four tables. The first is unchanged, the second exchanges the two edited addresses, the third exchanges the assigned words, and the fourth makes both exchanges. I do this once on the queried records and once on the other two. Across both arms the header uses a complementary roster and each of the four words occurs once in the factual sentences.</p>
+<p>In the first old-word table, B/Y is labeled <em>fox</em>, A/X is labeled <em>bean</em>, A/Y is labeled <em>glass</em>, and B/X is labeled <em>shell</em>. For the reciprocal questions about B/Y and A/X, the queried readout compares <em>fox</em> and <em>bean</em>. The other readout compares <em>glass</em> and <em>shell</em>. On the other-edit arm, I exchange addresses or assignments within the glass/shell records while keeping the fox/bean records in place.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edit arm</th>
+<th>First readout</th>
+<th>Second readout</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried records</td>
+<td>The two queried and edited words</td>
+<td>The two other printed words</td>
+</tr>
+<tr>
+<td>Other records</td>
+<td>The two queried words</td>
+<td>The two edited words</td>
+</tr>
+</tbody>
+</table></div>
+<p>In each arm I combine both layouts, four factual tables and both questions into the same signed 16-term hidden-state contrast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span> used in Study 297. I take two output-weight differences, one for each printed pair, and divide each dot product by the lengths of the state contrast and the output difference. The same physical word pair serves equally often as the queried pair and the other pair. The question I ask changes which pair has which role.</p>
+<p>I write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> for the mean squared cosine of the queried and comparison directions, respectively. The primary statistic on the tuned other-edit arm is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span>. I predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>≤</mo><mo>−</mo><mn>0.20</mn></mrow></math></span> with the registered signs on both word families, both queried pairs, both header and factual vocabularies, the diagonal and crossed input panels, and at least 12 of 16 paired block omissions. The threshold requires one direction to carry at least 1.5 times the mean squared alignment of the other. The symmetric positive rule favors the queried words. The own-edit arm uses the same rule. An edit-dependent reversal requires the own arm to favor the queried words and the other arm to favor the edited words. The report also tracks raw logit changes and hidden-contrast lengths, since a direction can win even when both changes are small. <a href="protocols/298-protocol.json">Registered prediction and controls</a></p>
+<h2>Inputs and independent replay</h2>
+<p>The full panel contains 256 layout comparisons in each of four header/factual vocabulary combinations. Both edit arms read two directions on the same state. Each arm uses 4,096 distinct inputs per vocabulary combination, with 2,048 rows in both selections. Study 297 archived the rows needed for the own arm. I verify their checksums and capture only the 2,048 missing other-edit rows per panel, for 8,192 new model inputs per checkpoint and 24,576 distinct inputs in the two arms together. The eight source blocks, layouts, checkpoints and vocabulary pairs are fixed. The old word scores were already public within the project. I registered this comparison before extracting the new pair-specific endpoints. The fresh hidden-state captures replay those same prompts. <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=a8fd21c7ead78b91bc5c065641059078482a7080">Design, source revisions and seed</a></p>
+<p>I independently read native logits archived in Studies 294–296, subtract the additive prediction for the fourth factual table, and then subtract between questions and layouts. Dividing these logit displacements by output-direction lengths lets me check which word pair wins on each state without using its hidden norm. I also rerun one complete other-edit contrast per source block in every panel with individual full-vocabulary passes, using seed 298, and compare the own-arm queried direction with the signed cosine archived in Study 297.</p>
+<p>The design manifest records the source hashes and the distinct rows checked for both printed word pairs in each panel. An independent regeneration reproduced the frozen selection byte for byte and verified all four words and the literal answer across all 6,144 distinct inputs per panel.</p>
+<h2>Which pair does the state favor?</h2>
+<p>Each arm contains 1,024 state contrasts across the four combinations of header and factual vocabularies. I read both word directions on every contrast. A positive selectivity favors the queried words. A negative value favors the two other printed words. The figure connects the two discrete choices of edited records.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Records edited</th>
+<th style="text-align:right">Mean cos², queried</th>
+<th style="text-align:right">Mean cos², other</th>
+<th style="text-align:right">Selectivity</th>
+<th style="text-align:right">Queried / other / tied</th>
+<th style="text-align:right">RMS state length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td>Queried</td>
+<td style="text-align:right">0.047107</td>
+<td style="text-align:right">0.002826</td>
+<td style="text-align:right">+0.887</td>
+<td style="text-align:right">934 / 90 / 0</td>
+<td style="text-align:right">0.2417</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>Other</td>
+<td style="text-align:right">0.002238</td>
+<td style="text-align:right">0.033486</td>
+<td style="text-align:right">-0.875</td>
+<td style="text-align:right">90 / 934 / 0</td>
+<td style="text-align:right">0.0937</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">0.042211</td>
+<td style="text-align:right">0.002230</td>
+<td style="text-align:right">+0.900</td>
+<td style="text-align:right">926 / 98 / 0</td>
+<td style="text-align:right">0.1767</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">0.001878</td>
+<td style="text-align:right">0.034269</td>
+<td style="text-align:right">-0.896</td>
+<td style="text-align:right">70 / 954 / 0</td>
+<td style="text-align:right">0.0886</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Mean squared cosine for both printed word pairs under each edit, displayed separately for the tuned and base checkpoints" loading="lazy" src="figures/fc6a4ba854c15fbf6354b88057539fc8e6096523.webp"/><figcaption><a href="mean-field-results.html#study=298&amp;view=figures&amp;figure=0">Mean squared cosine for both printed word pairs under each edit, displayed separately for the tuned and base checkpoints</a></figcaption></figure></p>
+<p>The two arms passed the registered reversal on tuned. Selectivity in the other-edit arm was -0.892 and -0.852 across the two query pairs, and -0.863 and -0.887 across word families. The own-edit preference was positive on 16/16 block omissions. The other-edit preference was negative on 16/16 (range -0.884 to -0.865). <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=d2b2d2527523c571a726720425dc303c67ea9f61">All tuned panels and splits</a></p>
+<p>The other edit produced an RMS state contrast 0.39 times the size of the own edit on tuned. Mean squared logit displacements toward the queried and comparison words were 0.03321 and 0.00101 on the own edit, and 0.00015 and 0.00246 on the other edit. There were 0 and 0 zero state contrasts, respectively.</p>
+<p>The two arms passed the registered reversal on base. Selectivity in the other-edit arm was -0.889 and -0.901 across the two query pairs, and -0.886 and -0.903 across word families. The own-edit preference was positive on 16/16 block omissions. The other-edit preference was negative on 16/16 (range -0.904 to -0.886). <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=091ac7e4abe2e80c48b7efd8f89ebed3d42b40fb">All base panels and splits</a></p>
+<p>The other edit produced an RMS state contrast 0.50 times the size of the own edit on base. Mean squared logit displacements toward the queried and comparison words were 0.01371 and 0.00059 on the own edit, and 0.00014 and 0.00250 on the other edit. There were 0 and 0 zero state contrasts, respectively.</p>
+<h2>Does the preferred direction switch within the same case?</h2>
+<p>A pooled difference can change when the largest signals shift between layouts. I therefore paired each layout, question pair, rotation, assignment and vocabulary condition with itself across the two edit arms. Multiplying a fixed state direction by any scalar preserves which absolute projection is greater. A strict switch within a case therefore rules out a change of length alone for that case. I registered the paired count after the pilot and before inspecting the full outcomes. <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=078e8086a18b7af3736d5fc4146e959fea3a7f6e">Matched prediction and decision rule</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Follows edited pair on both arms</th>
+<th style="text-align:right">Opposite switch</th>
+<th style="text-align:right">Always queried</th>
+<th style="text-align:right">Always other</th>
+<th style="text-align:right">Any tie</th>
+<th style="text-align:right">Edited-pair switches clear at tolerance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td style="text-align:right">852</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">810/1,024</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">857</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">97</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">809/1,024</td>
+</tr>
+</tbody>
+</table></div>
+<p>The conservative count passed the edited-pair prediction on tuned. Both word-direction rankings cleared the native-logit tolerance on 943/1,024 paired cases. All 1,024 cases remained in the decision denominator. The individual arm counts alone bound the number following the edited pair between 844 and 934. <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=00d8c32e321f37ce918c432ceee9622b97ea66f9">Paired cases and block omissions</a></p>
+<p>The conservative count passed the edited-pair prediction on base. Both word-direction rankings cleared the native-logit tolerance on 941/1,024 paired cases. All 1,024 cases remained in the decision denominator. The individual arm counts alone bound the number following the edited pair between 856 and 926. <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=e449008ee3fd0759542ac80ba5a882619ef779a0">Paired cases and block omissions</a></p>
+<h2>Checks and limits</h2>
+<p>Each checkpoint contributed 24,576 distinct prompts, including 8,192 newly captured states. The two edit arms each contain 1,024 contrasts and 2,048 signed projections per checkpoint. Every own-edit queried cosine reproduced the printed-word value from Study 297. The archived-logit replay reconstructed both directions on every case without using the hidden states. Seed 298 chose one complete other-edit contrast from each of eight blocks in each panel for 512 separate full-vocabulary forwards per checkpoint.</p>
+<p>Maximum logit discrepancies against the archive were 5.8e-06 on tuned and 7.9e-06 on base. Maximum angular discrepancies on the fresh individual forwards were 6.7e-06 and 5.5e-06. <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=c211381bc40e943aab5806af87ff44ff6da876e6">Tuned independent replay</a> · <a href="mean-field-results.html#study=298&amp;view=runs&amp;file=f01f890493d1f2d1233ac6449c9f956cdac1d3ac">Base independent replay</a> · <a href="mean-field-results.html#study=298&amp;view=runs&amp;prefix=data%2Flanguage%2Fseparating-the-queried-and-edited-word-pairs%2Fcaptures%2F">New raw states</a></p>
+<p>The measurement describes a directional response over two finite checkpoints and two fixed word banks. Measuring next-token accuracy would require ranking the word scores on each individual question. Each of the 16 rows also passed through the checkpoint’s final normalization with its own scale. Holding those scales equal within a contrast can test whether the edited-pair preference already exists in the gain-weighted residual.</p>
+<h2>First matched pair of layouts</h2>
+<p>The tuned pilot covers 64 state contrasts per arm and 512 newly captured inputs. Each comparison below reads two fully printed word pairs from one state.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th style="text-align:right">Mean cos², queried</th>
+<th style="text-align:right">Mean cos², other printed</th>
+<th style="text-align:right">Selectivity</th>
+<th style="text-align:right">Queried direction larger</th>
+<th style="text-align:right">RMS state length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">0.050329</td>
+<td style="text-align:right">0.003411</td>
+<td style="text-align:right">+0.873</td>
+<td style="text-align:right">60/64</td>
+<td style="text-align:right">0.2572</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">0.002799</td>
+<td style="text-align:right">0.020731</td>
+<td style="text-align:right">-0.762</td>
+<td style="text-align:right">8/64</td>
+<td style="text-align:right">0.1148</td>
+</tr>
+</tbody>
+</table></div>
+<p>The largest discrepancy over 256 signed projections against historical logits was 4.3e-06. Replaying 64 raw prompts individually gave a maximum cosine discrepancy of 6.3e-06. The prespecified decision uses all 16 matched pairs. <a href="mean-field-results.html#study=298&amp;view=runs&amp;prefix=data%2Flanguage%2Fseparating-the-queried-and-edited-word-pairs%2Fpilot%2Finstruct%2F">Pilot measurements and independent replay</a> · <a href="mean-field-results.html#study=298&amp;view=runs&amp;prefix=data%2Flanguage%2Fseparating-the-queried-and-edited-word-pairs%2Fcaptures%2Finstruct%2F">New raw states</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the source revisions listed in the design and place the two pinned checkpoints under <code>WEIGHTS_ROOT</code> using the repository’s existing SmolLM2 directory names. The output matrix defines the two physical word directions. <a href="https://aclanthology.org/E17-2025/">Output embedding analysis by Press and Wolf</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 authors</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_queried_and_edited_pair_roles.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/capture_missing_other_pair_states.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/compare_queried_and_edited_word_pairs.py
+python scripts/language/replay_queried_and_edited_pair_roles.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/count_word_direction_switches_within_layouts.py
+python scripts/language/plot_queried_and_edited_word_alignment.py
+</code></pre>
+<p>For the first layout pair, add <code>--pilot --model instruct</code> to the capture, measurement and replay commands. Complete batches are verified and reused on subsequent runs.</p>
+</article><footer><p>Archived at <code>9634b588087d769678ab97321e0240f01040910d</code> · <code>reports/separating-the-queried-and-edited-word-pairs/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,144 @@
+{
+  "study": 253,
+  "base_revision": "1ba847feb89a59926cceec0fcf9346589274251f",
+  "question": "When the unlisted words inserted into masked records are exchanged, does the tuning shift across the 24 scoring matchings follow each word's identity or its role as the replacement for a particular record?",
+  "motivation": "On 32 fresh factual tables, 11 of 24 ways to pair the four printed words with the four unlisted alternatives shifted the forecast toward the target. The preregistered prediction required 18. All four matchings that met the target-shift rule on all three panels paired shell with star. Four of six assignments containing that pair qualified, compared with zero of the other eighteen.",
+  "orders": [
+    12,
+    18,
+    13,
+    19,
+    8,
+    20,
+    3,
+    9,
+    15,
+    4,
+    10,
+    22,
+    11,
+    17
+  ],
+  "vocabularies": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "canonical_token_ids": [
+    [
+      6249,
+      1863,
+      4433,
+      6528
+    ],
+    [
+      14127,
+      16438,
+      20597,
+      4870
+    ]
+  ],
+  "base_checkpoint": {
+    "local_name": "smollm2-135m",
+    "repository": "HuggingFaceTB/SmolLM2-135M",
+    "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "files": {
+      "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+      "generation_config.json": "2056c988e990b0d13670f63f2f3b87b3b6d07edaf7a3416998ba27dab2d8a059",
+      "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+      "special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+    }
+  },
+  "checkpoint": {
+    "local_name": "smollm2-135m-instruct",
+    "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "files": {
+      "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+      "generation_config.json": "87b916edaaab66b3899b9d0dd0752727dff6666686da0504d89ae0a6e055a013",
+      "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52",
+      "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+      "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df"
+    }
+  },
+  "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "planted_seed": 253021,
+  "replacement_matchings": {
+    "forward": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "backward": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  "source_table_seed": 252021,
+  "source_mask_row_seed": 252022,
+  "prompt_design": "Use the same 32 physical tables, 128 queries, 14 ordered headers, 15 nonempty masks, record positions, and 48 frozen forecast comparisons as the prospective panel of study 252. A mask bit keeps the printed word in that record. In the forward arm, when the cloud list is printed, replace a hidden word at its canonical index i with the word at index i+1 mod 4 from the other list. In the backward arm use i−1. When the brick list is printed use the reciprocal matching. Both cycles change every masked word and leave all retained words, query lines and header options unchanged. For every scoring permutation p, the words whose logits are scored are still the same physical reciprocal pairs as in study 252.",
+  "predictions": "Derive two frozen predictions from study 252's prospective arrays before either new checkpoint capture. Keeping lexical identity takes each original K cell at the same scoring matching p. Keeping replacement role uses the old K cells of q_A=m^{-1}∘p for printed cloud and q_B=p∘m^{-1} for printed brick, where m maps printed-cloud indices to brick indices under the rotation. Combine those two sets of 16 cells before forming the pooled target lead. Fixed words and rotated roles share the same previously measured endpoints and have no fitted coefficients. Predict that the replacement-role forecast better captures the variation across matchings.",
+  "metric": "For each condition, permutation and group, the tuning shift is [(R−T)/B]_Instruct−[(R−T)/B]_base; B,T,R are the original listed, target-only and rivals-only squared errors against fully unlisted. Groups are 32 pooled cells and 16 cells per printed list. Subtract each vector's own mean over the 24 pairings within each arm and group. Compare mean squared errors of the fixed-word and replacement-role predictions against the observed centered shifts. Report uncentered errors separately to show any level drift.",
+  "decision": "The primary comparison averages the two arms' pooled errors with equal weight. Favor replacement role if its pooled error is below the flat centered prediction, its advantage over word identity is at least 0.10 times the mean pooled flat error, its pooled error is lower in each of the two arms, and its error averaged over arms is lower on each printed list. Favor word identity under the symmetric rule. Record unresolved for any other outcome, any nonfinite shift in these vectors, or zero flat error in either arm and any group. The flat error is the mean squared deviation of that arm/group's 24 measured shifts from their mean. A split decision is informative.",
+  "denominator_control": "Repeat the centered loss and decision using the original, unrotated tuned identity matching’s B separately for each group as a fixed denominator for both checkpoints, all 24 scoring matchings and both mask rotations. Freeze those three denominator values with the predictions.",
+  "verification": "In an independent calculation match the actual word seen in each changed record back to its former role using word strings. Recover all 24 predictions, check both compositions, and plant exact role, identity, indistinguishable and flat limits. Verify with literal record clauses and both tokenizers that the number of changed token positions is 4−popcount(mask). Each arm’s 1,792 fully restored prompts must match the original strings, tokens and all eight logits per body within 0.003. Replay every 32nd prompt individually and check all eight scores within 0.003. To verify outcomes parse the rotated masks independently, reconstruct the word residuals by signed sums and recompute all losses. Record actual denominator and control failures.",
+  "scope": "Only two inverse four-cycles are tested, on one previously measured set of factual assignments, two fixed four-word rosters and one pair of checkpoints. Both forecasts are out of sample for the new prompt interventions. Removing the across-pairing mean tests pattern shape; uncentered errors also measure shifts in overall level.",
+  "denominators": {
+    "factual_tables": 32,
+    "queries": 128,
+    "templates": 8,
+    "mutually_inverse_mask_rotations": 2,
+    "nonempty_masks": 15,
+    "header_orders": 14,
+    "scoring_bijections": 24,
+    "checkpoints": 2,
+    "active_cells_per_bijection": 32,
+    "prompts_per_rotation_per_checkpoint": 26880,
+    "matched_fully_restored_prompts_per_rotation": 1792,
+    "changed_prefixes_per_rotation": 25088,
+    "checkpoint_prompt_evaluations": 107520,
+    "new_eight_word_logits": 860160,
+    "single_prompt_replays": 3360,
+    "single_word_logits": 26880,
+    "fully_restored_logit_comparisons": 57344
+  },
+  "study_235": {
+    "inputs.json": "85c7fa8ff1f033982af288adf54bcad536a089616c85eb4754a977502a178450",
+    "design.npz": "1587357f08a44eec2d76ca417f055a660fe0c8e98687fac5463d87ff23be842c"
+  },
+  "study_252": {
+    "protocol.json": "7e2c6545722392831a9293b79f256a5923032ca634f6facec9c6a982ec47642b",
+    "prospective.json": "1c539237fa948b2d2aab7f009d94c2a4a29f3efdda6a633caae61e23a38dbd75",
+    "prospective-cells.npz": "7d9750d8a7dcf021ed6730226bf9ab7544df63a0d3802826d0b9b9530bff8e11",
+    "base/inputs.json": "328559beb32e980c6bd90b9eb255551cea6fe04e62cfb1f1d2737078a326474f",
+    "base/choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "base/design.npz": "30d69ffd6885a565f305647e7aa26bf7499e36964c71134c657b991031f74cd6",
+    "base/questions.npz": "4ec9fa5d64e087cffdffd7b867106335d1b61d02e669867a6f8aea79c0210007",
+    "instruct/inputs.json": "ecbeacd744a70e7026511477defc8ddfdc973c8690cf8da0db3deae2614f47d7",
+    "instruct/choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "instruct/design.npz": "30d69ffd6885a565f305647e7aa26bf7499e36964c71134c657b991031f74cd6",
+    "instruct/questions.npz": "4ec9fa5d64e087cffdffd7b867106335d1b61d02e669867a6f8aea79c0210007"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://arxiv.org/abs/2303.03846",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "secondary_pair": "All four matchings that passed the target-shift rule on all three panels of study 252 paired shell with star. That association was found after scoring. For each new arm and each printed list, record the observed and predicted mean tuning shift for the six matched assignments minus the mean for the other eighteen. First define the six by literal shell–star membership. Then define them by preserving their old replacement roles under that arm: for cloud printed require p(3)=m(3); for brick printed require p(m^{-1}(3))=3. Report these descriptive contrasts on both normalizations. The primary criterion is the full 24-matching comparison."
+}

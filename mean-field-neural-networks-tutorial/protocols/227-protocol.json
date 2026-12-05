@@ -1,0 +1,40 @@
+{
+  "study": 227,
+  "question": "Does the clause-order forecast still transfer between printed tables after removing the eight directions that the first unprinted vocabulary sample weights most heavily?",
+  "motivation_revision": "eb86a65388d2ded41c633c0365bff65459b7ba08",
+  "original_hidden_revision": "c77f4213861c5d07d912f78dd4eead53f6a2198c",
+  "registration_226": "9db500f5979e904af7876a9a9e6203fa509b884539446cdaeca7b0ac4f1e6b18",
+  "vocabulary_226_sha256": "5fa4b485c922d6f5128581a48da5b2dc96846734bb10f0ef85dce7b0759d6d0c",
+  "training_226_sha256": "54affee345cc1c4f90dd699113258ab74ad663a0e131c1c4215c3684f56da677",
+  "results_226_sha256": {
+    "dog_cat": "ef242cef5e8a326bc4846110e94cd731592d6f9c516debd0300f03627345d7eb",
+    "dog_coin": "050e336a799af7490c7eaec00693c1622060ea9d2f975a2565ab958f3244b222"
+  },
+  "model_revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "weight_sha256": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+  "hidden_width": 1024,
+  "removed_rank": 8,
+  "vocabulary_seed": 227,
+  "token_sample": "A is the fixed 1,024 IDs in study 226. Within its four original tokenizer strata, apply exactly its exclusions and round-trip rules, exclude every A ID, and draw 256 IDs per stratum without replacement using one NumPy PCG64(227) stream, then sort. B is a disjoint lexical holdout. Freeze B identities and the singular spectrum and first eight right singular vectors of centered A weights before estimating any projected error. B never contributes to this basis.",
+  "design": "Reuse study 226's four frozen dog/cat mean hidden shifts, two reciprocal four-context folds and entire signed hidden-state contrasts. Pool loss over the same 32 block means of eight assignments in each noun panel. Keep forecasts disjoint in training/test context. For each panel score both token sets with centered checkpoint output rows. Apply the same projection to the target and the forecast. Compare zero, other-table and same-table means within each projection. Report pooled and per-table losses on the full, top-eight-only, and orthogonal remainder. Report signed cross energy (full minus top minus remainder), including on B where additivity need not hold. These are output-space readout calculations, with no modification to the generation process.",
+  "control": "For each full-basis forecast and target use the exact expected squared error after uniformly deleting eight distinct directions among all 1,024 right singular coordinates of A without replacement. Use the same deletion for target and forecast and for A and B. This preserves the dimension removed. The baseline is a ratio of expected losses, not an average of random normalized gains. Independently verify the without-replacement expectation on an exhaustively enumerated small system.",
+  "prediction": "I predict that after removing the first eight A directions, the other-table forecast reduces pooled residual log-odds MSE by at least 10% relative to the projected zero forecast, and reduces error on each printed table, for dog/cat and dog/coin on A and B. Score these four cells separately. A separate concentration rule asks whether removing the leading eight eliminates at least half of the absolute full cross-table improvement and at least 25 percentage points more of that improvement than uniform rank-eight deletion. Both fractions use full zero-minus-other improvement as denominator. Apply this rule only when the full improvement is positive. Residual predictability and concentration can coexist. Report undefined ratios and all failed cells. Same-table and top-only results are secondary.",
+  "direct_replay": "Using B IDs, replay raw full-vocabulary logits on study 226's local row positions 0, 64, 128 and 192 in each of the sixteen original dog/cat layouts and eight additional dog/coin layouts. Reuse shared layouts once. Archive selected logits, row IDs, unrestricted winners, input hashes and maximum discrepancy against normalized hidden projections. Verify the original A baseline against study 226. Reconstruct contrasts and error by a separate eigendecomposition of the A Gram matrix and explicit word-pair losses on prespecified held blocks.",
+  "denominators": {
+    "noun_panels": 2,
+    "word_samples": 2,
+    "tokens_per_sample": 1024,
+    "unordered_pairs_per_block": 523776,
+    "blocks_per_noun_panel": 32,
+    "questions_per_noun_panel": 256,
+    "distinct_raw_layouts": 24,
+    "directly_replayed_prompts": 96,
+    "disjoint_vocabulary_logits": 98304
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/eb86a65388d2ded41c633c0365bff65459b7ba08/reports/unprinted-vocabulary-order-shifts/README.md",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://arxiv.org/abs/1702.01417",
+    "https://proceedings.mlr.press/v235/park24c.html"
+  ]
+}

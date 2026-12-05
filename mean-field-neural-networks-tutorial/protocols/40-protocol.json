@@ -1,0 +1,60 @@
+{
+  "question": "After a supplied correct time and its punctuation, does a continuation add visible text or end after whitespace?",
+  "parent_commit": "6816199962eaa4080dca0cb03b741cc3ff5e8a60",
+  "model": "ministral-3:8b-instruct-2512-q4_K_M",
+  "upstream_revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "tokenizer_sha256": "99cf274236c60277fcfad861a5a1007518687ad06ba8938760f50b55ffa0b1ef",
+  "server_build": "b1-f5e6915c2",
+  "previous_scores_sha256": "0cfd70622e7d37e1c983965cd27ebd9161822b0ced798b7df49aa96c177c1665",
+  "boundaries_sha256": "b61545d48ca2e456249b33673220c2dee1c7ace4872605b0d48a6ff0507cd6d6",
+  "sources": 64,
+  "formats": [
+    "raw",
+    "native"
+  ],
+  "styles": [
+    "bare",
+    "bold"
+  ],
+  "cases": 256,
+  "eos_id": 2,
+  "top_probabilities": 128,
+  "max_nodes_per_case": 7,
+  "max_whitespace_depth": 3,
+  "min_expanded_prefix_probability": 0.00025,
+  "temperature": 1,
+  "seed": 947,
+  "samples_per_case": 1,
+  "new_token_cap": 32,
+  "replay_quartet": "0bd096f97db33403",
+  "replay_cases": 16,
+  "token_classes": "E = end ID 2. Other special, empty, replacement-containing or otherwise unclassified pieces are U. A regular, validly decoded piece consisting entirely of Unicode whitespace is W. A regular piece with a letter, number, punctuation mark or symbol is V. The tokenizer uses the byte-level decoder.",
+  "event": "From the supplied punctuation, immediately ending (E), one or more whitespace-only pieces then EOS (W), or reaching a visible character (V). Unlisted tokens, ambiguous byte fragments, special tokens and unexplored whitespace branches contribute unresolved mass without renormalization. Bounds apply to the conditional distributions recorded from this checkpoint.",
+  "exploration": "Start at the punctuation. Expand the most probable all-whitespace prefix first, breaking exact ties by token-ID sequence. Only prefixes of length at most three and mass at least 0.00025 can be expanded, with seven nodes per case including the root.",
+  "aggregation": "Give each of the 64 records equal weight. For continuation-conditional percentages divide the sum of visible masses by the sum of non-immediate-stop masses. For contrasts subtract paired bounds then average. Pass only if the entire bound satisfies the threshold, miss if it excludes it, otherwise report unresolved.",
+  "checks": [
+    {
+      "metric": "visible_share_of_non_immediate_bare_chat",
+      "threshold": 0.5,
+      "relation": "at_least"
+    },
+    {
+      "metric": "mean_visible_native_bare_minus_raw_bare",
+      "threshold": 0.04,
+      "relation": "at_least"
+    },
+    {
+      "metric": "mean_visible_native_bare_minus_native_bold",
+      "threshold": 0.05,
+      "relation": "at_least"
+    },
+    {
+      "metric": "mean_visible_raw_bold_minus_raw_bare",
+      "threshold": 0.02,
+      "relation": "absolute_at_most"
+    }
+  ],
+  "sample_validation": "One unrestricted temperature-one draw per case, no top-k, top-p or min-p cutoff, with an individual seed derived from the 31 low bits of the first four SHA-256 bytes of 947/mode/style/prompt_id. Archive text, token IDs and stopping. A capped whitespace-only prefix stays unresolved. Samples are descriptive and do not set thresholds.",
+  "controls": "The same 64 records and supplied words as the preceding study in both formats and styles. Check the new immediate end probabilities against the archived stopping scores and rerun the full search on one complete quartet, serially with prompt reuse disabled."
+}

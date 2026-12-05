@@ -1,0 +1,73 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How closely does a finite network follow its wide-network forecast?">
+<title>Study 5 · At what width do the mean-field predictions become accurate? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 5 · Signals through depth · Completed</p><h1>At what width do the mean-field predictions become accurate?</h1>
+<p class="lede">After eight layers, widths 64, 128, and 256 predicted the RMS gap error at width 512 to within 5.2% for linear, erf, tanh, and ReLU networks. In a deep, narrow ReLU case the sample missed rare signal energies that dominate the exact variance.</p><p><a href="mean-field-results.html#study=5&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>At eight layers, we used three smaller widths to predict the typical error of the mean-field correlation gap at width 512. All four forecasts came within 5.2% of the measured error. At 64 layers the signal energy could vary much more. In 1,024 ReLU networks of width 64, the median energy was 0.091, even though the exact ensemble mean is one.</p>
+<p><figure><img alt="For all four networks, gap errors fall with width and measured points lie close to the held-out forecasts. At fixed width, signal-energy variance grows with depth." loading="lazy" src="figures/a56888b6324447ac705b7170cfaeb4837293410a.webp"/><figcaption><a href="mean-field-results.html#study=5&amp;view=figures&amp;figure=0">For all four networks, gap errors fall with width and measured points lie close to the held-out forecasts. At fixed width, signal-energy variance grows with depth.</a></figcaption></figure></p>
+<p>On the left, filled points are observations. Each open point is a forecast for width 512, shifted slightly right to make it visible. On the right, lines give the exact variance of signal energy, points show the measured squared deviation from its known mean, and shading shows pointwise 95% intervals from resampling networks.</p>
+<h2>Predictions before simulation</h2>
+<p>A mean-field calculation gives one curve for an infinitely wide network. An individual finite network can land above or below that curve even when its ensemble average agrees. We will measure this variation for linear, erf, tanh, and ReLU networks. All four start with unit marginal variance and input correlation 0.6. Linear and ReLU use their variance-preserving, zero-bias initializations. For erf and tanh we choose the shared bias variance and weight variance so that unit variance is stationary and the correlation map has slope one at identical inputs. <a href="reports/F01.html">Linear baseline</a> · <a href="reports/F03.html">erf critical curve</a> · <a href="reports/F05.html">tanh critical curve</a> · <a href="reports/F04.html">ReLU critical gap</a></p>
+<p><strong>Held-out width prediction.</strong> The gap is one minus the normalized covariance of a pair of inputs. At layer 8, measure the root mean square error of this gap relative to the infinite-width value over 1,024 independent network draws per width and activation. Fit a straight line to log error against log width at 64, 128, and 256 neurons, with no fixed slope, and predict the error at 512. We predict relative error at most 25% for each activation. Report each outcome and the joint result. Compare the fitted slope with the <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math></span> expected from averaging independent neurons at a fixed depth. At layers 1, 4, 8, 16, 32, and 64 also record the variance distribution and the finite-depth gap. Compare the 32-to-64 gap decay with the infinite-width prediction on that same window.</p>
+<p><strong>An exact control on signal variance.</strong> Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>ℓ</mi></msub></mrow></math></span> be the variance seen by a fresh neuron after conditioning on the preceding layer of a particular network. For a scalar standard normal <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Z</mi></mrow></math></span>, one linear update multiplies <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> by the average of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> independent copies of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>Z</mi><mn>2</mn></msup></mrow></math></span>. For ReLU the corresponding factor is the average of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mo>max</mo><mo stretchy="false">(</mo><mi>Z</mi><mo>,</mo><mn>0</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math></span>. Both factors have mean one. Their single-neuron second moments are 3 and 6, since <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><msup><mi>Z</mi><mn>4</mn></msup><mo stretchy="false">]</mo><mo>=</mo><mn>3</mn></mrow></math></span> and exactly half this moment lies on the positive half-line. Weight draws at different layers are independent, so at depth <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> the exact variance of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>L</mi></msub></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>/</mo><mi>W</mi><msup><mo stretchy="false">)</mo><mi>L</mi></msup><mo>−</mo><mn>1</mn></mrow></math></span> for linear networks and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mn>5</mn><mo>/</mo><mi>W</mi><msup><mo stretchy="false">)</mo><mi>L</mi></msup><mo>−</mo><mn>1</mn></mrow></math></span> for ReLU. We will compare these predictions with the finite ensemble and report its sampling uncertainty. A few networks can carry much of the mean when depth is large relative to width.</p>
+<p><strong>How two inputs can be simulated exactly.</strong> Conditioned on the last layer, each new neuron's two preactivations are jointly Gaussian because its weights and its shared bias are Gaussian. Their two variances and covariance determine that law. Draw <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> independent pairs, apply the activation, and use the resulting two squared averages and cross average to get the next conditional covariance matrix. This samples the pair exactly at each finite width and avoids storing a full weight matrix. As an independent control we will compare the first-layer covariance with explicit dense weight draws on deterministic inputs with the prescribed Gram matrix. A zero marginal variance makes correlation undefined and will be counted separately.</p>
+<p>Li, Nica, and Roy use conditional Gaussianity to study random covariance in a joint depth-and-width limit. Here we keep the activation fixed and make a held-out width prediction at fixed depth. <a href="https://arxiv.org/abs/2206.02768">The Neural Covariance SDE</a></p>
+<h2>Predicting an unseen width</h2>
+<p>We simulated 1,024 independent networks at each of 16 combinations of width and activation. <strong>Root mean square (RMS) error</strong> squares each network's deviation from the infinite-width gap, averages over networks, and takes the square root. The fitted slope describes how that error scales with width. A slope of −½ means that quadrupling the width halves the typical error at this depth.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Activation</th>
+<th style="text-align:right">Width slope (95% interval)</th>
+<th style="text-align:right">Predicted RMS at width 512</th>
+<th style="text-align:right">Measured RMS</th>
+<th style="text-align:right">Forecast error relative to observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linear</td>
+<td style="text-align:right">−0.548 (−0.604 to −0.489)</td>
+<td style="text-align:right">0.07684</td>
+<td style="text-align:right">0.08032</td>
+<td style="text-align:right">−4.33%</td>
+</tr>
+<tr>
+<td>erf</td>
+<td style="text-align:right">−0.528 (−0.580 to −0.475)</td>
+<td style="text-align:right">0.04769</td>
+<td style="text-align:right">0.04786</td>
+<td style="text-align:right">−0.34%</td>
+</tr>
+<tr>
+<td>tanh</td>
+<td style="text-align:right">−0.486 (−0.538 to −0.433)</td>
+<td style="text-align:right">0.03874</td>
+<td style="text-align:right">0.03685</td>
+<td style="text-align:right">+5.12%</td>
+</tr>
+<tr>
+<td>ReLU</td>
+<td style="text-align:right">−0.506 (−0.566 to −0.448)</td>
+<td style="text-align:right">0.02673</td>
+<td style="text-align:right">0.02616</td>
+<td style="text-align:right">+2.17%</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four met the registered 25% tolerance, and all four pointwise slope intervals include −½. The sign of the forecast error tells us whether we overpredicted or underpredicted the size of the deviation. A width sufficient for one precision target can still be too small for a different observable or a deeper network. <a href="mean-field-results.html#study=5&amp;view=runs&amp;file=7fd8c55175b02621736f5cff62a95796259785f3">Full forecasts and bootstrap intervals</a></p>
+<h2>What changes at greater depth?</h2>
+<p>At width 512, when depth doubled from 32 to 64, the exponent measured from the <strong>mean gap</strong> was −0.032 for linear, 0.795 for erf, 0.951 for tanh, and 1.592 for ReLU. The infinite-width values for the same window were 0, 0.763, 0.886, and 1.582. For tanh, even at width 512 the pointwise 95% interval of 0.914 to 0.989 missed the infinite-width value. A finite-depth measurement and an asymptotic critical exponent answer different questions. <a href="mean-field-results.html#study=5&amp;view=runs&amp;file=67fa7b34c3faba3ef906d6bed15403d4980a6fdd">All 16 slope estimates</a></p>
+<p>Deep, narrow networks also expose a limit of ordinary bootstrap intervals. At width 64 and depth 64, ReLU's mean measured signal energy was 0.738 and its median was 0.091. The measured mean squared deviation about one was 5.36, with a bootstrap interval of 3.09 to 8.03. The exact variance is <strong>122.26</strong>. Rare large products of layer gains contribute heavily to this moment. Resampling only the 1,024 observed networks cannot recover tail events missing from that sample. At width 512 and the same depth, the ReLU estimate was 0.873, close to the exact 0.863. Every sampled covariance had positive marginal variances, so every reported gap was defined. <a href="mean-field-results.html#study=5&amp;view=runs&amp;file=570ce37350e9ec3845078eca75a040a527f83204">All 112 measurements and exact controls</a></p>
+<p>For AI safety experiments that use a hidden-state change as a diagnostic, this gives a calibration example. The same random architecture can give different readings on the same perturbation. The width, layer, observable, and variation across models determine how precisely we can interpret a change. These simulations measure geometry in untrained networks. Behavioral claims would require paired decisions from trained models.</p>
+<h2>Reproduce and check</h2>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/finite_width_convergence.py
+python scripts/analyze_finite_width.py
+python scripts/check_finite_width.py
+</code></pre>
+<p>The run records seeds, activation parameters, and a SHA-256 digest for each of the 16 arrays. Eight checks compared the conditional Gaussian update with explicit dense weight matrices. The independent checker integrates the smooth population maps directly, reads the raw covariances, and recomputes all width forecasts. It also evaluates both exact variance formulas at every depth and width. <a href="mean-field-results.html#study=5&amp;view=runs&amp;file=800be9fa647186a54b4a24999aaaf77d7a59a2d9">Simulation metadata and controls</a> · <a href="mean-field-results.html#study=5&amp;view=runs&amp;prefix=data%2Ffinite-width%2F">Raw arrays and tables</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/126d6daabb17b0bf16447dc0b40e6b1b417aa998/scripts/check_finite_width.py">Independent check (private repository)</a></p>
+</article><footer><p>Archived at <code>126d6daabb17b0bf16447dc0b40e6b1b417aa998</code> · <code>notes/16-finite-width-convergence.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

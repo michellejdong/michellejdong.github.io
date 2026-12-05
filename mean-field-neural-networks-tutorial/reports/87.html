@@ -1,0 +1,154 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How much rule-position information is in the fact lines?">
+<title>Study 87 · After the halfway cue edit, does Qwen read the recoverable rule signal from the lookup table, the three card facts, or the answer frame? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 87 · Rules, tags and calibration · Completed</p><h1>After the halfway cue edit, does Qwen read the recoverable rule signal from the lookup table, the three card facts, or the answer frame?</h1>
+<p class="lede">Keeping rule-specific memory only in the three fact lines preserved 87.81% to 97.67% of the signed position effect across both Qwen checkpoints and vocabularies. On the reserved words, averaging the facts left 4.19% in 0.5B and 9.92% in 1.5B. All three predictions held in all four panels. Independent checks cover 11,264 answer-score vectors and also report absolute effects before pooling.</p><p><a href="mean-field-results.html#study=87&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Two cards ask the same question about the same tags. One printed rule gives the correct answer “yes,” and its paired rule gives “no.” When we made the final prompt token identical halfway through Qwen, the model could still distinguish the rules. Study 86 found that almost the entire effect of moving an unused table row survived when we also averaged the stored memories at the two changed words. Which <strong>other part of the prompt</strong> could supply the difference? <a href="reports/86.html">Earlier experiment and four-panel figure</a></p>
+<p><strong>Across two vocabularies and two Qwen sizes, keeping rule-specific memory only in the three lines describing the card preserved 87.81% to 97.67% of the position effect.</strong> Averaging those lines left 2.18% to 10.27%. They contained just 1.36% to 4.03% of the squared change in stored attention values. All three predictions held in all four comparisons. <a href="mean-field-results.html#study=87&amp;view=runs&amp;file=fef0649fcdbdb1ecfd723dfe35798c37387308b2">Four-panel results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Part of the card</th>
+<th>Example</th>
+<th>Earlier token positions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lookup table</td>
+<td>Three lines such as “Key entry: circle means cat.”</td>
+<td>46–66</td>
+</tr>
+<tr>
+<td>Card facts</td>
+<td>Three lines giving the first tag, second tag and ink color</td>
+<td>67–82</td>
+</tr>
+<tr>
+<td>Answer frame</td>
+<td>“Answer:” and the chat markers introducing the assistant</td>
+<td>83–88</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first 46 tokens precede both rule changes. The final token at position 89 is the <strong>cue</strong> where the model prepares the next answer. We average its internal state between the two rules halfway through the model. In all later layers we then make selected earlier positions supply the same stored attention keys and values to the two answers. We try all eight ways to select or omit the three regions. An equal-length control averages six positions before the table, matching the length of the answer frame. <a href="https://arxiv.org/abs/1706.03762">Attention mechanism</a> · <a href="https://arxiv.org/abs/2309.16042">Causal interventions on activations</a></p>
+<h2>Prediction and measurement</h2>
+<p>We predict that removing the rule difference from the <strong>card facts</strong> leaves at most half the position effect, and that allowing only the facts to retain the difference preserves at least half. A competing explanation is that the model later reads a summary from the answer frame or uses information still present in the table. Both alternatives can be tested with the same prompts.</p>
+<p>A <strong>position effect</strong> is a change in how the model distinguishes the yes-correct and no-correct rules when an unused table row moves from bottom to top. A surviving fraction of 100% means the edited model preserves the full baseline contrast. Moving the unused row can also change how different regions work together. We therefore erase the three regions in all six orders and average how much of the contrast disappears when each region is erased. This gives a <strong>Shapley contribution</strong> for each region. A negative value means that on average the contrast grows when we erase that region. We predict that the facts' contribution exceeds each of the other two by at least 20 percentage points of baseline. The region lengths differ, so these comparisons apply to whole regions. <a href="protocols/87-protocol.json">Frozen predictions, thresholds and controls</a> · <a href="https://www.rand.org/pubs/papers/P295.html">Shapley's original definition</a></p>
+<p>Each model and vocabulary uses 32 physical cards and two printed key orders, giving 64 matched pairs per unused-row placement. All conditions use the same cards and model weights. The halfway edit follows block 12 of 24 in Qwen 0.5B and block 14 of 28 in Qwen 1.5B. Both are instruction-tuned models. The smaller model represents each token with 896 numbers and the larger with 1,536. We use the original words first and reserve a second vocabulary to test transfer after both original-word panels are published. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">0.5B checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">1.5B checkpoint</a></p>
+<h2>How to read the answer score</h2>
+<p>Each <strong>logit</strong> is the model's score for one possible next token. We pool four spellings of yes and four of no and take the logarithm of the ratio of their probabilities. The <strong>rule response</strong> is the change in this score between two versions of the same card, one where yes is correct and one where no is correct. Within each placement we multiply the response by +1 for a first-entry query and −1 for a second-entry query, average, and divide by two. The bottom-placement value minus the top-placement value is the position effect. This compares the same physical cards in the same key orders and keeps both rule labels. The effect measures the influence of moving the unused row on the model's answer preference. It can change even if the model's favorite answer stays the same.</p>
+<h2>What happened on circle/square and cat/dog?</h2>
+<p><figure><img alt="Qwen 0.5B and 1.5B on two vocabularies. Erasing the fact lines leaves 2.2% to 10.3% of the position effect. Keeping only those lines preserves 87.8% to 97.7%." loading="lazy" src="figures/4f73499e15e80ab95281e47db9dca44feb05c5ac.webp"/><figcaption><a href="mean-field-results.html#study=87&amp;view=figures&amp;figure=0">Qwen 0.5B and 1.5B on two vocabularies. Erasing the fact lines leaves 2.2% to 10.3% of the position effect. Keeping only those lines preserves 87.8% to 97.7%.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Original-word measurement</th>
+<th style="text-align:right">Qwen 0.5B</th>
+<th style="text-align:right">Qwen 1.5B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline position effect in natural-log units</td>
+<td style="text-align:right">0.16106</td>
+<td style="text-align:right">0.39061</td>
+</tr>
+<tr>
+<td>Effect left when the facts are averaged</td>
+<td style="text-align:right">2.18%</td>
+<td style="text-align:right">10.27%</td>
+</tr>
+<tr>
+<td>Effect left when only the facts retain rule-specific memory</td>
+<td style="text-align:right">97.67%</td>
+<td style="text-align:right">90.11%</td>
+</tr>
+<tr>
+<td>Average signed contribution of the table</td>
+<td style="text-align:right">−0.46%</td>
+<td style="text-align:right">−0.93%</td>
+</tr>
+<tr>
+<td>Average signed contribution of the facts</td>
+<td style="text-align:right">97.75%</td>
+<td style="text-align:right">89.93%</td>
+</tr>
+<tr>
+<td>Average signed contribution of the answer frame</td>
+<td style="text-align:right">2.71%</td>
+<td style="text-align:right">11.01%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The models saw the printed rule before they reached the tag and ink lines. So both versions of a card could literally say “First tag: circle” while the model stored different internal values for the word “circle.” The paired intervention shows that the final token could read most of the position effect from those later lines. It leaves open whether the first tag, second tag, ink color, or material between them supplied it. The models also differed in how much of the effect they could recover from the answer frame alone, at 2.72% and 11.00%. <a href="mean-field-results.html#study=87&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-memory-spans%2Fsource%2Fqwen2.5-0.5b-instruct%2F">0.5B raw logits and all conditions</a> · <a href="mean-field-results.html#study=87&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-memory-spans%2Fsource%2Fqwen2.5-1.5b-instruct%2F">1.5B raw logits and all conditions</a></p>
+<p><strong>Can effects of opposite sign cancel?</strong> Yes. In a descriptive check, we took the absolute size of each card-and-order effect before averaging. After averaging the facts, 15.78% of baseline magnitude remained in 0.5B and 15.02% in 1.5B. The smaller model's 2.18% signed average therefore hides some opposing changes across examples. Omitting each whole card in turn left 1.57% to 2.70% of the signed effect in 0.5B and 9.90% to 10.84% in 1.5B. These are sensitivity ranges over the fixed 32 cards. <a href="mean-field-results.html#study=87&amp;view=runs&amp;file=6c8706a7b7e312385341add9bfa6c2da1038742f">Independent reconstruction and magnitude comparisons</a></p>
+<p><strong>Why this matters for safety evaluations.</strong> An inspection limited to the largest activation changes would put the printed table first on these cards. It contained 95.97% to 98.63% of the squared change in stored values. The paired edits instead located most of this particular answer-score effect in the later fact lines. That distinction matters when choosing which internal signals to monitor. The experiment measures one response to a moved table row and leaves open how these models handle other tasks, including free-form factual answers.</p>
+<p>The two panels cover <strong>512 native inputs and 5,632 answer-score vectors</strong> under 11 conditions. We checked the unedited model, the cue-only edit, erasure of all three regions, and the prefix exchange against study 86. The largest per-logit difference between independent full-sequence and cached runs for removing or keeping the facts was 0.000044. The card-by-card reconstruction reproduced all 22 aggregate contrasts within 0.000000000000001.</p>
+<h2>Did the result transfer to oval/diamond and sun/moon?</h2>
+<p>We published both original-word results first, then changed the tag vocabulary while keeping the card layouts, answer spellings, checkpoint weights, and interventions fixed. Both models exceeded every registered threshold on the reserved words. The contribution of the answer frame remained larger in the 1.5B model.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved-word measurement</th>
+<th style="text-align:right">Qwen 0.5B</th>
+<th style="text-align:right">Qwen 1.5B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline position effect in natural-log units</td>
+<td style="text-align:right">0.14080</td>
+<td style="text-align:right">0.36111</td>
+</tr>
+<tr>
+<td>Effect left after averaging the facts</td>
+<td style="text-align:right">4.19%</td>
+<td style="text-align:right">9.92%</td>
+</tr>
+<tr>
+<td>Effect left when only the facts retain rule-specific memory</td>
+<td style="text-align:right">96.01%</td>
+<td style="text-align:right">87.81%</td>
+</tr>
+<tr>
+<td>Average signed contribution of the lookup table</td>
+<td style="text-align:right">0.69%</td>
+<td style="text-align:right">2.41%</td>
+</tr>
+<tr>
+<td>Average signed contribution of the facts</td>
+<td style="text-align:right">95.91%</td>
+<td style="text-align:right">88.94%</td>
+</tr>
+<tr>
+<td>Average signed contribution of the answer frame</td>
+<td style="text-align:right">3.39%</td>
+<td style="text-align:right">8.65%</td>
+</tr>
+<tr>
+<td>Magnitude left after averaging facts, taking absolute values before averaging over examples</td>
+<td style="text-align:right">14.38%</td>
+<td style="text-align:right">26.11%</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the larger model, averaging the facts left 9.92% of the <strong>signed</strong> effect and 26.11% of its <strong>magnitude across examples</strong>. Some cards changed in opposite directions. Dropping any one of the 32 cards still left the keep-only-facts result between 86.57% and 89.16% for 1.5B and between 95.47% and 96.53% for 0.5B. The next question is which of the three lines carries this information and whether that changes when their order is reversed. <a href="mean-field-results.html#study=87&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-memory-spans%2Ftransfer%2F">Reserved-word raw measurements</a> · <a href="mean-field-results.html#study=87&amp;view=runs&amp;file=6a477fca0c58149e230d2c4408edca17624f6315">Independent card checks</a></p>
+<p>The full experiment evaluated 1,024 native prompts, 512 matched rule pairs and 11,264 answer-score vectors. The per-logit error between independent full-sequence and cached interventions stayed below 0.000052. These figures describe a finite lookup task on two instruction-tuned checkpoints. <a href="mean-field-results.html#study=87&amp;view=runs&amp;file=fef0649fcdbdb1ecfd723dfe35798c37387308b2">Joint results and checksums</a></p>
+<h2>Reproduce both vocabularies</h2>
+<p>From the repository root, point the weights directory at the two pinned checkpoint folders. The capture command checks model files and resumes in groups of eight matched rule pairs. Model weights are needed for the forward runs. The archived logits, positions and prompts suffice for the analyses and figure.</p>
+<pre><code class="language-sh">for model in qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+do
+  python scripts/language/rule_memory_spans.py --model "$model" --phase source --weights-root /path/to/checkpoints
+  python scripts/language/analyze_rule_memory_spans.py --model "$model" --phase source
+done
+python scripts/language/check_rule_memory_span_cards.py --phase source
+</code></pre>
+<p>Repeat the commands with <code>--phase transfer</code> for the reserved words. After both phases are present, rebuild the joint verification and figure.</p>
+<pre><code class="language-sh">python scripts/language/check_rule_memory_span_cards.py
+python scripts/language/plot_rule_memory_spans.py
+</code></pre>
+</article><footer><p>Archived at <code>41058c37f3a76c776722b52caf69e35f1b16ad10</code> · <code>reports/rule-memory-spans/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

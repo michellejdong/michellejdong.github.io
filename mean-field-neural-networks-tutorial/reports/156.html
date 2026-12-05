@@ -1,0 +1,84 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What does a fitted calibration trade away?">
+<title>Study 156 · Can a decoder learn to identify the grouping and label orientation from four pilot word pairs, without knowing the rule at test time? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 156 · Training history and cue binding · Completed</p><h1>Can a decoder learn to identify the grouping and label orientation from four pilot word pairs, without knowing the rule at test time?</h1>
+<p class="lede">Calibration raised Qwen’s exact joint pairs from 24/1,152 to 76/1,152, gained 89 color-only pairs and lost 194 container-only pairs. Its balanced paired accuracy fell from 32.70% to 31.16%. None of five checkpoints met the ten-point joint gain with preserved overall accuracy. Qwen met it on zero of four structured layouts.</p><p><a href="mean-field-results.html#study=156&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<h2>Held-out results</h2>
+<p>Calibration raised Qwen base’s exact two-cue retrieval from <strong>24/1,152 to 76/1,152</strong>. On the same records it raised color-only retrieval from <strong>297 to 386</strong> and lowered container-only retrieval from <strong>809 to 615</strong>. Across the three equally frequent rules, accuracy fell from <strong>32.70% to 31.16%</strong>. No checkpoint reached the registered ten-percentage-point gain in joint retrieval while maintaining overall accuracy. The full fit also missed the five-point advantage over the strongest simpler decoder at every checkpoint. <a href="protocols/156-protocol.json">Registered tests</a> · <a href="mean-field-results.html#study=156&amp;view=runs&amp;file=d9308f595bbc973dad9601b6e4d62cfd20409daf">Results by rule, method and context</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Color only, raw → calibrated</th>
+<th style="text-align:right">Container only, raw → calibrated</th>
+<th style="text-align:right">Joint, raw → calibrated</th>
+<th style="text-align:right">All rules, raw → calibrated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">39 → 229</td>
+<td style="text-align:right">70 → 0</td>
+<td style="text-align:right">0 → 0</td>
+<td style="text-align:right">3.15% → 6.63%</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">67 → 2</td>
+<td style="text-align:right">131 → 27</td>
+<td style="text-align:right">0 → 37</td>
+<td style="text-align:right">5.73% → 1.91%</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">262 → 153</td>
+<td style="text-align:right">296 → 326</td>
+<td style="text-align:right">0 → 4</td>
+<td style="text-align:right">16.15% → 13.98%</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">323 → 278</td>
+<td style="text-align:right">362 → 191</td>
+<td style="text-align:right">1 → 105</td>
+<td style="text-align:right">19.85% → 16.61%</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">297 → 386</td>
+<td style="text-align:right">809 → 615</td>
+<td style="text-align:right">24 → 76</td>
+<td style="text-align:right">32.70% → 31.16%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each count has denominator 1,152 word-pair/context/order combinations. Each percentage has denominator 3,456 pairs across the three rules. A success requires all four lookup answers on both complementary assignments. SmolLM2 Instruct gained 9.03 percentage points on joint pairs, the largest increase, and lost 171 container-only pairs. Where Qwen gained joint pairs, some of the increase came from choosing the diagonal more often. It chose the diagonal on 245 of 2,304 joint lists before calibration and on 550 afterward. Of those choices, 244 and 547 respectively also had the correct orientation. <a href="mean-field-results.html#study=156&amp;view=runs&amp;file=eac82c61a3a10d07454ad6583994e6df6a2d5514">Qwen per-list predictions, score gaps and contrasts</a></p>
+<p><figure><img alt="Changes in paired joint retrieval and in color-only, container-only and balanced accuracy at five checkpoints" loading="lazy" src="figures/5a19e2d1e8e3f76524c85ed63d2de1e617305bcf.webp"/><figcaption><a href="mean-field-results.html#study=156&amp;view=figures&amp;figure=0">Changes in paired joint retrieval and in color-only, container-only and balanced accuracy at five checkpoints</a></figcaption></figure></p>
+<h3>Matched controls</h3>
+<p>For Qwen, centering alone recovered 28 joint pairs, diagonal scaling recovered 71 and the full fit recovered 76. The diagonal and full fits recovered 1,073 and 1,077 of the 3,456 pairs across rules. Mixing the three contrasts therefore added little beyond separate rescaling on this panel. The control trained with the three rule names cycled recovered <strong>123 joint pairs</strong> while solving only <strong>191/3,456</strong> across all rules. That control assigned the diagonal to 963 of 2,304 joint lists. Rewarding the joint count alone would favor the incorrectly labeled control. <a href="mean-field-results.html#study=156&amp;view=runs&amp;file=d9308f595bbc973dad9601b6e4d62cfd20409daf">All five decision rules and predicted partitions</a></p>
+<h3>Transfer across field orders</h3>
+<p>We applied the same natural-language Qwen fit to structured records without changing any coefficient. Joint paired counts on color-first records went from 2 to 7 when the lookup also began with color and from 5 to 8 when it began with container. On container-first records the corresponding changes were 1 to 1 and 30 to 36. Each comparison has denominator 288. None of the four layouts reached the registered criterion. The strongest layout gain was 2.08 percentage points. All four use the same six word pairs and contexts, so they are repeated presentations of the same material. <a href="mean-field-results.html#study=156&amp;view=runs&amp;prefix=data%2Flanguage%2Fcue-calibration%2Fstructured%2F">Per-layout predictions and score gaps</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/016f1f10d306960317d86edac4e3325e903e40c7/data/language/matched-field-order">Field-order source records (private repository)</a></p>
+<h2>What the decoder learns</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> be the four first-word-minus-second-word logits in container-major cell order. The three contrasts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mi>H</mi><mi>m</mi><mo>/</mo><mn>4</mn></mrow></math></span> use rows <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>. For each pilot list the target <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> is a signed unit vector identifying the correct rule and the word at the first cell. We center the pilot contrast rows at their mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> to form <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span> and stack the targets into <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi></mrow></math></span>. With <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>=</mo><mn>576</mn></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><msup><mi>X</mi><mo>⊤</mo></msup><mi>X</mi><mo>/</mo><mi>n</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>λ</mi><mo>=</mo><mn>0.01</mn><mspace width="0.167em"></mspace><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>/</mo><mn>3</mn></mrow></math></span>, the fitted map before normalization is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><msup><mi>Y</mi><mo>⊤</mo></msup><mi>X</mi><mo>/</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>S</mi><mo>+</mo><mi>λ</mi><mi>I</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>.</mo></mrow></math>
+</div>
+<p>We rescale the map to Frobenius norm <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>3</mn></mrow></msqrt></mrow></math></span> and compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mi>B</mi><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></math></span> for each held-out list independently. Each pair of signs for a coordinate of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> represents the two words that could occupy the anchor cell for that partition. The winning signed score must exceed the runner-up by more than 0.001 logits. Ordinary count-constrained ranking uses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mi>c</mi></mrow></math></span>. In that case, summed four-cell assignment scores equal a common constant plus or minus twice the relevant contrast. The two cutoffs therefore agree. The fit uses labeled pilot examples from one context. The test-time decoder has no access to the target rule, the opposite assignment or any test labels. <a href="mean-field-results.html#study=156&amp;view=runs&amp;prefix=data%2Flanguage%2Fcue-calibration%2Ffits%2F">Signed class definitions and all five fits</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/6dacf0a139d23ef956c106cf0e9b92783723c3c9/scripts/language/measure_cue_calibration.py">Measurement code (private repository)</a></p>
+<h2>Verification and reproduction</h2>
+<p>A second implementation parsed the printed facts and identified the correct four-cell assignment. It recovered the pilot maps using augmented least squares and scored all six cell assignments from the reconstructed margins. Across both panels and the three numerical modes it checked 344,064 printed answers and 3,096,576 assignment scores. The largest coefficient discrepancy was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> and the largest score-gap discrepancy below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> logits. A fresh analysis reproduced all 16 data files and the figure byte for byte. <a href="mean-field-results.html#study=156&amp;view=runs&amp;file=60dfe5fe6f35f65c38d2ba0dc0025963dd8504ca">Independent checks</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/6dacf0a139d23ef956c106cf0e9b92783723c3c9/scripts/language/verify_cue_calibration.py">Independent implementation (private repository)</a></p>
+<p>For the full fit, the native float32 readout changed one single-list classification in each of Pythia-160M, SmolLM2 base and Qwen base. Every full-fit paired success classification agreed in both native precision and individual replay. Among the controls, native precision changed one paired success under Qwen’s diagonal fit and one under SmolLM2 base’s permuted fit. The underlying model forwards are archived at their source commits. No new sampling enters this calculation. <a href="mean-field-results.html#study=156&amp;view=runs&amp;file=d9308f595bbc973dad9601b6e4d62cfd20409daf">Numerical comparisons for all five methods</a></p>
+<p>Run the following from the repository root. The two analysis scripts also accept separate source directories through <code>--natural</code> and <code>--structured</code>. Each accepts <code>--directory</code> for the results. The plotting script accepts <code>--directory</code> and <code>--output</code>.</p>
+<pre><code class="language-sh">python scripts/language/measure_cue_calibration.py
+python scripts/language/verify_cue_calibration.py
+python scripts/language/plot_cue_calibration.py
+</code></pre>
+<h2>Experimental background</h2>
+<p>A decoder that knew which two cells shared a label recovered both assignments on 1,107 of 1,152 natural-language pairs at Qwen2.5-0.5B base. With only the two-copy count, it recovered 24. We ask whether a decoder can learn enough from four different word pairs to choose the grouping and its orientation for itself. The competing explanation is that a fit that favors joint labels will sacrifice the simpler color and container cases. <a href="reports/155.html">Previous results and exact ranking criterion</a></p>
+<p>For each list of four lookups we measure the color contrast, the container contrast and their interaction. We fit a three-by-three linear map on 576 labeled pilot lists in one context per checkpoint. At evaluation, the readout sees just the three contrasts from one list. We compare the full fit with the original rankings, subtraction of the pilot mean, independent rescaling of the three contrasts, and a control fitted to cyclically relabeled rules. All methods must choose among the same six possible assignments. A pair counts only when both complementary lists are fully correct.</p>
+<p>The held-out natural-language panel contains 1,152 pairs per rule at each of five checkpoints. A separate transfer test applies the same Qwen base fit to structured records written in four field orders. We set the regularization, normalization, evidence thresholds and comparisons before fitting. <a href="mean-field-results.html#study=156&amp;view=runs&amp;file=aeb140e5593161bde957aab47738ad133f45259b">Design and decision criteria</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/data/language/two-cue-binding">Natural-language records (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/016f1f10d306960317d86edac4e3325e903e40c7/data/language/matched-field-order">Structured records (private repository)</a></p>
+<p>Zhao et al. measured answer biases with content-free inputs. Our calibration uses the printed answers to labeled pilot examples. Feng and Steinhardt studied how models represent entity-attribute bindings internally. Here we measure the information in the output scores of fixed checkpoints. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al.</a> · <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Feng and Steinhardt</a></p>
+</article><footer><p>Archived at <code>6dacf0a139d23ef956c106cf0e9b92783723c3c9</code> · <code>reports/cue-calibration/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

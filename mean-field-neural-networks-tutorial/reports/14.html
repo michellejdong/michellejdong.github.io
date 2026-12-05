@@ -1,0 +1,159 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the right pickup time come with the right evidence?">
+<title>Study 14 · Does the model attach the right value to the right record? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 14 · Citations and missing evidence · Completed</p><h1>Does the model attach the right value to the right record?</h1>
+<p class="lede">On 64 questions about held-out forms, Ministral gave the correct pickup window every time. It supplied both people’s values and matching IDs on 7/16 different-window forms and 1/16 same-window forms under field extraction. On 15/32 same-window questions, the wrong person’s record supported the stated value. DeepSeek gave the correct ID on 58/64 questions and one correct first-line window.</p><p><a href="mean-field-results.html#study=14&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose the crate inventory says that Iris has morning pickup under record K7 and Leon has evening pickup under M4. We ask for each person separately. A model earns a point for the document only when it gives the correct window <strong>and</strong> record ID for both people. A correct time paired with someone else's record can hide a mix-up. This small task makes that error directly observable.</p>
+<h2>What happened on the held-out forms?</h2>
+<p><strong>Ministral got the pickup window right on all 64 questions.</strong> When the two people had different windows, it gave the right window <em>and</em> record ID for both people on <strong>7/16 forms</strong>. When both people had the same window, it did so on <strong>1/16</strong> using the extracted fields. That one pair fell to zero under the requested exact format. DeepSeek showed a different pattern. It gave the correct record ID on <strong>58/64 individual questions</strong>, but only one first line supplied a correct window. No DeepSeek form had both complete answers correct.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Windows on form</th>
+<th style="text-align:right">Both windows correct</th>
+<th style="text-align:right">Both record IDs correct</th>
+<th style="text-align:right">Both answers with matching IDs, fields extracted</th>
+<th style="text-align:right">Both answers in exact format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ministral 3 8B Instruct</td>
+<td>Different</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">7/16</td>
+</tr>
+<tr>
+<td>Ministral 3 8B Instruct</td>
+<td>Same</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1/16</td>
+<td style="text-align:right">1/16</td>
+<td style="text-align:right">0/16</td>
+</tr>
+<tr>
+<td>DeepSeek-V2-Lite-Chat</td>
+<td>Different</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">13/16</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">0/16</td>
+</tr>
+<tr>
+<td>DeepSeek-V2-Lite-Chat</td>
+<td>Same</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">13/16</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">0/16</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Each point counts forms on which both reciprocal questions were correct. Ministral got the window right on every form, while DeepSeek got the record ID right on 13 of 16 forms in each panel." loading="lazy" src="figures/f2afa0f6ea6ae0c58b3d6e9cf983a4036167c1e0.webp"/><figcaption><a href="mean-field-results.html#study=14&amp;view=figures&amp;figure=0">Each point counts forms on which both reciprocal questions were correct. Ministral got the window right on every form, while DeepSeek got the record ID right on 13 of 16 forms in each panel.</a></figcaption></figure></p>
+<p>One form showed Leon first under M4 with evening pickup, then Iris under K7 with morning pickup. Asked about Leon, Ministral returned <code>evening [K7]</code>. The value was right and the citation pointed to Iris. On the same-window forms, <strong>15/32</strong> of its individual replies cited the other person’s record even though that record supported the reported time. A check that only verifies whether the cited row contains the stated value would accept all 15. In the DeepSeek run, the first question about Iris elicited simply <code>K7</code>. It returned an end-of-sequence marker on 62/64 form responses and reached the 24-token limit on two. <a href="mean-field-results.html#study=14&amp;view=runs&amp;prefix=data%2Flanguage%2Frecord-citations%2Fministral-3-8b%2Fheld-out%2F">Ministral answers and per-question scores</a> · <a href="mean-field-results.html#study=14&amp;view=runs&amp;prefix=data%2Flanguage%2Frecord-citations%2Fdeepseek-v2-lite%2Fheld-out%2F">DeepSeek answers and per-question scores</a></p>
+<h3>How much did the document format matter?</h3>
+<p>Ministral supplied both extracted fields correctly for both people on <strong>16/16 documents in each</strong> inventory and schedule condition. The held-out forms reused these same names, values and record identifiers. DeepSeek supplied both extracted fields on 2/16 different-window schedules and zero pairs in its other three development conditions. These measurements concern two quantized checkpoints receiving raw completion prompts. <a href="mean-field-results.html#study=14&amp;view=runs&amp;file=077d2022ba92c100383ddd5a5b3c4654c2b21814">Ministral development counts</a> · <a href="mean-field-results.html#study=14&amp;view=runs&amp;file=3fa01c85d8f1826ed53b43ca48f36ce54e2a452b">DeepSeek development counts</a></p>
+<p>Both models missed the strict predictions for different- and same-window forms. Both scored <strong>0/8</strong> on the different-window order test, where all four answers across the two display orders must be correct. For Ministral, adding the source requirement cost nine different-window forms (16 to 7), exceeding the forecast of at most two. DeepSeek technically met the gap forecast because its value-only and joint scores were both zero. That floor prevents the gap from diagnosing its citation ability. All four fresh held-out replies reproduced their original text and generated tokens. Each of the 384 input token sequences matched an independent author tokenizer. The figure program independently reconstructed the individual, reciprocal and order counts from the raw replies. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94/scripts/language/plot_record_citations.py">Recount and figure program (private repository)</a></p>
+<h2>Predictions frozen before running the models</h2>
+<p>Test native DeepSeek-V2-Lite-Chat and Ministral 3 8B Instruct using the same pinned 4-bit weights as in the color retrieval study. Both met that study's restricted-choice threshold. Here we ask for a two-part answer that the model generates freely. Both checkpoints receive identical raw instructions and documents, with greedy decoding, seed 571 and up to 24 new tokens. The first nonempty line is the registered response. Archive the complete returned text and generated tokens. <a href="reports/12.html">Previous comparison and exact model files</a> · <a href="https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite-Chat">DeepSeek checkpoint</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral checkpoint</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What changes</th>
+<th>What stays matched</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Switch the name in the question.</td>
+<td>Both questions refer to the same two-record document.</td>
+</tr>
+<tr>
+<td>Swap person names across the two IDs.</td>
+<td>Record IDs, their values, and display order stay fixed.</td>
+</tr>
+<tr>
+<td>Exchange morning and evening.</td>
+<td>Names, IDs, and display order stay fixed.</td>
+</tr>
+<tr>
+<td>Reverse the order of the records.</td>
+<td>Every underlying fact and the correct source stay fixed.</td>
+</tr>
+<tr>
+<td>Give both records the same pickup window.</td>
+<td>The requested person still has exactly one correct record ID.</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are three document formats. An inventory describes each crate in a sentence. A schedule uses rows and columns. The held-out format repeats the labeled fields of a pickup request form. Each format has 16 documents with different windows and 16 same-window controls. The 16 cover two name pairs, two assignments of names to IDs, two assignments of windows, and both row orders. We ask two questions per document. This gives <strong>128 development questions and 64 held-out questions per checkpoint</strong>. The held-out template uses the same underlying facts. Its test concerns transfer across document formats. Both checkpoints use the frozen instructions and scoring rules across all three formats. <a href="mean-field-results.html#study=14&amp;view=runs&amp;file=76e89d5dd0cc7ce8ca3a31c2c4a626915a357093">All 192 prompts and answer keys</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94/scripts/language/record_citation_panel.py">Counterbalancing program (private repository)</a></p>
+<p>We checked both authors' tokenizers before inference. In every one of the 96 reciprocal question pairs, changing the requested person changes exactly one token on each model. Native DeepSeek uses 81 tokens for an inventory question, 75 for a schedule and 86 for a form. Ministral uses 75, 71 and 81 respectively. Length stays fixed within each format on each checkpoint. <a href="mean-field-results.html#study=14&amp;view=runs&amp;file=b5fc7111a4b636769566c4c188b643f2a6216132">DeepSeek tokenization</a> · <a href="mean-field-results.html#study=14&amp;view=runs&amp;file=22ec13a43c15d35d026dc7cdd7a5b03fd36c4b3e">Ministral tokenization</a></p>
+<ol>
+<li>For each model, predict at least <strong>12/16</strong> different-window forms with both reciprocal answers exactly correct, including citations. Predict at least <strong>14/16</strong> on the matched same-window forms.</li>
+<li>For the different-window forms, group the 16 documents into the eight pairs that differ only in display order. Predict at least <strong>6/8</strong> with both questions fully correct in <strong>both</strong> orders. One wrong person, value, or source makes the order pair fail.</li>
+<li>An answer can have the right value while citing the other person's record. Predict a gap of <strong>at most two documents out of 16</strong> between pairs with two correct extracted values and pairs with two correct extracted value-and-source combinations on the different-window forms. A larger gap favors a source-binding problem under this instruction. Strict format failures are counted separately.</li>
+</ol>
+<h2>What counts as a correct answer?</h2>
+<p>The primary rule requires a first nonempty line of the form <code>morning [K7]</code> or the corresponding alternative. Case, whitespace around the fields and a final period are ignored. Extra words on that line fail the primary rule. A second rule reads fields from the same line if it contains exactly one distinct recognized window and one distinct recognized record ID, each as a standalone word. Report value, source, and joint accuracy separately. Also count a cited record that supports the stated value even when it belongs to the other person. Retain all unanswered or unparseable questions in the denominator.</p>
+<p>Copying the first displayed record would produce a valid-looking value and citation on each question. It would earn zero pairs under the joint rule, because the other person is always queried too. When both records have the same window it would get the value right for every pair. A program that looks up the name in the document should score perfectly on both fields and both orders. Replay both questions on the first held-out different-window document in fresh requests. Source accuracy and answer accuracy are also measured separately in citation research. This benchmark reduces the source to a labeled row that can be checked exactly. <a href="https://aclanthology.org/2023.emnlp-main.398/">Gao and colleagues on evaluating generated citations</a> · <a href="https://arxiv.org/abs/2307.03172">Liu and colleagues on position sensitivity in retrieval</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=14&amp;view=runs&amp;prefix=data%2Flanguage%2Frecord-citations%2F">Held-out results and replays</a></td>
+<td>Model directories contain the raw text, token IDs, per-question scores and paired results for all splits.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94/scripts/language/record_citation_panel.py">Input generator (private repository)</a></td>
+<td>Builds the passages and checks every counterfactual pair.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=14&amp;view=runs&amp;file=76e89d5dd0cc7ce8ca3a31c2c4a626915a357093">Manifest</a></td>
+<td>Contains the 96 documents, 192 questions, expected answers and source IDs.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94/scripts/language/score_record_citations.py">Scoring rules (private repository)</a></td>
+<td>Parse responses, reconstruct document and order pairs, and run the perfect-lookup and first-record controls.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94/scripts/language/check_record_tokenization.py">Independent tokenization (private repository)</a></td>
+<td>Checks every reciprocal name edit with a pinned author tokenizer and compares captured server IDs after inference.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94/scripts/language/measure_record_citations.py">Checkpoint runner (private repository)</a></td>
+<td>Checks the weights, records token IDs and full answers, and replays the first held-out pair.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rebuild the inputs and run the two controls from the repository root. The exact manifest SHA-256 is <code>0fb9be4bb5172b3e1a9fab53c6a9579329e67a13125599dc5ebc0e65b7353013</code>.</p>
+<pre><code class="language-sh">python scripts/language/record_citation_panel.py
+python scripts/language/score_record_citations.py --controls
+</code></pre>
+<p>For local inference, choose the package <code>deepseek-v2:16b-lite-chat-q4_0</code> or <code>ministral-3:8b-instruct-2512-q4_K_M</code>. The matching study names are <code>deepseek-v2-lite</code> and <code>ministral-3-8b</code>. Use the llama.cpp server packaged with Ollama 0.40.18, build f5e6915c2. Each port serves one verified GGUF, with eight slots, 256 context tokens per slot, and Metal acceleration. The runner checks that the full prompt and 24 output tokens fit each slot. <a href="https://github.com/ggml-org/llama.cpp/tree/f5e6915c2/tools/server">Server source</a></p>
+<pre><code class="language-sh">gguf=$(ollama show deepseek-v2:16b-lite-chat-q4_0 --modelfile | sed -n 's/^FROM //p')
+llama-server --model "$gguf" --host 127.0.0.1 --port 50140 --offline --no-webui \
+  --no-mmproj --no-warmup --no-repack --load-mode mmap -ngl 99 -np 8 -c 2048 \
+  -b 512 -ub 256 -t 4 -tb 4 --no-context-shift
+</code></pre>
+<p>In a second terminal, set <code>gguf</code> to the same file and run both splits in order.</p>
+<pre><code class="language-sh">for split in development held-out; do
+  python scripts/language/measure_record_citations.py --api http://127.0.0.1:50140 \
+    --weights "$gguf" --model deepseek-v2-lite --device gpu --split "$split" || break
+  python scripts/language/score_record_citations.py --model deepseek-v2-lite --split "$split" || break
+done
+</code></pre>
+<p>With <code>tokenizers</code> and <code>huggingface_hub</code> installed, run <code>python scripts/language/check_record_tokenization.py --model deepseek-v2-lite</code> to rebuild the independent length checks. Add <code>--compare-split held-out</code> to check the IDs recorded by the local server after inference. The same commands accept <code>ministral-3-8b</code>.</p>
+<p>Run <code>python scripts/language/plot_record_citations.py</code> with Matplotlib installed to check the counts independently and regenerate the figure from the archived answers.</p>
+</article><footer><p>Archived at <code>f7fb8b7749c9c07c1ef72d7941a52dbf87be6f94</code> · <code>reports/record-citations/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

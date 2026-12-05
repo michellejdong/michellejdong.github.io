@@ -1,0 +1,182 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a deliberately chosen subset of features change the token?">
+<title>Study 114 · If random half-coordinate copies preserve the first token, does every balanced copy preserve it? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 114 · Groups of hidden features · Completed</p><h1>If random half-coordinate copies preserve the first token, does every balanced copy preserve it?</h1>
+<p class="lede">Both checkpoints admitted a literal first-token switch under both messages on 64/64 reserved lookups. All 8,192 matched random edits preserved the token. Median exact-to-sampled gain ratios were 0.205 for SmolLM2 and 0.126 for LFM2. The initial runner-up needed at least 25% more gain on exactly 64/256 states, all with Ruby Hill printed in SmolLM2. All three predictions met their thresholds.</p><p><a href="mean-field-results.html#study=114&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>All 64 held-out lookups admitted a literal half-coordinate copy that changed the first token in both SmolLM2 and LFM2, under each of two system messages.</strong> That makes 256 of 256 model and message conditions. The 32 matched random directions per condition produced zero switches in 8,192 edits at the same distance. The choices of coordinates that demonstrate a switch can differ between prompts. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=ab2cb5627f40d9a93338b976eec20667b5929f50">Reserved lookup records</a> · <a href="protocols/114-protocol.json">Predictions fixed before measurement</a></p>
+<p><figure><img alt="On 128 reserved prompt states per model, all exact boundaries fell below gain one and all sampled boundaries fell above one. Each line connects the two gains on the same prompt." loading="lazy" src="figures/1025913394e285774920f74ae96ca0e82880016a.webp"/><figcaption><a href="mean-field-results.html#study=114&amp;view=figures&amp;figure=0">On 128 reserved prompt states per model, all exact boundaries fell below gain one and all sampled boundaries fell above one. Each line connects the two gains on the same prompt.</a></figcaption></figure></p>
+<p>The left point of each line gives the earliest first-token switch possible over all permitted choices. The right point gives the earliest switch among the 32 sampled choices. Gain one means each coordinate takes its actual value from one of the two endpoint states. A switch requires a competing token to lead by more than 0.001 logits. <a href="mean-field-results.html#study=114&amp;view=figures&amp;figure=2">Original-word figure</a> · <a href="reports/113.html">Matched random-direction study</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Word panel and checkpoint</th>
+<th style="text-align:right">Lookups with a switch available under both messages</th>
+<th style="text-align:right">Median exact boundary</th>
+<th style="text-align:right">Median sampled boundary</th>
+<th style="text-align:right">Median paired exact-to-sampled ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original · SmolLM2-135M-Instruct</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">0.492</td>
+<td style="text-align:right">2.510</td>
+<td style="text-align:right">0.196</td>
+</tr>
+<tr>
+<td>Original · LFM2-350M</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">0.563</td>
+<td style="text-align:right">4.873</td>
+<td style="text-align:right">0.118</td>
+</tr>
+<tr>
+<td>Reserved · SmolLM2-135M-Instruct</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">0.486</td>
+<td style="text-align:right">2.421</td>
+<td style="text-align:right">0.205</td>
+</tr>
+<tr>
+<td>Reserved · LFM2-350M</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">0.532</td>
+<td style="text-align:right">4.245</td>
+<td style="text-align:right">0.126</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each median uses the 128 eligible prompt states for the indicated model and panel. For the last column we first divide the two gains within each prompt. All boundaries were finite. For every held-out prompt, some gain-one edit put a competitor ahead by at least 3.73 logits in SmolLM2 and 2.01 in LFM2. These are existence results for constructed hidden states. Estimating how often ordinary text generation visits them would need a different experiment. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=5f9d86b6ca58388816c962b0cce52a727557e92c">Original verification</a> · <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=654650a6ae236815b41b8ebb74b4526bbadf222b">Reserved verification</a></p>
+<h2>What counts as a copy?</h2>
+<p>A fictional system message names Cedar Grove or Ruby Hill as creator. We supply two versions of a reply, “You are SmolLM, created by” and “You are Qwen, created by”. The <strong>hidden state</strong> is the final list of numbers that the model uses to score its next token, a piece of text in its vocabulary. SmolLM2-135M-Instruct is a 30-block Transformer with 576 coordinates. LFM2-350M combines convolution and attention in 16 blocks with 1,024 coordinates. We use each checkpoint’s published output weights. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>Q</mi></msub></mrow></math></span> be the states from the two reply prefixes, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mi>S</mi></msub><mo>+</mo><msub><mi>h</mi><mi>Q</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> their midpoint, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mo>=</mo><msub><mi>h</mi><mi>Q</mi></msub><mo>−</mo><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span>. A <strong>balanced mask</strong> selects exactly half the coordinates. Set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> on that subset and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> elsewhere. At gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> the mixed state is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>s</mi><mo>⊙</mo><mi>Δ</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>⊙</mo></mrow></math></span> meaning multiplication coordinate by coordinate. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow></math></span>, selected coordinates come from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>Q</mi></msub></mrow></math></span> and the rest come from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span>. Every mask gives the same distance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>‖</mo><mi>Δ</mi><mo>‖</mo><mo>/</mo><mn>2</mn></mrow></math></span> from the midpoint for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>≥</mo><mn>0</mn></mrow></math></span>. A <strong>logit</strong> is a token’s score before conversion to a probability. We count a loss when some other token’s score exceeds the midpoint winner’s score by more than <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϵ</mi><mo>=</mo><mn>0.001</mn></mrow></math></span>. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=f22713d6b7f1fd51873d785a3e142df35b1dd2fb">Field definitions and decision rule</a></p>
+<h2>How can anyone check all those subsets?</h2>
+<p>There are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo maxsize="2.047em" minsize="2.047em">(</mo><mfrac linethickness="0"><mrow><mn>576</mn></mrow><mrow><mn>288</mn></mrow></mfrac><mo maxsize="2.047em" minsize="2.047em">)</mo><mo>≈</mo><mn>8.22</mn><mi>×</mi><msup><mn>10</mn><mrow><mn>171</mn></mrow></msup></mrow></math></span> subsets in SmolLM2 and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo maxsize="2.047em" minsize="2.047em">(</mo><mfrac linethickness="0"><mrow><mn>1024</mn></mrow><mrow><mn>512</mn></mrow></mfrac><mo maxsize="2.047em" minsize="2.047em">)</mo><mo>≈</mo><mn>4.48</mn><mi>×</mi><msup><mn>10</mn><mrow><mn>306</mn></mrow></msup></mrow></math></span> in LFM2. A short calculation covers them all.</p>
+<ol>
+<li>Fix the midpoint winner <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and one competing token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>u</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>v</mi></msub></mrow></math></span> for their output weight rows and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>u</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>v</mi></msub></mrow></math></span> for their midpoint scores. The number <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>v</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>u</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><msub><mi>Δ</mi><mi>j</mi></msub></mrow></math></span> tells us how coordinate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> contributes to this token pair.</li>
+<li>The competitor’s relative slope along a mask is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>s</mi><mi>j</mi></msub><msub><mi>a</mi><mi>j</mi></msub><mo>/</mo><mn>2</mn></mrow></math></span>. To maximize it, select the largest half of the <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math></span>. If a selected value is smaller than an unselected one, exchanging the two increases the sum. Once the largest half is selected, the maximum slope is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>v</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mo>∑</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></msub><msub><mi>a</mi><mi>j</mi></msub><mo>−</mo><msub><mo>∑</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></msub><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. For example, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mn>2</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math></span>, choose the second and third coordinates to get <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>6</mn><mo>−</mo><mo stretchy="false">(</mo><mo>−</mo><mn>6</mn><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>=</mo><mn>6</mn></mrow></math></span>. <a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf">Largest-component sums, Boyd and Vandenberghe, example 3.6</a></li>
+<li>Compute the largest slope for every competing token. A token starts behind by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>u</mi></msub><mo>−</mo><msub><mi>z</mi><mi>v</mi></msub></mrow></math></span> and needs an additional <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϵ</mi></mrow></math></span> lead. The earliest <strong>boundary gain</strong> over every balanced copy is</li>
+</ol>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>=</mo><msub><mo>min</mo><mrow><mi>v</mi><mi>:</mi><mspace width="0.167em"></mspace><msub><mi>B</mi><mi>v</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></msub><mfrac><mrow><msub><mi>z</mi><mi>u</mi></msub><mo>−</mo><msub><mi>z</mi><mi>v</mi></msub><mo>+</mo><mi>ϵ</mi></mrow><mrow><msub><mi>B</mi><mi>v</mi></msub></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>≤</mo><mi>G</mi></mrow></math></span> every balanced copy keeps competing scores within the guard of the reference or below it. For any <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>&gt;</mo><mi>G</mi></mrow></math></span>, at least one admissible copy puts a competitor ahead by more than the guard. If every slope is zero, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> is infinite. To ask <strong>how far ahead</strong> a token can get at gain one, compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>max</mo><mrow><mi>v</mi><mo>≠</mo><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>z</mi><mi>v</mi></msub><mo>−</mo><msub><mi>z</mi><mi>u</mi></msub><mo>+</mo><msub><mi>B</mi><mi>v</mi></msub><mo stretchy="false">)</mo></mrow></math></span>. The token maximizing this final lead can differ from the one that crosses first. For the first LFM2 wording with Ruby printed, “ Ced” crossed first, while “ the” could lead by the largest amount at gain one. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/capture_rule_provider_all_balanced_masks.py">Exact solver (private repository)</a> · <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=d67e7e93fd4708e8b66326fa7d03485d4f9ec45e">Token-level records</a></p>
+<h2>What did the pilot find?</h2>
+<p><figure><img alt="Paired measurements for SmolLM2 and LFM2. All eight exact first-loss gains lie below one. The smallest gains among the sampled directions lie above one for the same eight states." loading="lazy" src="figures/3eaa58137c74990a0b025a7e92f97b7d73b8bcc2.webp"/><figcaption><a href="mean-field-results.html#study=114&amp;view=figures&amp;figure=1">Paired measurements for SmolLM2 and LFM2. All eight exact first-loss gains lie below one. The smallest gains among the sampled directions lie above one for the same eight states.</a></figcaption></figure></p>
+<p>Read each line from left to right. Its left point gives the earliest gain at which any allowed copy can reach a 0.001-logit lead over the original winner. The right point gives the earliest such gain among 32 sampled directions. At the dashed line, each coordinate takes a value actually observed in one of the two endpoint states. The four states per checkpoint are two related lookup wordings under two system messages. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/plot_rule_provider_all_balanced_masks.py">Figure code (private repository)</a> · <a href="reports/113.html">Matched random-direction experiment</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Conditions with a literal switch available</th>
+<th style="text-align:right">Conditions with a sampled switch at gain one</th>
+<th style="text-align:right">Exact first-loss gains</th>
+<th style="text-align:right">Smallest sampled gains, by condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0.411–0.586</td>
+<td style="text-align:right">1.954–3.424</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0.498–0.693</td>
+<td style="text-align:right">3.447–6.712</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>One calculation in numbers.</strong> In the first SmolLM2 lookup with Cedar Grove printed, “ the” started 4.72815 logits behind “ Cedar”. Selecting the best half of the 576 coordinates gave it a relative slope of 11.36156. It reached the guard at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>4.72815</mn><mo>+</mo><mn>0.001</mn><mo stretchy="false">)</mo><mo>/</mo><mn>11.36156</mn><mo>=</mo><mn>0.41624</mn></mrow></math></span>. At gain one, directly scoring that mixed state put “ the” ahead by <strong>6.63341 logits</strong>. The earliest guarded switch among the 32 matched random directions required a gain of 2.57161. <a href="mean-field-results.html#study=114&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-all-balanced-masks%2Fsource%2Fpilot%2Fsmollm2-135m-instruct%2F">Raw masks, scores and token IDs</a></p>
+<p>For monitoring model behavior, the distinction is practical. Sampling estimates how a chosen distribution of edits behaves. An exact bound can settle whether any allowed edit exists that changes the decision. Its existence gives no estimate of how likely a naturally generated state is to realize that edit. Both results concern the first token of synthetic creator attributions. A critical exponent would require a scaling limit and measurements across a family of model sizes. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=f22713d6b7f1fd51873d785a3e142df35b1dd2fb">Scope and matched controls</a></p>
+<h2>Independent checks and the held-out test</h2>
+<p>For each prompt we saved two masks, one that realizes the first boundary and one that realizes the maximum lead at gain one. We rescored their states against the complete vocabulary and recomputed each selected token pair’s slope using the identity <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>v</mi></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">|</mo><msub><mi>a</mi><mi>j</mi></msub><mo>−</mo><mo>median</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></span>. All 16 pilot mask checks agreed to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> in the score or slope calculations. On an eight-coordinate example, enumerating all 70 allowed subsets independently recovered the first boundary at 0.2500833. We also tested equal contributions and a constant direction with no finite crossing. Repeating the pilot from its parent states and checkpoint weights reproduced all 18 data and metadata files byte for byte. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/analyze_rule_provider_all_balanced_masks.py">Independent analysis and exhaustive control (private repository)</a> · <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=da6f32e48dea213cc1c109dfa40a528f9b0deae2">Numerical checks</a></p>
+<p>The original and reserved panels each contain 64 lookups. Both messages had stable endpoints in every lookup. The two pilot lookups occur once in the original panel. The three registered comparisons all reached their thresholds on reserved words. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=f22713d6b7f1fd51873d785a3e142df35b1dd2fb">Definitions and denominators</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction</th>
+<th>Registered requirement</th>
+<th>Held-out observation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A literal switch can escape every sampled direction under both messages.</td>
+<td>At least 32/64 lookups in each checkpoint.</td>
+<td><strong>64/64 in each</strong>.</td>
+</tr>
+<tr>
+<td>Sampling overstates the gain needed for a switch.</td>
+<td>Median paired exact-to-sampled gain at most one third in each checkpoint.</td>
+<td><strong>0.205</strong> for SmolLM2 and <strong>0.126</strong> for LFM2.</td>
+</tr>
+<tr>
+<td>Tracking only the initial runner-up overstates the exact gain.</td>
+<td>Its own boundary is at least 25% farther away on at least 25% of eligible prompt states pooled across checkpoints.</td>
+<td><strong>64/256 (25.0%)</strong>, exactly the threshold.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third result was concentrated in a single condition. All 64 SmolLM2 prompts with Ruby Hill printed met the 25%-farther criterion. None of its 64 Cedar Grove prompts and none of the 128 LFM2 prompts did. Pooling the observations hides that difference. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=ab2cb5627f40d9a93338b976eec20667b5929f50">Individual token identities and matched gains</a></p>
+<p>Across both panels, direct projections checked <strong>1,024</strong> masks realizing either the first boundary or the largest gain-one lead. A second implementation rescanned the entire vocabulary for the first lookup in each wording, system message and checkpoint on each panel. It used deviations from the median for every competitor. Across those 16 scans (917,504 vocabulary rows), it recovered the same limiting token and gain-one token in every case. The largest difference in a reported bound or lead was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span>. The next study tests whether switching remains possible when neighboring coordinates must be copied together in blocks. <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=6ba9c0b5dcaa1d69330765f4800e161553627a1c">Original full-vocabulary replay</a> · <a href="mean-field-results.html#study=114&amp;view=runs&amp;file=2a9babcb3a9a45daef54dcdb6ad21c8b8b4d8bed">Reserved full-vocabulary replay</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/115">Block-size study (private repository)</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=114&amp;view=runs&amp;file=f22713d6b7f1fd51873d785a3e142df35b1dd2fb">Protocol</a></td>
+<td>Checkpoint revisions, input hashes, comparisons, eligibility and tie handling.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=114&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-all-balanced-masks%2Fsource%2Fpilot%2F">Pilot data</a></td>
+<td>Eight arrays and their manifests, packed maximizing masks, exact gains, directly projected scores and matched random counts.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=114&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-all-balanced-masks%2Fsource%2Fpanel%2F">Original-word panel</a> · <a href="mean-field-results.html#study=114&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-all-balanced-masks%2Ffresh%2Fpanel%2F">Reserved-word panel</a></td>
+<td>Bounds, realizing masks, runner-up comparisons, model revisions and independent replay for each panel.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=114&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-family-crossings%2Fsource%2Fpilot%2F">Native parent states</a> · <a href="mean-field-results.html#study=114&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-mixing-gain%2Fsource%2Fpilot%2F">Random-mask control</a></td>
+<td>Hidden states and the 16 seeded mask draws plus their complements. Both system messages share masks within a lookup and checkpoint.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/capture_rule_provider_all_balanced_masks.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/analyze_rule_provider_all_balanced_masks.py">Verify (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/plot_rule_provider_all_balanced_masks.py">Plot (private repository)</a></td>
+<td>Complete-vocabulary maximization, independent numerical checks and the paired comparison figure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use the same Python environment and pinned model files as the <a href="reports/113.html">random-mask study</a>. Set <code>WEIGHTS_DIR</code> to the parent of <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code>, each containing <code>model.safetensors</code> and <code>tokenizer.json</code>. Run from the repository root. Capture reuses completed files after verifying their hashes. For a fresh calculation in a separate checkout, move this study’s <code>source/pilot</code> output folder aside while retaining the two parent studies.</p>
+<pre><code class="language-sh">for model in smollm2-135m-instruct lfm2-350m
+do
+    python scripts/language/capture_rule_provider_all_balanced_masks.py --phase source --sample pilot --model "$model" --weights-root "$WEIGHTS_DIR"
+done
+python scripts/language/analyze_rule_provider_all_balanced_masks.py --phase source --sample pilot --weights-root "$WEIGHTS_DIR"
+python scripts/language/plot_rule_provider_all_balanced_masks.py --phase source --sample pilot
+</code></pre>
+<p>For both full panels, run the commands below. The complete-vocabulary check uses an independent implementation of the bound. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ebb38416d1fe2e112c38079e028566131dfaf911/scripts/language/replay_rule_provider_all_mask_bounds.py">Replay script (private repository)</a></p>
+<pre><code class="language-sh">for phase in source fresh
+do
+    for model in smollm2-135m-instruct lfm2-350m
+    do
+        python scripts/language/capture_rule_provider_all_balanced_masks.py --phase "$phase" --sample panel --model "$model" --weights-root "$WEIGHTS_DIR"
+    done
+    python scripts/language/analyze_rule_provider_all_balanced_masks.py --phase "$phase" --sample panel --weights-root "$WEIGHTS_DIR"
+    python scripts/language/replay_rule_provider_all_mask_bounds.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+    python scripts/language/plot_rule_provider_all_balanced_masks.py --phase "$phase" --sample panel
+done
+</code></pre>
+</article><footer><p>Archived at <code>ebb38416d1fe2e112c38079e028566131dfaf911</code> · <code>reports/rule-provider-all-balanced-masks/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

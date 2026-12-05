@@ -1,0 +1,135 @@
+{
+  "study": 218,
+  "question": "Can a correction learned on three table vocabularies predict the two-note response on entirely new label sets without measuring an original-table interaction for either new set?",
+  "motivation_revision": "2838280d2304123c1e57b1e10bf81ed707e782c4",
+  "parent_protocol_sha256": "067965ff4cae223d9b80deabde978c9fe6e6b5e09b5a02d1d490b7d36cde4bc9",
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "old_tables": [
+    [
+      "bread",
+      "lamp",
+      "clock",
+      "leaf"
+    ],
+    [
+      "horse",
+      "bell",
+      "snow",
+      "drum"
+    ],
+    [
+      "chair",
+      "rope",
+      "flame",
+      "pipe"
+    ]
+  ],
+  "new_tables": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "new_table_token_ids": [
+    [
+      9029,
+      2643,
+      7980,
+      11603
+    ],
+    [
+      24563,
+      36387,
+      36649,
+      5934
+    ]
+  ],
+  "pairs": {
+    "pilot": [
+      "fork",
+      "spoon"
+    ],
+    "reserved": [
+      "cat",
+      "dog"
+    ]
+  },
+  "contexts": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "design": "Use the same eight rotation and query contexts, all 24 assignments, both factual orders, both query wordings and both polarities on each of the two new tables. Change the four header words and corresponding four fact words together. Every replacement is one token. Take candidate scores for the four listed words and all four unlisted note nouns on every arm. Share the two all-ink target slots across both note pairs.",
+  "calibration": "For each old target table form a correction from the other two old source tables. Each source uses half its mean original-table interaction over the other 23 abstract assignments. Fit one nonnegative least-squares multiplier per note pair and polarity by pooling the three leave-one-table-out forecasts against observed old-target residuals. Use multiplier zero if predictor energy is zero. For a new table average all three old source templates, equally weighted, and apply the frozen multiplier. The only measurements needed on new tables before the two-note target are the neutral and two single-note layouts. Freeze both pairs' old-table calibrations before any new inference.",
+  "controls": "Use the new target's additive forecast, the unscaled three-table mean (multiplier one on the half-strength templates), and the fitted forecast. Apply each of the nine derangements of four lines to the fitted correction and score their individual predictions against the same target. Every derangement preserves its six-margin RMS. Record per-target squared errors and listed-word winner hits.",
+  "prediction": "The new-word calibrated forecast will reduce additive mean squared error by at least 10% and outperform the mean individually scored equal-norm derangements by at least 5% of additive error on the pooled targets, for both polarities and both noun pairs. Require positive gain and positive alignment advantage on each new table in all four comparisons.",
+  "interpretation": "If a cell misses the 10% pooled threshold, compute the in-sample upper bound over nonnegative multipliers on its frozen three-table direction. An upper bound under 10% rules out a scalar-only rescue on that cell. A higher upper bound leaves a scale explanation open. Preserve negative gains and partial transfer. Zero additive loss makes normalized gains undefined and the stratum cannot qualify.",
+  "counts": {
+    "readouts_common_neutral": 3072,
+    "new_active_readouts_per_pair": 9216,
+    "total_new_readouts": 21504,
+    "total_single_replays": 1792,
+    "targets_per_table_per_polarity_per_pair": 768,
+    "pooled_targets_per_polarity_per_pair": 1536,
+    "pair_margins_per_polarity_per_pair": 9216,
+    "derangement_predictions_per_polarity_per_pair": 13824
+  },
+  "seed": 218,
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/2838280d2304123c1e57b1e10bf81ed707e782c4/reports/cross-table-line-template/README.md",
+    "https://aclanthology.org/2024.findings-emnlp.957/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

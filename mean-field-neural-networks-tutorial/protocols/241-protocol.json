@@ -1,0 +1,45 @@
+{
+  "study": 241,
+  "question": "How much does a quadratic restoration forecast improve when its starting pattern is one word closer to the full vocabulary, and does that gain replicate on different factual assignments?",
+  "motivation": "In study 240, pair terms reduced singleton error by 54.32% when three words were restored but increased RMS error at the fully restored corner from 1.099 to 1.155 logits. This could reflect extrapolation distance, a distinctive response when all records agree with the header, or both.",
+  "design": "Represent the four factual-word restoration choices by a four-bit mask. F(x) is the changed-minus-identity margin of a single candidate on the same question and table. For each target x fit the unique polynomial of degree at most two from the 11 masks within Hamming distance two of anchor a. Compare the anchor opposite x (distance four) with four anchors at distance three. Each anchor neighborhood excludes its target. Average the four squared errors separately; do not average predictions before squaring. Only seven of the eleven training values have nonzero interpolation weights at distance three. All eleven do at distance four. Analyze fixed-position margins for the same 12 changed-header/candidate combinations. Report each target mask, the empty and full endpoints, each vocabulary, layout and record order, and pooled results.",
+  "algebra": "Under uniform averaging over all 16 targets let E_d be the sum of squared orthonormal Walsh coefficients of degree d at a fixed source question, header and candidate. The far mean square error is 64 E_3 + 256 E_4. Averaging over the targets and the four separate nearer anchors gives 16 E_3 + 64 E_4. Thus reducing distance from four to three removes exactly 75% of error whenever the far denominator is positive. This identity is a verification condition and imposes no such ratio on the full target alone. Verify the zero-error case for a degree-two function and test a fixed-target counterexample.",
+  "primary": "On the independent table panel, let R_full=1-(mean of the four near-anchor squared-error sums)/(opposite-anchor squared-error sum) at the full target. Predict R_full>=0.50 pooled and a reduction above zero on each vocabulary. As a second prediction, expect the full-vocabulary benefit to fall within 0.10 of the all-target reference of 0.75 (0.65 through 0.85 inclusive) pooled. A value outside that interval distinguishes the observed full corner from the uniform reference at the prespecified scale. Report all fifteen other target-level ratios, including the empty target, as matched comparisons; report denominators, RMS errors and higher-degree Fourier energy. Do not count the all-target 75% identity as a passed empirical prediction.",
+  "panels": "First report the archived 32 physical tables from studies 239 and 240 as a descriptive panel. For the independent panel use the next of the four balanced original factual permutations in each ordered block, wrapping after the fourth, then carry the same assignment into each layout and each record order. The 32 new physical tables are disjoint from the archived 32; all four questions are retained. For them the empty, single-word and full scores already exist from studies 237, 238 and 235. Prospectively measure every pair and triple at the same thirteen headers. The full response was recorded before registration; the new pair and triple data needed to build the forecasts were not. Freeze the target masks, the input panel and the polynomial weights before new acquisition. For each of ten masks and each vocabulary, seed two 32-row batches using PCG64 seed 241021. Replay one separately scored prompt per batch, balancing listed and unlisted answers within each mask and vocabulary for the replay audit.",
+  "checks": "Compare finite-difference interpolation with an independent 11-by-11 linear-system solution. Use Walsh orthogonality to rederive the uniform result. Recover planted pure cubic and quartic functions and a mixed function whose fixed-corner ratio differs from the all-target ratio. Verify the two table cohorts are disjoint, every changed token is factual and all candidates are one token. Recompute actual raw-score comparisons separately from summary arrays. Archive both panels, interpolation weights and independent single-prompt replays.",
+  "interpretation": "If the nearer forecasts improve the full endpoint comparably on the disjoint tables, extrapolation distance contributes to the original reversal. Unequal fixed-corner and uniform ratios indicate dependence on the target restoration pattern. Because changing the anchor changes the nearby observations available for fitting, this test describes prediction geometry for the fixed model and inputs.",
+  "denominators": {
+    "physical_tables_per_panel": 32,
+    "source_questions_per_panel": 128,
+    "subset_masks": 16,
+    "headers": 13,
+    "new_masks_per_source": 10,
+    "new_bodies": 1280,
+    "new_prompts": 16640,
+    "new_candidate_logits": 66560,
+    "separate_replays": 520,
+    "replayed_candidate_logits": 2080,
+    "fixed_margins_per_target": 1536,
+    "all_target_far_margins_per_panel": 24576,
+    "all_target_near_comparisons_per_panel": 98304,
+    "full_near_comparisons_per_panel": 6144
+  },
+  "row_seed": 241021,
+  "synthetic_seed": 241043,
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/32a434a1cb95d27f1af4f217906f53f9345e5746/reports/header-order-with-three-listed-words/README.md",
+    "https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf",
+    "https://doi.org/10.1287/moor.25.2.157.12225",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ],
+  "base_revision": "32a434a1cb95d27f1af4f217906f53f9345e5746",
+  "study_240": {
+    "protocol.json": "46612213f1001f4e2e90864dfbe1cfa1e740b7206f11745a29d92e269c586d1e",
+    "inputs.json": "d2a29bf0db7350f2ca9ce8ec8093c6a5d6e794753398c2ef3432b35761ddd963",
+    "design.npz": "2e3c9644c5f87053b6f070063f0a44c93a9230211e5f694e1d0b7f796a4cd877",
+    "predictions.npz": "0d05237e99d1533f81a248080836bb86eefbbbf5a9f5a90d09fb744b1ae6ed45",
+    "results.json": "27a455c9884846a98d22f989f9cef669a464da99fb49106a428e198939600872",
+    "interactions.npz": "22e9c4cb94f5926cd719273ede526b07910dc92dc9859365aed00b99fd6424ba"
+  }
+}

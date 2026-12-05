@@ -1,0 +1,59 @@
+{
+  "study": 86,
+  "question": "After erasing the rule difference from Qwen’s final prompt token halfway through the transformer, where in the earlier prompt does attention find the remaining position effect?",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "split": 12,
+      "blocks": 24
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "split": 14,
+      "blocks": 28
+    }
+  },
+  "known": "Study 85 measured the native rule effect and the effect of erasing only the last-token difference at the midpoint. These are known positive controls. Checking token IDs without scoring any new intervention showed exactly two changed prefix positions in each rule pair. The following mixed prefix-memory interventions are new. Across all four panels, the halfway cue erasure preserved 99.58% to 100.35% of the ordinary position effect. No selected-memory edit in this protocol has been scored.",
+  "mechanism": "Two partner words actually change between the keys. Later tokens have identical text but can carry different hidden representations because they follow different rules. The surviving last-token response could depend on direct reads of the two changed positions, contextual information stored elsewhere, or an interaction between both.",
+  "population": "Freeze all 32 physical cards, both printed key orders, both rule labels, top and bottom unused-line placements, both vocabularies and both Qwen checkpoints used in study 85. Each model and vocabulary has 64 units per placement and 256 native prompts. Reuse the matched readout token IDs, without generation, fitting, or random draws.",
+  "intervention": "Compute the prefix keys and values once for each unmodified yes-correct and no-correct prompt. Replace the answer-cue hidden states by their pair midpoint immediately before block 12 or 14 (zero-based, after that many completed blocks). Only in attention layers from that block through the final block, replace stored keys and values at selected prefix positions by their within-pair arithmetic means, using the same absolute token positions. Every other cached entry remains native. Changes at one layer do not recompute tokens in the stored prefix at another layer. Both members of each rule pair receive the same averaging operation. Keep all weights, positions and token IDs fixed.",
+  "arms": [
+    "native (no state or memory edits)",
+    "cue_only (erase the last-token difference, leave all prefix memory native)",
+    "words (erase memory at the two token IDs that differ)",
+    "punctuation (erase the two same-text punctuation tokens immediately following the changed words)",
+    "other_positions (erase every prefix position except the two changed words)",
+    "all (erase all prefix positions)",
+    "before (erase two positions immediately preceding the first changed word)",
+    "swap_all (exchange all future prefix memory between the two rule prompts after erasing the cue)"
+  ],
+  "endpoint": "For each arm compute the pooled yes versus no log-probability margin using the frozen four spellings per answer. Within each unit take the yes-correct minus no-correct margin. The position coefficient equals half the mean of those changes signed +1 for a first-entry query and −1 for a second-entry query. C is the bottom coefficient minus the top one. Define surviving fraction R_arm=C_arm/C_cue_only, with an undefined ratio if |C_cue_only| < 0.01 natural-log units. Report all raw coefficients, raw changes, correct-ranking counts by queried position, and ties (1e−10). Fractions are signed and unclipped.",
+  "factorial": "Allocate the total loss C_cue_only−C_all between word positions and all other positions by averaging both removal orders. Word contribution = [(C_cue_only−C_words)+(C_other_positions−C_all)]/2. Other contribution = [(C_cue_only−C_other_positions)+(C_words−C_all)]/2. The interaction C_cue_only−C_words−C_other_positions+C_all quantifies sensitivity to the removal order. Report the signed contributions and their sum. A nonlinear memory edit is an intervention on model representations, not a deletion of the prompt text.",
+  "predictions": [
+    "H1. Removing only the two changed positions leaves R_words <= 0.50 in both vocabularies at each checkpoint.",
+    "H2. Keeping just the two changed positions native leaves R_other_positions >= 0.50 in each vocabulary at each checkpoint.",
+    "H3. Removing the two matched punctuation positions preserves at least 0.20 more of the position effect than removing the two changed positions, R_punctuation − R_words >= 0.20. Score each checkpoint and vocabulary separately and report the joint transfer."
+  ],
+  "controls": "Recover all native and cue-only logits against the frozen study-85 groups within 3e−4. All-memory erasure must give equal logits across the pair. The before arm must recover cue-only, since the causal prefix at both positions is identical. Exchanging all remaining memory must swap the cue-only answers between rule prompts. Check these identities within 3e−4 per logit. Independently replay the word and complement interventions on the first unit of each placement with a full-sequence forward pass, restoring the native prefix hidden states at the input of every edited block and changing projected keys and values directly. Require agreement within 3e−4 per logit. Verify masks against the frozen token IDs and adjacent decoded punctuation. Recalculate the two removal paths from raw data and publish all failures.",
+  "sequence": "Publish this protocol before measuring mixed memory edits. Start with original words on Qwen 0.5B. Use eight-unit resumable groups. Publish both original-word checkpoint results before evaluating the reserved alternate words. A previously saved group counts once.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/c8a1d0bd819602928b8ec562d6f1dfefa71de1e5/reports/rule-erasure-depth/README.md",
+    "https://arxiv.org/abs/1706.03762",
+    "https://arxiv.org/abs/2309.16042",
+    "https://huggingface.co/docs/transformers/en/cache_explanation",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ],
+  "parent_commit": "c8a1d0bd819602928b8ec562d6f1dfefa71de1e5",
+  "parent_summary_sha256": "93132fb240268b4eee70e1272efa87ecce89e537d6c2525be51a427d1636bb2a",
+  "partner_words": {
+    "source": [
+      "cat",
+      "dog"
+    ],
+    "transfer": [
+      "sun",
+      "moon"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is the tuning shift shared by a whole list or specific to individual words?">
+<title>Study 251 · Does the checkpoint change mainly shift the two four-word list means or change the words’ scores within each list? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 251 · Tuning and vocabulary changes · Completed</p><h1>Does the checkpoint change mainly shift the two four-word list means or change the words’ scores within each list?</h1>
+<p class="lede">On 32 disjoint tables, changing means alone gave a pattern error of 0.76736, within-list changes gave 0.70081, and carrying over base gave 1.94120. The lists disagreed under both normalizations. The tuned target lead reached only 0.17 points after a base rivals lead of 39.43. The categorical reversal did not repeat.</p><p><a href="mean-field-results.html#study=251&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 250, replacing the final states alone removed 98.16% of the mean squared distance to the fully tuned cell pattern. Its target lead reached 8.47 points. Adding the tuned output rows to those same states raised the lead to 12.97 points, crossing the registered ten-point threshold. A shared rise in the scores of all four unlisted words would raise the target-only margin and lower the rivals-only margin, even if the ordering within each list stayed the same. The competing explanation is that the individual words moved relative to their list mates. Earlier contextual-calibration work measured answer preferences under changes to a prompt. Here I can separate the two explanations exactly from eight logits measured on the same prompt. <a href="reports/250.html">Crossed-checkpoint results</a> · <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao and colleagues on prompt-dependent answer preferences</a></p>
+<p>For example, the printed list can be <em>cloud, book, glass, shell</em>, with <em>brick, fox, bean, star</em> as the unlisted alternatives. I calculate the mean logit separately for each set of four. The mean-only substitution takes both means from the destination checkpoint and every word’s deviation from its mean from the source. The within-list substitution exchanges those assignments. A common shift of all eight logits cancels in every margin.</p>
+<h2>Why the two substitutions can be checked exactly</h2>
+<p>For a candidate index <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span>, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>l</mi><mi>c</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mi>c</mi></msub></mrow></math></span> for its listed and unlisted logits after subtracting their respective four-word means. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> be the unlisted mean minus the listed mean. The other three deviations on the listed side sum to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><msub><mi>l</mi><mi>c</mi></msub></mrow></math></span>, so the fully listed target-minus-rivals margin is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mn>4</mn><msub><mi>l</mi><mi>c</mi></msub><mo>/</mo><mn>3</mn></mrow></math></span>. Similarly the fully unlisted margin is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mn>4</mn><msub><mi>u</mi><mi>c</mi></msub><mo>/</mo><mn>3</mn></mrow></math></span>. Changing just the target gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, and changing just the rivals gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span>,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>g</mi><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>3</mn><mn>4</mn></mfrac></mstyle><mi>U</mi><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mi>L</mi><mo>,</mo><mspace width="2em"></mspace><mi>R</mi><mo>=</mo><mo>−</mo><mi>g</mi><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>3</mn><mn>4</mn></mfrac></mstyle><mi>L</mi><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mi>U</mi><mo>.</mo></mrow></math>
+</div>
+<p>A signed sum across prompts preserves these identities. I can therefore recover the forecast residual for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> two ways from the original margins, then reconstruct both substituted readouts independently of the code that exchanges the raw logits. The homogeneous margins also give an exact control. Under a mean-only substitution they equal the source margins. Under a within-list substitution they equal the destination margins.</p>
+<h2>Prediction and disjoint repeat</h2>
+<p>I predict that changing only the two list means will better recover the destination’s 32-cell pattern. Each cell measures whether changing only the target or changing only its three rivals came closer to the result of changing all four words. To pass, a substitution must reduce the error from carrying over the source, lead the other substitution by at least ten percentage points of that source error, and win on both printed lists. I also recompute the comparison with the destination’s normalization for all four combinations. This checks whether inheriting a different denominator affects the decision. <a href="protocols/251-protocol.json">Full definitions, thresholds and matched controls</a></p>
+<p>I first test the substitutions on the previously measured checkpoint panel. On that panel I also exchange states while holding each set of output rows fixed, and exchange rows while holding each set of states fixed. Holding the tuned states fixed isolates the 4.50-point increase that took the observed target lead past the cutoff. These four comparisons share prompts and endpoints. The primary decision comes from a prospective instruction-tuned pass over 32 disjoint tables from study 247. The base checkpoint has already scored their eight words. I reuse the exact strings, masks, anchor choices and output IDs when measuring the instruction-tuned checkpoint. Both panels share the eight template blocks and the two four-word lists. <a href="reports/247.html">Earlier eight-word archive</a> · <a href="reports/248.html">Table-split verification</a></p>
+<h2>Results on the previously measured tables</h2>
+<p>Across the native checkpoint pair, changing the means alone gave a mean squared error of <strong>1.04080</strong> against the tuned cell pattern. Changing the scores within each list gave <strong>1.10100</strong>, and carrying over the base scores gave <strong>2.06058</strong>. The means led by 2.92 percentage points of the baseline error, below the registered ten-point threshold. Omitting one table at a time left the comparison unresolved in 27 of 32 cases and favored means in five. Using the tuned denominator throughout gave within-list changes a 27.47-point advantage on the full panel. That decision held after 24 of the 32 omissions. <a href="mean-field-results.html#study=251&amp;view=runs&amp;file=677a243c84f71475323ec00b7155086795eb2938">All losses, cell contributions and omissions</a></p>
+<p>The two normalizations answer different questions. Each readout normally supplies its own listed-to-unlisted squared difference as its denominator. That difference depends entirely on the word deviations. Fixing the denominator at the destination removes this source of variation across readouts. In the table, a positive lead favors exchanging means, and a negative lead favors exchanging within-list deviations. A magnitude above 100 is possible when a substitution’s error exceeds the carry-over error. Each row uses the same 32 cells.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint comparison</th>
+<th style="text-align:right">Mean-only lead, own denominators (%)</th>
+<th>Registered outcome on reference tables</th>
+<th style="text-align:right">Mean-only lead, destination denominator (%)</th>
+<th>Outcome with fixed denominator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both native checkpoints</td>
+<td style="text-align:right">+2.92</td>
+<td>Unresolved</td>
+<td style="text-align:right">-27.47</td>
+<td>Within-list changes</td>
+</tr>
+<tr>
+<td>Exchange states, base rows fixed</td>
+<td style="text-align:right">+52.60</td>
+<td>List means</td>
+<td style="text-align:right">-27.11</td>
+<td>Unresolved</td>
+</tr>
+<tr>
+<td>Exchange states, tuned rows fixed</td>
+<td style="text-align:right">+14.22</td>
+<td>List means</td>
+<td style="text-align:right">-34.38</td>
+<td>Within-list changes</td>
+</tr>
+<tr>
+<td>Exchange rows, base states fixed</td>
+<td style="text-align:right">-113.80</td>
+<td>Within-list changes</td>
+<td style="text-align:right">-89.40</td>
+<td>Within-list changes</td>
+</tr>
+<tr>
+<td>Exchange rows, tuned states fixed</td>
+<td style="text-align:right">-16.17</td>
+<td>Unresolved</td>
+<td style="text-align:right">-48.39</td>
+<td>Within-list changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Holding the tuned states fixed isolates the last step across study 250's categorical threshold. Changing the within-list scores alone took the target lead from <strong>8.47 to 13.69 points</strong> and met the rule on both lists. Changing the means alone gave <strong>7.58 points</strong>, with the printed <em>brick</em> list favoring the rivals. Changing both gave 12.97 points. For the full native-to-native change, mean scores alone also sufficed for a target win, at 34.04 points. The two interventions begin from different source scores. A target win can coexist with substantial error in the individual cells.</p>
+<p>The maximum discrepancy in the homogeneous residuals from the matched word-deviation donor was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.45</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span> or smaller across the five comparisons. I also reconstructed the substituted residuals from the two independent expressions for the mean gap. The archive contains 26,880 sets of list means from each of four state and output-row combinations, plus both substituted forecast arrays for every comparison. The primary test uses the separate set of 32 tables. <a href="mean-field-results.html#study=251&amp;view=runs&amp;file=3e8f0e164ed0037b3f577f6d81ab3b9a884f7b9f">Per-prompt list means</a> · <a href="mean-field-results.html#study=251&amp;view=runs&amp;file=290c75d470c37c68020febcf68d2d24ce0760979">Substituted forecast residuals</a></p>
+<h2>What repeated on 32 disjoint tables</h2>
+<p>My prediction that changing the list means would better recover the tuned checkpoint’s 32-cell pattern did not pass. Starting from the base checkpoint gave a mean squared error of <strong>1.94120</strong>. Changing only the list means reduced it to <strong>0.76736</strong>, and changing only the within-list scores reduced it to <strong>0.70081</strong>. The latter led by 3.43 percentage points of baseline error overall. The two printed lists favored different substitutions. Across 32 table omissions, 29 comparisons were unresolved and three favored list means. <a href="mean-field-results.html#study=251&amp;view=runs&amp;file=b6fd37000248964f6766141e8842c2a206479737">Disjoint-panel measurements and omissions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Normalization</th>
+<th style="text-align:right">Mean-only lead overall</th>
+<th style="text-align:right">Printed <em>cloud</em></th>
+<th style="text-align:right">Printed <em>brick</em></th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each readout supplies its denominator</td>
+<td style="text-align:right">−3.43</td>
+<td style="text-align:right">−39.17</td>
+<td style="text-align:right">+20.57</td>
+<td>Unresolved</td>
+</tr>
+<tr>
+<td>All four use the tuned denominator</td>
+<td style="text-align:right">−13.82</td>
+<td style="text-align:right">−39.34</td>
+<td style="text-align:right">+5.83</td>
+<td>Unresolved</td>
+</tr>
+</tbody>
+</table></div>
+<p>The entries are percentage points of carry-over error under the indicated normalization. Fixing the denominator gave within-list changes a larger pooled lead, but the two lists still split. That comparison was unresolved after 31 table omissions and favored within-list changes after one. The normalization-sensitive result on the earlier panel did not establish a winner on the disjoint one.</p>
+<p>The <strong>categorical reversal also failed to repeat</strong>. The base checkpoint favored the rivals by 39.43 points. The tuned checkpoint put the target ahead by only 0.17 points overall, below the ten-point cutoff. The target trailed by 0.85 points on printed <em>cloud</em> and led by 28.63 points on printed <em>brick</em>. Changing the list means alone gave a 16.48-point target lead and passed the categorical rule on both lists. That substitution overshot the observed tuned result. Changing within-list scores alone left the rivals ahead by 8.29 points overall and split the two lists.</p>
+<p><figure><img alt="Pooled prediction and target leads on the original and disjoint panels under both normalizations and all four native score combinations." loading="lazy" src="figures/a468aab43c4f6a6dc1028600715416b2ac10e73f.webp"/><figcaption><a href="mean-field-results.html#study=251&amp;view=figures&amp;figure=0">Pooled prediction and target leads on the original and disjoint panels under both normalizations and all four native score combinations.</a></figcaption></figure></p>
+<p>The shaded band marks the ten-point pooled threshold. The registered decisions also require agreement in direction on both printed lists. On each panel, the relative position of the target improved from base to tuned. The pooled shift was 29.63 points on the earlier tables and 39.60 on the disjoint tables. Both measurements use the same correspondence between printed records and unlisted words. Exchanging those correspondences while keeping every prompt and logit fixed would test whether that direction depends on a particular matching.</p>
+<p>The new checkpoint pass covered <strong>26,880 prompts and 215,040 word scores</strong>. In 840 individual prompt replays, all 6,720 word scores agreed within 0.00002480 logits. All four-way and unrestricted winners agreed. The independent signed-sum calculation recovered both substituted residual tensors and every table omission. Homogeneous residuals matched their deviation donor to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.45</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. The two panels used disjoint physical tables and shared the same eight templates, checkpoints and word lists. <a href="mean-field-results.html#study=251&amp;view=runs&amp;prefix=data%2Flanguage%2Flist-means-and-word-specific-score-changes%2Fcaptures%2F">Raw scores and individual replays</a> · <a href="mean-field-results.html#study=251&amp;view=runs&amp;file=9ca627172f3b699c65deb1240744677f815c961f">List means</a> · <a href="mean-field-results.html#study=251&amp;view=runs&amp;file=337a464d3cf16a32f683a31558cbf7efe769fcbb">Forecast residuals</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with both pinned checkpoints under <code>WEIGHTS_ROOT</code>. For separate checkouts, pass <code>--study-235</code>, <code>--study-247</code>, <code>--study-248</code>, <code>--study-249</code>, and <code>--study-250</code> with their respective data directories. The reference calculation reads all four archived state and row combinations. The held-out calculation reuses the base logits and measures the instruction-tuned logits. Every 32nd new prompt is replayed individually across all eight words. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4429e1460e3740839d3d2900663490ce3c944d0c/scripts/language/list_means_and_word_scores.py">Scoring and substitutions (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4429e1460e3740839d3d2900663490ce3c944d0c/scripts/language/verify_list_means_and_word_scores.py">Independent reconstruction (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4429e1460e3740839d3d2900663490ce3c944d0c/scripts/language/capture_list_means_repeat.py">Capture code (private repository)</a></p>
+<pre><code class="language-sh">set -- --weights-root "$WEIGHTS_ROOT"
+python scripts/language/list_means_and_word_scores.py prepare "$@"
+python scripts/language/verify_list_means_and_word_scores.py inputs "$@"
+python scripts/language/verify_list_means_and_word_scores.py limits "$@"
+python scripts/language/list_means_and_word_scores.py reference "$@"
+python scripts/language/verify_list_means_and_word_scores.py reference "$@"
+python scripts/language/capture_list_means_repeat.py capture "$@"
+python scripts/language/capture_list_means_repeat.py verify "$@"
+python scripts/language/list_means_and_word_scores.py held "$@"
+python scripts/language/verify_list_means_and_word_scores.py held "$@"
+python scripts/language/plot_list_mean_substitutions.py
+</code></pre>
+</article><footer><p>Archived at <code>4429e1460e3740839d3d2900663490ce3c944d0c</code> · <code>reports/list-means-and-word-specific-score-changes/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

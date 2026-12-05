@@ -1,0 +1,164 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can individual word pairs predict withheld matchings?">
+<title>Study 254 · Can the contributions of individual word pairs predict 12 withheld scoring matchings under a new mask assignment? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 254 · Tuning and vocabulary changes · Completed</p><h1>Can the contributions of individual word pairs predict 12 withheld scoring matchings under a new mask assignment?</h1>
+<p class="lede">The twelve-matching pair fit reduced pooled squared error by 89.14% against the training mean. The frozen forecast from earlier masks increased error by 0.97% against flat. All 28,672 fully restored scores agreed exactly.</p><p><a href="mean-field-results.html#study=254&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Learning the individual word pairs from twelve half-turn matchings reduced pooled squared error by 89.14% on the other twelve</strong>, averaged over both directions. The smaller forecast learned on the earlier rotations increased pooled error by 0.97% against its flat baseline.</p>
+<p>Across two rotations of the words inserted into masked records, the replacement-role forecast had 5.04 times the flat forecast’s error and word identity had 6.22 times the error. The measured shift for the original scoring matching was +5.13 points forward and −25.44 backward. In that experiment every point was a complete matching of four word pairs. I want to know how much information the other three pairs supply once I know what each pair contributes separately. I test this on a third assignment of words to masked records, chosen before collecting its logits. With the <em>cloud</em> list printed, the half-turn pairs cloud with bean, book with star, glass with brick and shell with fox. I use the same pairs in reverse when the <em>brick</em> list is printed. The factual tables, questions, headers, masks and score vocabulary stay fixed. <a href="reports/253.html">Previous rotation study</a></p>
+<h2>Does a smaller role forecast transfer?</h2>
+<p>The two old replacement-role forecasts were more widely spread than the measured shifts. A weaker version could still carry information. Before measuring the half-turn I center each of the two earlier 24-matching vectors and fit one coefficient between zero and one. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> is the centered role forecast and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> is the centered observation, I fit <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi><mo>=</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false">(</mo><mo>∑</mo><mi>x</mi><mi>y</mi><mo>/</mo><mo>∑</mo><msup><mi>x</mi><mn>2</mn></msup><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> across the two pooled native-denominator rotations. I use this one coefficient on the half-turn for all three groups and both denominator choices. Every external forecast is fixed before the new checkpoint runs.</p>
+<p>I predict that the smaller forecast will reduce pooled centered squared error by at least 5% relative to a flat prediction and improve on flat for each printed list. If the external forecast misses this target while the local word-pair forecast below succeeds, the matching pattern can be learned within the new mask assignment even though the earlier calibration failed to transfer. I report both comparisons using their own control and calibration data.</p>
+<h2>Why individual pairs could suffice</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> be a matching and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> index the printed candidate in one measurement cell. Once I know <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></math></span>, I know its alternative target and all three alternative rivals. Reassigning the other three rivals among themselves leaves their mean unchanged. On the reverse printed list I can make the same argument with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>p</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math></span>. Each cell's squared error therefore depends on just one physical pair. Averaging those errors leaves, for each checkpoint and printed-list group, three functions of the form</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mi>μ</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mn>3</mn></mrow></munderover><msub><mi>A</mi><mrow><mi>i</mi><mo>,</mo><mi>p</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi></mrow></math></span> can be the listed-word error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>, target-only error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, or rivals-only error <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span>, each measured against the fully switched readout. The same representation holds for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>−</mo><mi>T</mi></mrow></math></span> and for the tuning shift under a common fixed denominator. The natural shift divides <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>−</mo><mi>T</mi></mrow></math></span> by a different <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span> in each checkpoint and then subtracts the base ratio from the tuned ratio. Even perfectly additive error components can produce a shift that is difficult to predict by adding pair effects. The empirical question is the size of this discrepancy. Diaconis describes the corresponding first-order space of functions on permutations. <a href="https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf">Diaconis, 1989</a></p>
+<h2>Predicting twelve withheld matchings</h2>
+<p>An earlier project experiment fit the effect of placing a word on a factual line using 23 of 24 prompt assignments. Here all factual lines are identical across scoring matchings. The quantity being predicted is a difference of error ratios between checkpoints, and half the possible matchings are held out together. <a href="reports/222.html">Earlier assignment experiment</a></p>
+<p>I put the 12 even permutations in one set and the 12 odd permutations in the other. Each set contains every word pair three times. Conditional on one fixed pair, each remaining printed word has each of its three admissible partners exactly once. To make <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> identifiable, I give it zero row and column sums. In either set, the conditional mean for pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></math></span> then equals <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>μ</mi><mo>+</mo><mn>4</mn><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>/</mo><mn>3</mn></mrow></math></span>. The mean and nine independent pair coefficients give ten degrees of freedom.</p>
+<p>I predict a held-out matching by adding the four fitted coefficients to the training mean. Equivalently, among the 12 training matchings, six agree with the held-out matching on two pairs and six agree on none. Each of the first six receives weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>3</mn></mrow></math></span> and each of the others receives weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>6</mn></mrow></math></span>. I fit on even matchings and test on odd ones, then exchange the roles. Every matching is scored exactly once using the other half. Both halves reuse the same model outputs, so this tests generalization across scoring matchings on these tables.</p>
+<p>I compare two ways of using those weights. The first fits the natural tuning shift directly. The second reconstructs <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> separately for each checkpoint and divides afterward. The second calculation should recover the held-out shift up to rounding. Its raw calibration data contain the checkpoint error components as well as the shift. This makes it an algebraic check. A comparison against a training-mean forecast measures the empirical gain of fitting the shift directly.</p>
+<p>I predict at least a <strong>75% reduction in pooled squared error</strong> for the direct pair forecast and at least <strong>ten percentage points of the training-mean error</strong> over the average of three equally flexible wrong-pair forecasts. Each wrong forecast exchanges the four cloud-list word labels through two disjoint swaps before fitting. I require an improvement over the mean in each fold and on each printed list. I also evaluate a two-level forecast using only whether shell pairs with star, and repeat the comparison with the fixed denominator from the original tuned matching. The four-word vocabulary makes all 24 scoring assignments enumerable. <a href="protocols/254-protocol.json">Registered thresholds, controls and denominators</a></p>
+<p>The new masked prompts require 53,760 checkpoint evaluations and 430,080 word scores. The 3,584 fully restored checkpoint/prompt evaluations are matched to identical earlier inputs, and every 32nd prompt has an individual eight-word replay. Both checkpoints use their published revisions. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2-135M</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2-135M-Instruct</a></p>
+<h2>Forecast design frozen before capture</h2>
+<p>I archived the two calibration sets and every forecast weight before collecting a checkpoint score for the half-turn. The coefficient for the earlier replacement-role forecast was 0.088866. The resulting numeric forecasts for all 24 half-turn scoring matchings, both scales and all three groups are included in the same archive. An independent least-squares calculation recovered all weights. On planted positive additive error components, reconstructing the ratios recovered the known shifts under both denominator choices. Fitting a shift directly recovered the fixed-denominator case and missed the planted variable-denominator case. <a href="mean-field-results.html#study=254&amp;view=runs&amp;file=40d39066267b4a43865972c607c6d16f821eaf65">Frozen weights, matched reassignments and denominator values</a> · <a href="mean-field-results.html#study=254&amp;view=runs&amp;file=36904daab08601df7b754de60ef6ae803b36a160">Array order and checksum</a></p>
+<h2>What transferred under the half-turn</h2>
+<p>The local pair forecast cleared the registered 75% pooled threshold and improved on the training mean for both printed lists. Its pooled MSE was 0.109 times the training-mean error. The three equally flexible wrong-pair forecasts averaged 2.607 times that error, so matching the scored words correctly mattered. Using only whether <em>shell</em> paired with <em>star</em> reduced pooled error by 2.16%. When the held matchings were even, the pooled native error reduction was 89.80%. When they were odd, it was 88.60%. Each result uses twelve calibration matchings and twelve held-out matchings.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scale and group</th>
+<th style="text-align:right">Pair gain over training mean</th>
+<th style="text-align:right">Gain over wrong pairings, in points of mean-control error</th>
+<th style="text-align:right">Shell–star MSE / mean-control MSE</th>
+<th style="text-align:right">Training-mean MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native, pooled</td>
+<td style="text-align:right">89.14%</td>
+<td style="text-align:right">249.84</td>
+<td style="text-align:right">0.978</td>
+<td style="text-align:right">0.1633</td>
+</tr>
+<tr>
+<td>Native, printed <em>cloud</em></td>
+<td style="text-align:right">88.71%</td>
+<td style="text-align:right">249.70</td>
+<td style="text-align:right">0.856</td>
+<td style="text-align:right">0.2072</td>
+</tr>
+<tr>
+<td>Native, printed <em>brick</em></td>
+<td style="text-align:right">67.78%</td>
+<td style="text-align:right">219.04</td>
+<td style="text-align:right">0.657</td>
+<td style="text-align:right">0.8843</td>
+</tr>
+<tr>
+<td>Fixed, pooled</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">266.67</td>
+<td style="text-align:right">0.963</td>
+<td style="text-align:right">0.5132</td>
+</tr>
+<tr>
+<td>Fixed, printed <em>cloud</em></td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">266.67</td>
+<td style="text-align:right">0.956</td>
+<td style="text-align:right">0.5821</td>
+</tr>
+<tr>
+<td>Fixed, printed <em>brick</em></td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">266.67</td>
+<td style="text-align:right">0.996</td>
+<td style="text-align:right">2.201</td>
+</tr>
+</tbody>
+</table></div>
+<p>I averaged squared errors over the two folds before dividing. The wrong-pair column compares with the average error of the three equally flexible reassignments. The last column is in squared units of the dimensionless tuning shift. <a href="mean-field-results.html#study=254&amp;view=runs&amp;file=29054eef35c9a3c3592489b38188c684b896e267">Individual forecasts, observed shifts and error components</a> · <a href="mean-field-results.html#study=254&amp;view=runs&amp;file=7c4fabd742d809c1b5c31a35b7de9d482a9ab6c6">Per-fold and pooled errors</a></p>
+<p>Shrinking the earlier replacement-role forecast to 8.89% of its original scale brought the pooled MSE down from 4.194 to 1.010 times flat. It improved on flat by 7.84% for printed <em>cloud</em> and increased error by 11.02% for printed <em>brick</em>. Both the pooled and printed-list requirements for transfer failed. With a common denominator, the pooled gain was 2.51% and the <em>brick</em> result was again negative. The cross-mask forecast used zero half-turn scores for calibration. Its flat comparison predicts zero after centering over the 24 matchings.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scale and group</th>
+<th style="text-align:right">Full role MSE / flat</th>
+<th style="text-align:right">Attenuated role MSE / flat</th>
+<th style="text-align:right">Attenuated gain over flat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native, pooled</td>
+<td style="text-align:right">4.194</td>
+<td style="text-align:right">1.010</td>
+<td style="text-align:right">-0.97%</td>
+</tr>
+<tr>
+<td>Native, printed <em>cloud</em></td>
+<td style="text-align:right">2.635</td>
+<td style="text-align:right">0.922</td>
+<td style="text-align:right">7.84%</td>
+</tr>
+<tr>
+<td>Native, printed <em>brick</em></td>
+<td style="text-align:right">3.475</td>
+<td style="text-align:right">1.110</td>
+<td style="text-align:right">-11.02%</td>
+</tr>
+<tr>
+<td>Fixed, pooled</td>
+<td style="text-align:right">1.729</td>
+<td style="text-align:right">0.975</td>
+<td style="text-align:right">2.51%</td>
+</tr>
+<tr>
+<td>Fixed, printed <em>cloud</em></td>
+<td style="text-align:right">1.264</td>
+<td style="text-align:right">0.960</td>
+<td style="text-align:right">3.98%</td>
+</tr>
+<tr>
+<td>Fixed, printed <em>brick</em></td>
+<td style="text-align:right">5.280</td>
+<td style="text-align:right">1.153</td>
+<td style="text-align:right">-15.26%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Predicted and measured tuning shifts for the frozen cross-mask forecast and the local, parity-held-out forecast." loading="lazy" src="figures/ea801eb430c7a5aaa3799ef41c93b7db11c21ed9.webp"/><figcaption><a href="mean-field-results.html#study=254&amp;view=figures&amp;figure=0">Predicted and measured tuning shifts for the frozen cross-mask forecast and the local, parity-held-out forecast.</a></figcaption></figure></p>
+<p>Each point is one matching. The dashed line marks an exact forecast. The left panel shows the earlier role forecast after attenuation, centered within the new set of 24 matchings. The right panel shows the direct pair forecast and the measured shift on their native levels. Each panel reports gain against its own baseline. <a href="mean-field-results.html#study=254&amp;view=runs&amp;file=36904daab08601df7b754de60ef6ae803b36a160">Forecast design frozen before the first half-turn capture</a></p>
+<h2>What division by the baseline changes</h2>
+<p>The pooled native denominator ranged from 0.10472 to 0.29798 in the base checkpoint and 0.03312 to 0.06551 in the tuned checkpoint. From the opposite twelve matchings I reconstructed each checkpoint’s three error components with a maximum absolute discrepancy of 1.67e-16. Dividing the reconstructed quantities recovered the native tuning shifts to 8.88e-16 across all groups and matchings. With one fixed denominator per group, the direct additive reconstruction agreed to 1.78e-15. These agreements follow from the single-pair dependence of each component. The measured native error reduction in the first table tests how closely the two ratios themselves follow the additive model.</p>
+<p>On the fixed scale, the repeated 266.67-point advantage over wrong pairings also follows algebraically. Center an additive shift <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>z</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span> on all 24 matchings. For a fixed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, the matching and its three double-transposition relabelings cover every word pair exactly once. Their four centered shifts therefore sum to zero. Each relabeling permutes all 24 matchings, so its mean squared shift equals the original variance. Expanding the squared difference gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mn>1</mn><mn>3</mn></mfrac><munder><mo>∑</mo><mrow><mi>d</mi></mrow></munder><msub><mi mathvariant="double-struck">E</mi><mi>p</mi></msub><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo><mo>−</mo><mi>z</mi><mo stretchy="false">(</mo><mi>p</mi><mi>d</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>=</mo><mfrac><mn>8</mn><mn>3</mn></mfrac><mspace width="0.167em"></mspace><msub><mi mathvariant="double-struck">E</mi><mi>p</mi></msub><mo stretchy="false">[</mo><mi>z</mi><mo stretchy="false">(</mo><mi>p</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mo>,</mo></mrow></math>
+</div>
+<p>where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> runs over the three wrong reassignments. Each parity half has the full mean, so its mean-control error equals this variance. I checked the identity for all three measured groups and verified the pair coverage with integer arithmetic. The native-denominator shifts can depart from this relation.</p>
+<p>The local prediction held out how to score the same 32 tables. Whether a pair’s response to changing the mask recurs on disjoint factual assignments remains open. An entire table panel under the same half-turn supplies a stronger test because its new word scores are unavailable when the forecasts are fixed.</p>
+<h2>Verification against the original scores</h2>
+<p>The 28 captures contain 430,080 word scores on 53,760 checkpoint/prompt evaluations. Of 28,672 fully restored scores, 0 differed from the earlier unrotated archive. The 1,680 individual prompt replays checked 13,440 word scores, with maximum absolute error 0.00002480 logits against the 0.003 tolerance. The replays changed 0 four-way choices and 0 unrestricted top choices. <a href="mean-field-results.html#study=254&amp;view=runs&amp;prefix=data%2Flanguage%2Fpredicting-held-out-word-matchings%2Fcontrols%2F">All 14 control ledgers</a></p>
+<p>I parsed the recorded words and masks, recomputed all 6,144 cell advantages from signed word scores and independently solved the 12-matching least-squares fits. This recovered the two decisions, their control errors and both checkpoint denominators. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/scripts/language/verify_held_out_matchings.py">Independent calculation (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with the two pinned model directories in <code>WEIGHTS_ROOT</code>. The CPU captures use Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and Tokenizers 0.23.3. Each manifest records the checkpoint revision, input hashes and execution settings. If earlier studies are in separate checkouts, pass <code>--study-235</code>, <code>--study-252</code> and <code>--study-253</code> with the respective data directories. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/scripts/language/held_out_word_matchings.py">Forecast and scoring code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/scripts/language/verify_held_out_matchings.py">Independent least-squares and raw-logit check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/scripts/language/capture_held_out_matchings.py">Native checkpoint capture (private repository)</a></p>
+<pre><code class="language-sh">set -- --weights-root "$WEIGHTS_ROOT"
+python scripts/language/held_out_word_matchings.py prepare "$@"
+python scripts/language/held_out_word_matchings.py freeze "$@"
+python scripts/language/verify_held_out_matchings.py inputs "$@"
+python scripts/language/verify_held_out_matchings.py design "$@"
+python scripts/language/verify_held_out_matchings.py limits "$@"
+python scripts/language/capture_held_out_matchings.py capture "$@"
+python scripts/language/capture_held_out_matchings.py verify "$@"
+python scripts/language/verify_held_out_matchings.py controls "$@"
+python scripts/language/held_out_word_matchings.py score "$@"
+python scripts/language/verify_held_out_matchings.py results "$@"
+python scripts/language/plot_held_out_matchings.py
+</code></pre>
+</article><footer><p>Archived at <code>8b7a04d44c43fe859637e405a0419b191c5d110a</code> · <code>reports/predicting-held-out-word-matchings/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

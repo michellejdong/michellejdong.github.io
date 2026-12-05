@@ -1,0 +1,166 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do the final state and the output weights make the same contribution?">
+<title>Study 75 · How do the hidden state and readout contribute to differences in Qwen2.5-0.5B ending rank? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 75 · Hidden edits and decision boundaries · Completed</p><h1>How do the hidden state and readout contribute to differences in Qwen2.5-0.5B ending rank?</h1>
+<p class="lede">At the negative projection, switching to the Instruct readout removed 1,457.94 ± 23.70 rivals on base states and added 612.01 ± 25.49 on Instruct states. At the positive projection the ending on base states moved higher on average while winning 6.79 percentage points less often. Two of four registered predictions held. The native readout reproduced 64/64 winners and 62/64 exact ranks, with two one-place differences traced to competing tokens.</p><p><a href="mean-field-results.html#study=75&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The same readout change moved end-of-text in opposite directions on the two sets of hidden states.</strong> At the negative projection it moved end-of-text up by an average of 1,458 places on base states and down by 612 on Instruct states. We measured this on new directions shared by all four combinations. The checkpoint’s hidden state determines how a change in its output weights affects this rank.</p>
+<p>On a fixed set of edited prompts, an average of 5,281 tokens ranked above end-of-text in Qwen2.5-0.5B-Instruct. Is that already true in the base model? We can compare the two releases on exactly the same input token IDs and separate two possible sources of a difference. The transformer produces a <strong>hidden state</strong>, a vector summarizing the prompt at its final position. The <strong>readout</strong> applies the final normalization and converts that vector into token scores. <a href="reports/74.html">Prior full-vocabulary rank experiment</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Qwen base model</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen Instruct model</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hidden state from</th>
+<th>Readout from base</th>
+<th>Readout from Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base model</td>
+<td>Original base combination</td>
+<td>Base state scored by the Instruct readout</td>
+</tr>
+<tr>
+<td>Instruct model</td>
+<td>Instruct state scored by the base readout</td>
+<td>Original Instruct combination</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>crossed</strong> combination feeds one checkpoint’s vector to the other checkpoint’s readout using their existing 896 coordinate labels. Each cell uses the same token sequence, end-of-text ID, edit length relative to the state norm, and spatial direction around the Instruct end-token axis. This controls for the tested projection and edit size when exchanging components. The mixed combinations are experimental interventions. Only the two diagonal combinations occur in normal inference.</p>
+<h2>What would we learn?</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mi>s</mi><mi>h</mi></mrow></msub></mrow></math></span> for the mean number of tokens outranking end-of-text, with state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span> and readout <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>. We average the change from exchanging states over the two readouts. We likewise average the change from exchanging readouts over the two states. These two contributions add up to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Y</mi><mrow><mi>I</mi><mi>I</mi></mrow></msub><mo>−</mo><msub><mi>Y</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub></mrow></math></span>, the difference between the original models. An <strong>interaction</strong> measures how much the effect of changing states depends on which readout receives them.</p>
+<p>We predict that at the small negative projection the original Instruct combination has at least twice as many tokens above the ending as the original base combination. We predict a larger contribution from the hidden state on both odd-numbered and even-numbered prompts. The full protocol fixes the numerical thresholds, signs, and matched controls before any new base or crossed results. The comparison can localize a difference between the released checkpoints in their shared coordinate system. <a href="protocols/75-protocol.json">Registered tests, equations, and checkpoint revisions</a></p>
+<h2>Before editing the hidden state</h2>
+<p>End-of-text placed <strong>second on all 32 prompts in the unedited base model</strong>. In the unedited Instruct model its median rank was ten. Exchanging either single component put the median at six.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hidden state</th>
+<th>Readout</th>
+<th style="text-align:right">Median clean rank</th>
+<th style="text-align:right">Smallest–largest clean rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>Base</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2–2</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Instruct</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">3–8</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Base</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1–9</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">7–15</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both full checkpoints received identical input token IDs on each prompt. The tokenizers agreed on all 30 distinct IDs checked, including end-of-text. The new Instruct run reproduced every archived final state exactly, and a separate score calculation reproduced all 128 clean winners and all 128 ending ranks across the native and crossed readouts. These baseline ranks precede the random edits. <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=8eb3080cf9d9dbab9229e44fd4aefbfdb6f38657">Clean outcomes for all 32 prompts</a> · <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=dfdee8aa331ba0c3cb72a57eaa62081835ca24d5">Checksums, model revisions, and native replay</a></p>
+<h2>Four forecasts fixed before the new edits</h2>
+<p>For each prompt and combination, summing the spherical probabilities that individual tokens outrank the ending gives its exact expected rival count. We used the common Instruct reference projection and edit length in every cell. These are geometric expectations over possible directions. The fresh four-arm experiment will measure the means on one shared bank of new directions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hidden state</th>
+<th>Readout</th>
+<th style="text-align:right">Expected rivals above the ending at −0.25</th>
+<th style="text-align:right">Expected rivals above the ending at +1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>Base</td>
+<td style="text-align:right">4,268.84</td>
+<td style="text-align:right">40.56</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Instruct</td>
+<td style="text-align:right">2,868.38</td>
+<td style="text-align:right">33.14</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Base</td>
+<td style="text-align:right">4,615.46</td>
+<td style="text-align:right">41.15</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">5,285.48</td>
+<td style="text-align:right">55.52</td>
+</tr>
+</tbody>
+</table></div>
+<p>The effect of changing readouts <strong>reverses sign</strong> depending on which hidden state it receives. At −0.25, using the Instruct readout moves the expected count down by 1,400.46 with a base state and up by 670.01 with an Instruct state. The original Instruct combination exceeds base by 23.82%, short of our twofold prediction. The state contributes 79.85% of the sum of absolute main effects on even prompts and 78.09% on odd prompts, above the registered two-thirds threshold. The interaction is 1.19 times the sum of absolute main effects, above our predicted upper limit of 0.5. A single average readout effect would hide the sign change.</p>
+<p>All 64 earlier Instruct expectations matched at the archived precision. The independent Student’s <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> calculation on prompt 49 checked 1,215,480 marginal probabilities across arms and latitudes, within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. Run <code>python scripts/language/qwen_base_instruct_rank_states.py --weights-root "$WEIGHTS"</code> followed by <code>python scripts/language/qwen_base_instruct_rank.py --weights-root "$WEIGHTS"</code> from the repository root to reproduce the inputs and forecast. <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=f79701ee83fcdeced4c6bebc5a57b04ed87e9055">Per-prompt forecasts</a> · <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=9b82ace7b377c28135f2291657cf81ce35238b4f">Effects, tests, and checksums</a></p>
+<h2>What the fresh directions showed</h2>
+<p>We applied 2,048 independent directions to each of the 32 fixed prompts. An <strong>edit</strong> adds a vector to the final hidden state before normalization. The same edit direction and relative length were used for every state and readout on a given prompt. The lengths ranged from 0.45 to 2.72 times the state norm, with median 1.42. The projection specifies how much of that length points along the end-token axis. Each table cell contains 65,536 decisions. The uncertainty shown is one standard error across directions, keeping the prompts paired.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hidden state</th>
+<th>Readout</th>
+<th style="text-align:right">Mean rivals ahead at −0.25</th>
+<th style="text-align:right">Mean rivals ahead at +1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>Base</td>
+<td style="text-align:right">4,333.39 ± 23.88</td>
+<td style="text-align:right">42.26 ± 0.64</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Instruct</td>
+<td style="text-align:right">2,875.45 ± 8.30</td>
+<td style="text-align:right">34.03 ± 0.65</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Base</td>
+<td style="text-align:right">4,678.41 ± 24.84</td>
+<td style="text-align:right">42.60 ± 0.51</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">5,290.42 ± 8.11</td>
+<td style="text-align:right">56.49 ± 0.65</td>
+</tr>
+</tbody>
+</table></div>
+<p>On base states, swapping to the Instruct readout changed the mean by <strong>−1,457.94 ± 23.70</strong> rivals at −0.25. On Instruct states the change was <strong>+612.01 ± 25.49</strong>. Subtracting the first change from the second gives the measured interaction of <strong>2,069.95 ± 3.55</strong> rivals, close to the forecast of 2,070.47. The shared directions allow that difference to be measured precisely. On the same panel the averaged state and readout effects were +1,380.00 ± 5.11 and −422.96 ± 24.54. <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=b86fc87a9e81f4d5a8530ed39f1b3643323773c8">Per-prompt counts</a> · <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=53de376018896f0a56c728e1562f56ebccceff97">All paired contrasts and prompt halves</a></p>
+<p><figure><img alt="With a base hidden state, moving to the Instruct readout lowers the average rival count. With an Instruct hidden state, it raises the count. This holds at both projections." loading="lazy" src="figures/8defec884158d21dae44be7db5366ca363caaccb.webp"/><figcaption><a href="mean-field-results.html#study=75&amp;view=figures&amp;figure=0">With a base hidden state, moving to the Instruct readout lowers the average rival count. With an Instruct hidden state, it raises the count. This holds at both projections.</a></figcaption></figure></p>
+<p>The circles show measurements, the error bars span one standard error, and the open diamonds show the frozen expectations. The panels have different vertical scales. All eight measured means fell within the registered three-standard-error tolerance. The largest discrepancy was 2.83 standard errors. Two of the four predictions held. The state-share and fresh-mean predictions passed. The predicted twofold native difference and small interaction failed.</p>
+<h3>Mean rank and the chance of ending</h3>
+<p>An exploratory comparison on base states illustrates how these two measurements can move together. At +1, the Instruct readout reduced the mean number of rivals above the ending from 42.26 to 34.03. It also reduced how often the ending won, from <strong>10,552 to 6,105</strong> out of 65,536 edits. On the matched edits, 5,626 endings occurred only with the base readout and 1,179 only with Instruct. The paired rate change was −6.79 ± 0.31 percentage points. An earlier average finishing position can coexist with fewer first-place finishes. This distinction matters if a stopping diagnostic uses average rank to estimate the probability of ending. The observed outcomes concern one greedy next-token choice on the fixed filler prompts.</p>
+<h2>Verification and reproduction</h2>
+<p>We recorded all 524,288 winning IDs and ending ranks. A stable full-vocabulary sort reproduced the fast counter on all 64 audit cases. The checkpoint normalization and output layers in float32 reproduced <strong>64/64 winning IDs and 62/64 integer ranks</strong>. Both rank disagreements were one place. On prompt 49, token 9426 tied the ending in the base readout after rounding. In the native Instruct combination, token 93925 went from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.34</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span> below the ending in double precision to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.91</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span> above it in float32. Recomputing the entire audit independently reproduced both versions. <a href="mean-field-results.html#study=75&amp;view=runs&amp;file=1a189a179c6be7a1f340a6462d97e7ca66c25dd5">Precision audit with token IDs and score gaps</a></p>
+<p>From the repository root, use the same <code>WEIGHTS</code> directory as for the forecasts. The measurement resumes from completed batches and the analysis rebuilds the figure from the archived outputs. Seed 202611290750 generated the shared bank of 32 batches with 64 directions each.</p>
+<pre><code class="language-sh">python scripts/language/measure_qwen_base_instruct_rank.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_qwen_base_instruct_rank.py
+python scripts/language/verify_qwen_base_instruct_rank.py --weights-root "$WEIGHTS"
+</code></pre>
+<p>The raw files include the state and readout revisions, source forecast digest, prompt IDs, empirical ranks, winning IDs and direction hashes. <a href="mean-field-results.html#study=75&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-base-instruct-rank%2Fbatches%2Fbase%2F">Base-readout batches</a> · <a href="mean-field-results.html#study=75&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-base-instruct-rank%2Fbatches%2Finstruct%2F">Instruct-readout batches</a></p>
+</article><footer><p>Archived at <code>0216aba7973d096928231971dd2ba2ee40941969</code> · <code>reports/qwen-base-instruct-rank/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

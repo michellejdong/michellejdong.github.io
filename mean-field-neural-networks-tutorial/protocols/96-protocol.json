@@ -1,0 +1,43 @@
+{
+  "study": 96,
+  "question": "When two rows of a lookup table change together, can measurements from other row combinations predict the response of the correct-rule swap?",
+  "hypotheses_on_reserved_words": {
+    "H1_full_nonadditivity": "At a=1, the additive predictor U has mean absolute error at least 0.25 times mean |T|.",
+    "H2_local_pairing": "At a=1/4, the predictor 2U−C reduces mean absolute error relative to BOTH U and 2U_i−C_partner by at least 0.10 times mean |T|.",
+    "H3_local_accuracy": "The normalized error of 2U−C at a=1/4 is at most 0.25 and is at most half its full-distance normalized error."
+  },
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "prior": "Earlier experiments published intact Qwen margins, and intact and diagonal SmolLM2 and LFM2 scores on both vocabularies. Row-wise and opposite-pair combinations in this study have not been scored or analyzed when registering. There is no fitting. Reserve the new factorial combinations on star/heart and oak/pine for confirmation.",
+  "population": "Select all cards from study 95 whose printed Ink color is orange. Per vocabulary and checkpoint this yields 128 matched rule pairs, 32 in each of four wordings, preserving both proposed partners, both physical row orders, both layouts and both unused-row placements. Treat card presentations as a fixed panel. Use original circle/square and cat/dog first. Report the reserved panel separately in each checkpoint. Retain the native chat wrappers and the same four yes and four no answer token forms. No random sampling or seeds.",
+  "design": "Two physical positions p1<p2 carry the swapped table values. At each, s=+1 selects the yes-correct prompt's value and s=−1 selects the no-correct prompt's value. At intermediate s use the ordinary straight-line interpolation x=(1+s)u/2+(1−s)v/2 on that row. Score each pair on the grid {−a,0,+a} × {−a,0,+a} at a=1 and a=1/4, sharing the center (17 distinct coordinate settings). Rows vary independently. Keep all other tokens fixed. At the two opposite-sign full-distance corners both rows print the same value. These are actual words on two distinct keys.",
+  "definitions": "Let f be log yes-token mass minus log no-token mass. With f00 the score at the central pair, T=[f(+a,+a)+f(−a,−a)]/2−f00 and C=[f(+a,−a)+f(−a,+a)]/2−f00. U=[f(+a,0)+f(−a,0)+f(0,+a)+f(0,−a)]/2−2f00. J=(T−C)/2 reverses sign between the two diagonals; K=(T+C)/2−U does not. Thus T=U+J+K and T−(2U−C)=2K. Report signed components by card, means of their absolute values, and absolute and normalized errors for U, 2U−C and the partner control. Whenever the common target amplitude is positive, normalize all errors by the same mean |T|.",
+  "matched_control": "For pair i, replace only C_i by C from the other proposed partner on a card with the same queried first content word, ink, wording, layout, placement, and entry order, using study 92's pairing rule. This permutes C within each wording and preserves its distribution. Compare all predictors on the same 128 cards at both radii. None of the predictors use the target diagonal scores of the current card.",
+  "resolution": "At each radius evaluate relative predictions only if mean |T| >= max(1e−4 nats,10 times the largest absolute direct-versus-prefix-replay difference in T on 16 balanced anchor pairs). H1 uses full, H2 quarter, and H3 both radii. Retain absolute results for unresolved cases.",
+  "checks": "Rebuild each cell twice from different endpoint assignments on the lowest (card,entry_order,index) per wording × layout × placement, i.e. 16 pairs/model/phase. Reconstruct the second assignment from the first by swapping its two values. Run each independent input using a saved prefix and native last-token embedding. Require all eight answer-logit discrepancies <0.0003. Check all old corresponding diagonal margins to <0.0003 against the earlier archives, including all native endpoints in Qwen. Decode, independently parse, and re-encode the four full corners as ordinary prompts and record their labels. Verify the identities by separate corner residuals, test an additive polynomial, a pure xy term and a pure x²y² term, and recompute the results from raw logits in a separate script.",
+  "behavior": "For the four ordinary full-distance corners report correct/total first-token yes/no decisions with a zero log-odds threshold (a tie is incorrect), and unique rendered prompt counts for the two bijective and the two repeated-value corners. This is a descriptive closed-set check. Synthetic interior settings have no correctness labels.",
+  "interpretation": "If adding the other diagonal generalizes across cards after its matched control and improves on U, the component that changes sign between diagonals helps predict the joint response. If it fails despite a resolved target, two one-row effects and this one interaction contrast leave appreciable joint curvature. Differences among the three checkpoints mix architecture, size, training and tokenizer. The two radii measure finite local response.",
+  "source_hashes": {
+    "qwen_source_pairs": "0db9dbc3c1e9fce3d879d27a115e60cacaf0357c9d99024107e4c62860b77f3a",
+    "qwen_fresh_pairs": "6e3b5c1cc5eed0d5035580ea573107f488236373a97d34931e2d6f2cbb8c3236",
+    "qwen_weights_manifest": "0988a13fe521cb8ea5dceeb66d345121f41d5c33a6818dad361ef16db7c9f6cb",
+    "cutoff_summary": "062f2684cf38ba2919c44f221aeef9a4131fcd6f2b13bd4b77698245216ff0a4",
+    "diagonal_summary": "fcf6bf0415e46069d46409b15be65b69f742c5c03d7663c80b34c86eae220a10"
+  },
+  "sources": [
+    "https://itl.nist.gov/div898/handbook/pri/section4/pri43.htm",
+    "https://dlmf.nist.gov/3.4#iii",
+    "https://proceedings.neurips.cc/paper/2020/hash/443dec3062d0286986e21dc0631734c9-Abstract.html",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "parent_commit": "423e5379dbacf2df646765c306d887a583ec4c08",
+  "parent_verification_sha256": {
+    "source": "35147c199df78319e44257ba529732498facba6dda8aa6a49497660b6d4fe8c0",
+    "fresh": "f9a0c60dc4bd371788c8b71a2d6232f6059797dcb4aa47be4ad38a919b1e5475"
+  }
+}

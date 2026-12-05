@@ -1,0 +1,79 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does moving the disputed fact past a note explain the note effect?">
+<title>Study 193 · At a fixed note-to-query distance, does exchanging the contested record across the middle note change which word wins? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 193 · Lists, negation and record addresses · Completed</p><h1>At a fixed note-to-query distance, does exchanging the contested record across the middle note change which word wins?</h1>
+<p class="lede">Qwen’s roster-word wins rose from 258 to 295 out of 576 when the contested record moved from second to third. The gain was 6.4 points and exceeded the average control by 4.4 points, below the registered thresholds. Putting the note first instead of last gained 69.4 points. SmolLM2 lost 41 middle-note wins. All 384 new held-out single-input replays preserved the winning token and candidate ranks.</p><p><a href="mean-field-results.html#study=193&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the preceding Qwen pilot, the same stray sentence had very different effects before and after four records. Moving the sentence changed its distance from the question and moved it across the record whose word disagreed with the roster. We now hold the sentence at the same token position and move that record across it. We test Qwen2.5-0.5B-Instruct and SmolLM2-135M-Instruct on identical text. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/192">Previous study (private repository)</a> · <a href="protocols/193-protocol.json">Frozen design and checkpoint revisions</a></p>
+<p>Suppose “lamp” is listed in the roster and the contested record says “bell.” The note always says “The note mentions lamp.” We put the note between the second and third records, then exchange those two records. The same record can now come immediately before or immediately after the note. The first and last records, the question, the note’s token index, and the number of tokens between note and question all stay fixed. For controls we exchange exactly the same records with the note before all four facts or after all four.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>t</mi></msub></mrow></math></span> be the change in the share of “lamp”-type answers when we move the contested record from second to third, with the note at position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span>. We compare the middle value with both controls by computing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>+</mo><msub><mi>D</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. If the win rate is the sum of one effect of note position and one of record position, this difference is zero. A positive value means that moving the contested record later does more when it crosses the note.</p>
+<p>We predict a middle-position gain of at least ten percentage points, at least five points beyond the average of the two controls. We separately predict that moving the note from late to early raises roster-word wins by at least 25 points after averaging the two record orders. Each test requires the predicted direction in at least five of six held-out groups. We apply these criteria separately to each model. Liu and colleagues varied the position of relevant information in long-context retrieval. Our comparison uses short four-record prompts where both positions can be fixed precisely. <a href="https://aclanthology.org/2024.tacl-1.9/">Liu et al., 2024</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 technical report</a></p>
+<p>In the completed six-group comparison, Qwen chose the disputed roster word 941/1,152 times when it was in an early note and 206/1,152 when it was in a late note. SmolLM2’s corresponding counts were 359 and 475. We use the archived early and late readouts for each original record order in this study. <a href="reports/192.html">Matched held-out evidence</a></p>
+<h2>Held-out outcome</h2>
+<p>Moving the disputed record one slot later, while the note stayed between the two records, raised Qwen’s roster-word wins from 258 to 295 out of 576. That gain of 6.4 percentage points had the predicted sign in all six groups and fell below the registered ten-point threshold. The gain above the average of the early and late controls was 4.4 points, below the five-point threshold, with four of six groups positive. The average roster-minus-record logit margin rose by 1.34 at the fixed middle position. The edited-record questions contributed 24 of the 37 extra wins and the opposite-record questions contributed 13. <a href="mean-field-results.html#study=193&amp;view=runs&amp;file=b4915b52e048f79e586576253a48238f169483ae">Qwen counts by group and query target</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Note position</th>
+<th style="text-align:right">Qwen, record second</th>
+<th style="text-align:right">Qwen, record third</th>
+<th style="text-align:right">SmolLM2, record second</th>
+<th style="text-align:right">SmolLM2, record third</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before all records</td>
+<td style="text-align:right">530</td>
+<td style="text-align:right">476</td>
+<td style="text-align:right">220</td>
+<td style="text-align:right">168</td>
+</tr>
+<tr>
+<td>Between the second and third records</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">295</td>
+<td style="text-align:right">103</td>
+<td style="text-align:right">62</td>
+</tr>
+<tr>
+<td>After all records</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">142</td>
+<td style="text-align:right">196</td>
+<td style="text-align:right">233</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each table entry counts unrestricted roster-word wins on 576 questions. Across both record orders, Qwen chose the roster word on 1,006/1,152 early presentations and 207/1,152 late presentations. The gap of 69.4 points exceeded the 25-point threshold and was positive in every group. SmolLM2 went from 388/1,152 early to 429/1,152 late. Moving its contested record across the middle note cost 41 wins (−7.1 points), with a control-adjusted change of −5.8 points. None of its three registered predictions passed. <a href="mean-field-results.html#study=193&amp;view=runs&amp;file=eb55345d54d4ce44c03ee2cfd76d5e3fbfe4d90c">SmolLM2 counts and margins</a></p>
+<p>The two manipulations give different answers for Qwen. Putting the note early had a large effect on which word won. Moving a single adjacent record across a fixed note shifted the relative scores in the predicted direction, but the shift in the winning word was smaller than predicted. We measured the same short prompts at two frozen checkpoints. The next question is whether a model can answer two different questions correctly when they share exactly the same roster, note, and records.</p>
+<p><figure><img alt="Roster-word wins at each note position and group-level changes in the roster-minus-record logit margin" loading="lazy" src="figures/8a700d4e5615495d69b2491b7f9ddff7e2723a38.webp"/><figcaption><a href="mean-field-results.html#study=193&amp;view=figures&amp;figure=0">Roster-word wins at each note position and group-level changes in the roster-minus-record logit margin</a></figcaption></figure></p>
+<p>The held-out panel contains 4,608 new model presentations and 2,304 exact reuses. All 384 new single-input replays returned the same winning token and five candidate ranks as the batched readouts. The largest absolute error across the replayed candidate scores, top scores, and log normalizers was below 0.000046. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/84a6d3835a11a3c1180b237e22036b2919064eb4/scripts/language/plot_middle_note_order.py">Figure generator (private repository)</a></p>
+<h2>Pilot outcome</h2>
+<p>With the note fixed in the middle, moving the contested fact from second to third changed Qwen’s roster-word wins from 72 to 69 out of 96. With an early note the counts were 96 and 92, and with a late note they were 20 and 25. Averaging over the two fact orders, Qwen’s early note produced 143 more roster-word wins across 192 presentations than the late note. The middle record move raised the average roster-minus-record logit margin by 0.867 while producing three fewer unrestricted wins. <a href="mean-field-results.html#study=193&amp;view=runs&amp;file=396ef24320f56f5b686a1576df1dd7ccf40545dc">Qwen pilot counts and margins</a></p>
+<p>At the fixed middle position SmolLM2’s roster-word wins fell from 14 to 9 out of 96. Its middle logit-margin change was −0.614. The change above the average record-order control was −3.6 percentage points for both models in this single vocabulary and fact frame. All 64 new single-input replays passed. The registered comparisons apply to the six held-out groups. <a href="mean-field-results.html#study=193&amp;view=runs&amp;file=2de7beba1d6890421fd1c75a63f6801698fc3734">SmolLM2 pilot counts and margins</a></p>
+<h2>Inputs and replay</h2>
+<p>Within each vocabulary and wording group, the contested record starts in the second slot on 48 source questions and the third on 48. Each group has twelve assignments, two central records per assignment, two choices of roster word, and both query targets. The held-out split contains 576 matched source questions and six variants per question. For each model we reuse 1,152 exact early and late inputs from the preceding study and run 2,304 new presentations. A separate parser checks all six token multisets and the note coordinates on both tokenizers. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/84a6d3835a11a3c1180b237e22036b2919064eb4/scripts/language/middle_note_panels.py">Input generator and capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/84a6d3835a11a3c1180b237e22036b2919064eb4/scripts/language/verify_middle_note_order.py">Independent literal and numerical checks (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/middle_note_panels.py --split "$split"
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct
+  do
+    python scripts/language/middle_note_panels.py --split "$split" --model "$model"
+  done
+  python scripts/language/verify_middle_note_order.py --split "$split"
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct
+  do
+    for arm in middle_original middle_swapped early_swapped late_swapped
+    do
+      python scripts/language/middle_note_panels.py --split "$split" --model "$model" --capture "$arm" --threads 3
+    done
+    python scripts/language/middle_note_order.py --split "$split" --model "$model"
+    python scripts/language/verify_middle_note_order.py --split "$split" --model "$model"
+  done
+done
+</code></pre>
+<p>To use local copies of the pinned checkpoints, pass <code>--weights-root</code> to the tokenization and inference commands. For each model we archive the entire vocabulary’s top two token IDs and scores, the ranks and scores of five named words, and single-input replays. The scorer records the unrestricted roster-word wins and the roster-minus-record logit margins at both contested fact positions. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/84a6d3835a11a3c1180b237e22036b2919064eb4/scripts/language/middle_note_order.py">Scorer and additive control (private repository)</a></p>
+</article><footer><p>Archived at <code>84a6d3835a11a3c1180b237e22036b2919064eb4</code> · <code>reports/middle-note-record-order/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

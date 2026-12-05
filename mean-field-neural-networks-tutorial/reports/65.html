@@ -1,0 +1,164 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a single rival explain why an end token rarely wins?">
+<title>Study 65 · Can one continuing token explain why the native closing makes LFM2 stopping rare? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 65 · Hidden edits and decision boundaries · Completed</p><h1>Can one continuing token explain why the native closing makes LFM2 stopping rare?</h1>
+<p class="lede">With only the closing native, the strongest single rival gave a 0.116% ceiling and the end token won 8/131,072 reserved edits. With only the opening native, another token won 9,548 of the 22,338 edits that passed the strongest rival. Two of five predictions held. A full-model replay matched all eight rare stops and every matched control.</p><p><a href="mean-field-results.html#study=65&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing the five closing tokens in the LFM2 assistant template sharply changed how often a random edit to its final hidden state made it stop. This study asks what happened at the output. One continuing token might already lead the end token by enough to make a reversal unlikely. Alternatively, the end token might beat the clean winner often and still lose to another continuing token. <a href="reports/64.html">Measured wrapper effect</a> · <a href="protocols/65-protocol.json">Predictions and matched controls</a></p>
+<p>On 32 reserved prompts, the five native closing tokens made the end token unlikely to beat even one continuing token. When only the opening was native, the end token beat its strongest single competitor 22,338 times. It then lost to another token in 9,548 of those edits. The same one-token calculation explains the rarity of stopping with the native closing and substantially overestimates stopping with the opening alone.</p>
+<p><figure><img alt="A two-dimensional sketch of intersecting competitor regions and two plots comparing the analytic one-token ceiling with measured stops in four prompt formats" loading="lazy" src="figures/3e7aa98f1f2415ef77ced5486669af43e6161ab5.webp"/><figcaption><a href="mean-field-results.html#study=65&amp;view=figures&amp;figure=0">A two-dimensional sketch of intersecting competitor regions and two plots comparing the analytic one-token ceiling with measured stops in four prompt formats</a></figcaption></figure></p>
+<p><strong>Reading the figure.</strong> In the circle, each point on the rim is a possible edit direction. The green arc clears both example comparisons. Orange clears just one. In the two measured panels, a diamond marks the mean analytic ceiling and a dot marks the observed stopping rate. The native-closing panel uses a much finer horizontal scale. Error bars give one Monte Carlo standard error over 4,096 shared random directions.</p>
+<h2>A probability forecast from the checkpoint</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> be the final hidden state divided by its length. An edit adds <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mi>u</mi></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> is its length relative to the original state and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> points in a uniformly random direction. All four wrappers use the same <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> for a given prompt. The <strong>greedy</strong> decision chooses the vocabulary token with the highest score. For this checkpoint, <strong>stopping</strong> means that the official end token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi><mo>=</mo><mn>7</mn></mrow></math></span> wins. All clean states continue.</p>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>j</mi></msub></mrow></math></span> for token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>’s output-weight vector multiplied coordinate by coordinate by the last RMS normalization scale. A positive common denominator preserves score ordering. To pass token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>, the end token must satisfy</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>n</mi><mi>j</mi><mo>⊤</mo></msubsup><mi>u</mi><mtext> </mtext><mo>≥</mo><msub><mi>h</mi><mi>j</mi></msub><mo>,</mo><mspace width="2em"></mspace><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>e</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>v</mi><mi>e</mi></msub><mo>−</mo><msub><mi>v</mi><mi>j</mi></msub><mo fence="false" stretchy="false">‖</mo></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msub><mi>h</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>v</mi><mi>e</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>p</mi></mrow><mrow><mi>t</mi><mo fence="false" stretchy="false">‖</mo><msub><mi>v</mi><mi>j</mi></msub><mo>−</mo><msub><mi>v</mi><mi>e</mi></msub><mo fence="false" stretchy="false">‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>Imagine a point chosen uniformly on a sphere. The directions that meet this inequality form a <strong>spherical cap</strong>. Its height threshold <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>j</mi></msub></mrow></math></span> is the fraction of the edit that must point straight toward that competitor’s boundary. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>≤</mo><mi>h</mi><mo>&lt;</mo><mn>1</mn></mrow></math></span> the fraction of the sphere covered by the cap is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mi>d</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>I</mi><mrow><mn>1</mn><mo>−</mo><msup><mi>h</mi><mn>2</mn></msup></mrow></msub><mspace width="negativethinmathspace"></mspace><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mi>d</mi><mo>−</mo><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mo>,</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mn>1</mn><mrow><mo>,</mo></mrow><mn>024</mn></mrow></math></span> is the number of features and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> is the regularized incomplete beta function. A threshold of one or more has zero surface probability. The end token must beat <em>every</em> continuing token. The smallest single cap therefore gives an upper bound, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow><mo stretchy="false">)</mo><mo>≤</mo><msub><mi>C</mi><mi>d</mi></msub><mo stretchy="false">(</mo><msub><mo>max</mo><mi>j</mi></msub><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow></math></span>. The largest threshold belongs to the <strong>strongest single competitor</strong> in this calculation. Each cap is necessary, and the full stopping region is their intersection. <a href="https://stacks.cdc.gov/view/cdc/191858/cdc_191858_DS1.pdf">Hyperspherical cap area</a> · <a href="https://dlmf.nist.gov/8.17">Incomplete beta function</a> · <a href="https://arxiv.org/abs/1910.07467">RMSNorm</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<h2>Forecasts locked before the new directions</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wrapper on 32 reserved prompts</th>
+<th style="text-align:right">Mean cap probability for the clean winner</th>
+<th style="text-align:right">Mean cap probability for the strongest competitor</th>
+<th style="text-align:right">Strongest competitor differs from winner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both segments filler</td>
+<td style="text-align:right">7.4826%</td>
+<td style="text-align:right">7.4826%</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Native opening only</td>
+<td style="text-align:right">16.7997%</td>
+<td style="text-align:right">16.7997%</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Native closing only</td>
+<td style="text-align:right">0.1162%</td>
+<td style="text-align:right">0.1159%</td>
+<td style="text-align:right">4/32</td>
+</tr>
+<tr>
+<td>Both segments native</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.41</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mi>%</mi></mrow></math></span></td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.41</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mi>%</mi></mrow></math></span></td>
+<td style="text-align:right">5/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>These entries are analytic upper bounds averaged over the fixed prompts. Even with every competing token except the clean winner removed, a random edit can make the end token win only rarely when the closing is native. With just the opening native, the 16.80% bound leaves room for other continuing tokens to matter. The registered experiment measures how much of that room the actual readout uses. <a href="mean-field-results.html#study=65&amp;view=runs&amp;file=75063eeaae921d0097a9948f50752baa3f67bbd7">Frozen per-prompt forecasts</a></p>
+<p>On reserved card 49, directly subtracting learned output rows and working in the original state units recovered the same strongest competitor in every condition. A separate Student <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> calculation reproduced all 512 cap probabilities to a maximum absolute difference of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.67</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. Of the 512 thresholds, 56 give genuinely empty caps up to a zero-area tangent point. Nine give a positive probability below the ordinary floating-point range. The forecast archive retains their finite log probabilities, checked at 60 decimal digits. <a href="mean-field-results.html#study=65&amp;view=runs&amp;file=2ef516f11d5d7ec657c9347e0adf69f58f76299f">Independent calculations</a></p>
+<h2>What happened on fresh directions</h2>
+<p>A <strong>wrapper</strong> is the extra sequence of tokens around the user's message. We kept each user message, token positions, model weights, and edit length fixed. Each of the four opening tokens and each of the five closing tokens was either kept as trained or replaced with one period token in the corresponding segment. We used 64 synthetic prompts. The 32 “ticket” prompts describe the setup. The 32 “tag” prompts were reserved for the five registered tests. Each of 4,096 new directions was applied to every prompt in every format, giving <strong>1,048,576</strong> first-token decisions. This intervention edits the last hidden state immediately before the final normalization.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wrapper on the reserved prompts</th>
+<th style="text-align:right">Analytic ceiling</th>
+<th style="text-align:right">Beat the strongest token</th>
+<th style="text-align:right">End token won</th>
+<th style="text-align:right">Beat the strongest token, then lost to another</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both segments filler</td>
+<td style="text-align:right">7.483%</td>
+<td style="text-align:right">9,649</td>
+<td style="text-align:right">9,432 (7.196%)</td>
+<td style="text-align:right">217 (0.166%)</td>
+</tr>
+<tr>
+<td>Native opening only</td>
+<td style="text-align:right">16.800%</td>
+<td style="text-align:right">22,338</td>
+<td style="text-align:right">12,790 (9.758%)</td>
+<td style="text-align:right">9,548 (7.285%)</td>
+</tr>
+<tr>
+<td>Native closing only</td>
+<td style="text-align:right">0.1159%</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">8 (0.0061%)</td>
+<td style="text-align:right">162 (0.1236%)</td>
+</tr>
+<tr>
+<td>Both segments native</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.41</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mi>%</mi></mrow></math></span></td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every count in the table has <strong>131,072</strong> opportunities, or 32 prompts × 4,096 directions. “Beat the strongest token” counts measured crossings. The analytic ceiling is the probability of that crossing, so its sampled frequency can fall a little above or below it. The eight closing-only stops occurred on four prompts in just three directions. A zero in the last row describes the sampled edits. The analytic ceiling for this row is positive.</p>
+<p>The opening-only result separates two explanations. The original winning token was the strongest single rival on all 32 prompts. Even after the end token passed it, another token won 42.7% of those edits (9,548/22,338). In the filler-only control this happened on 2.25% (217/9,649). To understand the opening-only result, we need to know which directions can beat several rivals at once. <a href="mean-field-results.html#study=65&amp;view=runs&amp;file=16e49ea37fa5b6a7ae734ce9db1c2a0f153385dc">Per-prompt counts</a></p>
+<h3>Which predictions held?</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered test on the reserved prompts</th>
+<th>Observation</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both single-comparison formulas agree with their measured crossing rates within 1.5 percentage points.</td>
+<td>Largest difference across the eight comparisons was 0.243 points.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>The strongest-token ceiling is at most 1% with either native closing.</td>
+<td>Both ceilings were below 0.12%.</td>
+<td>Passed</td>
+</tr>
+<tr>
+<td>With either filler closing, at most 3 points of edits pass the strongest rival and still fail to stop.</td>
+<td>The opening-only gap was 7.285 points, with a direction-level standard error of 0.185 points.</td>
+<td>Failed</td>
+</tr>
+<tr>
+<td>Searching the entire vocabulary lowers the ceiling by at least 2 points in at least one filler-closing condition.</td>
+<td>All 64 strongest rivals across these two conditions were already the original winners.</td>
+<td>Failed</td>
+</tr>
+<tr>
+<td>Restoring the closing changes stopping by the amount predicted by the ceiling, within 3 points at each opening.</td>
+<td>With a filler opening the ceiling overpredicted the drop by 0.177 points. With a native opening it overpredicted it by 7.042 points.</td>
+<td>Failed</td>
+</tr>
+</tbody>
+</table></div>
+<p>The prompts themselves differ substantially. On the reserved set the standard deviation of the individual strongest-token ceilings was 15.98 percentage points with only a native opening and 0.334 points with only a native closing. We estimate simulation uncertainty for these fixed prompts by averaging within each direction first. The 32 prompt responses to a shared direction can move together. On the descriptive “ticket” wording, stopping counts in table order were 7,981, 5,685, 0, and 0 out of 131,072 each. Absolute rates depend on the wording. <a href="mean-field-results.html#study=65&amp;view=runs&amp;file=423d1be545e924f43c5ab9b8b67550de1195af3d">All registered outcomes, paired uncertainties, and prompt variability</a></p>
+<h3>Independent model replay</h3>
+<p>On reserved card 49, applying the checkpoint’s native normalization and output layer reproduced the first eight fresh directions in all four formats (32/32 winners). We also reran the entire model from the original token IDs for every rare closing-only stop. All eight stops reappeared. Including the adjacent directions, full native wrapper, and clean controls, the full model reproduced <strong>40/40</strong> predicted token IDs. These post hoc replays check the calculation on the same events. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f02992c89a5035d370cb0f0c6b1246f08356530b/scripts/language/verify_lfm_stop_angular_bounds.py">Full-model replay code (private repository)</a> · <a href="mean-field-results.html#study=65&amp;view=runs&amp;file=cc59dd456bdc7b7ea34ea663901a2301df46d5d0">All 40 outputs and score gaps</a></p>
+<h3>What this measures for AI safety</h3>
+<p>A first-token decision to stop is observable, so we can check whether a proposed measure of sensitivity predicts that decision. With the native closing, one comparison already puts a tight ceiling on stopping under this specific random intervention. With the native opening alone, inspecting only the top token would substantially overstate the chance of stopping. These results concern one checkpoint, fixed synthetic prompts, and a single edited state. They provide no measurement of refusal, task success, or safety on user conversations.</p>
+<h2>Directory and reproduction</h2>
+<ul>
+<li><a href="protocols/65-protocol.json">Registration</a> gives the five criteria, panel, exact edit scale, and random seed.</li>
+<li><a href="mean-field-results.html#study=65&amp;view=runs&amp;file=8ab81667d4ae9dd8ff4a646aa6dba58346c7afdf">Forecast arrays</a> contain every threshold, probability, log probability, competitor ID, and source-state hash.</li>
+<li><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f02992c89a5035d370cb0f0c6b1246f08356530b/scripts/language/lfm_stop_angular_bounds.py">Forecast and independent-check code (private repository)</a> enumerates all 65,536 vocabulary entries. The separate experiment uses 4,096 new random directions shared across the 64 prompts and four wrappers.</li>
+<li><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f02992c89a5035d370cb0f0c6b1246f08356530b/scripts/language/measure_lfm_stop_angular_bounds.py">Measurement code (private repository)</a> produces <a href="mean-field-results.html#study=65&amp;view=runs&amp;prefix=data%2Flanguage%2Flfm-stop-angular-bounds%2Fbatches%2F">64 raw batches</a> with the exact directions, winners, and both binary comparisons.</li>
+<li><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f02992c89a5035d370cb0f0c6b1246f08356530b/scripts/language/analyze_lfm_stop_angular_bounds.py">Analysis and figure code (private repository)</a> regenerates the direction archive from its seed, checks every necessary crossing, and computes the matched estimates.</li>
+<li><a href="reports/64.html">Source states and input construction</a> document the exact checkpoint, numerical environment, and prompt formatting. Set <code>WEIGHTS</code> to the directory containing its pinned <code>lfm2-350m</code> subdirectory.</li>
+</ul>
+<pre><code class="language-sh">python scripts/language/lfm_stop_angular_bounds.py --weights-root "$WEIGHTS"
+python scripts/language/measure_lfm_stop_angular_bounds.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_lfm_stop_angular_bounds.py
+python scripts/language/verify_lfm_stop_angular_bounds.py --weights-root "$WEIGHTS"
+</code></pre>
+</article><footer><p>Archived at <code>f02992c89a5035d370cb0f0c6b1246f08356530b</code> · <code>reports/lfm-stop-angular-bounds/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

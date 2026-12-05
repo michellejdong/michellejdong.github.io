@@ -1,0 +1,176 @@
+{
+  "study": 145,
+  "question": "When the receiver matters for a lexical edit, does its transformer body or its final gain and candidate output rows determine the winner?",
+  "families": {
+    "Qwen2.5-0.5B": [
+      "qwen2.5-0.5b",
+      "qwen2.5-0.5b-instruct"
+    ],
+    "SmolLM2-135M": [
+      "smollm2-135m",
+      "smollm2-135m-instruct"
+    ]
+  },
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "contexts": [
+    "00",
+    "01",
+    "10"
+  ],
+  "markers": [
+    "quote",
+    "parenthesis"
+  ],
+  "arms": [
+    "native",
+    "zero",
+    "base_own_word",
+    "base_own_punctuation",
+    "base_disjoint_word",
+    "base_disjoint_punctuation",
+    "instruct_own_word",
+    "instruct_own_punctuation",
+    "instruct_disjoint_word",
+    "instruct_disjoint_punctuation"
+  ],
+  "parent": {
+    "study": 144,
+    "registration": "b61caddc1a8acc9992930ebc581626921d1ba9a414b0955ed92a924a19908a99",
+    "commit": "ccd3890405fd2adca4e90eaa9b2cb0c88b13ddf0"
+  },
+  "design": "Cross the base and Instruct transformer bodies (including input embeddings and all blocks) with the two actual terminal readouts (final RMSNorm gain and two tied candidate output rows). Within each family fix the edit source to base or Instruct in separate analyses. Reuse the four normalized first-block edit vectors, their common radius, cases, positions, and punctuation contexts of study 144. Compare the diagonal checkpoint pairs with both reciprocal swaps. Descriptive finite-panel counts only. Do not combine correlated edit sources as independent replicates.",
+  "inputs": "Use the same one pilot and five reserved substitutions as study 144. The previous native logits for all substitutions are already known. All crossed-head outcomes, bounds, and factor counts are prospective for this study. Use the two fixed replay cases (0,0,0) and (15,1,1) per body and substitution. No fitting, sampling, or generation.",
+  "readout": "At the final answer marker save x before final RMSNorm and compute z=x/sqrt(mean(x^2)+epsilon) in float64. Both checkpoints in each family must share epsilon, a tokenizer, and a hidden width. For head h the candidate score is z dot (g_h times E_h,w) and the margin vector u_h=g_h times (E_h,1-E_h,2). Only switch output use of these rows. Body inputs always use their native embedding table.",
+  "measure": "Use the signed own-minus-disjoint response W from study 144. For each vector and context find absolute margin changes from removing it at the following punctuation or the second word. Subtract the word change from the punctuation change. Compare this difference across original and changed contexts and take the absolute value, then subtract the disjoint-vector result from the own-vector result. Winners are own above +0.001 and disjoint below -0.001. Both boundaries are ties. The nearby punctuation change with an opening quote is primary. Report earlier punctuation and parentheses separately.",
+  "eligibility": "Require the two verified parent captures for each edge, four positive finite vector norms, identical case keys, correct word sites and matched vector hash. Require native versus zero margin difference at most 0.001 in all contexts for all body/readout combinations (and the two parental receivers). Include eligible ties. For native winner retention use only decisive native results for that body and edit source. For reciprocal classification require opposite decisive native diagonals and retain all hybrid ties. An empty prediction denominator is unresolved.",
+  "predictions": {
+    "H1": "On held-out primary prompts with opposite decisive diagonal winners, both reciprocal swaps follow their bodies in at least 75% within each family and fixed edit source. Report both follow head, mixed, and either hybrid tied.",
+    "H2": "On at least two thirds of all eligible held-out primary prompts per family and fixed edit source, the absolute body main effect exceeds the absolute readout main effect by more than 0.001. Compute each main effect by averaging its two within-factor contrasts. Report the reverse, ties, median magnitudes and the difference of the contrasts.",
+    "H3": "For each body and fixed edit source, swapping to the other head after matching its margin-vector length to the native head preserves at least 90% of originally decisive held-out primary winners. Archive the raw swap for comparison. Count sign reversals and losses to the tie buffer separately."
+  },
+  "bounds": "For a fixed body, edit source and comparison, use the eight RMS-normalized terminal displacements d=z_native-z_arm (2 contexts x 2 vector identities x 2 sites). For the native-length-matched swapped margin vector v, sum |d dot (v-u)| to obtain a projection bound on |W(v)-W(u)| by the reverse triangle inequality. The looser length bound is ||v-u|| times sum ||d||. A bound strictly below |W(u)|-0.001 certifies the native winner. Report both coverages over native decisive cases without a minimum target, and audit zero false certificates. Test W(alpha u)=alpha W(u) for positive alpha and the chord identity for ||v-u||.",
+  "verification": "Keep exact float32 pre-normalization states for all arms, both head gains and both pairs of rows, candidate ids, epsilon, folded float64 logits and native checkpoint logits. Reconstruct archives with NumPy, check every signed advantage by scalar arithmetic and all bounds to 1e-9. Rebuild edits from full-prompt source fields at the next block input and run two cases per checkpoint one sequence at a time. On these independent hidden states compare both readouts with PyTorch RMS normalization and separate linear projection, and check actual native full-vocabulary logits. Reject a logit discrepancy over 0.002. Archive every decision that changes between batch and independent replay, and native-winner discrepancies against study 144.",
+  "sources": [
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/1608.05859",
+    "https://arxiv.org/abs/2309.16042",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "title": "Terminal readout versus transformer body under matched lexical edits",
+  "captures": {
+    "qwen2.5-0.5b": {
+      "edge-2-3": "d679fb05f19d9b8fa538e6ac423b1c83c0e05f2b8ed454e33694e7e0816d30d0",
+      "edge-3-4": "cc91c308fd4a6bea0f9fac7c4b7292bb3c6e495042f0985af98b82bfa8505ec3",
+      "edge-4-5": "b8661a47bbfaade8fdd6a85ea285ea93c09dacbdb5cdb4c14e56fcf6d3426bf8",
+      "edge-5-2": "af9c0afe4c3bd4ab7518795dfc2f469f0157a4e6d9b4779195ce30f08d8d7dfa",
+      "edge-2-4": "9b0dacc3ee4eec0ced7a81ae19ee227dbcbd7c3bce941e4a7004deec72d7a035",
+      "edge-3-5": "4cccd6641461eea14617e6044e291cf996beca8dac0968dd035e8b76d6d9e874"
+    },
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "e57dc8c06f1277777f38d419c9df391a550fe6941681e99639181a77ab79b217",
+      "edge-3-4": "4a340b29f4101b9e6a278d3df9d9631f1799366417f8088ac88dea07336a9db0",
+      "edge-4-5": "b734926eecefa1cfc1c1fe62787b37a84fc9dd37719a19b4cc3f679ae46a81dd",
+      "edge-5-2": "1d6978316b4712cfaef3ebc4532f979ceb9207156dd3a1103af614da433a073f",
+      "edge-2-4": "b7d7b9bf7cd081345b9aec3ee2a12aa03dab7f27efb8f9475c0aafbd05aff681",
+      "edge-3-5": "521650cf62b08f455d90faa6063bb635ebdac71cb828f0bf4e3b770c1f1e4401"
+    },
+    "smollm2-135m": {
+      "edge-2-3": "70aac0cae1f180b7f85c955fa6094f8a2d57e28cea7fef11163ccbb496efdc4c",
+      "edge-3-4": "23e1fafd7c04b99ae8bc124a9f8bc66a6f5da32d1da1e16b9d253808daad9ead",
+      "edge-4-5": "cd8dcf896d5970a8cecbf27b3f2864ecab4a36a773c804c140b40350f834d030",
+      "edge-5-2": "fcbabb92d3e2929c97e3e7c85feb4a52ccfa840d4a9d3efa4606d72778ebe0b5",
+      "edge-2-4": "37c32ccb4066415a60c29adb5456f363530c26b936b34f0a1c0318879401cb8b",
+      "edge-3-5": "61bea80bc63659d164cceed001946fe75cd49b348ccf53a84e7b3ab1d5323bac"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "c6710e2974f9df8a200a46867aff983225529d80c7667a3af3a2a1464329bbb6",
+      "edge-3-4": "01f6c28a307bf01ea28f191d5d16a91e37bf018bf4734f229fdf2974de22c835",
+      "edge-4-5": "90d3574e0b45f4304f905ea25a50a1c988bf8028da252aa749002b40aa639f05",
+      "edge-5-2": "97027c49a377b6dff21be28f61dc1a35f221ab2d31e80cb1e941115d7284e224",
+      "edge-2-4": "647123127c63ac0111c9768ca7835466981475bff5759a3aae991b2c58fbc2c1",
+      "edge-3-5": "2711c0d311cdf50cd6e33afa884ce98dc976411ac69ad30026f8ec5ada76ae47"
+    }
+  }
+}

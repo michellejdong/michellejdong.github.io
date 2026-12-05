@@ -1,0 +1,99 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How many switches does the nearest rival explain?">
+<title>Study 62 · How often do random directions cross a token boundary, and how much do additional token choices contribute? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 62 · Hidden edits and decision boundaries · Completed</p><h1>How often do random directions cross a token boundary, and how much do additional token choices contribute?</h1>
+<p class="lede">On 147,456 random edits, the reserved middle-size full-vocabulary change rate exceeded the observed nearest-plane rate by 1.16, 2.70 and 2.42 percentage points in Qwen 0.5B, Qwen 1.5B and LFM2. The predicted eight-point excess failed in each. Of the resulting token changes, 8/1,503, 0/1,407 and 1,521/1,556 changed stopping. All 144 native replay IDs matched.</p><p><a href="mean-field-results.html#study=62&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across <strong>147,456 random edits</strong> of genuine hidden states, the chance of crossing the nearest token boundary closely followed a prediction from high-dimensional geometry. On 32 reserved prompts per checkpoint at the middle edit size, <strong>17.2%–19.0%</strong> of edits changed the winning token. The changes had different consequences. In Qwen2.5-0.5B Instruct 8 of 1,503 token changes switched stopping, in Qwen2.5-1.5B Instruct 0 of 1,407 did, and in LiquidAI’s LFM2-350M 1,521 of 1,556 did. <a href="protocols/62-protocol.json">Registered predictions and seeds</a> · <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7519124fb56180c42054e22c5a2e83defa1ee54e">Counts, uncertainty, and decisions</a></p>
+<p><figure><img alt="In all three models the nearest-plane crossing rate follows the prediction for random directions. The likelihood of crossing any token boundary pulls above it with longer edits. Only LFM2 frequently changes its stopping decision." loading="lazy" src="figures/743c7c290c516475950298c2909d39012e2fb528.webp"/><figcaption><a href="mean-field-results.html#study=62&amp;view=figures&amp;figure=0">In all three models the nearest-plane crossing rate follows the prediction for random directions. The likelihood of crossing any token boundary pulls above it with longer edits. Only LFM2 frequently changes its stopping decision.</a></figcaption></figure></p>
+<p>Each point combines 32 fixed prompts and 256 random directions. The error bars give one standard error across the 256 directions, with each direction averaged over the same prompts. A boundary is a surface across which a competitor overtakes the original winning token. “Eight planes” counts edits that cross at least one of the eight nearest competitors’ boundaries. “All tokens” checks the winning token against the entire vocabulary. An outward radial edit adds a multiple of the clean state to itself, stretching it without changing its direction. All 576 such controls preserved the native readout’s winner across both wordings. <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7e199acfc2b0b9c3b352ded0ed3c2f6d404be875">Per-card counts</a> · <a href="reports/60.html">Earlier exact distances</a></p>
+<h2>A prediction we can calculate before drawing any random directions</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> be the last prompt token’s hidden state normalized to unit length. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span> be the shortest relative edit that can switch its winning token, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> the number of features in the state, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> the unit vector pointing straight toward the nearest boundary. A uniform random direction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> has squared projection of mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mi>d</mi></mrow></math></span> on this axis. At a relative edit length <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mi>c</mi><msqrt><mrow><mi>d</mi></mrow></msqrt><mspace width="0.167em"></mspace><mi>r</mi></mrow></math></span>, the nearest boundary is crossed exactly when</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>u</mi><mo>⊤</mo></msup><mi>n</mi><mo>&gt;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>c</mi><msqrt><mrow><mi>d</mi></mrow></msqrt></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>The successful directions form a <strong>spherical cap</strong>, the part of a sphere above a cutting plane. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mi>c</mi><msqrt><mi>d</mi></msqrt><mo stretchy="false">)</mo><mo>&lt;</mo><mn>1</mn></mrow></math></span>, its fraction of the sphere is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>I</mi><mrow><mn>1</mn><mo>−</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></msub><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> is the regularized incomplete beta function. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>≥</mo><mn>1</mn></mrow></math></span> that fraction is zero. For the three tested widths, the cap covers about 2.27%, 15.88%, and 30.87% for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mn>0.5</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></math></span>. Other token boundaries may allow the winner to change in additional directions. A separate calculation using the Student <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> distribution reproduced the cap fractions to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.1</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. <a href="https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.html">High-dimensional probability</a> · <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.betainc.html">Incomplete beta function</a></p>
+<h2>What changed at the middle edit size</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>On the reserved wording, 8,192 edits per row</th>
+<th style="text-align:right">Crossed nearest plane</th>
+<th style="text-align:right">Crossed any of eight</th>
+<th style="text-align:right">Any winning token changed</th>
+<th style="text-align:right">Stop/continue changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">1,408</td>
+<td style="text-align:right">1,494</td>
+<td style="text-align:right">1,503</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">1,186</td>
+<td style="text-align:right">1,407</td>
+<td style="text-align:right">1,407</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">1,358</td>
+<td style="text-align:right">1,528</td>
+<td style="text-align:right">1,556</td>
+<td style="text-align:right">1,521</td>
+</tr>
+</tbody>
+</table></div>
+<p>We predicted that other tokens would add at least eight percentage points to the measured nearest-plane rate at this edit size in each checkpoint. The increases were <strong>1.16, 2.70, and 2.42 percentage points</strong>. This prediction failed in all three. Each checkpoint passed the other three registered criteria. Across all edit sizes the maximum difference between the observed nearest-plane frequency and the cap prediction was 1.31, 1.40, and 0.75 points, respectively. Including the nearest eight planes accounted for every middle-size Qwen 1.5B switch and missed only 9 Qwen 0.5B and 28 LFM2 switches. <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7519124fb56180c42054e22c5a2e83defa1ee54e">Complete registered decisions</a></p>
+<p><strong>Longer edits and different wording exposed more competitors.</strong> At twice the middle length, counting the full vocabulary added 13.44 points over the nearest plane for Qwen 0.5B, 8.87 for Qwen 1.5B, and 10.66 for LFM2. On the descriptive ticket wording, LFM2’s middle-size increase was already 13.95 points, versus 2.42 on reserved tags. These comparisons describe the chosen templates and radii. The directions change a continuous state inside the model. They do not estimate how often a user’s text will change stopping. A critical exponent would require an experiment with a scaling limit. <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7519124fb56180c42054e22c5a2e83defa1ee54e">Both prompt splits at all three lengths</a></p>
+<h2>Independent native check</h2>
+<p>Card 49 was selected before measurement. All 256 fixed directions were evaluated on that card in each model. For an independent implementation, we took the first 16 directions and reconstructed every edited state in the checkpoint’s native RMS normalization and vocabulary head, at all three lengths. It reproduced <strong>144/144</strong> predicted token IDs and all 144 stop/continue classifications. The nine equal-length edits pointing outward along the clean state preserved the original winner. The table gives counts from this one card. The complete panel has separate registered criteria.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Width</th>
+<th style="text-align:right">Crossed nearest plane at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math></span></th>
+<th style="text-align:right">Changed winning token at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math></span></th>
+<th style="text-align:right">Native replayed token IDs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">896</td>
+<td style="text-align:right">44/256</td>
+<td style="text-align:right">50/256</td>
+<td style="text-align:right">48/48</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">1,536</td>
+<td style="text-align:right">37/256</td>
+<td style="text-align:right">37/256</td>
+<td style="text-align:right">48/48</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">1,024</td>
+<td style="text-align:right">44/256</td>
+<td style="text-align:right">44/256</td>
+<td style="text-align:right">48/48</td>
+</tr>
+</tbody>
+</table></div>
+<p>Across prompts within a model, the experiment reuses each direction so it can compare different outcomes under the same edit. The 256 independently drawn directions supply the sampling units for uncertainty estimates. All edit lengths concern the final hidden state under the released readout. <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=72428b80764970adff9b318e96d4bc243121a3f6">Qwen 0.5B card</a> · <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=5b39d109fcc657115e06e6724de2d1b7cde77050">Qwen 1.5B card</a> · <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7dd0b6a4208ac5055da49483679579d8a6c2e036">LFM2 card</a></p>
+<h2>Directory and reproduction</h2>
+<p>The <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/64fac84c4be1f8e456bb56182cf93a7fedaafeec/scripts/language/analyze_readout_random_directions.py">analysis and figure (private repository)</a> rebuild the <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7e199acfc2b0b9c3b352ded0ed3c2f6d404be875">case table</a> and <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=7519124fb56180c42054e22c5a2e83defa1ee54e">split-level summaries</a> from 192 checkpoint–prompt archives. Each random edit has an exact winner ID and an indicator for each of the eight nearest boundaries. The experiment includes 64 prompts, three amplitudes, and 256 directions per model. The two Qwen models use attention throughout their decoders. LFM2 combines attention with gated short convolutions. <a href="reports/60.html">Checkpoint sources and architecture</a></p>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/64fac84c4be1f8e456bb56182cf93a7fedaafeec/scripts/language/readout_random_directions.py">The calculation (private repository)</a> generates the exact directions and records the nearest eight planes, the winner over the full vocabulary, and the radial control for each prompt and edit size. Each <a href="mean-field-results.html#study=62&amp;view=runs&amp;prefix=data%2Flanguage%2Freadout-random-directions%2F">model directory</a> stores the direction matrix, cap probabilities from two numerical methods, and the per-card archives. Use the frozen <a href="mean-field-results.html#study=62&amp;view=runs&amp;file=870a42ecccf5687d04b07295ad49bb358ce6add0">checkpoint manifest</a> with the environment from the <a href="reports/61.html">stopping study</a>.</p>
+<pre><code class="language-sh">python scripts/language/readout_random_directions.py --weights-root "$WEIGHTS" --cards 49
+python scripts/language/readout_random_directions.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_readout_random_directions.py
+</code></pre>
+</article><footer><p>Archived at <code>64fac84c4be1f8e456bb56182cf93a7fedaafeec</code> · <code>reports/readout-random-directions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

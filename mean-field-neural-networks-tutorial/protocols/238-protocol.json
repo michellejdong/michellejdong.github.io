@@ -1,0 +1,46 @@
+{
+  "study": 238,
+  "question": "When only one record still uses a word from the header, does keeping the answer to the question preserve more of the header-order response than keeping an equally frequent wrong word?",
+  "motivation": "Study 237 reduced fixed-position margin squared error by 21.51% using four genuine donors and 2.71% using the same donors with all four record words replaced. That change removed both repetitions and availability of the correct answer. One listed word in every new body fixes the amount of vocabulary overlap while its relevance changes.",
+  "design": "Use study 237's 512 genuine donor bodies, the 128 distinct record tables they contain, all four queries per table and both word lists. From each disjoint-vocabulary body restore exactly one of the four original words to its factual line. Generate all four possibilities, with exactly the original token positions and prompt length. One retained word answers the question and three do not. For any fixed table, retained word and header, vary only the question to make that same word correct once and wrong three times. Use the identity header and the same twelve odd header orders. Score all four original candidate next-token logits, even if the record's correct word is outside this set. Order source rows within each of eight blocks with NumPy PCG64 seed 238021, repeated for every retained word. Every 32nd row receives an independent single-prompt replay.",
+  "primary": "For each original body with answer a, the four roles retain the word (a+j) mod 4 in the canonical original list, j=0,1,2,3. For each role and each layout, record order, query and block, take the mean changed-minus-identity logit vector of the same four donors. Transfer it without fitting to the twelve genuine complementary factual assignments in that cell. On fixed focal-position candidate margins compute G=1-SSE/SSE_zero. Compute each wrong role's error separately, then take their equally weighted mean. This keeps every forecast at four donors. Report all four gains and matched wrong-header controls, both lists, layouts and record orders, plus the unchanged all-four and no-word gains from study 237. I predict the valid role beats the mean wrong role by at least 0.05 in G, the advantage is positive on both word lists, and the valid role recovers at least half the gap between no-word and all-four G, measured from no-word. The three conditions jointly decide the transfer prediction.",
+  "secondary": "For each of the 128 physical tables, each retained word and each of 13 headers, compute U(q,w) as the margin of retained word w with exactly that word restored minus its margin in the disjoint prompt with the same question and header. Compare U for the question whose genuine answer is w with mean U for the three other questions about the same table. These 6,656 contrasts hold the actual record text fixed across the four queries in each arm. Predict a pooled bonus of at least 0.20 logit units, positive on both word lists, with an exact one-sided conditional reference fraction at most 0.01. Reassign the designated match by adding a single cyclic offset (0,1,2,3) to the canonical answer index independently in each of the eight blocks. Count all 65,536 reassignments including the observed one, treating numerical ties within 1e-12 as equal. Report offsets, the null distribution and arm-specific raw lifts. This comparison distinguishes a preference for the queried retained word from a query-independent increase for any repeated word.",
+  "interpretation": "A valid-role transfer advantage supports sensitivity to which record supplies the remaining listed word. Comparable valid and wrong gains below the all-four benchmark would leave multiple repetitions or the agreement of the whole header with the records as candidate explanations. A direct queried-word bonus can coexist with weak transfer of the header-order response. Even when the answer is available, three records still use words outside the header. The genuine target scores are already known. All single-word-restoration scores are prospective.",
+  "checks": "Independently parse the negation and the record addresses from the sentences, confirm all four questions share the identical edited record text, verify every candidate continuation, recompute each role and all outcome decisions from raw scores, and independently enumerate the conditional relabelings. Test the role contrast on an injected query-specific signal and a word-only signal.",
+  "denominators": {
+    "original_bodies": 512,
+    "physical_tables": 128,
+    "queries_per_table": 4,
+    "retained_words": 4,
+    "partial_bodies": 2048,
+    "header_orders": 13,
+    "new_prompts": 26624,
+    "candidate_continuations": 106496,
+    "single_replays": 832,
+    "replayed_candidate_logits": 3328,
+    "genuine_target_bodies": 1536,
+    "fixed_margins_per_role": 18432,
+    "wrong_headers_per_role": 36864,
+    "direct_matched_contrasts": 6656,
+    "wrong_query_comparisons": 19968,
+    "conditional_reassignments": 65536
+  },
+  "row_seed": 238021,
+  "synthetic_seed": 238043,
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "base_revision": "fe30833b50b2caa6d08360f84bc6883b89fe65b2",
+  "study_237": {
+    "protocol.json": "7f24d5eb9558343933cc8e69ec7d49f46b1fe51d89a034e3f3048065991e96e1",
+    "inputs.json": "483afe9a8a4dd0f2d81b844d15297ed58c668cf0c95886cfe155c5aa4b2b1b34",
+    "design.npz": "f4f48ed98f7636839a54fda31c8b3f343c631c79cb76ae28e4b8b9f97e1243f0",
+    "results.json": "186eccde5d5fbd76d3691a5b41946b4dc0282ac358d2ac75d7c21fecfa2884d3",
+    "forecasts.npz": "d15d6030d370daf159cecad8ea85db6e9364719d60697aa206b14ff6745c3404",
+    "genuine-control.json": "dfdd50971124a120ebe41d3d25e710e8117c6928df35d9d1745f8dda99bf0372"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/fe30833b50b2caa6d08360f84bc6883b89fe65b2/reports/header-order-with-disjoint-record-words/README.md",
+    "https://aclanthology.org/2022.emnlp-main.759/",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ]
+}

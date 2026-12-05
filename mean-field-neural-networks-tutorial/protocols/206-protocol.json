@@ -1,0 +1,69 @@
+{
+  "study": 206,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "38e491e07d71066e3b3a91ca78fec9306bf689db",
+  "source_results_sha256": {
+    "original": {
+      "pilot": "fd5dcae961c906ac73c629f0c699a90847dbd358b4905de0d35cf113431b0ab5",
+      "reserved": "3c02dd4b8362c963e80672793d893673e1189be1c9effd15fd0690db22e5a148"
+    },
+    "foil_lines_exchanged": {
+      "pilot": "a888e92fcf9f354439c08e79c5cebd77adf754c71e11bdcd74a1e34fa3663d9e",
+      "reserved": "02c0ad7bb63041c547dd02b4661f0e5c27ddcbca5dad875cfeb518db032d832c"
+    }
+  },
+  "question": "Does changing one record label selectively shift the two candidate words’ odds when the question prints that record’s address, even when a negation asks for a different record? Does this selectivity require the combination of Set and Zone?",
+  "endpoints": "Use the original word placement on both physical line layouts in studies 204 and 205. Adjacent cases have the same address grid and identical questions. They exchange two words between one focal record and a context consisting of one header entry plus the neutral note. Pair the cases within their original split and group. The four questions and wordings, all other labels, and the unchanged record lines stay fixed. The two words have one token each in the label position.",
+  "intervention": "Let u be the word in the first endpoint’s header and note and v its focal record label. The second endpoint reverses these assignments. At fixed context, replace the single focal label token to obtain each missing cell of the 2×2 design. In the two new cells the focal record agrees with the header and note, and the other candidate is absent from the task text. Keep evaluating the same u and v throughout. Record and context edits change one and two input tokens respectively. Check every generated question against all source panels and the other split. The header and note move together in this design.",
+  "measurement": "At each printed question q, Y[r,c] is log P(u)-log P(v) for the model’s next token. The focal record contains r and both context mentions contain c, each v or u. The record effect R(q) is the difference on switching r from v to u averaged over the two fixed contexts. C(q) is the complementary two-mention effect averaged over both record words. R-C equals the observed difference between the two original mismatched endpoints. The four-cell interaction is the change in the record effect between the two contexts. Archive this interaction with the endpoint-defined orientation. Swapping the names u and v preserves R and C when the odds are also reversed.",
+  "controls": "Every contrast pairs identical wording and complete line order within a word pair. A constant copying preference contributes zero to every across-question contrast. Use all four queries. The printed question p mentions the focal address and its one negated coordinate requests another record. The requested question t genuinely selects the focal record. The other neighbor o differs from p on the other coordinate. The opposite diagonal d differs on both. Separate Set-only and Zone-only effects cancel in J_R=R(p)-R(t)-R(o)+R(d). Use the same statistic J_C for the header and note, and compare R(p) with R(d) to distinguish diagonal preference. Report each direction conditional on the fixed context.",
+  "predictions": {
+    "printed": "Average wordings equally within each distinct pair, then pairs equally. On each of the two held line layouts, require a mean R(p)-R(t) of at least 0.25 natural-log units, a strictly positive difference on at least 60% of the 144 pairs (87), and positive group means in at least five of six groups. Also require a positive pooled printed-minus-requested record effect in each of the two fixed contexts. Both layouts must pass. A reversed difference favors the requested address.",
+    "joint": "On each held layout, require a mean J_R of at least +0.20 log units, exceeding the absolute pooled matched context contrast |mean J_C| by at least 0.10. Require a positive mean R(p)-R(d). In at least five of six groups on each layout, mean J_R, mean J_R minus |mean J_C| and mean R(p)-R(d) must all be positive in the same group. Both layouts must pass. This tests for query selectivity beyond additive Set and Zone effects.",
+    "factual_field_order": "The pilot has only Set-first factual sentences. On the held inputs, join 24 paired case structures per roster across the two factual sentence frames. Match all words, lines and questions after interchanging the order of the Set and Zone phrases in each of the four facts. For each of 72 distinct matches and four wordings compute J_R(Set-first facts)-J_R(Zone-first facts) and the analogous J_C difference. Square before averaging over wordings and matches, and take the square root for each effect separately. On each held layout require RMS(record) to exceed RMS(context) by at least 0.15 log units and to be at least 1.5 times RMS(context). Require larger record RMS in all three matched rosters on each layout. The test is unavailable on the pilot. The 72 structures and three rosters are the matched units."
+  },
+  "reporting": "Fixed thresholds precede this study’s measurements. Treat a positive contrast as greater than 1e-7. Keep every pair and every tie. Report log odds, both candidate ranks, unrestricted winner class, conditional effects, averages and positive counts by wording, group and layout. The 24 pilot and 144 held paired cases are the units. Pilot and reserved rosters are distinct. Layouts and wordings reuse the pairs. Interpret these as deterministic finite-task measurements at the pinned LFM2 checkpoint. A record edit and the coupled header-plus-note edit have different mention counts.",
+  "verification": "Recover words, cell assignments, printed addresses and logically requested addresses independently from literal text. Fit a full two-factor model separately at each query from four normalized log-odds readings. Match the direct contrasts, group gates, ranks and unrestricted next-token winners. Independently check single replays and planted signals including pure additive query effects, symmetric diagonal preference, a selective focal effect and alternative-name reversal. The model uses deterministic CPU float32 forward passes. Replay both new cells for every twelfth pair within each group.",
+  "counts": {
+    "pilot": {
+      "pairs": 24,
+      "groups": 1,
+      "source_exchanges": 48,
+      "new_questions": 1536,
+      "reference_questions": 1536,
+      "individual_replays": 128,
+      "matched_field_order_pairs": 0
+    },
+    "reserved": {
+      "pairs": 144,
+      "groups": 6,
+      "source_exchanges": 288,
+      "new_questions": 9216,
+      "reference_questions": 9216,
+      "individual_replays": 768,
+      "matched_field_order_pairs": 72
+    }
+  },
+  "motivation": "Study 205’s fixed signed correction increased squared error by 7.55% and 12.64% of additive error against the best simpler forecast on two held layouts. Against the group-specific comparator it lost more ground for Zone-first factual sentences in all three paired rosters on both layouts. The Set-negated-first diagonal slope was positive on both layouts while its paired negative Set slope weakened. Test whether these factual field-order differences act on a single record’s response across the four questions or reflect lexical cues shared by the header and note.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/38e491e07d71066e3b3a91ca78fec9306bf689db/reports/record-interaction-components/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/reports/record-interaction-frames/README.md",
+    "https://aclanthology.org/2020.tacl-1.3/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

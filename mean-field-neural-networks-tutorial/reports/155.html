@@ -1,0 +1,283 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does adding a correct field tag help more than adding extra words?">
+<title>Study 155 · Can Qwen use A/B tags to identify which records share a word, and can a decoder use the grouping when supplied directly? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 155 · Training history and cue binding · Completed</p><h1>Can Qwen use A/B tags to identify which records share a word, and can a decoder use the grouping when supplied directly?</h1>
+<p class="lede">Across six new word pairs and four contexts, accurate tags gave base 11/192 exact joint pairs and Instruct 3/192. Equally long conflicting tags gave 24/384 and 3/384. Correctly tagged margins exceeded the untagged margins in 24/24 groups in both models, and exceeded the conflicting-tag margins in 0/24. Giving the original decoder the grouping raised the joint scores from 2 to 70/96 and from 1 to 57/96.</p><p><a href="mean-field-results.html#study=155&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the preceding ranking study, 473 of Qwen’s 642 complementary choices grouped the records by container when the labels actually depended on both color and container. Among those reversals, Qwen selected the diagonal in 24 cases and chose its correct label orientation in all 24. This leaves two distinct questions. Can the model use a grouping printed in the prompt? If we supply the grouping directly to a decoder, can its original scores tell us which word belongs to each group? <a href="reports/153.html">Earlier held-out study</a></p>
+<h2>Held-out results with the tags in the prompt</h2>
+<p>Qwen2.5-0.5B base recovered both label assignments on <strong>11/192</strong> joint pairs with accurate A/B tags and <strong>24/384</strong> with conflicting tags. Instruct recovered <strong>3/192</strong> and <strong>3/384</strong>, respectively. An exact pair requires all four answers under each of two opposite assignments. The two conflicting tag layouts each contribute 192 pairs. The original untagged prompts contribute 96 unique pairs per rule. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=0a5ed70b1451710305c34312557cd51d01862da0">Complete comparison by true rule, tag layout and context</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and rule</th>
+<th style="text-align:right">Correct tags</th>
+<th style="text-align:right">Pooled conflicting tags</th>
+<th style="text-align:right">Untagged</th>
+<th style="text-align:right">Untagged, decoder given grouping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base, color</td>
+<td style="text-align:right">52/192</td>
+<td style="text-align:right">109/384</td>
+<td style="text-align:right">48/96</td>
+<td style="text-align:right">96/96</td>
+</tr>
+<tr>
+<td>Base, container</td>
+<td style="text-align:right">192/192</td>
+<td style="text-align:right">384/384</td>
+<td style="text-align:right">96/96</td>
+<td style="text-align:right">96/96</td>
+</tr>
+<tr>
+<td>Base, joint</td>
+<td style="text-align:right">11/192</td>
+<td style="text-align:right">24/384</td>
+<td style="text-align:right">2/96</td>
+<td style="text-align:right">70/96</td>
+</tr>
+<tr>
+<td>Instruct, color</td>
+<td style="text-align:right">27/192</td>
+<td style="text-align:right">69/384</td>
+<td style="text-align:right">6/96</td>
+<td style="text-align:right">88/96</td>
+</tr>
+<tr>
+<td>Instruct, container</td>
+<td style="text-align:right">192/192</td>
+<td style="text-align:right">384/384</td>
+<td style="text-align:right">96/96</td>
+<td style="text-align:right">96/96</td>
+</tr>
+<tr>
+<td>Instruct, joint</td>
+<td style="text-align:right">3/192</td>
+<td style="text-align:right">3/384</td>
+<td style="text-align:right">1/96</td>
+<td style="text-align:right">57/96</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compared with conflicting tags, the rate with correct tags was 0.5 percentage points lower in base and 0.8 points higher in Instruct. Compared with untagged records, it was 3.6 points higher in base and 0.5 points higher in Instruct. Neither checkpoint reached either registered threshold for the joint prompt intervention. The registered joint thresholds were ten and five points, respectively. Giving the decoder the groups directly on the original scores raised the base result from 2/96 to 70/96 and the Instruct result from 1/96 to 57/96. Both exceeded the separate ten-point threshold for this additional information. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=7d833ff2450223362d5fb60368818ef0a3d91b93">Original orientation scores</a></p>
+<p>The secondary test asks whether accurate tags increase the average margin for the printed answer relative to both the conflicting and the untagged prompts. Base cleared both comparisons on 0/24 word-pair/context groups. Its median differences from conflicting and untagged prompts were -0.025 and +0.110 logits. Instruct cleared both comparisons on 0/24 word-pair/context groups. Its median differences from conflicting and untagged prompts were -0.028 and +0.235 logits. In both models the joint margin exceeded the untagged margin in all 24 groups and exceeded the equally long conflicting tags in zero. On the color-only rule, all 24 groups exceeded both controls at each checkpoint. The registered joint criterion was at least 16/24 groups. Each group shares one word pair and one context across orders and tag orientations. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=8c338e70f057c2ea34727632ad77064b051ab9da">Per-group measurements for base</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=c2607d718233c8c3b3a9667dde00e8d03036a215">Per-group measurements for Instruct</a></p>
+<p>We recorded 27,648 prompted checkpoint evaluations, replayed 2,304 lookups individually and checked 24 lookups against the standard full-vocabulary output. The largest full-vocabulary discrepancy was 2.09808e-05 logits. All registered decisions agreed with the individual and native float32 readouts. An independent scorer read the correct words from the facts, verified exactly which tag tokens changed, and enumerated every balanced assignment. A fresh directory reproduced both measurement archives, the three analysis JSON files and the figure byte for byte. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=11b908056df4cbd9a3d029e5e6fc7d696b26d2a7">Independent checks</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=78a39ef5e2700820101e955c27f29a354f761ce9">Raw base scores</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=e1c532dbf39ceed37cf16d6957dd6a3c2fa884f2">Raw Instruct scores</a></p>
+<p><figure><img alt="Held-out joint retrieval with the three tag layouts and two original readouts, for both Qwen checkpoints." loading="lazy" src="figures/f4a57d5cf7bc5c3a8d0049ea6cea7c4307034278.webp"/><figcaption><a href="mean-field-results.html#study=155&amp;view=figures&amp;figure=1">Held-out joint retrieval with the three tag layouts and two original readouts, for both Qwen checkpoints.</a></figcaption></figure></p>
+<h2>Pilot with the tags in the prompt</h2>
+<p>Printing the correct A/B grouping gave <strong>0/16</strong> exact joint-rule pairs at both Qwen checkpoints. Each of the two conflicting groupings also gave 0/16, and the untagged prompts gave 0/8. Giving the grouping directly to the decoder on those same eight untagged pairs yielded <strong>8/8</strong> at both checkpoints. Neither prediction about improving exact retrieval by printing the tags was met in this two-word-pair pilot. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=a770c858d4c24178404518639f2bdfb76603ae7f">Pilot results</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=ffc560ba4fd7764f29be538f5d4de9f0bfc85604">Independent scoring</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and target rule</th>
+<th style="text-align:right">Color tags, of 16</th>
+<th style="text-align:right">Container tags, of 16</th>
+<th style="text-align:right">Diagonal tags, of 16</th>
+<th style="text-align:right">Untagged, of 8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base, color only</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Base, container only</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Base, joint</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Instruct, color only</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>Instruct, container only</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Instruct, joint</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The count-only decoder scored the table from four queries under both word assignments. The 16 tagged pairs include both A/B orientations of the eight original word-pair/order combinations. Every grouping of the added text improved the pilot’s color-only rate over the shorter untagged input. Exact container-only performance was already at ceiling. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=197e6ec10c285e8772704d89b04aabb6fa774be7">Base scores</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=dfbf0c1ef4708c600561038ff4baae7c8852ae6f">Instruct scores</a></p>
+<p><figure><img alt="Both checkpoints scored zero exact joint pairs for each printed grouping and eight of eight when the decoder itself received the grouping." loading="lazy" src="figures/573434778110d8c3770d030ffd7be46599bb9914.webp"/><figcaption><a href="mean-field-results.html#study=155&amp;view=figures&amp;figure=0">Both checkpoints scored zero exact joint pairs for each printed grouping and eight of eight when the decoder itself received the grouping.</a></figcaption></figure></p>
+<p>The joint-rule score margin also distinguishes adding text from supplying the correct group information. Relative to the untagged prompt, the median per-word-pair gain in the printed answer’s margin was +0.127 logits in base and +0.253 in Instruct. Relative to the two equally long conflicting arrangements, the median differences were −0.013 and −0.010 logits. Neither pilot word pair cleared both comparisons at either checkpoint. The color-only rule cleared both comparisons on both word pairs in both models. The fixed pilot uses a single red/blue bin/box context. The 24-group replication uses other words and contexts. <a href="reports/155.html">Margin test recorded before evaluating the tag prompts</a></p>
+<p>We scored 2,304 prompt-checkpoint combinations and replayed 576 individual prompts. All classifications agreed in individual replay and native float32. The largest discrepancy from full-vocabulary output on 24 checks was below 0.000031 logits. A separate scorer recovered the printed answers and tag partitions, enumerated all six assignments, and recomputed the signed margins. A clean run reproduced both measurement archives, the three analysis JSON files and the figure byte for byte. <a href="mean-field-results.html#study=155&amp;view=runs&amp;prefix=data%2Flanguage%2Fgrouping-hints%2Fpilot%2F">Measurements and capture manifests</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/verify_grouping_hints.py">Independent score calculation (private repository)</a></p>
+<h2>Giving the original decoder the partition</h2>
+<p>On the two-pair pilot, both Qwen2.5-0.5B base and Instruct recovered <strong>8 of 8</strong> joint-rule pairs when the decoder knew which two cells belonged together. Each recovered <strong>0 of 8</strong> using only the two-copy count on the same logits. There were two word pairs, four printed orders, two complementary label assignments and four questions per assignment. Every reported paired success requires all eight answers. The model saw the original records with no group tags. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=584b7e20b26a3ef38a87b3063dd9f9e7ebc03d5d">Per-order orientation contrasts, model revisions and raw score hashes</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Exact pairs with the count alone, color / container / joint</th>
+<th style="text-align:right">Exact pairs given the partition, color / container / joint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">3 / 8 / 0</td>
+<td style="text-align:right">8 / 8 / 8</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">2 / 8 / 0</td>
+<td style="text-align:right">8 / 8 / 8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each table entry has denominator eight. For each query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>i</mi></msub></mrow></math></span> be the first candidate logit minus the second. Give sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> to cells sharing the first cell’s group and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> to the others. There are two possible assignments. The difference between their summed log scores is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>m</mi><mi>i</mi></msub></mrow></math></span>. Normalizing by four gives the orientation score. The decoder abstains when its absolute value is at most 0.001 logits. Across the 16 joint lists, the smallest correctly oriented score was 0.01857 logits in base and 0.00569 in Instruct. Scoring the two assignments from the printed answers reproduced every decision in the primary, native and individual-replay arrays. The supplied partition is extra information available to this decoder. <a href="mean-field-results.html#study=155&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-field-order%2Fcolor-color%2Fpilot%2F">Original pilot inputs and raw logits</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/measure_grouping_hints.py">Readout calculation (private repository)</a></p>
+<p>On the structured held-out records, the decoder recovered both assignments on <strong>70/96</strong> joint pairs for base and <strong>57/96</strong> for Instruct when given the groups. With only the two-copy count, it solved <strong>2/96</strong> and <strong>1/96</strong>, respectively. These gains of 70.8 and 58.3 percentage points both exceeded the registered ten-point threshold. Each checkpoint saw six new word pairs crossed with four new contexts and four orders. On the color-only rule, supplying the groups raised base from 48 to 96 exact pairs and Instruct from 6 to 88. Both already solved all 96 container-only pairs. The native float32 readout reproduced all six primary counts for each checkpoint. The prompt intervention below uses the same held-out groups. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=7d833ff2450223362d5fb60368818ef0a3d91b93">Held-out orientation contrasts and raw score hashes</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-field-order%2Fcolor-color%2Freserved%2F">Original structured prompts and logits</a></p>
+<h2>Transfer to five checkpoints on natural-language records</h2>
+<p>Giving the decoder the correct grouping raised Qwen2.5-0.5B base from <strong>24 to 1,107 of 1,152</strong> exact joint-rule pairs (2.1% to 96.1%) on the original natural-language lookups. The decoder received the two groups of cells and still had to infer which word belonged to each group. It read the four logits separately for each printed assignment. In the four contexts, Qwen recovered 250, 286, 284 and 287 of 288 pairs for brown/orange cups and cans, gold/gray folders and trays, green/black bags and cases, and white/pink jars and tubs, respectively. These are archived scores from new word pairs relative to the two-pair pilot. The grouping was supplied externally. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=d2234ea496adf6f410d96851db92c71c28a4c565">Per-checkpoint and per-context measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/9ca47c53a45ccd0da6cc01417756ff0aabe5c799/data/language/two-cue-binding/reserved">Original prompts and raw model outputs (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Count-only exact pairs</th>
+<th style="text-align:right">Exact pairs given the true grouping</th>
+<th style="text-align:right">Best matched orientation control</th>
+<th style="text-align:right">Positive swap effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M, step 48k</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">172</td>
+<td style="text-align:right">157</td>
+<td style="text-align:right">634</td>
+</tr>
+<tr>
+<td>Pythia-160M, step 48k</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">187</td>
+<td style="text-align:right">280</td>
+<td style="text-align:right">436</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">536</td>
+<td style="text-align:right">388</td>
+<td style="text-align:right">811</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">724</td>
+<td style="text-align:right">382</td>
+<td style="text-align:right">950</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">1,107</td>
+<td style="text-align:right">508</td>
+<td style="text-align:right">1,145</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every entry counts the same 1,152 word-pair/context/order combinations per checkpoint. All five met the registered ten-percentage-point gain over the count-only decoder. The matched controls also know the correct two groups and must choose between the same two assignments. They use the color-only or container-only contrast to predict which label belongs to the anchor group. Each contrast can use either overall sign. We compare with the strongest single control across the panel. Both SmolLM2 checkpoints and Qwen cleared the registered ten-point margin over this control. Pythia-70M led by 15 pairs, and Pythia-160M’s strongest control exceeded its true-grouping result by 93. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=8a81fc199a7d391a78e09e4522fc8bb1d002fbf9">Transfer predictions frozen before scoring</a></p>
+<p><figure><img alt="Count-only, supplied-grouping and matched-control retrieval on the same held-out records at five checkpoints" loading="lazy" src="figures/25a2baab9d9391cb290ed152c5e492915eaa8641.webp"/><figcaption><a href="mean-field-results.html#study=155&amp;view=figures&amp;figure=2">Count-only, supplied-grouping and matched-control retrieval on the same held-out records at five checkpoints</a></figcaption></figure></p>
+<p>For an original and reversed list, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mo>+</mo></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mo>−</mo></msub></mrow></math></span> be the two orientation scores. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>c</mi><mo>+</mo></msub><mo>−</mo><msub><mi>c</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>c</mi><mo>+</mo></msub><mo>+</mo><msub><mi>c</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Getting both labels oriented correctly requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mo>+</mo></msub><mo>&gt;</mo><mn>0.001</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mo>−</mo></msub><mo>&lt;</mo><mo>−</mo><mn>0.001</mn></mrow></math></span>, equivalently <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>&gt;</mo><mo stretchy="false">|</mo><mi>b</mi><mo stretchy="false">|</mo><mo>+</mo><mn>0.001</mn></mrow></math></span>. Qwen’s swap effect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> was positive above tolerance on 1,145 pairs. On 38 of those, the two scores still failed the exact paired criterion. This identity uses both assignments to check the result after each has been decoded. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=48e2c5c65891188074ee735d49c2efe7a6b76f5d">Per-order contrast, offset and paired classifications</a></p>
+<p>An independent computation parsed the printed targets, summed logits over the two possible assignments for each candidate grouping and enumerated all six count-constrained assignments. It recovered the reported classifications on 288,000 checked choices across numerical modes. The largest projection discrepancy was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.3</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> logits. Individual replay changed one Pythia-70M joint pair from unsuccessful to successful. The native float32 readout did the same on one SmolLM2 base pair. The Qwen classifications agreed throughout. Repeating the transfer from the saved logits reproduced the five arrays and summary byte for byte. Run <code>python scripts/language/transfer_grouping_readout.py</code> and <code>python scripts/language/plot_grouping_transfer.py</code> from the repository root. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/transfer_grouping_readout.py">Transfer and exhaustive checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/plot_grouping_transfer.py">Figure code (private repository)</a></p>
+<h3>Which cue prevents an otherwise correct orientation from winning?</h3>
+<p>For four cells arranged as a two-by-two table, call the color, container and diagonal contrasts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>C</mi></msub><mo>,</mo><msub><mi>c</mi><mi>T</mi></msub><mo>,</mo><msub><mi>c</mi><mi>J</mi></msub></mrow></math></span>. Each is the signed sum of the four candidate margins divided by four, with the anchor cell positive. The six assignments consistent with the count have summed scores <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi><mi>±</mi><mn>2</mn><msub><mi>c</mi><mi>C</mi></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi><mi>±</mi><mn>2</mn><msub><mi>c</mi><mi>T</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi><mi>±</mi><mn>2</mn><msub><mi>c</mi><mi>J</mi></msub></mrow></math></span> for a common <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span>. Thus a diagonal assignment with orientation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi><mo>∈</mo><mo stretchy="false">{</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">}</mo></mrow></math></span> wins decisively exactly when</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi><msub><mi>c</mi><mi>J</mi></msub><mo>−</mo><mo>max</mo><mo stretchy="false">(</mo><mo stretchy="false">|</mo><msub><mi>c</mi><mi>C</mi></msub><mo stretchy="false">|</mo><mo>,</mo><mo stretchy="false">|</mo><msub><mi>c</mi><mi>T</mi></msub><mo stretchy="false">|</mo><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0.001</mn><mo>.</mo></mrow></math>
+</div>
+<p>The cutoff comes from the registered gap of 0.002 logits between the second and third ranked cells. The supplied-group decoder only needs <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi><msub><mi>c</mi><mi>J</mi></msub><mo>&gt;</mo><mn>0.001</mn></mrow></math></span>. Both conditions must hold separately on each of the two label assignments for their respective decoders to solve a pair.</p>
+<p>We will use the archived contrasts to count the pairs for which the supplied group succeeds but the count-only decoder fails. For each of these pairs we will record whether the color contrast, the container contrast, or both come within 0.001 logits of the signed diagonal on at least one assignment. The earlier count-only study motivates a specific prediction for Qwen base. On more than half of its 1,083 such pairs, the container contrast alone will be large enough to prevent a decisive diagonal, allowing overlaps with color. We will test the inequality against all six assignments and report all five checkpoints. This is a follow-up analysis of the same natural-language panel.</p>
+<p>In Qwen base, the container contrast could prevent a decisive diagonal on <strong>1,009/1,083</strong> pairs where supplying the true grouping recovered both labels. Color could do so on <strong>909/1,083</strong>. The two counted sets overlap on 835 pairs. Either cue can interfere on either of the two label assignments. The earlier prediction about container held, and the overlap shows why removing container alone has limited effect. <a href="reports/155.html">Prediction recorded before counting the competing cues</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Color alone</th>
+<th style="text-align:right">Container alone</th>
+<th style="text-align:right">Both cues</th>
+<th style="text-align:right">Pairs recovered by supplying the grouping</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">172</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">184</td>
+<td style="text-align:right">187</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">520</td>
+<td style="text-align:right">536</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">675</td>
+<td style="text-align:right">723</td>
+</tr>
+<tr>
+<td>Qwen base</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">174</td>
+<td style="text-align:right">835</td>
+<td style="text-align:right">1,083</td>
+</tr>
+</tbody>
+</table></div>
+<p>We checked the inequality against exhaustive assignment scores on all 72,000 lists across checkpoints and numerical modes. We also subtracted each cue’s component from the original candidate margins and enumerated the six assignments again. On the 1,152 Qwen pairs, removing color alone raised retrieval from 24 to 98, removing container alone raised it to 198, and removing both raised it to 1,107. These calculations keep the measured diagonal contrast fixed. They describe an intervention on the decoder given a known target rule. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=d2234ea496adf6f410d96851db92c71c28a4c565">Counts, direct recalculations and per-context results</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/transfer_grouping_readout.py">Calculation from raw logits (private repository)</a></p>
+<h2>Putting the grouping in the prompt</h2>
+<p>For the prompt experiment we keep all four color-first records and the original lookup. We insert the sentence “Equal tags mean equal labels.” and four lines listing each cell and its A or B tag. Each tag occurs twice. The correct hint connects the two cells bearing the same target word. The two conflicting hints connect the cells according to one of the other balanced partitions. We reverse the two tag identities independently of the words. The hint contains neither candidate, so answering all questions still requires deciding which word belongs to each group. <a href="protocols/155-protocol.json">Registered design</a></p>
+<p>The primary decoder ranks the four query margins using the printed two-copy count. It receives no partition or answer key. We predict a gain of at least ten percentage points for the correct hint over the two equally weighted conflicting hints, and at least five points over the original prompts. The equal-length comparison tests the information in the tag arrangement. The shorter original prompts test whether the correct card improves accuracy in absolute terms. The separate no-hint decoder comparison above had a registered ten-point threshold. The same analyses run on color-only and container-only target rules. Wei et al. studied learning arbitrary labels from demonstrations. Feng and Steinhardt studied entity and attribute binding in model activations. Here the intervention changes only the tags at four positions across the matched hints. <a href="https://arxiv.org/abs/2303.03846">Wei et al.</a> · <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Feng and Steinhardt</a></p>
+<p>All 1,152 pilot prompts have verified answer keys. Each has 103 tokens, compared with 53 for the original text. An independent parser matched the original facts and lookup in all six hint conditions. The pinned tokenizer gave IDs 362 and 425 for the group markers. Only those four marker positions change between tag assignments. The reserved panel has 13,824 verified prompts per checkpoint. Its six word pairs cross four new contexts and the same four orders. Those orders balance each cell across all four printed positions. The repetitions share words and model weights. <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=c877cce9f72edefb218cf9da8ecbb787a80240ce">Pilot prompts</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=b446dc259152e90b07710b4994d2bdfe2a22da16">Pilot tokens</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=0773fca23d68940f850b20cc4461259916be2274">Held-out prompts</a> · <a href="mean-field-results.html#study=155&amp;view=runs&amp;file=a4da9599fefe4c38063dc7b34747d168fea4dd49">Held-out tokens</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Base checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Instruct checkpoint</a></p>
+<h3>A score change that an exact-pair count can miss</h3>
+<p>Before running either model on the tag prompts, we added a secondary test. A useful hint could increase the score of the printed answer across cells while still missing one of the eight rankings needed for an exact pair. For each fixed set of facts, order, target rule and hint, we average the printed answer’s logit minus the other candidate’s logit across the four cells and both label assignments. A positive margin favors the printed answers. Swapping the words on the same cells cancels a fixed preference for one candidate.</p>
+<p>For each word-pair/context group we average this margin across the four record orders and the two A/B orientations. We will count a group as showing a gain only if its correctly tagged margin exceeds <strong>both</strong> the mean of the two conflicting tag margins and the untagged margin by more than 0.001 logits. We predict this for the joint rule in at least two-thirds of the groups at each checkpoint. We will also report the two comparisons separately and run the same calculation on the color-only and container-only rules. A gain here alongside low exact accuracy would indicate that the scores retain some information from the tag arrangement even when the model misses an answer. Smaller or inconsistent shifts would limit that interpretation. The exact-pair predictions above remain the primary tests.</p>
+<h2>Reproduction</h2>
+<p>Run from the repository root. The first command scores the original prompts directly from the parent’s archived logits. The capture reads the checked original texts, writes the tag prompts, and evaluates the pinned release models on CPU. Pass <code>--prepare-only</code> to generate the text, or <code>--model</code> to run one release at a time. A local <code>--weights-root</code> may contain the two Qwen checkpoint directories. Use <code>--split reserved</code> for the 24 held-out word-pair/context combinations. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/capture_grouping_hints.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/measure_grouping_hints.py">Measurement (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/verify_grouping_hints.py">Independent scorer (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/26477a8cdaef4719b85ddbeb8489492b072062fa/scripts/language/plot_grouping_hints.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/measure_grouping_hints.py --split pilot --original-only
+python scripts/language/capture_grouping_hints.py --split pilot
+python scripts/language/measure_grouping_hints.py --split pilot
+python scripts/language/verify_grouping_hints.py --split pilot
+python scripts/language/plot_grouping_hints.py --split pilot
+</code></pre>
+</article><footer><p>Archived at <code>26477a8cdaef4719b85ddbeb8489492b072062fa</code> · <code>reports/grouping-hints/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

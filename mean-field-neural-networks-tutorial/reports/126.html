@@ -1,0 +1,254 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the final printed word replace a record-specific calibration?">
+<title>Study 126 · Can one correction learned from the last printed word recover the gain from asking unused-color questions on each new record? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 126 · Punctuation and word retrieval · Completed</p><h1>Can one correction learned from the last printed word recover the gain from asking unused-color questions on each new record?</h1>
+<p class="lede">On 128 new box/locker configurations after a quote, the frozen last-word correction lowered paired success from 51 to 38 in SmolLM2 base and from 52 to 48 in Instruct. Probes on the actual record gave 86 and 116. The fixed rule missed all three registered thresholds in both checkpoints. All 80 full-vocabulary replays agreed on the preferred word.</p><p><a href="mean-field-results.html#study=126&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Two containers carry different labels. When we ask a model about each container, it can favor the same word twice. In the previous study we could often correct that preference by asking about green and gray containers that never appeared in the facts. Could we get the same benefit just by looking at which label the model read last? <a href="reports/125.html">Previous experiment and matched probes</a></p>
+<p><strong>On the new nouns <em>box</em> and <em>locker</em>, a correction based on the last word made both SmolLM2 checkpoints less accurate.</strong> Out of 128 configurations after an opening quote, base went from 51 paired successes to 38 and Instruct from 52 to 48. Asking about green and gray in the actual record raised those counts to 86 and 116. The fixed rule missed all three preregistered thresholds in both checkpoints. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=0d5e701f4e3eb6ad3b645d3f2ae17bd38b4057ea">Prospective results</a> · <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=587bfa8e0a32c84739e93b21f8b02d55f4184564">Independent verification</a></p>
+<p><strong>In the earlier archived test on <em>bin</em> and <em>crate</em>, the same correction also transferred poorly.</strong> Out of 128 configurations after an opening quote, SmolLM2-135M base went from 57 paired successes to 31 with the fixed correction. Asking the two extra questions for each configuration instead raised the count to 80. Instruct went from 37 to 50 with the fixed correction and to 104 with the two extra questions. This first test reuses the published <em>bin/crate</em> measurements. The <em>box/locker</em> test used the same frozen coefficients. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=7e7360bcffc9a69c60481592372d4d2e3bb96135">Archived measurements</a> · <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=3b812a2624c238170ad04b19c8832bf1dca6fc4a">Prospective noun amendment</a></p>
+<p><figure><img alt="Net change in the number of configurations in which both answers were correct. Across five checkpoints, the per-record probes improved counts by 7 to 67. The fixed last-word adjustment ranged from a loss of 26 to a gain of 13." loading="lazy" src="figures/af247320a4107ac71a6e70aaf8f3844ad73db231.webp"/><figcaption><a href="mean-field-results.html#study=126&amp;view=figures&amp;figure=0">Net change in the number of configurations in which both answers were correct. Across five checkpoints, the per-record probes improved counts by 7 to 67. The fixed last-word adjustment ranged from a loss of 26 to a gain of 13.</a></figcaption></figure></p>
+<h2>One example you can check by hand</h2>
+<p>These are the two facts in configuration 4, counting from zero. We append an opening quote to either question and compare the scores of <em>horn</em> and <em>vest</em> as the next word. A <strong>logit</strong> is a model score before conversion to a probability. Here the <strong>margin</strong> is the logit for <em>horn</em> minus the logit for <em>vest</em>. A positive margin favors <em>horn</em>. A negative one favors <em>vest</em>. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=fa7300e65348a86559851b2b14cdba32b830d69e">Exact prompts</a></p>
+<pre><code class="language-text">The label on the red bin is horn.
+The label on the blue bin is vest.
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>SmolLM2-135M base</th>
+<th style="text-align:right">Red question, answer <em>horn</em></th>
+<th style="text-align:right">Blue question, answer <em>vest</em></th>
+<th>Both correct?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original margins</td>
+<td style="text-align:right">+1.475</td>
+<td style="text-align:right">−0.707</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Subtract the learned last-word offset, −1.902</td>
+<td style="text-align:right">+3.377</td>
+<td style="text-align:right">+1.196</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Subtract the green/gray probe average, +0.802</td>
+<td style="text-align:right">+0.673</td>
+<td style="text-align:right">−1.509</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The model read <em>vest</em> last. The fixed rule therefore expects a bias toward <em>vest</em> and shifts both scores toward <em>horn</em>. The shift is large enough to spoil a correct blue answer. On this particular text the two unused-color questions actually favor <em>horn</em>. They reveal something the last word alone misses. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=1fe079dacc87c0458e90a90c7de9281b62abc39e">Scores and offsets for every example</a></p>
+<h2>How we measured the effect</h2>
+<ol>
+<li><strong>What counts as a success.</strong> Call the label words <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Compute the same margin, score of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> minus score of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>, on both genuine questions. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>u</mi></msub></mrow></math></span> for the margin when the correct label is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>v</mi></msub></mrow></math></span> when it is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. Subtracting an <strong>offset</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> from both gives two correct answers exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>v</mi></msub><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><msub><mi>m</mi><mi>u</mi></msub></mrow></math></span>. A tie fails. The scores compare two named next words with a punctuation token already supplied.</li>
+<li><strong>What the fixed correction learns.</strong> Set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span> when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> appears in the second fact and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> appears there. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mo>+</mo></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mo>−</mo></msub></mrow></math></span> be the average green/gray margins on two presentations that differ only in the order of their facts. Half their difference estimates how much the probe preference moves toward <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> moves to the end. We average <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>a</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> over eight such pairs to get one signed number <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> for each checkpoint and punctuation marker. The pilot uses <em>table/stone</em> and <em>boat/clock</em>. Only the green and gray questions enter the fit. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=75c309a0a7ad8c9aa34eda7fee100e91c29f287d">Eight observations per fit and frozen coefficients</a></li>
+<li><strong>What the comparisons change.</strong> The fixed method subtracts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mi>k</mi></mrow></math></span> on a new record. The flipped control subtracts <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>s</mi><mi>k</mi></mrow></math></span>, so the magnitude is identical. The per-record method asks the same two unused-color questions with the new facts in their original order and subtracts their mean. The archive also includes reversed-order probes, the component shared across presentations, that component plus <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mi>k</mi></mrow></math></span>, and a diagnostic ceiling that centers the two genuine scores at their midpoint. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bf3558701f3ad0591602b7b8802d957b6b94d8bc/scripts/language/last_label_order.py">All eight scoring rules (private repository)</a></li>
+<li><strong>What transfers.</strong> The coefficient was frozen before we applied the fixed rule to eight different word pairs. With four container/color combinations, two assignments of labels to colors and two fact orders, this gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn><mi>×</mi><mn>4</mn><mi>×</mi><mn>2</mn><mi>×</mi><mn>2</mn><mo>=</mo><mn>128</mn></mrow></math></span> configurations per checkpoint, or 64 matched order pairs. Opening quotes and opening parentheses are evaluated separately. The three Qwen2.5 checkpoints are comparison models. The base checkpoints have undergone pretraining, and Instruct denotes the instruction-tuned version. The settings are deterministic and the model weights stay fixed. <a href="protocols/126-protocol.json">Inputs, exact checkpoint revisions and file hashes</a></li>
+</ol>
+<h2>Results on the archived texts</h2>
+<p>Every count below is out of 128 configurations at the opening quote. The sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> gives the direction of the pilot's average attraction to the last word. A negative value means the average moved away from the last word.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> in logits</th>
+<th style="text-align:right">Original</th>
+<th style="text-align:right">Fixed</th>
+<th style="text-align:right">Flipped</th>
+<th style="text-align:right">Per-record probes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">+1.902</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">80</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">+2.190</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">104</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">+0.340</td>
+<td style="text-align:right">77</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">79</td>
+<td style="text-align:right">110</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">−0.442</td>
+<td style="text-align:right">76</td>
+<td style="text-align:right">84</td>
+<td style="text-align:right">69</td>
+<td style="text-align:right">113</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">+0.047</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">121</td>
+<td style="text-align:right">127</td>
+</tr>
+</tbody>
+</table></div>
+<p>For SmolLM2 Instruct, the learned sign beat its flipped control by 23 configurations. Yet its net gain of 13 recovered only 19% of the 67 gained by using the probes on each record. For SmolLM2 base, the signed rule beat its flipped control by 12 while both did worse than the original scores. A comparison with the flipped control alone would have missed that loss. The archive includes both markers, gains and losses for every rule, and the results after leaving out each evaluation word pair. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=7e7360bcffc9a69c60481592372d4d2e3bb96135">Full results</a></p>
+<h2>What reversing the facts tells us</h2>
+<p>The <strong>midpoint</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mi>u</mi></msub><mo>+</mo><msub><mi>m</mi><mi>v</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> measures the preference shared by the two real questions. For a matched pair let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>o</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>B</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> be the part of this midpoint that changes sign when we swap the facts. Define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>o</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> the same way for the probes. If their signs agree, the probes track the direction in which order moved the real preference. Squaring an error gives more weight to larger misses.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>−</mo></msub><mo>−</mo><msub><mi>a</mi><mo>+</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>+</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>−</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>B</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><msub><mi>B</mi><mi>o</mi></msub><msub><mi>a</mi><mi>o</mi></msub><mo>.</mo></mrow></math>
+</div>
+<p>The left side is the extra mean squared error from giving each presentation the other presentation's probes. Terms common to both orders cancel. The signs agreed on 48/64 order pairs for SmolLM2 base and 63/64 for Instruct. On average, swapping probes raised squared midpoint error by 4.398 and 5.466 logits squared, respectively. A fixed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> can capture a direction while missing the size or even the sign of the effect in a particular record. An independent calculation reconstructed <strong>10,240 paired scoring decisions</strong> from the individual candidate logits and checked all 640 instances of the identity across five models and two markers. The largest discrepancy was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.6</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=4e0322c82d721b9d8f536361767f86234b13b82e">Independent verification</a></p>
+<h2>Prospective test on two new nouns</h2>
+<p>The original plan replaced <em>bin</em> with <em>box</em> and <em>crate</em> with <em>bag</em>. A full-prompt check found that SmolLM2 splits <em>crate</em> after a space into two tokens and encodes <em>bag</em> as one. Since the noun occurs three times, that substitution would also move the answer three tokens earlier. Before measuring any model outputs on the new nouns, we selected <em>locker</em>, the first candidate on the audit list that matched <em>crate</em> for all five tokenizers. We verified all 512 full question texts per checkpoint against their originals, both punctuation endings and both candidate-word boundaries. Each changed text now has exactly the same length as its original in that checkpoint's tokenizer. <a href="protocols/126-protocol.json">Original plan</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/11ee20ba5446bfc3232adf04db282ad8e1b24845">Dated amendment (private repository)</a> · <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=fe4d9aad9c8858cee75515fb9f91750a0d822e30">Tokenization audit</a></p>
+<p>The new nouns preserve the eight evaluation word pairs, fact orders and all frozen coefficients. The three predictions apply separately to each SmolLM2 checkpoint at the opening quote.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction</th>
+<th>Threshold on the 128 new configurations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How much of the probe gain transfers?</td>
+<td>The fixed rule recovers at least half of the per-record probe gain. If that gain is below seven configurations, the comparison is unresolved.</td>
+</tr>
+<tr>
+<td>Does the order sign matter?</td>
+<td>The signed fixed rule gets both labels right in at least 20 more configurations than the flipped rule.</td>
+</tr>
+<tr>
+<td>How well does one number explain the magnitude?</td>
+<td>Summing over all 64 order pairs, the residual <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∑</mo><mo>|</mo><msub><mi>B</mi><mi>o</mi></msub><mo>−</mo><mi>k</mi><mo>|</mo></mrow></math></span> is at most 60% of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∑</mo><mo>|</mo><msub><mi>B</mi><mi>o</mi></msub><mo>|</mo></mrow></math></span>. The ratio is unresolved for a denominator at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The coefficients, matched controls and numerical thresholds were frozen before the prospective measurements. <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/0eaff68ecedf4963e8337df193829cd98c0a85fb">Frozen calibration commit (private repository)</a></p>
+<h2>Results on the two new nouns</h2>
+<p>A paired success means the model preferred each of the two printed labels on its corresponding question. Every column counts the same 128 configurations at the supplied opening quote. Only the offset applied to the two scores changes.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Original</th>
+<th style="text-align:right">Fixed last word</th>
+<th style="text-align:right">Flipped sign</th>
+<th style="text-align:right">Probes on this record</th>
+<th style="text-align:right">Probes with the facts reversed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">51</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">86</td>
+<td style="text-align:right">46</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">116</td>
+<td style="text-align:right">44</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">75</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">26</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">125</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">126</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Change in paired successes after a quote on the new box and locker questions. Per-record probes gained 35 cases in SmolLM2 base and 64 in Instruct. The fixed rule lost 13 and 4, respectively." loading="lazy" src="figures/30f3c9fb014604a5581ef00636a7008314d9c0ae.webp"/><figcaption><a href="mean-field-results.html#study=126&amp;view=figures&amp;figure=1">Change in paired successes after a quote on the new box and locker questions. Per-record probes gained 35 cases in SmolLM2 base and 64 in Instruct. The fixed rule lost 13 and 4, respectively.</a></figcaption></figure></p>
+<p><strong>How the three predictions fared.</strong> Both SmolLM2 checkpoints had more than seven net gains from the per-record probes, so the half-gain comparison was measurable. The fixed rule lost 13 configurations for base against a possible reference gain of 35, and lost four for Instruct against a reference gain of 64. Against the sign-flipped control it led by 12 and 16, short of the required 20. Subtracting the fixed coefficient left <strong>187% and 149%</strong> of the original absolute order-dependent midpoint error. The prediction was at most 60%. The sign-flipped comparison crossed its threshold in three of eight leave-one-word-pair-out subsets for Instruct. The full panel and all eight subsets missed the half-gain and error-reduction thresholds in both models. <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=0d5e701f4e3eb6ad3b645d3f2ae17bd38b4057ea">Counts, denominators and sensitivity to each word pair</a></p>
+<p>The signed change in probe preference tracked the direction of the genuine midpoint change in 44/64 fact-order pairs for base and 58/64 for Instruct. Direction alone gave a poor guide to the size of an adjustment. There were also limits to the probe method. At the opening parenthesis, probing lowered SmolLM2 base from 17/128 to 5/128, while Instruct rose from 28/128 to 87/128. At the quote, Qwen2.5-0.5B base did better with opposite-order probes than with same-order probes. These differences motivate testing which information the presence of the label words contributes. <a href="mean-field-results.html#study=126&amp;view=runs&amp;prefix=data%2Flanguage%2Flast-label-order-bias%2Freserved%2F">Scores for both punctuation markers and all five checkpoints</a></p>
+<p>We archived all <strong>5,120 new model inputs</strong> and independently reconstructed <strong>10,240 paired scoring decisions</strong>. All 80 single-input, full-vocabulary replays agreed on the preferred candidate word. The largest margin difference was below 0.000028 logits. These are results for choosing between two words after supplied punctuation. <a href="mean-field-results.html#study=126&amp;view=runs&amp;prefix=data%2Flanguage%2Flast-label-order-bias%2Freserved%2F">Raw states, prompts and replays</a> · <a href="mean-field-results.html#study=126&amp;view=runs&amp;file=587bfa8e0a32c84739e93b21f8b02d55f4184564">Verification</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File or directory</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=126&amp;view=runs&amp;prefix=data%2Flanguage%2Flast-label-order-bias%2F">Registration and data</a></td>
+<td>Original protocol, noun amendment, token audit and frozen coefficients</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=126&amp;view=runs&amp;prefix=data%2Flanguage%2Flast-label-order-bias%2Farchive%2F">Eight-pair archive</a></td>
+<td>Per-configuration margins, offsets, paired decisions, summaries and verification</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=126&amp;view=runs&amp;prefix=data%2Flanguage%2Flast-label-order-bias%2Freserved%2F">Prospective box/locker panel</a></td>
+<td>Native states, complete prompts, label rows, scores and full-vocabulary replays for 128 configurations per model</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=126&amp;view=runs&amp;prefix=data%2Flanguage%2Fneutral-color-label-bias%2F">Source model measurements</a></td>
+<td>Exact prompts, label tokens, model scores, hidden states and single-input replays</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bf3558701f3ad0591602b7b8802d957b6b94d8bc/scripts/language/last_label_order.py">Fit, audit and analysis (private repository)</a></td>
+<td>Learns coefficients and evaluates all eight rules</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bf3558701f3ad0591602b7b8802d957b6b94d8bc/scripts/language/check_last_label_order.py">Independent check (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bf3558701f3ad0591602b7b8802d957b6b94d8bc/scripts/language/plot_last_label_order.py">figure (private repository)</a></td>
+<td>Reconstructs results from individual logits and draws the comparison</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, the archived results can be reproduced without downloading model weights.</p>
+<pre><code class="language-sh">python scripts/language/last_label_order.py fit
+python scripts/language/last_label_order.py analyze --split archive
+python scripts/language/check_last_label_order.py --split archive
+python scripts/language/plot_last_label_order.py --split archive
+</code></pre>
+<p>For the prospective run, place the revision-pinned checkpoint files under one directory, using the model keys in the protocol as subdirectory names. The capture command resumes saved checkpoints, archives the native model outputs and runs 16 single-input, full-vocabulary replays per checkpoint.</p>
+<pre><code class="language-sh">python scripts/language/last_label_order.py audit --weights-dir "$WEIGHTS_DIR"
+python scripts/language/last_label_order.py capture --split reserved --weights-dir "$WEIGHTS_DIR"
+python scripts/language/last_label_order.py analyze --split reserved
+python scripts/language/check_last_label_order.py --split reserved
+python scripts/language/plot_last_label_order.py --split reserved
+</code></pre>
+<p>The probe design draws on work on contextual calibration and sensitivity to prompt order. The original model reports describe how the two checkpoint families were trained. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., contextual calibration</a> · <a href="https://aclanthology.org/2022.acl-long.556/">Lu et al., prompt order sensitivity</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 technical report</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a></p>
+</article><footer><p>Archived at <code>bf3558701f3ad0591602b7b8802d957b6b94d8bc</code> · <code>reports/last-label-order-bias/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

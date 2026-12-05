@@ -1,0 +1,31 @@
+{
+  "study": 155,
+  "question": "Does telling Qwen which records share a label help it recover the labels before and after they are exchanged?",
+  "parent": {
+    "study": 154,
+    "protocol_sha256": "450399570f83dac2e990b54084c8ef61bb0080f817b7e2284f2ff4479483c096",
+    "reference_commit": "9632249b74e0eba031823ae6624d2a4f1cd9f9b8",
+    "reference_layout": "color-color"
+  },
+  "models": [
+    "qwen2.5-0.5b",
+    "qwen2.5-0.5b-instruct"
+  ],
+  "splits": "Use study 154’s two pilot word pairs in one context and six reserved word pairs in each of four different contexts. Take four of its twelve printed orders: cell i at slot j equals j XOR k, for k=0,1,2,3 in container-major cell order. Each cell appears once at each slot. These four orders do not cover all relative positions of two cells.",
+  "design": "Use the exact color-first records and color-first lookup of the parent. Between the fourth fact and the lookup, insert 'Equal tags mean equal labels.' and four lines 'Group | color red | container bin | tag A.' with the actual cell attributes in the same order as the records. A and B are neutral group names. Each appears twice. Cross the true label rule (color, container, joint), both assignments of the two printed labels, the advertised tag partition (color, container, joint), both independent assignments of A/B to that partition and all four queried cells. A consistent hint groups exactly the records sharing a label. Either conflicting hint gives another balanced partition. Neither candidate word occurs in the hint. Across hints only tag token IDs may change for the same facts and query. The no-hint baseline reuses exactly the parent’s four matching orders.",
+  "competing_explanations": "The model may have trouble identifying which two cells go together, or it may also lack dependable information about which label belongs to each group. A correct hint and a conflicting hint use the same words and positions. Comparing with the shorter original prompt distinguishes a helpful correct hint from harm caused by a conflict. An offline decoder given the partition tests whether the unmodified scores carry the remaining label orientation.",
+  "decision": "A ranked list gives the first word to the two highest margins (first-minus-second logit) only if the gap between the middle margins exceeds 0.002. A success on a matched pair requires four correct on each of the two complementary label assignments for the same group, printed order, hint partition and A/B assignment. Count undecided lists in every denominator. Report uncentered independent choices at margin 0.001 as a secondary outcome. The prompted rank decoder sees no hint identity or answer key. All targets, records, order, words and queries are identical across the three advertised partitions.",
+  "predictions": {
+    "H1": "In each checkpoint, the correct hint will exceed the pooled two conflicting hints by at least ten percentage points in exact ranked joint pairs. Pooling treats the two conflicting partitions equally. Also report both by name and the color-only and container-only target controls.",
+    "H2": "In each checkpoint, the correct hint will exceed the no-hint parent’s count-constrained accuracy by at least five percentage points in exact joint pairs. The no-hint baseline has one measurement per word-pair/context/order. It is paired with both tag identities for the contrast. Report unique baseline denominators.",
+    "H3": "On the original no-hint logits, giving the decoder the true joint partition will add at least ten percentage points of exact paired retrieval over the count-only decoder in each checkpoint. For every single list let s be +1 on the two cells in the anchor cell’s group and -1 on the other two, and let c=sum(s_i*m_i)/4. Choose the first word on the anchor group when c>0.001 and the second when c<-0.001. Otherwise mark an unresolved list as unsuccessful. Neither this decoder nor the prompted ranked decoder can use the opposite assignment."
+  },
+  "checks": "Independently parse the facts, group tags and lookup in every actual prompt, check the two label orientations and both arbitrary tag orientations, identical token multisets, fixed label positions, and changes confined to tag IDs between hints. Score all six balanced assignments from logits, then score the two assignments compatible with the true partition on the no-hint inputs. Reconstruct paired counts from printed answers, including every tie. Use the parent’s native float32, float64 projection and individual replay comparisons. Replay the first word pair of each context for the identity and reversed printed orders. Check the full-vocabulary output on six rows (12 queries) per release.",
+  "scope": "The prompt experiment requires two separate interventions: a longer prompt and group information. H1 controls for length, H2 compares with the unmodified text, and H3 is an assisted readout using the correct partition supplied externally. The orders and tag swaps reuse records and weights. All are deterministic two-candidate plain-text completions with fixed weights and no sampling. The study does not infer a mechanism from the difference between the two releases.",
+  "sources": [
+    "https://arxiv.org/abs/2303.03846",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+  ]
+}

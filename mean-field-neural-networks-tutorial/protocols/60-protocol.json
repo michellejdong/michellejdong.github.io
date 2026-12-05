@@ -1,0 +1,68 @@
+{
+  "study": 60,
+  "question": "How far is the nearest next-token decision boundary at the final residual state, and how far do uniform and random probes miss it?",
+  "basis": "On study 59's reserved uniform edits at the terminal site, Qwen2.5-0.5B Instruct changed 0/64 winning tokens at 40% of state length; Qwen2.5-1.5B Instruct changed 24/64. A narrow score gap ranked forecast errors, but a score gap alone omits the orientation and length of the competing output vectors. The directional and all-direction radii, near-boundary tests and LFM2 measurements were not examined at registration.",
+  "parent": "65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "weight_sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "width": 896,
+      "blocks": 24,
+      "vocab": 151936,
+      "norm": "model.norm.weight",
+      "epsilon": 0.000001
+    },
+    "qwen2.5-1.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "weight_sha256": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee",
+      "width": 1536,
+      "blocks": 28,
+      "vocab": 151936,
+      "norm": "model.norm.weight",
+      "epsilon": 0.000001
+    },
+    "lfm2-350m": {
+      "repo": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "weight_sha256": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "width": 1024,
+      "blocks": 16,
+      "vocab": 65536,
+      "norm": "model.embedding_norm.weight",
+      "epsilon": 0.00001
+    }
+  },
+  "inputs": "Use all 64 fresh prompts and fixed ticket/tag split from study 59, in plain text with native tokenizer and no added special tokens. Reserve tag prompts 32–63 for decision criteria. Read Qwen pre-terminal states from the hashed source archives. Capture all LFM2 pre-terminal states using its pinned released hybrid model. The LFM2 panel is a distinct model-family transfer test. Native checks for Qwen reuse fixed source states except for an independent full-sequence replay.",
+  "prompt_sha256": "43b91dbd50fe2a476dc5f858d850d17ae9e45d0c3ad2ce35a785aa5ea89f6217",
+  "competing_explanation": "The runner-up logit alone may locate the nearest boundary and common probes may already find it. Enumerate the entire vocabulary with the learned RMSNorm scale and output vectors to compare the runner-up, all-rival minimum, and directional distances. Use the direction perpendicular to the nearest boundary as the predicted positive control and the original uniform and centered random directions at exactly the same edit norm as controls.",
+  "geometry": "For terminal state x and effective output row v_j = w_j elementwise multiplied by the RMSNorm gain, the ordering of logits is the ordering of v_j dot x. With clean winner i and nonidentical effective rows, the relative Euclidean distance to i vs j's hyperplane is ((v_i-v_j) dot x)/(||v_i-v_j|| ||x||). Minimize over every rival; report the infimum distance to leaving the winning region. For a signed unit ray u, the first positive crossing is min over (v_j-v_i) dot u > 0 of ((v_i-v_j) dot x)/(||x|| (v_j-v_i) dot u). Infinity means no positive crossing. Use deterministic lowest token ID for exact prediction ties. Ignore identical rows which cannot strictly outrank the winner. Report zero radii, clean ties, or native clean-winner discrepancies separately; only strictly positive uniquely winning centers enter paired radius and ratio denominators.",
+  "fixed_relative_amplitudes": [
+    0.075,
+    0.3,
+    0.55
+  ],
+  "matched_direction_seed": 7841,
+  "bracket": [
+    0.99,
+    1.01
+  ],
+  "tests": {
+    "min_fixed_amplitude_winner_agreement": 0.999,
+    "min_two_sided_nearest_boundary_bracket_success": 0.96875,
+    "max_matched_off_axis_change_fraction": 0.1,
+    "min_signed_rays_farther_than_five_nearest_radii": 0.75,
+    "min_runnerup_radii_at_least_five_percent_too_large": 0.1
+  },
+  "rules": "Apply the five criteria independently to each checkpoint on the reserved 32 prompts. First, compare analytic full-vocabulary winners to native float32 winners at three new amplitudes along both signs of the uniform axis and the fixed centered random axis (384 comparisons). Second, the clean winner must survive at 0.99 times the predicted nearest distance and change at 1.01 times it along the positive normal in at least 31/32 cases. Third, count native changes along the four matched axes at 1.01 times the same distance (128 comparisons). Fourth, count signed directional first-crossing radii exceeding five times the all-rival radius, including positive infinity as greater; also report finite-only summaries. Fifth, count prompts whose runner-up-only radius is at least 1.05 times the all-rival radius. Zero denominators yield an unevaluable comparison. Keep the descriptive and reserved wordings separate.",
+  "checks": "Save frozen source-state and checkpoint hashes, raw states, token IDs, closest and runner-up IDs, exact radii, predicted and native winners, and margins. Freeze each model's analytic predictions before evaluating the new endpoints. On reserved card 49 in all checkpoints, independently replay the nearest inside/outside edits from token IDs through the original full model. Check the minimizing plane using coordinate differences and scalar dot products, a signed ray directly, and an exact two-dimensional case. Report differences and ties at actual arithmetic precision.",
+  "scope": "Local to the last-token residual immediately before a bias-free RMSNorm and a bias-free linear vocabulary head. The radius certifies the winner in real arithmetic for continuous edits of this particular vector. It is neither an input-space robustness guarantee nor a safety score for the generated continuation.",
+  "sources": [
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/65e1468f6cb524bb7afa1e78cc21f8fbcd9bea30/reports/qwen-forecast-curvature/README.md"
+  ]
+}

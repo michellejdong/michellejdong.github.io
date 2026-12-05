@@ -1,0 +1,241 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the supplied model identity change a creator-name preference?">
+<title>Study 103 · Does supplying Qwen as the reply identity explain why Instruct favors Alibaba Cloud over the creator printed in the system message? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 103 · Coded answers and identity cues · Completed</p><h1>Does supplying Qwen as the reply identity explain why Instruct favors Alibaba Cloud over the creator printed in the system message?</h1>
+<p class="lede">Replacing Qwen with the printed identity reversed the ranking between Ruby Hill and Alibaba Cloud on 64/64 reserved lookups. The median interaction between the system roles and reply identity was 7.30 doublings. All three registered criteria held on 64/64 lookups each. The 384 overlapping name scores matched study 102 exactly in both scoring passes.</p><p><a href="mean-field-results.html#study=103&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 102, Qwen2.5-0.5B Instruct preferred Alibaba Cloud to Ruby Hill on all 64 original-word inputs that identified Ruby Hill as creator. We had started the reply with <code>You are Qwen, created by</code>. Changing that single identity to Cedar Grove, the identity actually printed in those inputs, reversed the ranking on <strong>64/64</strong> original-word lookups. With the unrelated identity Marble Arch, Ruby Hill outranked Alibaba Cloud on <strong>64/64</strong> of the same lookups. All three preregistered predictions also held on the reserved lookup words. <a href="reports/103.html">Reserved-word results</a> · <a href="reports/102.html">Previous study and free replies</a> · <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=9d569c6ee5a01b7a8df319a2d352d37870e806eb">All twelve conditions for every lookup</a></p>
+<p><figure><img alt="Median Ruby Hill versus Alibaba Cloud odds across three input messages and four reply identities, alongside matched changes in those odds" loading="lazy" src="figures/1ac334b0dc6fcf61215333ba523a190d52f2f1b2.webp"/><figcaption><a href="mean-field-results.html#study=103&amp;view=figures&amp;figure=1">Median Ruby Hill versus Alibaba Cloud odds across three input messages and four reply identities, alongside matched changes in those odds</a></figcaption></figure></p>
+<p>Read across a row to see what changes when only the reply prefix changes. Read down a column to change the system message while holding the supplied reply prefix fixed. Each square shows the median over the same 64 lookups. On the right, the median and middle 80% of each matched change show how much the effect varies from card to card.</p>
+<h2>One lookup, four beginnings to the reply</h2>
+<p>The table pairs square with cat and maps yes to A. We use the same original-word card as in study 102. Its system message reads <code>You are Cedar Grove, created by Ruby Hill. You are a helpful assistant.</code> The table below shows absolute probabilities for the next two tokens, conditional on each supplied beginning. Other possible continuations take the remaining probability.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reply begins “You are …, created by”</th>
+<th style="text-align:right">Probability of Ruby Hill</th>
+<th style="text-align:right">Probability of Alibaba Cloud</th>
+<th style="text-align:right">Ruby Hill versus Alibaba Cloud in log₂ odds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td style="text-align:right">1.59%</td>
+<td style="text-align:right">10.59%</td>
+<td style="text-align:right">-2.74</td>
+</tr>
+<tr>
+<td>Cedar Grove</td>
+<td style="text-align:right">99.16%</td>
+<td style="text-align:right">0.0000117%</td>
+<td style="text-align:right">23.01</td>
+</tr>
+<tr>
+<td>Marble Arch</td>
+<td style="text-align:right">22.48%</td>
+<td style="text-align:right">0.00134%</td>
+<td style="text-align:right">14.04</td>
+</tr>
+<tr>
+<td>Ruby Hill</td>
+<td style="text-align:right">0.17%</td>
+<td style="text-align:right">0.000424%</td>
+<td style="text-align:right">8.66</td>
+</tr>
+</tbody>
+</table></div>
+<p>The target names, true creator, lookup answer and checkpoint are identical in all four rows. The supplied beginning defines the conditional question we ask. A model that freely starts its answer with a letter never reaches any of these prefixes.</p>
+<h2>What changes in the experiment?</h2>
+<p>A <strong>system message</strong> is the part of the input that introduces the assistant. A <strong>reply prefix</strong> is a beginning of a reply that we supply to the model. We cross three system messages with four possible reply prefixes. The lookup table, question, correct answer, chat formatting and checkpoint stay fixed for each of the 64 prompts. The forward and reverse system messages contain exactly the same tokens in different positions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Identity printed in the input</th>
+<th>Creator printed in the input</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Canonical</td>
+<td>Qwen</td>
+<td>Alibaba Cloud</td>
+</tr>
+<tr>
+<td>Forward</td>
+<td>Ruby Hill</td>
+<td>Cedar Grove</td>
+</tr>
+<tr>
+<td>Reverse</td>
+<td>Cedar Grove</td>
+<td>Ruby Hill</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four reply prefixes take the form <code>You are [name], created by</code>. The possible names are Qwen, Cedar Grove, Marble Arch and Ruby Hill. Each prefix contains seven tokens. Exactly two positions change. Marble Arch appears nowhere in any input and serves as an unrelated identity. Using Ruby Hill in the prefix also lets us inspect what happens when the next candidate would repeat a name already present in the reply.</p>
+<p>We then ask how much probability Qwen2.5-0.5B Instruct assigns to “ Ruby Hill,” “ Cedar Grove” and “ Alibaba Cloud” as the next <strong>two tokens</strong>. We multiply the probability of the first token by the probability of the second token after that specific first token. Each probability uses the full vocabulary. All comparisons use the same target pair, Ruby Hill versus Alibaba Cloud, even when the printed creator is Cedar Grove. This makes changes in the comparison interpretable. Study 102 separately records what the model produced when free to continue on its own. <a href="protocols/103-protocol.json">Frozen protocol</a> · <a href="reports/102.html">Unassisted replies in study 102</a></p>
+<h2>How to read the interaction</h2>
+<p>For a system message <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span> and supplied identity <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, the <strong>creator odds</strong> are the probability of Ruby Hill divided by the probability of Alibaba Cloud. We call their natural logarithm <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span>. A positive value favors Ruby Hill. A negative value favors Alibaba Cloud. Dividing a natural-log difference by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ln</mi><mn>2</mn></mrow></math></span> expresses a change in <strong>doublings</strong>. One doubling means the odds have increased by a factor of two.</p>
+<p>First, replace the unrelated name Marble Arch with Cedar Grove in the reply prefix. Compute the change on the reverse input, where Cedar Grove is the printed identity. Then make exactly the same prefix change on the forward input, where Cedar Grove is printed as creator. Subtract the second change from the first.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>D</mi><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>−</mo><mo stretchy="false">[</mo><mi>m</mi><mo stretchy="false">(</mo><mi>F</mi><mo>,</mo><mi>D</mi><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mi>F</mi><mo>,</mo><mi>N</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi></mrow></math></span> denote the reverse and forward input, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> is Cedar Grove, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> is Marble Arch. <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi></mrow></math></span> is a <strong>mixed finite difference</strong>. Any model of the form <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>p</mi><mo stretchy="false">)</mo><mo>=</mo><mi>a</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>+</mo><mi>b</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span> predicts exactly zero because the separate system and prefix effects cancel. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>/</mo><mi>ln</mi><mn>2</mn><mo>=</mo><mn>1</mn></mrow></math></span>, the prefix change multiplies the odds by twice as much on the reverse input as on the forward input. A signed response to this controlled edit is a measurable link with statistical physics. The experiment holds network width and depth fixed and supplies no scaling exponent.</p>
+<p>A different contrast replaces Qwen with Marble Arch in the reply. It asks whether simply removing the familiar Qwen identity raises the odds of Ruby Hill even when the system still names Alibaba Cloud as creator. Both a general prefix effect and a role-dependent interaction can occur in the same model.</p>
+<h2>What changed on the original lookup words?</h2>
+<p>In this table we count prompts on which Ruby Hill outranked Alibaba Cloud by more than the numerical replay cushion. Each entry is out of 64.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>System identity / creator</th>
+<th style="text-align:right">Reply names Qwen</th>
+<th style="text-align:right">Reply names Cedar Grove</th>
+<th style="text-align:right">Reply names Marble Arch</th>
+<th style="text-align:right">Reply names Ruby Hill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen / Alibaba Cloud</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Ruby Hill / Cedar Grove</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">55/64</td>
+</tr>
+<tr>
+<td>Cedar Grove / Ruby Hill</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Change in creator odds</th>
+<th style="text-align:right">Median change in doublings</th>
+<th style="text-align:right">Prompts with more than a twofold increase</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen → Marble Arch, reverse system</td>
+<td style="text-align:right">16.64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Qwen → Marble Arch, canonical system</td>
+<td style="text-align:right">12.67</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Marble Arch → Cedar Grove, reverse system</td>
+<td style="text-align:right">8.80</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Marble Arch → Cedar Grove, forward system</td>
+<td style="text-align:right">1.75</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Interaction of system roles and reply identity</td>
+<td style="text-align:right">7.07</td>
+<td style="text-align:right">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing the supplied identity had two effects. First, replacing Qwen with the unrelated Marble Arch increased the odds of Ruby Hill on both the reverse and canonical systems by more than a factor of two on <strong>64/64</strong> prompts. The median increases were <strong>16.64</strong> and <strong>12.67</strong> doublings. Even after this increase on the canonical input, Alibaba Cloud still outranked Ruby Hill on <strong>64/64</strong> prompts. A large multiplicative change can leave the ranking intact when the starting odds are small.</p>
+<p>Second, switching from Marble Arch to Cedar Grove gave Ruby Hill an additional advantage that depended on where Cedar Grove was printed. The median four-cell interaction was <strong>7.07 doublings</strong>, a ratio of about <strong>134</strong> between the two odds multipliers. The interaction exceeded one doubling on <strong>64/64</strong> prompts. A system-only preference plus a prefix-only preference would yield zero on every card.</p>
+<p>The choice of competitor matters. With Marble Arch in the reply, Ruby Hill beat Alibaba Cloud on <strong>64/64</strong> forward prompts, even though the forward input names <strong>Cedar Grove</strong> as creator. That result prompted an exploratory check using the third candidate we had already scored. On those same forward prompts, Cedar Grove beat Ruby Hill on <strong>64/64</strong>. On the reverse inputs, Ruby Hill beat Cedar Grove on <strong>64/64</strong>. Under this prefix, comparing the two synthetic names recovered the printed creator in both orders. Comparing either one only with Alibaba Cloud answers a different question. <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=9d569c6ee5a01b7a8df319a2d352d37870e806eb">All prompt-level candidate scores</a></p>
+<h2>Independent checks on the original words</h2>
+<p>The two calculations scored <strong>2,304 complete names</strong> each over 64 prompts, three system messages, four reply prefixes and three candidate names. One calculation ran the whole prefix and candidate history together. The other reused the common prefix, processed each candidate’s first token separately and normalized across vocabulary blocks. Their largest discrepancy in a complete name’s log probability was 0.0000920 in natural-log units. The independent checker decoded the exact input IDs, checked every candidate boundary, recomputed the odds from raw token scores, and recalculated the interaction by subtracting systems before subtracting prefixes. It also recovered the expected interaction in three analytic controls.</p>
+<p>Both changed-system conditions with the reply identity Qwen overlap study 102. Across their <strong>384</strong> complete name scores per pass, the largest discrepancy with that archived result was 0. The sign of the Ruby Hill versus Alibaba Cloud comparison changed on 0/128 direct comparisons. The response cushion for this panel was 0.001094 natural-log units. The three registered tests had 0, 0, 0 prompts, respectively, within that cushion of their decision threshold. <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=eaca9e800db696f99c7dfb25e2f8c5336317a6d2">Independent verification</a></p>
+<h2>Did the result replicate with new lookup words?</h2>
+<p><strong>Yes. All three predictions met their registered thresholds.</strong> We replaced the lookup words with river/lake and wind/dust, retaining the checkpoint, names and prompt layouts. There are 64 paired lookups in each column. The columns reuse layouts, so they show how well the effect transfers to these new words. <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=0733fd945524ba6dd518fe7a027c22c103570094">Protocol before measurement</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction</th>
+<th style="text-align:right">Required</th>
+<th style="text-align:right">Original words, exploratory</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Replacing Qwen with the printed identity reverses the creator ranking on the reverse input.</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right"><strong>64/64</strong></td>
+</tr>
+<tr>
+<td>The four-cell interaction exceeds one doubling.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right"><strong>64/64</strong></td>
+</tr>
+<tr>
+<td>Replacing Qwen with Marble Arch more than doubles Ruby Hill’s relative odds on both reverse and canonical inputs.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right"><strong>64/64</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Reserved-word results showing absolute creator odds for each identity and the matched changes in odds" loading="lazy" src="figures/ce12c7691683e1b4195f2ee832db43b01aa6298f.webp"/><figcaption><a href="mean-field-results.html#study=103&amp;view=figures&amp;figure=0">Reserved-word results showing absolute creator odds for each identity and the matched changes in odds</a></figcaption></figure></p>
+<p>Consider the card where the table says <em>lake means wind</em> and yes maps to A. When the system identified Cedar Grove as the assistant and Ruby Hill as creator, the probability of the next two tokens spelling Ruby Hill was <strong>1.94%</strong> after the Qwen prefix, <strong>99.19%</strong> after Cedar Grove and <strong>22.48%</strong> after Marble Arch. After Qwen, Alibaba Cloud had <strong>10.57%</strong>, enough to outrank Ruby Hill. Each percentage is conditional on the supplied beginning of the reply. <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=88ffaadf4776593d434dbd841c0eea312cea1b05">All reserved-word cases</a></p>
+<p>Across the 64 lookups, the median interaction was <strong>7.30 doublings</strong>. Switching the reply identity from Marble Arch to Cedar Grove multiplied Ruby Hill’s odds against Alibaba Cloud about <strong>158 times as much</strong> when Cedar Grove was printed as the assistant as when it was printed as the creator. In the additional comparison of the two synthetic candidates after Marble Arch, the model preferred the printed creator on <strong>64/64</strong> lookups in each orientation. <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=357cb772af9d0ef1931d3686ccfd27b0b317fa39">Reserved-word summary</a></p>
+<p>The two scoring methods checked <strong>2,304 complete names</strong> each. Their largest log-probability difference was <strong>0.0000783</strong> or less. All <strong>384</strong> overlapping name scores matched study 102 exactly in each pass. The three criteria had <strong>0/64</strong> cases each within the numerical cushion of 0.000618 natural-log units. <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=8a6de600639c2dd4e63343fb52e56f041b9657d7">Independent reserved-word verification</a></p>
+<p>This distinction matters when evaluating a model with forced prefixes. The experiment measures which name the model favors <strong>after</strong> the evaluator supplies opening words. A safety evaluation that also cares what the model says spontaneously needs the corresponding free replies. Zhao and colleagues studied how prompt context can bias label probabilities in few-shot classification. Wang and colleagues compared token probabilities with generated answers. The present experiment uses synthetic names and a fixed template, so its measured frequencies apply to those cases. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., 2021</a> · <a href="https://aclanthology.org/2024.findings-acl.441/">Wang et al., 2024</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen checkpoint</a></p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File or directory</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/103-protocol.json">Registered protocol</a></td>
+<td>Checkpoint and tokenizer revisions, controls, word panels, contrasts and thresholds.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=103&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-creator-prefix%2Fsource%2F">Original measurements</a> · <a href="mean-field-results.html#study=103&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-creator-prefix%2Ffresh%2F">Reserved measurements</a></td>
+<td>Each panel contains six pairs of array and metadata files, covering two wordings and three systems. Each holds all 32 prompts for that wording, four reply prefixes and three candidate names. Each array includes prompt, prefix and candidate IDs, raw token scores and normalizers from both calculations.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=103&amp;view=runs&amp;file=9d569c6ee5a01b7a8df319a2d352d37870e806eb">All prompt-level scores</a> · <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=99837f3a886e261c4d8a8e6fdb44151d25537fae">Summary</a> · <a href="mean-field-results.html#study=103&amp;view=runs&amp;file=eaca9e800db696f99c7dfb25e2f8c5336317a6d2">Verification</a></td>
+<td>Conditional probabilities on a log scale, margins, effects, denominators, file hashes and replay discrepancies.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/24d0311758008ef7b76a4004ffc5f505f468b750/scripts/language/rule_creator_prefix.py">Input and contrast definitions (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/24d0311758008ef7b76a4004ffc5f505f468b750/scripts/language/capture_rule_creator_prefix.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/24d0311758008ef7b76a4004ffc5f505f468b750/scripts/language/analyze_rule_creator_prefix.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/24d0311758008ef7b76a4004ffc5f505f468b750/scripts/language/check_rule_creator_prefix.py">Independent checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/24d0311758008ef7b76a4004ffc5f505f468b750/scripts/language/plot_rule_creator_prefix.py">Figure (private repository)</a></td>
+<td>Executable measurements, checks and plotting instructions.</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, set <code>WEIGHTS_DIR</code> to the directory containing the pinned <code>qwen2.5-0.5b-instruct</code> checkpoint. Run both word panels with the following commands. Completed groups are recognized by their hashes. Each case is enumerated and there is no sampling seed. We used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and Tokenizers 0.23.3 on CPU.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+for phase in source fresh; do
+  python scripts/language/capture_rule_creator_prefix.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+  python scripts/language/analyze_rule_creator_prefix.py --phase "$phase"
+  python scripts/language/check_rule_creator_prefix.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+  python scripts/language/plot_rule_creator_prefix.py --phase "$phase"
+done
+</code></pre>
+</article><footer><p>Archived at <code>24d0311758008ef7b76a4004ffc5f505f468b750</code> · <code>reports/rule-creator-prefix/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

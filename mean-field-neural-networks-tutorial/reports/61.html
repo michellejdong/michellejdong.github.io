@@ -1,0 +1,102 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is changing a word easier than changing whether the model stops?">
+<title>Study 61 · How far must the final hidden state move to reverse the greedy decision to stop or continue? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 61 · Hidden edits and decision boundaries · Completed</p><h1>How far must the final hidden state move to reverse the greedy decision to stop or continue?</h1>
+<p class="lede">Across 32 reserved prompts per model, the median within-prompt stopping-to-token distance ratio was 5.07 in Qwen 0.5B, 7.28 in Qwen 1.5B and 1.00 in LFM2. All 96 brackets succeeded, all 384 equal-length controls kept the same action and all 21 full-model replay tokens matched. The simpler pair calculation missed by the predicted 10% on zero reserved Qwen prompts.</p><p><a href="mean-field-results.html#study=61&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A language model can change its next word and still keep answering. We measured how much we would have to move the <strong>final hidden state</strong>, the vector just before the model reads out its next token, to reverse its decision to stop or continue. On 32 reserved prompts, that distance was a median <strong>5.07 times</strong> the distance to any token change in Qwen2.5-0.5B Instruct and <strong>7.28 times</strong> in Qwen2.5-1.5B Instruct. In LiquidAI’s LFM2-350M the two distances agreed on every reserved prompt. <a href="protocols/61-protocol.json">Registered comparison</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=80d3a55634229788f69e58ab4d41c9132c79b720">Measurements for all 192 prompt–checkpoint pairs</a></p>
+<p><figure><img alt="Two continuing choices must both lose to a stop token in the geometric example. The measured distance ratios cluster near five and seven in the two Qwen models and at one in LFM2." loading="lazy" src="figures/a587395571e5630fe37e50edc12b966a71355163.webp"/><figcaption><a href="mean-field-results.html#study=61&amp;view=figures&amp;figure=0">Two continuing choices must both lose to a stop token in the geometric example. The measured distance ratios cluster near five and seven in the two Qwen models and at one in LFM2.</a></figcaption></figure></p>
+<p>In panel A, the two continuing tokens score the first and second coordinates, and the stop token scores zero. Starting at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>, a horizontal move to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> ties the first token with stopping. The second token still wins. The nearest point where stopping ties for first place is the origin. The shortest distance is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mn>5</mn></mrow></msqrt></mrow></math></span>. Moving slightly into the shaded quadrant makes stopping win outright. In panel B, each dot represents one prompt and each diamond marks a model’s median. The dashed line marks equal distances. A point at five means the stopping decision survived edits five times longer than the shortest edit that could switch the winning token. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8a15e52db52fb241d9f5e9543b8e81a57991bb/scripts/language/verify_stop_decision_radius.py">Exact example and full-model replay (private repository)</a></p>
+<h2>What we measured</h2>
+<p>These are released checkpoints with their original weights. The two Qwen models are dense decoder Transformers with 24 and 28 blocks. LFM2-350M combines six attention blocks with ten short-convolution blocks. We gave each model the same 32 “ticket” and 32 “tag” yes/no prompts in plain text. The tag wording was reserved for the registered comparisons. An earlier study had already examined both wordings for token identity. On the reserved prompts, all 64 Qwen decisions continued. LFM2 stopped on 15 prompts and continued on 17. <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=407f28587d8cd453b3ee8298d4b50e888cb2e904">Prompt texts</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=870a42ecccf5687d04b07295ad49bb358ce6add0">Source states and model revisions</a> · <a href="reports/60.html">Earlier token-level comparison</a></p>
+<p>A <strong>token</strong> is one entry in the model’s output vocabulary. The <strong>greedy</strong> decision picks the entry with the highest score, or <em>logit</em>. We counted the two official end-of-sequence IDs in Qwen, 151643 and 151645, and ID 7 in LFM2 as “stop.” Every other ID counts as “continue,” including whitespace. A <strong>relative distance</strong> of 0.05 means an edit with Euclidean length equal to 5% of the length of the original state. The intervention changes only the final prompt token at this one site. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/generation_config.json">Qwen 0.5B generation settings</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json">Qwen 1.5B settings</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/blob/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e/generation_config.json">LFM2 settings</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>On 32 reserved prompts per model</th>
+<th style="text-align:right">Shortest edit to change any token, median</th>
+<th style="text-align:right">Shortest edit to switch stopping, median</th>
+<th style="text-align:right">Median of the paired ratios</th>
+<th style="text-align:right">Native checks on both sides</th>
+<th style="text-align:right">Stop changes on equal-length controls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">1.189%</td>
+<td style="text-align:right">6.243%</td>
+<td style="text-align:right">5.07×</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/128</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">0.608%</td>
+<td style="text-align:right">4.405%</td>
+<td style="text-align:right">7.28×</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/128</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">0.639%</td>
+<td style="text-align:right">0.639%</td>
+<td style="text-align:right">1.00×</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/128</td>
+</tr>
+</tbody>
+</table></div>
+<p>The paired ratio divides the two distances <strong>on the same prompt</strong> before taking the median. For Qwen 1.5B it ranges from 2.93 to 56.94. All 96 inside edits kept the original action and all 96 outside edits reversed it. The four controls used exactly the outside edit length along both signs of a channel-uniform direction and of a fixed mean-zero random direction. All 384 controls kept the original action. LFM2 served as a positive control because the previous study had already found that every nearest token switch changed the action on its reserved wording. <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=16b02c05102e879adae8dab0500f958c4c62b638">Results for both wordings</a></p>
+<h2>Why tracking the current winner can miss the boundary</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>=</mo><mi>x</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>x</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span> for the direction of the final state. The score ranking here depends only on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>v</mi><mi>j</mi><mo>⊤</mo></msubsup><mi>p</mi></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>j</mi></msub></mrow></math></span> is token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>’s learned output vector multiplied coordinate by coordinate by the final normalization scale. <strong>RMSNorm</strong> divides all output scores by the same positive factor, preserving their order. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> be every token with the same stop/continue status as the clean winner. For a token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> with the opposite status to match or exceed the best score in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>, it must score at least as high as <strong>every</strong> token in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>. This defines a region</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mi>b</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mi>y</mi><mi>:</mi><mo stretchy="false">(</mo><msub><mi>v</mi><mi>a</mi></msub><mo>−</mo><msub><mi>v</mi><mi>b</mi></msub><msup><mo stretchy="false">)</mo><mo>⊤</mo></msup><mi>y</mi><mo>≤</mo><mn>0</mn><mspace width="1em"></mspace><mtext>for every </mtext><mi>a</mi><mo>∈</mo><mi>A</mi><mo stretchy="false">}</mo><mo>.</mo></mrow></math>
+</div>
+<p>Each inequality defines a half-space. Their intersection is a <strong>convex cone</strong> because multiplying a point inside by a positive number keeps it inside. We look for the nearest point in any of the opposing tokens’ cones. With the clean state normalized to length one, the distance is already relative to the original state length.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>=</mo><msub><mo>min</mo><mrow><mi>b</mi><mo>∉</mo><mi>A</mi></mrow></msub><mtext> </mtext><msub><mo>min</mo><mrow><mi>y</mi><mo>∈</mo><msub><mi>K</mi><mi>b</mi></msub></mrow></msub><mo fence="false" stretchy="false">‖</mo><mi>y</mi><mo>−</mo><mi>p</mi><mo fence="false" stretchy="false">‖</mo><mo>.</mo></mrow></math>
+</div>
+<p>Projecting onto a cone means finding its closest point. We begin with the current winner’s constraint and add any same-action token that outranks the target at the proposed point. Nonnegative weights on the constraints yield a lower bound on distance by convex duality. A candidate point checked against the full vocabulary gives an upper bound. If even a rival’s distance to the clean winner’s plane exceeds the best known upper bound, that rival cannot improve the answer. When there is just one current-action token, a search over the individual planes suffices. A tie defines the boundary, and a further small displacement makes the opposite action strictly preferred. The largest gap between the numerical bounds among the 96 reserved cases was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span> of the clean state length. <a href="https://web.stanford.edu/~boyd/cvxbook/">Convex optimization and duality</a> · <a href="https://arxiv.org/abs/1910.07467">RMSNorm</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8a15e52db52fb241d9f5e9543b8e81a57991bb/scripts/language/stop_decision_radius.py">Projection and native checks (private repository)</a></p>
+<h2>What the simpler forecast got right</h2>
+<p>We expected the single-pair calculation to miss a large part of the distance on at least 8 of 32 reserved prompts in each Qwen model. <strong>It did so on zero prompts in both models.</strong> The registered threshold required the full distance to be at least 1.10 times the pair estimate. The largest ratios were 1.0295 and 1.0586. Multiple vocabulary constraints still contributed on 22/32 and 32/32 prompts, respectively. Paying attention to the outcome changed the distance substantially. Adding the remaining constraints after selecting that outcome usually made a modest numerical correction on this wording. Four of five registered criteria passed in each Qwen checkpoint and all four passed for LFM2. <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=16b02c05102e879adae8dab0500f958c4c62b638">All registered decisions and denominators</a></p>
+<p>The other wording gives a reason to keep the exact calculation. On the 32 descriptive ticket prompts for Qwen 1.5B, the full distance exceeded the pair estimate by at least 10% on 15 prompts. Tickets and tags reuse related yes/no templates, so these counts describe two specific sets of prompts. <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=80d3a55634229788f69e58ab4d41c9132c79b720">Individual distances by wording</a></p>
+<h2>What this tells us about AI safety</h2>
+<p>A change in the exact token can exaggerate how close a model is to changing a particular action. A stopping audit can ask directly whether the set of end tokens will overtake all continuing options, then check the answer by intervening at the predicted boundary. This gives a local readout measurement. A text edit passes through many nonlinear blocks before reaching that state. Refusal, answer correctness, and behavior across a sampled reply each require a separate outcome definition and experiment. These trained-checkpoint distances also leave open the existence of a critical point in a width, depth, or initialization limit.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/61-protocol.json">Registration</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;prefix=data%2Flanguage%2Fterminal-decision-radius%2F">Frozen inputs</a></td>
+<td>Hypotheses, criteria, state and geometry hashes, exact checkpoints and source cards</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=61&amp;view=runs&amp;prefix=data%2Flanguage%2Fstop-decision-radius%2Fqwen2.5-0.5b-instruct%2F">Qwen 0.5B</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;prefix=data%2Flanguage%2Fstop-decision-radius%2Fqwen2.5-1.5b-instruct%2F">Qwen 1.5B</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;prefix=data%2Flanguage%2Fstop-decision-radius%2Flfm2-350m%2F">LFM2</a></td>
+<td>One compressed archive per card with winning candidates, dual supports, edit vectors, bounds, native top-two scores and control outcomes</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=61&amp;view=runs&amp;file=16b02c05102e879adae8dab0500f958c4c62b638">Summary tables</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=80d3a55634229788f69e58ab4d41c9132c79b720">Case table</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8a15e52db52fb241d9f5e9543b8e81a57991bb/scripts/language/analyze_stop_decision_radius.py">Figure script (private repository)</a></td>
+<td>All 192 prompt–checkpoint pairs, split-level medians, counts and the plotted points</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8a15e52db52fb241d9f5e9543b8e81a57991bb/scripts/language/stop_decision_radius.py">Projection solver (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1d8a15e52db52fb241d9f5e9543b8e81a57991bb/scripts/language/verify_stop_decision_radius.py">Independent check (private repository)</a></td>
+<td>Resumable calculation, native readout, independent full-vocabulary checks and raw-token model forwards</td>
+</tr>
+</tbody>
+</table></div>
+<p>The independent calculation scanned the vocabulary again on reserved card 49 in each checkpoint. Recomputed lower and upper bounds differed by at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.1</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math></span> in state-length units. Starting from the original token IDs, the complete checkpoints reproduced all <strong>21/21</strong> clean, inside, outside, and control token IDs on that card. The maximum relative difference between the replayed clean state and its archive was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.7</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span>. Every archive records the numerical library versions. <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=e0fe578ad8f4e8649c16f6ac9684523d6c901e60">Qwen 0.5B replay</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=7b0eb7af3215091dcf1719cfc9a098b587433f9f">Qwen 1.5B replay</a> · <a href="mean-field-results.html#study=61&amp;view=runs&amp;file=85e3e1692e9b682acfdcfdc17e8b397cf7fba223">LFM2 replay</a></p>
+<p>From the repository root, set WEIGHTS to a directory with the three exact snapshots in subdirectories named as in the registration. We ran this on CPU with Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and SciPy 1.13.1. Matplotlib draws the figure. The default run validates source hashes and resumes saved cards.</p>
+<pre><code class="language-sh">python scripts/language/stop_decision_radius.py --weights-root "$WEIGHTS"
+python scripts/language/verify_stop_decision_radius.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_stop_decision_radius.py
+</code></pre>
+</article><footer><p>Archived at <code>1d8a15e52db52fb241d9f5e9543b8e81a57991bb</code> · <code>reports/stop-decision-radius/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

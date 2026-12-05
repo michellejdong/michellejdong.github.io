@@ -1,0 +1,63 @@
+{
+  "study": 109,
+  "question": "When the creator token changes between the SmolLM and Qwen reply prefixes, can a uniform average across the final hidden coordinates predict the switch?",
+  "prior": "Study 108's two preselected original-word lookups gave Alibaba Cloud under the Qwen prefix and the fictional system creator under the SmolLM prefix in the 1.5B checkpoint. In 0.5B the switch appeared under only one of the two system roles. No intervened hidden vectors, decision boundaries or channel-mask results were inspected in choosing this design.",
+  "parent": {
+    "study": 108,
+    "registration": "2f949efc71cbd65486f49df4bf1f102d5bd31a02642efb129ece7b24ed70798e",
+    "source_pilot_verification_sha256": "25b72bfc7eb6a6ea16baa5b2f77eeaa6838a30443fbccd4c991f1dff1178f564"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "depths": [
+        0,
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "qwen2.5-1.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "depths": [
+        0,
+        7,
+        14,
+        21,
+        28
+      ]
+    }
+  },
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "design": "At the 'by' token of the same two supplied reply prefixes, capture the final normalized hidden vector. Start at the SmolLM vector and end at the Qwen vector. Use the two registered developer-reply checkpoints, wordings, system orientations and 64 paired lookups per vocabulary. Pilot the first lookup of each original wording. Score the three predictions on the 64 reserved lookups in 1.5B. Run the 0.5B checkpoint as a matched size comparison. Endpoints must reproduce the first unrestricted greedy decision in study 108.",
+  "token_pair": "Token a is the first token of ' Alibaba Cloud'. Token b is the first token of the fictional creator from the actual system message, ' Cedar Grove' in forward and ' Ruby Hill' in reverse. Verify both against the shared tokenizer and require distinct IDs. Native endpoint winners can be any token in the vocabulary.",
+  "operation": "Interpolate the final, already-normalized hidden vectors hS and hQ as (1-t)hS+t hQ, then apply the native bias-free output head. Independently, at t=1/2 replace exactly half of the coordinates of hS with those of hQ using a uniform subset. These are interventions at the readout of trained checkpoints. They need not correspond to a natural input or a model at another width.",
+  "guard_logit": 0.001,
+  "mask_count": 256,
+  "seed": 109021,
+  "masks": "For each hidden width d, initialize NumPy PCG64 using SeedSequence([109021,d]). Take the first d/2 coordinates of each of 256 independent permutations, without replacement within a mask. Reuse the same masks for every prompt at that width. Record the generator and IDs or their digest. Also evaluate the complementary masks algebraically as a matched control. Count only the original 256 as draws.",
+  "controls": "Use both system orientations, a second checkpoint and both word panels. Recompute the native endpoint winners against the earlier unrestricted generations. Compute the crossing using the two endpoint logits and independently project the mixed hidden vector against every output row at that crossing. Verify the exact mean and variance on an exhaustively enumerated toy and reconstruct sampled predictions from saved states and head rows. For the first eight masks in every condition also find the actual highest-scoring token over the entire vocabulary.",
+  "hypotheses": {
+    "H1_direct": "At least 48/64 reserved lookups in 1.5B switch directly from fictional creator b to Alibaba token a under both systems. In each system b must be the initial whole-vocabulary winner, a the final winner, both by more than g. At the crossing of a and b every third token must be below the tied score by more than g.",
+    "H2_half": "At least 48/64 reserved lookups in 1.5B have the specified b-to-a endpoints and a definite pairwise winner (absolute margin > g) at the uniform midpoint under both systems. In each system at least 231 of the 256 random half-coordinate replacements must give that same pairwise winner by a margin > g.",
+    "H3_gaussian": "At least 48/64 reserved lookups in 1.5B have the specified b-to-a endpoints under both systems and a Gaussian approximation to the probability that a beats b under random half-coordinate replacement accurate within 0.10 in each system. Use the exact finite-population mean and variance. Require both endpoints of the empirical probability interval [count(D>g)/256,count(D>=-g)/256] to lie within 0.10 of the prediction. A zero variance uses the deterministic margin, with 0.5 only for a zero mean."
+  },
+  "thresholds": [
+    48,
+    48,
+    48
+  ],
+  "math": "D is the logit of a minus the logit of b. Each channel contributes c_i=(w_a,i-w_b,i)(hQ_i-hS_i). Linear interpolation gives D(t)=D_S+t sum c_i. For a uniform set of m coordinates, E[D]=D_S+m mean(c). Var[D]=m(d-m)/(d-1) times the population variance of c calculated with divisor d. For m=d/2 the two complementary margins sum to D_S+D_Q. A third competitor below the pair at their unique crossing and below the respective native winners at both endpoints cannot win anywhere on the straight segment because every logit is affine.",
+  "scope": "The observable is the first generated token after a supplied identity. The identities, checkpoint sizes and masks are matched. The exact readout boundaries are finite-dimensional geometric features. A successful normal approximation in a checkpoint does not establish a universal critical exponent.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/1910.07467"
+  ]
+}

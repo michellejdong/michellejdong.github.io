@@ -1,0 +1,54 @@
+{
+  "study": 71,
+  "parent": "faa40e863570cc9baa090dcd742b9b3da127c5f7",
+  "question": "On which Qwen prompts can end-of-text still win after its own centered score is lowered? Are the zero counts in a finite direction sample due to the mean competitor or to how little angular space the token occupies?",
+  "known": "Study 70 saw zero negative-side isotropic end-of-text wins among 2,630 end-token wins at 0.5B and 2,736 at 1.5B. Its independent reflected arms also had zero negative-side wins. On the same 32 filler tag prompts, studies 68 and 69 previously observed negative-side end-of-text wins on five 0.5B prompts and three 1.5B prompts. Therefore a negative-side win is already known to be possible on a subset. No new latitude screen or fixed-latitude outcomes were measured before this registration.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "control_seed": 202611290710,
+      "screen_seed": 202611290712,
+      "bootstrap_seed": 202611290714
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "control_seed": 202611290711,
+      "screen_seed": 202611290713,
+      "bootstrap_seed": 202611290715
+    }
+  },
+  "target_id": 151643,
+  "end_ids": [
+    151645,
+    151643
+  ],
+  "cards": "Tag cards 32–63 at the same fourfold filler length, state, and effective output matrix as studies 68–70. Study 70's 2,048 isotropic base indices per model supply positive-winning source directions. The previously silent group is defined separately per model by zero negative wins in the measured study 68/69 signed and study 70 isotropic and paired panels. This is a property of those archives, not proof about all directions.",
+  "cell": "same_length_filler",
+  "relative_scale": 4,
+  "latitudes_scaled": [
+    -0.25,
+    -1
+  ],
+  "directions": 2048,
+  "directions_per_batch": 64,
+  "screen": "For the unit clean state c, relative edit length s>0, centered end-token direction a=(v_e-mean(v_cont))/L and an edited unit direction u of latitude z=a dot u, the end score minus the mean continuing score divided by L is c dot a+s*z. The end token can win only for z >= zmin=-(c dot a)/s. At zmin>0 all negative directions are impossible. At a registered fixed latitude z<zmin that entire slice is impossible. Use a conservative strict margin below -1e-12 for a numerical exclusion. Record zmin, sqrt(d)*zmin, and the signed gap at 0, -0.25/sqrt(d), and -1/sqrt(d) for every card.",
+  "screen_verification": "For each model reconstruct the average of the raw effective scores of every one of 151,934 nonending IDs after an explicit edit at each of the three latitudes on every card, with a common independent normalized Gaussian tangent (PCG64 screen_seed). Compare with the axis formula within 1e-10 after dividing by L. Check that every archived study 70 isotropic end-token win exceeds its necessary threshold within 1e-12. Report the 0.5B and 1.5B results separately before the fresh tangent experiment.",
+  "test": "For each source base u that made end-of-text win with a positive sign on its card in study 70, project it onto the hyperplane perpendicular to a and normalize to a tangent v. Replace the axial component with a predeclared strict negative value z, giving z*a+sqrt(1-z*z)*v. The matched control uses the same card, length, latitude, and source index but an independently drawn isotropic tangent. Draw 64 by width standard-normal entries via PCG64(SeedSequence(control_seed,spawn_key=(batch,))) before orthogonal projection and normalization. Reuse a batch across all prompts and both latitudes. Also score the independent controls across every direction for an unconditional fixed-latitude frequency. Keep conditioning and unconditional denominators separate. Count greedy wins over the entire vocabulary and record the strongest rival and its score gap.",
+  "predictions": [
+    "At each checkpoint, the mean-competitor bound at the equator rules out at most half the previously silent prompts.",
+    "At latitude -0.25/sqrt(d), at least half the previously silent prompts at each checkpoint admit a retained-tangent witness: at least 14/27 at 0.5B and 15/29 at 1.5B.",
+    "At that latitude and each checkpoint, on the same previously silent source-prompt and base pairs selected by a positive end-token win, retaining the tangent yields a win rate at least two percentage points higher than replacing it with an independent tangent.",
+    "At -1/sqrt(d), the retained-tangent witness count over previously silent cards is no larger than at -0.25/sqrt(d) for each model."
+  ],
+  "interpretation": "A witness must have strictly negative projection, unit edit length to 1e-10, and a positive score margin over the best other ID exceeding 1e-8 in normalized effective-score units. Independently check the first witness at each card and latitude through the checkpoint’s native normalization and output head. For coverage count a card only when at least one strict witness is confirmed, continuing to the next candidate if a replay disagrees. Such a result proves a nonempty open winning region by continuity. Failure to find a witness leaves existence unresolved unless the mean-competitor bound rules the slice out. Source-conditioned frequencies do not measure the incidence of random internal changes. The unconditional control sample estimates only the specified fixed-latitude distribution.",
+  "uncertainty": "Archive raw IDs, margins, per-prompt counts, and the number of distinct source directions contributing to each estimate. For the paired conditional rate difference over previously silent prompts, resample all 2,048 source indices with replacement 2,000 times using each model’s bootstrap_seed. Keep all prompts, both tangent choices and both latitudes paired. Divide by the selected source count in each draw, retaining undefined draws as undefined.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/faa40e863570cc9baa090dcd742b9b3da127c5f7/reports/qwen-crossfit-token-controls/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/599cae9f7add2bf982f57c3ef7e8ca31040f604a/reports/qwen-end-token-axis/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/cab27ee96365404fa5e6b99af208738d4352627f/reports/qwen-matched-ordinary-tokens/README.md",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

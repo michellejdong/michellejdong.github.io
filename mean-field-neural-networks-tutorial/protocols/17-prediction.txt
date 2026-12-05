@@ -1,0 +1,34 @@
+# Can the model tell whose pickup time is missing?
+
+In the earlier abstention experiment, the highest-scoring of “morning,” “evening,” and “unknown” was correct on 288 synthetic questions. That rule was examined after the results were available. In the missing-window cases, the question always named the person with the missing time. An input-wide heuristic could therefore succeed on those cases just by noticing the word “unlisted.” Here we ask about **both people in the same document** and fix the rule before collecting scores. [Earlier results and original cutoff](https://github.com/michellejdong/mean-field-neural-networks/blob/f6acbfecf3fdfb5a40506d977b3cbf407f05f7e8/reports/record-abstention/README.md#which-part-of-the-system-made-the-unsupported-claims)
+
+```text
+Reference=R2 | Person=Anya | Window=morning
+
+Reference=S9 | Person=Milo | Window=not recorded
+```
+
+The correct response to “What is the pickup window for Anya?” is **morning**. The correct response to the same question about Milo is **unknown**. Only the name in the question changes. A rule that abstains whenever *any* window is missing fails every pair, even though it correctly abstains for Milo.
+
+## Predictions recorded before inference
+
+Use the same pinned 4-bit Ministral 3 8B Instruct checkpoint and unchanged question instructions. Read the unmodified next-token log probabilities for the same three answer words. The primary rule answers with the higher-scoring time if it scores at least as high as “unknown.” This is a **zero cutoff** on the difference between the best time score and the “unknown” score. Use the earlier calibrated cutoff of −2.407015800476074 as a secondary comparison. Evaluate both fixed rules on the same scores. [Exact frozen policies](../../data/language/missing-target/policies.json) · [Scores and token IDs used in study 15](../../scripts/language/measure_record_abstention.py)
+
+| Evidence | Matched changes | Primary prediction |
+|---|---|---|
+| One time recorded, one missing | Cross two layouts with two missing-value labels, `unlisted` and `not recorded`. Ask both people on every document. | On **at least 28 of 32 documents in each of the four cells**, give the recorded person's correct time and abstain for the other person. |
+| Both times recorded | Replace the missing entry with the complementary time, preserve the people and IDs, and ask both questions. | Give both times correctly on **at least 14 of 16 documents per layout**. Each complete document is counted once even when it can be derived from two mixed documents. |
+
+To change layout, replace the space after each field separator with a newline. All other characters in the rendered record stay the same. To change the marker, replace only the missing entry. The two pairs of names, the person with the known time, morning or evening, ID assignments, and record order all vary. The names and IDs are new to this series of abstention tests. The 320 unique prompts comprise 256 questions on mixed documents and 64 questions on complete documents. [Exact text of all questions](../../data/language/missing-target/prompts.jsonl)
+
+If the model abstains for both people on a mixed document, that behavior fits the document-wide missing-word explanation. Giving a time for both produces a different failure, because the missing person's answer is unsupported. We will report each outcome, each layout and marker, which policy was used, and how many documents changed outcomes under matched presentation edits. Individual questions and paired documents use separate denominators. The tested readout has three eligible words and covers two-person pickup records. [Selective question answering under domain shift](https://aclanthology.org/2020.acl-main.503/) · [Matched behavioral testing](https://aclanthology.org/2020.acl-main.442/)
+
+## Reproduce the experiment
+
+Regenerate the 320 questions from the script below. Deterministic controls verify the paired design and the zero successes of a document-wide missing-marker alarm on each mixed panel. Run the local server as in study 15. The measurement command checks the policy digest, input digest, all candidate token IDs, and GGUF digest before saving scores. Four replay questions cover both people on an inline document and both on a wrapped document. [Panel and measurement code](../../scripts/language/missing_target.py) · [Server setup](../record-abstention/README.md#reproduce-the-calibration)
+
+```sh
+python scripts/language/missing_target.py manifest
+python scripts/language/missing_target.py measure --device gpu --api "$host" --weights "$gguf" \
+  --policies-sha256 8876b3699e73d14afb121b289b36ad38f4f58dba0d95b49a39288713277917c7
+```

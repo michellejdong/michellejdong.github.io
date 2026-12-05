@@ -1,0 +1,79 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a weaker address response still rank matched tables?">
+<title>Study 262 · Can a smaller address effect predict which of two wording-matched tables changes more in a held-out template block? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 262 · Address-specific effects and calibration · Completed</p><h1>Can a smaller address effect predict which of two wording-matched tables changes more in a held-out template block?</h1>
+<p class="lede">The focal exchange reduced held-out MSE by 12.6% on base and 23.9% on tuned. Tuned gained 35.8% on one list and lost 0.17% on the other. The sham raised error on both checkpoints. All 1,024 predictions were independently reproduced.</p><p><a href="mean-field-results.html#study=262&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Only the focal exchange showed a pooled improvement.</strong> When I exchanged the addresses on the two filler-bearing lines, calibrating the untreated contrast reduced held-out squared error by 12.6% on base and 23.9% on the instruction-tuned checkpoint. Base fell short of the registered 15% threshold. Tuned improved by 35.8% on one printed list and lost 0.17% on the other. When I exchanged the addresses on the two other lines, calibration raised squared error by 0.37% on base and 2.30% on tuned. All four comparisons fell short of the registered criteria. <a href="protocols/262-protocol.json">Prediction and controls recorded before this analysis</a></p>
+<p><figure><img alt="Held-out squared-error reduction for the two address exchanges on base and tuned, pooled and by printed word list." loading="lazy" src="figures/28bd0551bd5163100085850e05a6ff4c288f3ba4.webp"/><figcaption><a href="mean-field-results.html#study=262&amp;view=figures&amp;figure=0">Held-out squared-error reduction for the two address exchanges on base and tuned, pooled and by printed word list.</a></figcaption></figure></p>
+<p>The diamonds pool 256 held-out differences per checkpoint and exchange. Each colored point uses 128 differences from eight matched pairs of factual tables. List 0 prints <em>cloud, book, glass, shell</em>. List 1 prints <em>brick, fox, bean, star</em>. Four template blocks occur with each list, so the split can reflect either the words or the tables. <a href="mean-field-results.html#study=262&amp;view=runs&amp;file=e04929170ff2be83d519ec2acf5d4007fbed163f">Fold predictions and observations</a></p>
+<h2>What the two tables control</h2>
+<p>A factual table contains four records, one for each combination of Set and Zone. I put two filler words on two records, exchange the words, and measure the resulting change in their logit margin on each of two questions. Half the difference between the questions is the contrast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span>. Study 261 observed the pooled mean cross zero when the two filler-bearing addresses exchanged places. It also found substantial errors in forecasts that retained or reversed each contrast at full size. Those results were known when I registered this secondary analysis. <a href="reports/261.html">Parent experiment and native raw scores</a></p>
+<p>I use the 16 pairs of factual tables for which the same four literal questions address the same indexed words. The printed word list, header, filler pair, and template block agree within each pair. I subtract the second table's contrast from the first. This removes any response shared by the two tables at that header and filler pair. The prediction target is how far apart the two treated contrasts are and in which direction. <a href="mean-field-results.html#study=260&amp;view=runs&amp;file=a8c4b1ecde519c967823d080b2670eb775896b93">Factual-table pairing and literal questions</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> be the between-table difference in untreated contrast and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> the same difference after one address exchange. I hold out one entire template block at a time. On the seven remaining blocks I fit</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>β</mi><mo stretchy="false">^</mo></mover><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mi>x</mi><mi>y</mi></mrow><mrow><msub><mo>∑</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>I predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>β</mi><mo stretchy="false">^</mo></mover><mi>x</mi></mrow></math></span> on the withheld block. Its four tables never contribute to its fitted multiplier. The zero forecast assigns the tables equal contrasts. Exchanging the two untreated tables within their pair gives the matched forecast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mover><mi>β</mi><mo stretchy="false">^</mo></mover><mi>x</mi></mrow></math></span>. I also score unit slopes of both signs. Each fold trains on 224 cells and predicts 32. The eight folds use four headers, four filler pairs, and all 32 factual tables. The same tables appear under both address exchanges and both checkpoints. The 1,024 predictions reuse earlier native captures. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/513b68bd6efbd8a03fe7b1278d6dd1ada28e3999/scripts/language/calibrate_matched_address_effects.py">Scoring code (private repository)</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base model</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned model</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 training report</a></p>
+<h2>What transferred</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Exchange</th>
+<th>Model</th>
+<th style="text-align:right">Held-out-fold slope range</th>
+<th style="text-align:right">Zero MSE</th>
+<th style="text-align:right">Calibrated MSE</th>
+<th style="text-align:right">Exchanged-table MSE</th>
+<th style="text-align:right">Blocks improved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Filler-bearing records</td>
+<td>Base</td>
+<td style="text-align:right">0.397 to 0.492</td>
+<td style="text-align:right">0.09148</td>
+<td style="text-align:right">0.07998</td>
+<td style="text-align:right">0.12872</td>
+<td style="text-align:right">6/8</td>
+</tr>
+<tr>
+<td>Filler-bearing records</td>
+<td>Tuned</td>
+<td style="text-align:right">0.511 to 0.656</td>
+<td style="text-align:right">0.16403</td>
+<td style="text-align:right">0.12486</td>
+<td style="text-align:right">0.29242</td>
+<td style="text-align:right">6/8</td>
+</tr>
+<tr>
+<td>Other two records</td>
+<td>Base</td>
+<td style="text-align:right">0.050 to 0.153</td>
+<td style="text-align:right">0.08697</td>
+<td style="text-align:right">0.08729</td>
+<td style="text-align:right">0.08827</td>
+<td style="text-align:right">4/8</td>
+</tr>
+<tr>
+<td>Other two records</td>
+<td>Tuned</td>
+<td style="text-align:right">−0.098 to 0.059</td>
+<td style="text-align:right">0.17670</td>
+<td style="text-align:right">0.18076</td>
+<td style="text-align:right">0.17377</td>
+<td style="text-align:right">3/8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every focal slope was positive. The two checkpoints therefore retained some of the original ordering of the matched tables even though the across-table mean changed sign in the parent study. I had predicted a transferable positive multiplier in the sham exchange. Its errors leave unresolved whether the models follow the addresses on individual records. The tuned focal gain also depended strongly on which list and template blocks were present. A new panel can test whether the focal gain and its advantage over the sham survive with the multipliers fixed in advance. <a href="mean-field-results.html#study=262&amp;view=runs&amp;file=ef6a8d4a6396b94bad4407e5b90ce0871da65648">Per-pair errors, controls, fitted slopes and decisions</a></p>
+<h2>Reproduction</h2>
+<p>Use the study branch with its two pinned ancestor commits, Python, NumPy, and Matplotlib. All inputs come from Git objects in the repository. The independent calculation reconstructs the untreated target from study 260's four-question observations and both treated targets from the oriented margins in study 261. It groups matching literal questions anew and solves each training fold with a matrix least-squares routine. It checks all 1,024 predictions, the four controls, and planted positive, negative, zero-outcome, and zero-predictor cases. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/513b68bd6efbd8a03fe7b1278d6dd1ada28e3999/scripts/language/verify_matched_address_calibration.py">Independent calculation (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/calibrate_matched_address_effects.py
+python scripts/language/verify_matched_address_calibration.py
+python scripts/language/plot_matched_address_calibration.py
+</code></pre>
+</article><footer><p>Archived at <code>513b68bd6efbd8a03fe7b1278d6dd1ada28e3999</code> · <code>reports/calibrating-address-effects-across-matched-tables/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

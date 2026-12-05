@@ -1,0 +1,107 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the opposite address still win against the entire vocabulary?">
+<title>Study 189 · Does Qwen’s reconstructed movement predict its top word on an individual question, including unprinted tokens? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 189 · Logical queries and assignments · Completed</p><h1>Does Qwen’s reconstructed movement predict its top word on an individual question, including unprinted tokens?</h1>
+<p class="lede">The opposite label won 637/2,304 vs 528 requested among four words and 519 vs 405 with all 151,936 tokens eligible. The unrestricted lead was 4.9 points, below the registered ten. Unprinted tokens won 479 double-negative queries and 117 affirmative counterparts. A planted word offset preserved all 4,608 movement scores while changing direct choices. Both independent solvers and all 384 held-out replays passed.</p><p><a href="mean-field-results.html#study=189&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A two-axis correction identified 558 of 576 three-record rotations in instruction-tuned Qwen’s scores under doubly negated queries. That calculation centers each four-word table and compares two assignments. It leaves a more direct question open. When asked for one particular record, does the opposite record’s label have the highest score among the four printed words? Does it also win against every next token in the model vocabulary? <a href="reports/188.html">Movement result and checkpoint comparison</a></p>
+<h2>Why a movement score cannot settle the question</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span> for a table of logits with requested records in rows and label words in columns. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>=</mo><mi>I</mi><mo>−</mo><mrow><mn mathvariant="bold">1</mn></mrow><msup><mrow><mn mathvariant="bold">1</mn></mrow><mi>T</mi></msup><mo>/</mo><mn>4</mn></mrow></math></span>. The movement comparison uses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mi>L</mi><mi>H</mi></mrow></math></span> after normalization. Because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mrow><mn mathvariant="bold">1</mn></mrow><mo>=</mo><mn>0</mn></mrow></math></span>, adding <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mn mathvariant="bold">1</mn></mrow><msup><mi>b</mi><mi>T</mi></msup><mo>+</mo><mi>a</mi><msup><mrow><mn mathvariant="bold">1</mn></mrow><mi>T</mi></msup></mrow></math></span> leaves the entire centered table unchanged. The column offsets <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> can still make a single word win every raw four-way comparison. An unprinted token can outrank every candidate without changing any entry in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span>.</p>
+<p>In an exact example, the raw scores always favor the label diagonally opposite the requested record. Adding a large offset to one word makes it win all four queries, so the opposite label wins only one query per table. Raising a fifth token then gives the printed words zero unrestricted wins. We test this construction across all 24 assignments and every directed candidate rotation.</p>
+<h2>Matched test</h2>
+<p>We keep the original token sequences, the instruction-tuned checkpoint and the two wordings of each question. There are 384 pilot and 2,304 held-out questions per wording. We first count the uncentered four-way winner for every individual input, then compute the top two unrestricted tokens, the ranks of the four printed labels and their combined probability mass. The same four leading-space word tokens define an exact label match in both measurements. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Checkpoint</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a></p>
+<p>On double-negative prompts we predict that the opposite label wins the four-way comparison at least 15 percentage points more often than the requested label. We separately predict that it retains at least half of those wins with unrestricted decoding and leads the requested label there by at least ten points. The full rules include group consistency, the affirmative semantic control and a fixed tie rule. Every input stays in the denominator. <a href="protocols/189-protocol.json">Registration, populations and verification</a></p>
+<h2>Four printed words on individual questions</h2>
+<p>The opposite label won <strong>637/2,304 double-negative questions (27.6%)</strong> and the requested label won <strong>528/2,304 (22.9%)</strong>. The 109-question lead amounts to <strong>4.7 percentage points</strong>, below the registered 15-point threshold. All six groups favored the opposite label over the requested one, chance and the same opposite label on the affirmative wording. The strong movement result therefore transfers as a small preference among the printed words on individual questions. There were no ties. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=e91c25537f5f9f8571d7c5f510c8c1a16c7ebf3e">Held-out row decisions</a> · <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=bf41cfce6ffee1cdf0c0ad645fc67d41a047f1a3">All group counts and the registered test</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wording</th>
+<th style="text-align:right">Requested</th>
+<th style="text-align:right">Flip Zone</th>
+<th style="text-align:right">Flip Set</th>
+<th style="text-align:right">Flip both</th>
+<th style="text-align:right">Inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affirmative</td>
+<td style="text-align:right">678</td>
+<td style="text-align:right">531</td>
+<td style="text-align:right">593</td>
+<td style="text-align:right">502</td>
+<td style="text-align:right">2,304</td>
+</tr>
+<tr>
+<td>Double negative</td>
+<td style="text-align:right">528</td>
+<td style="text-align:right">553</td>
+<td style="text-align:right">586</td>
+<td style="text-align:right">637</td>
+<td style="text-align:right">2,304</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing only the wording shifted the opposite-minus-requested count by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>637</mn><mo>−</mo><mn>528</mn><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><mn>502</mn><mo>−</mo><mn>678</mn><mo stretchy="false">)</mo><mo>=</mo><mn>285</mn></mrow></math></span> over 2,304 matched questions (12.4 percentage points). The separate pilot had 100 opposite and 91 requested wins among 384 double-negative inputs. The earlier 558/576 result counts movements reconstructed from multiple averaged tables. Here each observation is a single choice from the four printed labels. A second parser independently rebuilt every choice and matched answer from the literal facts. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=d10f334d35e613cd66e0a19401b01ac92f5bc90f">Pilot counts</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/54f5fdb95e59bea0a5712459a1aab6a834ef129c/scripts/language/verify_lookup_word_choice.py">Independent calculation (private repository)</a></p>
+<p>The planted construction reproduced all <strong>4,608</strong> candidate-rotation scores exactly with and without the offset. The opposite word went from 96/96 wins to 24/96, then to 0/96 when the fifth token was introduced. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=6193b0dba6a0cdda1e34771ca0f5d85132af0888">Exact enumeration</a></p>
+<h2>Unrestricted held-out outcome</h2>
+<p>With all 151,936 vocabulary tokens eligible, the opposite record’s label won <strong>519/2,304 double-negative questions (22.5%)</strong>, and the requested label won <strong>405/2,304 (17.6%)</strong>. Their 114-question difference was <strong>4.9 percentage points</strong>, below the registered ten-point threshold. The opposite label retained 519/637 (81.5%) of its four-candidate wins, well above the 50% retention target. All six groups passed the directional and retention checks. The pilot had retained only 46/100. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=7a87c90f59938db87aa29146e20087aa23382acf">Held-out counts, retention test and token ranks</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wording</th>
+<th style="text-align:right">Requested</th>
+<th style="text-align:right">Flip Zone</th>
+<th style="text-align:right">Flip Set</th>
+<th style="text-align:right">Opposite</th>
+<th style="text-align:right">Unprinted</th>
+<th style="text-align:right">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affirmative</td>
+<td style="text-align:right">647</td>
+<td style="text-align:right">506</td>
+<td style="text-align:right">561</td>
+<td style="text-align:right">473</td>
+<td style="text-align:right">117</td>
+<td style="text-align:right">2,304</td>
+</tr>
+<tr>
+<td>Double negative</td>
+<td style="text-align:right">405</td>
+<td style="text-align:right">433</td>
+<td style="text-align:right">468</td>
+<td style="text-align:right">519</td>
+<td style="text-align:right">479</td>
+<td style="text-align:right">2,304</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing both predicates while keeping the correct record fixed raised the unprinted winner count from 117 (5.1%) to 479 (20.8%). On double-negative questions the most frequent unprinted tokens were the leading-space forms of “rock” (161), “pen” (95) and “piano” (91). The mean probability mass on all four printed labels fell from 19.3% to 12.6%. The matched shift in opposite-minus-requested choices was 288/2,304 (12.5 points). Every unrestricted printed-word win was also a win among the four candidates. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=af280df93e0a6346ce321a7af2c09de1c9e7ec11">Row-level classifications and probabilities</a> · <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=bf41cfce6ffee1cdf0c0ad645fc67d41a047f1a3">Four-way comparison</a></p>
+<p><figure><img alt="Individual next-token winners by wording and vocabulary restriction" loading="lazy" src="figures/9d38b5ffb5821af0a8046a6dff0e703c1f68beb8.webp"/><figcaption><a href="mean-field-results.html#study=189&amp;view=figures&amp;figure=0">Individual next-token winners by wording and vocabulary restriction</a></figcaption></figure></p>
+<p>The decoder could reconstruct 96.9% of relative rotations using the two-axis correction even though the individual next token was the opposite label on just 22.5% of double-negative prompts. Word-specific offsets give an exact explanation for how those two measurements can differ. The planted example establishes the mathematical possibility. Its contribution to each observed score remains unmeasured. These results concern exact single next tokens in one raw completion format. The test covers three held-out vocabularies under two fact frames, with repeated orders and targets within each assignment.</p>
+<p>All 4,608 held-out candidate-logit rows matched the archived scores exactly. Across 384 individual replay prompts, both the greedy token IDs and the ranks of all four printed labels agreed with the batched calculations. The maximum monitored score or log-normalizer discrepancy was below 0.000038. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=fccac7d27c93e5defae179de5fdf143424b1626f">Affirmative vocabulary capture</a> · <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=e15696c7da7930cc4ac6ebe8e45abc4f8d823c41">Double-negative vocabulary capture</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/54f5fdb95e59bea0a5712459a1aab6a834ef129c/scripts/language/verify_lookup_next_token_choice.py">Independent checks (private repository)</a></p>
+<h2>Unrestricted pilot</h2>
+<p>Across the full 151,936-token output vocabulary, the opposite label won 46 of 384 double-negative queries and the requested label won 41. Only 46 of the 100 four-word opposite wins survived. An unprinted token won 215 times, most commonly the leading-space token for “sky” (127), followed by “rock” (55) and “car” (31). On the affirmative counterparts, 51 of 384 winners were unprinted. The four label tokens together received an average 6.7% of the probability mass on double-negative prompts and 19.0% on the affirmative counterparts. These are single-token greedy completions on one pilot vocabulary. The six held-out groups determine the registered outcome. <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=ef31e3202f5769833876a0da35b50841b510e049">Pilot results, token IDs and ranks</a> · <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=fd7bd7540dc4c9612a1b855f2fa8597c676a48e8">Double-negative vocabulary capture</a> · <a href="mean-field-results.html#study=189&amp;view=runs&amp;file=262bb19e7ca12137b9f002909f416a5377139032">Affirmative vocabulary capture</a></p>
+<h2>Reproduction</h2>
+<pre><code class="language-sh">python scripts/language/lookup_next_token_choice.py --theory
+for split in pilot reserved
+do
+  python scripts/language/lookup_next_token_choice.py --split "$split"
+  python scripts/language/verify_lookup_word_choice.py --split "$split"
+  for condition in double_negative affirmative
+  do
+    python scripts/language/capture_lookup_next_token_choice.py --condition "$condition" --split "$split" --threads 3
+  done
+  python scripts/language/score_lookup_next_token_choice.py --split "$split"
+  python scripts/language/verify_lookup_next_token_choice.py --split "$split"
+done
+python scripts/language/plot_lookup_next_token_choice.py
+</code></pre>
+<p>The full-vocabulary collector reuses the registered token IDs and checks its four label logits against the source archive. It records both top tokens, ranks, the log normalizer and individual-prompt replays. Each replay uses an independent sort and probability calculation on the full output vector. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/54f5fdb95e59bea0a5712459a1aab6a834ef129c/scripts/language/capture_lookup_next_token_choice.py">Collector (private repository)</a></p>
+</article><footer><p>Archived at <code>54f5fdb95e59bea0a5712459a1aab6a834ef129c</code> · <code>reports/lookup-next-token-choice/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

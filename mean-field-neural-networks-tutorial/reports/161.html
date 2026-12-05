@@ -1,0 +1,56 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do preferences follow labels when labels trade places?">
+<title>Study 161 · Does reversing every printed label remove the stable lookup-cell preferences that eight different orders leave intact? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 161 · Reading order and exchanges · Completed</p><h1>Does reversing every printed label remove the stable lookup-cell preferences that eight different orders leave intact?</h1>
+<p class="lede">OPT chose identical cells across reversed labels in 77/82 resolved pairs. Qwen did so in 0/81. The shared-to-sensitive RMS ratio was 18.28 for OPT and 0.79 for Qwen. At the same eight-reading cost, exchange recovered 18/336 OPT lists and 38/336 Qwen lists, versus 0/168 and 82/168 from original readings. Qwen’s opposite-word ranking beat the wrong-rule control by 17.04 points.</p><p><a href="mean-field-results.html#study=161&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Two models can give the same answer across many record orders for different reasons. They may have recovered which word each record carries. They may also have a consistent preference for particular lookup cells. Swapping the two printed label words exchanges the correct four cells with their complement while preserving the queries, attribute counts, and record orders. We test whether the model follows that exchange and whether the response is strong enough to recover all eight labels. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/160">Four-order retrieval study (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/157">Earlier four-record label-exchange experiment (private repository)</a></p>
+<h2>Held-out results</h2>
+<p><strong>OPT-125M selected the same four cells in 77/82 resolved pairs after every printed label had switched. Qwen2.5-0.5B did so in 0/81.</strong> Each model had 84 orientation pairs. For OPT the shared component had RMS 0.1890 logits and the component that followed the label swap had RMS 0.0103, a ratio of 18.28. Qwen's corresponding values were 0.1144 and 0.1456, a ratio of 0.79. OPT met the registered twofold and 75% thresholds. Qwen met neither. These measurements include only cell-to-cell differences after removing the mean candidate preference. <a href="mean-field-results.html#study=161&amp;view=runs&amp;file=f62aeb2791b00152bd9a69cb0495d1fd0aa21815">OPT results</a> · <a href="mean-field-results.html#study=161&amp;view=runs&amp;file=da5a48ce2c5b4f5dafdfebf049ee7312a645064d">Qwen results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out checkpoint</th>
+<th style="text-align:right">Eight original readings, exact</th>
+<th style="text-align:right">Four original + four label-reversed, exact</th>
+<th style="text-align:right">Four original + four wrong-rule readings, exact</th>
+<th style="text-align:right">Opposite-word ranking, genuine / wrong-rule exchange</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">0/168</td>
+<td style="text-align:right">18/336</td>
+<td style="text-align:right">21/1,344</td>
+<td style="text-align:right">57.8% / 55.2%</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">82/168</td>
+<td style="text-align:right">38/336</td>
+<td style="text-align:right">19/1,344</td>
+<td style="text-align:right">78.7% / 61.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>OPT recovered 18 exact lists with the label exchange. All 18 occurred when color and container determined the label. Its gain was 5.36 percentage points over eight original readings and 3.79 points over the wrong-rule control, below the respective ten- and five-point targets. Genuine exchange improved its pairwise ranking by 2.69 points, also below threshold. Qwen's exact rate fell from 48.8% to 11.3% when half of its reading budget went to the label exchange. Its ranking gain of 17.04 points over the matched control met the five-point prediction and was positive in all four word-pair/context groups. The comparison spends the same 64 prompts per decision. <a href="mean-field-results.html#study=161&amp;view=runs&amp;file=595cbed79ca6ba70498a1e03a856c6ba59c990a3">Per-list OPT assignments and components</a> · <a href="mean-field-results.html#study=161&amp;view=runs&amp;file=0aa305c226c18075f6ffe88176875e2f8de41595">Per-list Qwen assignments and components</a></p>
+<p>There are two four-order halves per eight-order reference. The wrong-rule control has four alternatives for each half. When both printed orientations are evaluated, each genuine exchange reuses the same eight texts in reverse roles. The 336 decisions describe that fixed panel. The secondary test compares the four first-word cells with the four second-word cells within a decision and gives half credit to differences within 0.002 logits. OPT abstained on 94/336 genuine exchanges and Qwen on 2/336. Abstentions count as missed lists.</p>
+<p>In the pilot, OPT's shared-to-sensitive RMS ratio was 46.08. Its same-cell count was 21/21 resolved pairs and the exchange recovered 4/84 lists. Qwen's corresponding ratio was 0.70, its same-cell count was 0/19, and the exchange recovered 10/84. A shared preference can coexist with a small response to actual printed labels. The fixed-order experiments leave open how much of that preference comes from the wording of the lookup and how much comes from the surrounding records. <a href="mean-field-results.html#study=161&amp;view=runs&amp;file=fc3b43cda07dd83e7aa6dfafcbbe3c9a9b8b1ff9">OPT pilot</a> · <a href="mean-field-results.html#study=161&amp;view=runs&amp;file=4ffc6891d08edd11987833c9e2328f3a70c3d8a7">Qwen pilot</a></p>
+<h2>How the label exchange works</h2>
+<p>For a fixed group of eight orders, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mn>0</mn></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mn>1</mn></msub></mrow></math></span> for the two eight-cell margin vectors after averaging each orientation and removing its mean across cells. We compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>+</mo><msub><mi>m</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo>−</mo><msub><mi>m</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. A reader whose ranking stays fixed under the exchange can have a large <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi></mrow></math></span>. An accurate label-dependent response appears in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi></mrow></math></span>. We measure both component sizes, count how often both orientations select exactly the same four cells, and score the binding-sensitive contrast against the printed answers. <a href="protocols/161-protocol.json">Predictions and controls registered before this analysis</a></p>
+<p>For retrieval at a fixed budget, take the four orders with even translation parity and read those same four again with the two printed words reversed. Repeat separately for odd translation parity. Flip the candidate coordinates of the second reading before averaging. This cancels any cell preference shared by both orientations at those same orders. One comparator spends the same eight readings on every translation of the original text. The other also devotes four readings to changed labels, using one of the two other rules to assign them. Both orientations of those other rules are reported as four separate, equally weighted controls. Every decision uses 64 lookup prompts. The wrong-rule control is an experimenter diagnostic.</p>
+<p>The prospective tests ask whether a shared cell preference dominates, whether exact retrieval improves over both eight-reading comparators, and whether individual opposite-word cell pairs improve even when an entire list is wrong. Half the queries ask for each word, so the decoder can use the known four-copy count. An ambiguous middle gap causes a whole-list abstention. The existing held-out raw scores were collected for the preceding study. These new polarity statistics are a prospectively specified reanalysis. <a href="https://arxiv.org/abs/2205.01068">OPT model and training description</a></p>
+<h2>Reproduction</h2>
+<p>All runs used the existing deterministic prompts, two pinned model revisions, and original raw logits. Each held-out primary calculation independently checked 129,360 assignment scores and 29,568 opposite-word comparisons. We reconstructed the half averages directly from the first cell printed in each order. Across both splits and models, every archived individual-prompt repeat and every native float32 projection returned the same assignment as its matched primary readout. Copies of the analysis run in clean output directories produced byte-identical measurements and results. A planted query bias hid every true assignment until the real label swap removed it. An all-tie fixture abstained throughout. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/286303a626274e3ce58b4e0636d40247a6592a2c/scripts/language/measure_polarity_even_retrieval.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/286303a626274e3ce58b4e0636d40247a6592a2c/scripts/language/check_polarity_even_fixtures.py">Planted examples (private repository)</a> · <a href="mean-field-results.html#study=159&amp;view=runs&amp;file=acbae18e157e2a44ce25edc05dca4d4c7345b560">Original Qwen raw logits</a> · <a href="mean-field-results.html#study=160&amp;view=runs&amp;file=e2c46c3847f735506f3cd051c37fda38f1c9c446">Original OPT raw logits</a></p>
+<p>Run from the repository root with Python and NumPy. The raw files on this branch suffice for every calculation.</p>
+<pre><code class="language-sh">python scripts/language/check_polarity_even_fixtures.py
+for split in pilot reserved; do
+  for model in opt-125m qwen2.5-0.5b; do
+    python scripts/language/measure_polarity_even_retrieval.py --model "$model" --split "$split"
+  done
+done
+</code></pre>
+</article><footer><p>Archived at <code>286303a626274e3ce58b4e0636d40247a6592a2c</code> · <code>reports/polarity-even-retrieval/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a cheaper calibration preserve the full correction?">
+<title>Study 163 · Do the contrasting calibration results replicate across eighteen new label-word/context groups, and can sixteen shared calibration prompts replace 896? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 163 · Reading order and exchanges · Completed</p><h1>Do the contrasting calibration results replicate across eighteen new label-word/context groups, and can sixteen shared calibration prompts replace 896?</h1>
+<p class="lede">On 756 held-out lists, Qwen recovered 427 without calibration, 415 with full calibration and 162 with the compact estimate. Full correction helped nine groups and hurt nine. OPT’s full correction explained 79.2% of its squared shared preference and moved exact retrieval from 1/756 to 2/756. Each checkpoint completed 51,072 unique prompts and 1,248 individual repeats.</p><p><a href="mean-field-results.html#study=163&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the preceding held-out panel, neutral calibration predicted much of OPT's lookup bias but recovered only one complete list. On Qwen the same procedure improved the pilot and then reduced held-out exact retrieval. This study repeats the comparison on <strong>six new answer-word pairs crossed with three new contexts</strong>, plus a separate new pilot. Neither the field words nor the answer words were used in the preceding eight-record experiments. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/162">Original calibration results (private repository)</a></p>
+<p>The full calibration requires 896 neutral prompts for each context. We also test a fixed compact version that uses only 16, one eight-question reading with each neutral filler in the original order. Each estimate is computed once and reused for all word pairs, label assignments and rotations in that context. A wrong-cell control spends the same number of model calls and deliberately displaces the resulting bias. The primary outcomes are exact eight-answer retrieval, prediction of the preference shared across reversed labels, and recovery under the compact calibration. <a href="protocols/163-protocol.json">Preregistered thresholds, exact vocabularies and weights</a></p>
+<p>The pilot uses train/moon with brown or pink bags and cups in a cave or field. Held-out labels include bread/lamp and clock/leaf. For each checkpoint the held-out panel contains 48,384 genuine lookups and 2,688 neutral texts. The unit for eight-order accuracy is one word pair, context, rotation, rule and assignment orientation, giving 756 lists. These are finite synthetic language tasks with a known four-of-eight label count.</p>
+<h2>Held-out retrieval across eighteen vocabulary groups</h2>
+<p>The large Qwen drop in the train/moon pilot shrank to a small net change across the new vocabularies. Full calibration helped nine groups and hurt nine. The compact estimate produced a much larger overall loss.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th style="text-align:right">Qwen2.5-0.5B</th>
+<th style="text-align:right">OPT-125M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One original reading</td>
+<td style="text-align:right">28/6,048 (0.46%)</td>
+<td style="text-align:right">1/6,048 (0.02%)</td>
+</tr>
+<tr>
+<td>Eight original readings</td>
+<td style="text-align:right">427/756 (56.48%)</td>
+<td style="text-align:right">1/756 (0.13%)</td>
+</tr>
+<tr>
+<td>Full neutral calibration</td>
+<td style="text-align:right">415/756 (54.89%)</td>
+<td style="text-align:right">2/756 (0.26%)</td>
+</tr>
+<tr>
+<td>Compact neutral calibration</td>
+<td style="text-align:right">162/756 (21.43%)</td>
+<td style="text-align:right">4/756 (0.53%)</td>
+</tr>
+<tr>
+<td>Compact bias assigned to the wrong cell</td>
+<td style="text-align:right">903/5,292 (17.06%)</td>
+<td style="text-align:right">9/5,292 (0.17%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each of the eighteen groups contributes 42 eight-reading decisions. The single-reading row counts all eight original orders separately. The last row gives equal weight to each of seven wrong-cell displacements. In each row an abstention counts as an unsuccessful retrieval. <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=18624c852e36945a9e24e6538a0cfbc8cf04fa03">Qwen counts and group breakdown</a> · <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=1847c9a50c6afcb7a5d4d767c450b5ee983d091c">OPT counts and group breakdown</a></p>
+<p><strong>Qwen2.5-0.5B.</strong> Full calibration rescued 102 previously incorrect lists and spoiled 114 correct ones. Full calibration explained 8.8% of the squared cell preference shared across the two label orientations. Subtracting the compact estimate increased the squared error to 3.19 times the error obtained with zero correction.</p>
+<p><strong>OPT-125M.</strong> Full calibration rescued two previously incorrect lists and spoiled the one initially correct list. One vocabulary group improved, one declined, and sixteen tied. The full and compact calibrations explained 79.2% and 63.7% of the squared cell preference shared across the two label orientations.</p>
+<p>The predicted Qwen loss of at least five percentage points did not replicate (observed original minus full, +1.59 points). The original was at least as accurate in 9/18 groups. OPT met both registered conditions. The full neutral estimate explained over half the squared shared preference, and full exact recovery stayed within five points of the original. A score of zero for explained preference corresponds to using zero as the bias estimate. Negative values mean that subtracting the estimate increased the squared error.</p>
+<p>Qwen2.5-0.5B's compact calibration differed from full by -33.47 points and from its equal-cost wrong-cell control by +4.37 points. It missed the joint compact-calibration criterion.</p>
+<p>OPT-125M's compact calibration differed from full by +0.26 points and from its equal-cost wrong-cell control by +0.36 points. It missed the joint compact-calibration criterion.</p>
+<p>The observed range for Qwen runs from snow/drum in the tent/camp context (36/42 original, 12/42 full) to clock/leaf in the tent/camp context (21/42 original, 37/42 full). These repeated measurements support comparisons on the tested vocabularies and rotations.</p>
+<p><figure><img alt="Exact eight-answer retrieval by method, with changes from calibration in all eighteen groups" loading="lazy" src="figures/300939d777305f7c48c707b2ba51f76d7b389860.webp"/><figcaption><a href="mean-field-results.html#study=163&amp;view=figures&amp;figure=0">Exact eight-answer retrieval by method, with changes from calibration in all eighteen groups</a></figcaption></figure></p>
+<h2>Held-out verification</h2>
+<p>Each checkpoint completed 51,072 unique primary prompts, 144 uncached batched checks and 1,248 individual uncached repeats. The largest individual logit differences were 4e-05 for Qwen and 6.2e-06 for OPT. Independent enumeration checked 952,560 assignment scores and 217,728 opposite-word comparisons per model. Their directly repeated scoring comparisons changed 0/324 Qwen decisions and 0/324 OPT decisions. Clean scoring replays reproduced both numerical archives byte for byte for each model. <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=a0ce4f63601a459661dfe1fb4f0a52635613d8d1">Qwen capture, revisions and tolerances</a> · <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=b57de5490c726c0aa7aae6d508673183e1648705">OPT capture, revisions and tolerances</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fc1860d456ae7a1c31f666b34bab8ec558e5ff5c/scripts/language/plot_calibration_vocabulary_transfer.py">Figure code (private repository)</a></p>
+<p>To reproduce the held-out figure and measurements from the repository root, use the checkpoint and package revisions in the capture files.</p>
+<pre><code class="language-sh">python scripts/language/calibration_transfer_panels.py --split reserved
+for model in opt-125m qwen2.5-0.5b; do
+  python scripts/language/capture_calibration_transfer.py --split reserved --model "$model"
+  python scripts/language/measure_calibration_transfer.py --split reserved --model "$model"
+done
+python scripts/language/plot_calibration_vocabulary_transfer.py
+</code></pre>
+<h2>Pilot on a new answer-word pair</h2>
+<p>Qwen recovered <strong>32/42</strong> complete train/moon lists with eight original readings and <strong>0/336</strong> from individual orders. Subtracting the full neutral bias lowered exact recovery to <strong>10/42</strong>. The compact calibration recovered <strong>3/42</strong>, and its seven equally costly wrong-cell controls recovered <strong>22/294</strong>. OPT recovered <strong>0/42</strong> with each eight-reading method, even though full and compact calibration explained 79.1% and 83.4% of its squared preference shared across label orientations. <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=562f17e011a662ba2067e8c01be04d4622110ebb">Qwen pilot counts</a> · <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=3e9585429c6ae3334b3e122c9d441daafffd72a5">OPT pilot counts</a></p>
+<p>For Qwen, explained energy was −4.94 for the full calibration and −13.44 for the compact version. A value of zero corresponds to predicting zero shared preference. Negative values mean subtracting the neutral vector increased squared error. Both models completed 3,584 unique prompts and 416 individual repeats. The scorer checked all 70 balanced assignments and all 16 opposite-word comparisons per decision, totaling 52,920 primary assignment scores per checkpoint. Each model's 108 matched individual decisions agreed with the primary results. A clean replay reproduced both score files byte for byte. The registered thresholds apply to the separate reserved panel. <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=13bcc6ff57f3baa6d406843fca136dbfc6f35e56">Qwen raw logits</a> · <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=93d0503c73fe7ab87c0f36e8a8dd9905c2f82147">OPT raw logits</a></p>
+<h2>New texts and reproducible capture</h2>
+<p>The parser independently recovered every queried cell, every printed order, and the two four-copy label assignments in their correct cells. It also checked every neutral record and confirmed that the pilot and held-out field and answer vocabularies are disjoint. The pilot archive contains 3,584 unique strings. The held-out archive contains 51,072. Rebuilding in a clean directory reproduced the two compressed corpora and two audits byte for byte. The 40 field, answer and filler words used by the two splits each encode as a single space-prefixed token in both pinned tokenizers. <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=7a9ed6005609b387536900b4e4f7e3401f71e853">Pilot corpus</a> · <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=6b1b4add6e3eff25bbb90567869709cf294f7398">Held-out corpus</a> · <a href="mean-field-results.html#study=163&amp;view=runs&amp;file=1b8ce48a89df1ed1a4b47c7752bdd6ac2e3642a0">Held-out audit</a></p>
+<p>Model capture uses ordinary full-vocabulary outputs. Each prompt supplies logits for every candidate pair in its split. The code checks that every genuine text contains exactly four copies of each designated candidate and that the neutral texts contain no candidate. It verifies completed blocks against their row IDs, pinned corpus, tokenizer, code, and model revision on resumption. A completed pilot includes 416 single-prompt repeats per model. Each full held-out capture includes 1,248. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fc1860d456ae7a1c31f666b34bab8ec558e5ff5c/scripts/language/calibration_transfer_panels.py">Corpus generator and independent parser (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fc1860d456ae7a1c31f666b34bab8ec558e5ff5c/scripts/language/capture_calibration_transfer.py">Resumable inference (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/calibration_transfer_panels.py --split pilot
+python scripts/language/capture_calibration_transfer.py --split pilot --model opt-125m
+</code></pre>
+<h2>Numerical checks</h2>
+<p>For each query the scorer reads the correct word from its printed record. It assigns the first candidate to the four cells with the largest margins and abstains at a fourth-to-fifth gap of at most 0.002 logits. The compact correction shifts the two candidate logits in opposite directions by half the estimated bias. Independent enumeration of the 70 assignments checks both the winner and its gap. Sixteen one-cell exchanges check the opposite-word ranking, with half credit within the tolerance. A planted cell bias and an all-tie case test calibration and abstentions. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fc1860d456ae7a1c31f666b34bab8ec558e5ff5c/scripts/language/measure_calibration_transfer.py">Scoring and fixtures (private repository)</a></p>
+<p>The large split reuses a causal prefix wherever all eight lookups have identical token IDs. The suffix of each question still goes through the model and its ordinary full-vocabulary output. For each checkpoint, 144 held-out prompts are also evaluated in ordinary uncached batches. The separate individual-prompt replays cover 1,248 prompts per checkpoint. Input IDs, selected candidate logits, reference logits and maximum numerical differences are archived. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fc1860d456ae7a1c31f666b34bab8ec558e5ff5c/scripts/language/calibration_transfer_prefix.py">Prefix implementation (private repository)</a> · <a href="https://huggingface.co/docs/transformers/en/cache_explanation">Transformers cache documentation</a></p>
+<pre><code class="language-sh">python scripts/language/measure_calibration_transfer.py --check-fixtures
+python scripts/language/measure_calibration_transfer.py --split pilot --model opt-125m
+</code></pre>
+</article><footer><p>Archived at <code>fc1860d456ae7a1c31f666b34bab8ec558e5ff5c</code> · <code>reports/calibration-vocabulary-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

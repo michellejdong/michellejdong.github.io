@@ -1,0 +1,58 @@
+{
+  "study": 110,
+  "question": "Can the finite-population variance of a token's score predict which unexpected tokens win when half of Qwen's readout coordinates change?",
+  "parent": {
+    "study": 109,
+    "registration": "c793228c15977e7270ee5dfbc58e040cc13a2780c7d0b05c45f58b28655b74ff",
+    "source_pilot_verification_sha256": "49f9f9a6da47db5b9dbc9e3f7aca9b702318e67f86dbac5ca4351cf6c6512622"
+  },
+  "prior": "In study 109's original-word pilot, a token outside the two endpoint candidates won 10/32 checked half-mask projections in 1.5B. Those evaluations reused eight masks. Only one of the ten unexpected wins was the closest third token on the smooth path. No mask banks or new unrestricted winners for this study were inspected before freezing these predictions.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "depths": [
+        0,
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "qwen2.5-1.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "depths": [
+        0,
+        7,
+        14,
+        21,
+        28
+      ]
+    }
+  },
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "seed": 110071,
+  "draws": 16,
+  "shortlist": 8,
+  "guard_logit": 0.001,
+  "sample": "Use both models, the same two system orientations and all 64 matched lookups per vocabulary. Use the first lookup of each original wording for the pilot. Reuse the verified hidden vectors from study 109. Score predictions only on the reserved 1.5B panel. Report 0.5B as a matched comparison.",
+  "masks": "Draw a new uniform subset of d/2 coordinates per draw. Form a compact JSON array [phase,cell,block,query,state,mapping,order] with ASCII encoding and separators comma and colon. Read the first 16 bytes of its SHA-256 digest as four little-endian unsigned 32-bit integers. Initialize PCG64 with SeedSequence([110071,width,*four_words]). Draw 16 independent permutations and use the first d/2 coordinates of each. Use the same masks across the two system messages for a lookup and different seeds across lookups and vocabularies. The original pilot and its matching panel cases share their masks.",
+  "measurement": "For each row, compare the actual highest logit across the complete vocabulary after masking with two equal-size shortlists, both fixed before reading the draws. Exclude the two endpoint candidates a (Alibaba) and b (the printed creator) from both shortlists. The mean-only list is the top eight other tokens by their logit at the uniform midpoint. The variance-aware list is the top eight other tokens by the normal approximation to the probability of beating the unrestricted midpoint winner j. For token v compute mu=(w_v-w_j)·(hS+hQ)/2. With c_i=(w_vi-w_ji)(hQi-hSi), its exact without-replacement variance is m(d-m)/(d-1) times the population variance of c. Rank by mu/sqrt(variance) with lower token ID breaking ties. A zero variance ranks by deterministic sign, and a zero mean and zero variance ranks at zero. This marginal comparison ignores dependence among challengers.",
+  "eligible": "A lookup is eligible for the main comparisons if in both system messages the unrestricted native endpoints go from b to a with a winner gap >g, and the unrestricted uniform midpoint winner is one of these two by >g. A qualifying outside win is a highest-scoring token other than a or b, with winner gap >g, on one of the new 16 interventions. Preserve the counts for every context and any close decisions. A pooled recall is the fraction of qualifying outside wins contained in a precomputed list, counting each mask decision once.",
+  "predictions": {
+    "H1_intrusion": "On at least 32/64 reserved 1.5B lookups there is at least one qualifying outside winner under each system orientation on the new 16 masks and the lookup is eligible.",
+    "H2_variance_shortlist": "Across qualifying outside wins in eligible reserved 1.5B lookups, the variance-aware top eight recover at least 70% and exceed the mean-only top eight by at least 15 percentage points. A zero outside-win denominator makes this prediction unassessable.",
+    "H3_crossing_challenger": "The closest third token at the straight-line crossing from study 109 accounts for at most 25% of qualifying outside wins in eligible reserved 1.5B lookups. A zero outside-win denominator makes this prediction unassessable."
+  },
+  "controls": "Read the model's pinned tied output head and verify the native midpoint against study 109. Repeat the mask winners with a different vocabulary chunking, audit the ranking formula by a direct per-coordinate calculation for the shortlisted and observed token IDs, and compare both top-eight lists on exactly the same masks. Use uniform mixing of all coordinates as the matched deterministic reference.",
+  "scope": "These are final-readout interventions and first-token decisions. Counts describe the registered prompts and mask draws. The variance ranking forecasts a pairwise race against one fixed token. Predicting the overall winner also depends on all of its competitors.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/1910.07467"
+  ]
+}

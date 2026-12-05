@@ -1,0 +1,805 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What connects a random network calculation to an edited card?">
+<title>Project overview · Illustrated project overview | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Project overview · Learning and the card rule · Overview</p><h1>Illustrated project overview</h1>
+<p class="lede">Follow a card from its input fields to the final score. This companion collects the project&#x27;s original teaching diagrams.</p><p><a href="mean-field-results.html#study=guide&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>An illustrated guide to mean-field theory, critical points, and AI safety</strong></p>
+<p>Take a red card with two marks, A and A. The rule says to answer <strong>yes</strong> when the marks match. Paint the card blue and the answer should stay yes. Change the second A to B and the answer should become <strong>no</strong>. Can a network register a change inside its layers and still give the wrong answer?</p>
+<p><figure><img alt="Three cards show that changing red to blue preserves yes, while changing A/A to A/B reverses the correct label." loading="lazy" src="figures/2b9da4314404ab40c509031fd90de9b6bd867656.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=15">Three cards show that changing red to blue preserves yes, while changing A/A to A/B reverses the correct label.</a></figcaption></figure></p>
+<p><em>Figure 1. Read each edited card against the original. Changing one field at a time tells us exactly what a correct response should do.</em></p>
+<p>We will follow this question from a network we can solve by hand to trained language models with billions of parameters. In the first part, we calculate how signals grow or fade. In the second, we measure whether a particular change survives deep enough, and in the right direction, to affect a decision.</p>
+<p><a href="reports/guide.html">Reading directory</a> · <a href="reports/guide.html">Project directory</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/illustrated-guide/mean-field-neural-networks.pdf">Download the illustrated PDF (private repository)</a></p>
+<h2>Reading directory</h2>
+<p>Each row is a reading path. For a first pass, start with the signal, continue to the physics, and finish with the paired decisions. For a mathematical pass, add the exactly solvable examples and compare the critical exponents.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Start with a question</th>
+<th>Sections to open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What moves through a network?</td>
+<td><a href="reports/guide.html">From a neuron to a mean field</a> · <a href="reports/guide.html">What a correlation gap measures</a></td>
+</tr>
+<tr>
+<td>What does the physics say?</td>
+<td><a href="reports/guide.html">A linear network in three steps</a> · <a href="reports/guide.html">How to read a phase diagram</a> · <a href="reports/guide.html">Grouping layers and RG flow</a></td>
+</tr>
+<tr>
+<td>Which powers do we actually get?</td>
+<td><a href="reports/guide.html">A Hopfield memory</a> · <a href="reports/guide.html">Erf and tanh</a> · <a href="reports/guide.html">ReLU and critical exponents</a> · <a href="reports/guide.html">Universal ratios and conformal symmetry</a></td>
+</tr>
+<tr>
+<td>What changes in other architectures?</td>
+<td><a href="reports/guide.html">Skip connections and space</a> · <a href="reports/guide.html">Recurrent and gated memory</a> · <a href="reports/guide.html">Neurons during training</a></td>
+</tr>
+<tr>
+<td>How does a Transformer learn a shortcut?</td>
+<td><a href="reports/guide.html">Causal attention</a> · <a href="reports/guide.html">Learning a color shortcut</a></td>
+</tr>
+<tr>
+<td>What did the language models do?</td>
+<td><a href="reports/guide.html">The test protocol</a> · <a href="reports/guide.html">Earlier open-model experiments</a> · <a href="reports/guide.html">Model field guide</a> · <a href="reports/guide.html">Nine-checkpoint results</a></td>
+</tr>
+<tr>
+<td>Did an internal change control a decision?</td>
+<td><a href="reports/guide.html">Expert routing</a> · <a href="reports/guide.html">Decision margins</a> · <a href="reports/guide.html">AI safety interpretation</a></td>
+</tr>
+<tr>
+<td>Where can I look something up?</td>
+<td><a href="reports/guide.html">Project directory</a> · <a href="reports/guide.html">Network glossary</a> · <a href="reports/guide.html">Physics glossary</a> · <a href="reports/guide.html">Experiment glossary</a> · <a href="reports/guide.html">Sources and reproduction</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Three clocks appear in this guide.</strong> Layer depth counts steps from input to output with weights held fixed. Recurrent time counts repeated uses of the same network on its state. Training time counts adjustments to the weights. We name the clock whenever we give an exponent or plot a trajectory.</p>
+<h2>From a neuron to a mean field</h2>
+<p>A <strong>neuron</strong> takes numbers as inputs, multiplies each by a <strong>weight</strong>, adds an offset called a <strong>bias</strong>, and produces a number. The weighted sum before a nonlinearity is its <strong>preactivation</strong>, written h. An <strong>activation function</strong> transforms that number before the next layer uses it. A <strong>layer</strong> is a collection of neurons at one stage. Its <strong>width</strong> n is the number of neurons, and the <strong>depth</strong> ℓ counts how many stages we have passed through.</p>
+<p><figure><img alt="Five inputs feed one neuron. A separate four-neuron layer with responses 1, minus 1, 2, minus 2 has mean square 2.5." loading="lazy" src="figures/3b0c15f71d5875556cb8681cf3946f24347e2512.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=22">Five inputs feed one neuron. A separate four-neuron layer with responses 1, minus 1, 2, minus 2 has mean square 2.5.</a></figcaption></figure></p>
+<p><em>Figure 2. One neuron's sum depends on its individual weights. An observable summarizes something we choose to measure across a population.</em></p>
+<p>Take the four responses 1, −1, 2, −2. Their average is zero. To keep track of their size, square them first. The <strong>mean square</strong> is q = (1 + 1 + 4 + 4)/4 = 2.5. We call this squared amplitude the <strong>signal energy per neuron</strong>. The <strong>variance</strong> is the mean squared distance from the mean. It equals q when the mean is zero. The square root of q is the <strong>root-mean-square amplitude</strong>, a size in the units of the original responses.</p>
+<p>In <strong>mean-field theory</strong>, we replace the detailed interactions with a description in terms of population quantities, then derive how those quantities evolve. Here many independently initialized weights feed each neuron. For suitable scaling, fluctuations in the population average shrink as width grows. A Gaussian, or bell-shaped, distribution for preactivations lets us compute the next q from the current one. We first take large width at a fixed depth. A finite network can deviate from this limit as layers accumulate. <a href="https://arxiv.org/abs/1611.01232">Mean-field signal propagation</a></p>
+<h2>What a correlation gap measures</h2>
+<p>Run two inputs through the <strong>same weights</strong>. At one layer collect the responses as vectors h and h′. A vector is a list of numbers, one per coordinate. Its <strong>norm</strong> is its length. Dividing each nonzero vector by its norm gives unit vectors u and v. Their <strong>dot product</strong> is the sum of coordinate-by-coordinate products. For unit vectors, it equals the cosine of the angle between them.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mi>u</mi><mi>·</mi><mi>v</mi><mo>,</mo><mspace width="2em"></mspace><mi>d</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>c</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mi>‖</mi><mi>u</mi><mo>−</mo><mi>v</mi><msup><mi>‖</mi><mn>2</mn></msup><mo>.</mo></mrow></math>
+</div>
+<p>The <strong>gap</strong> d is zero for identical directions, one for perpendicular directions, and two for opposite directions. If the angle is 60 degrees, c = 0.5 and d = 0.5. Multiplying either vector by a positive number leaves the angle unchanged. An edit can therefore change the signal's magnitude while leaving this gap at zero.</p>
+<p><figure><img alt="Two diagrams rotate an original arrow by 30 degrees. In one diagram both arrows lie above a horizontal decision boundary. In the other the edited arrow falls below it." loading="lazy" src="figures/0a2c999375ead5f622d1a18220536939fab38cac.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=25">Two diagrams rotate an original arrow by 30 degrees. In one diagram both arrows lie above a horizontal decision boundary. In the other the edited arrow falls below it.</a></figcaption></figure></p>
+<p><em>Figure 3. Both edits have gap 1 − cos(30°) ≈ 0.134. Suppose a model answers yes above the horizontal line and no below it. Only the right-hand edit changes its decision.</em></p>
+<p>In the random-network chapters, c is a <strong>normalized covariance</strong>. Covariance is the average product after subtracting each variable's mean. For an empirical centered correlation, we subtract the coordinate mean before normalizing. For the trained language models we explicitly use the <strong>uncentered cosine</strong> of their final-position hidden vectors. Centering and normalization change what is measured. <a href="reports/F04.html">Geometry and interactive demonstration</a> · <a href="reports/F13.html">Trained-model measurement</a></p>
+<h2>A linear network in three steps</h2>
+<p>A <strong>fully connected</strong> layer gives each output neuron a weight from every input neuron. A <strong>linear</strong> layer uses the identity activation, so the weighted sum passes through unchanged. We begin with zero bias. The <strong>variance gain</strong> g sets the weight distribution. Each weight has mean zero and variance g/n. Division by width keeps the total input to a neuron on a finite scale.</p>
+<h3>1. Write one output</h3>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>h</mi><mi>i</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msubsup><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><msubsup><mi>W</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msubsup><msubsup><mi>h</mi><mi>j</mi><mi>ℓ</mi></msubsup><mo>.</mo></mrow></math>
+</div>
+<p>The index j runs over input neurons. The index i names an output neuron. W is the matrix, or rectangular array, of weights. A superscript labels a layer. Newly drawn layers are independent.</p>
+<h3>2. Square and average</h3>
+<p>When we square the sum, terms from two different weights average to zero because those weights are independent and centered. Each remaining squared weight contributes g/n. Holding the current responses fixed, the expected next mean square is g times the current mean square. Write E for this expectation, the average over possible random draws.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝔼</mi><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msubsup><mi>h</mi><mi>i</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msubsup><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>∣</mo><msup><mi>h</mi><mi>ℓ</mi></msup><mo stretchy="false">]</mo><mo>=</mo><mfrac><mrow><mi>g</mi></mrow><mrow><mi>n</mi></mrow></mfrac><munder><mo>∑</mo><mi>j</mi></munder><mo stretchy="false">(</mo><msubsup><mi>h</mi><mi>j</mi><mi>ℓ</mi></msubsup><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="2em"></mspace><msub><mi>q</mi><mrow><mi>ℓ</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>g</mi><msub><mi>q</mi><mi>ℓ</mi></msub><mo>.</mo></mrow></math>
+</div>
+<h3>3. Iterate</h3>
+<p>Starting from q₀ = 1, the sequence is 1, g, g², g³, and so on. At gain 0.9, ten layers leave 0.9¹⁰ ≈ 0.349 of the input mean square. At gain 1, the wide network preserves it. At gain 1.1, the same ten layers multiply it by about 2.59. At finite width the recurrence holds for the ensemble average, and an individual draw fluctuates. With gain 1 and width 256, the measured mean at layer 32 was 1.008 across 4,096 networks. The median was 0.887. For two inputs at any positive gain with zero bias, the normalized correlation stays constant, since their covariance and both mean squares acquire the same factor. <a href="reports/F01.html">Derivation and finite-width check</a></p>
+<h2>How to read a phase diagram</h2>
+<p>A <strong>control parameter</strong> is a setting we can vary. A <strong>phase</strong> is a region of settings with the same qualitative long-run behavior for a specified measurement. A <strong>phase diagram</strong> places settings on the axes and labels their outcomes. A <strong>trajectory</strong> instead follows the measurement through depth at one chosen setting.</p>
+<p><figure><img alt="A phase diagram has weight gain horizontally and bias variance vertically. Three trajectories on a second set of axes shrink, hold steady, or grow." loading="lazy" src="figures/0e29796160508dd23a87d84d5d102f7f04c0ce11.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=21">A phase diagram has weight gain horizontally and bias variance vertically. Three trajectories on a second set of axes shrink, hold steady, or grow.</a></figcaption></figure></p>
+<p><em>Figure 4. The left panel is a map of different networks. The right panel follows three choices along its bottom edge. The open circle is g = 1, v = 0.</em></p>
+<p>Allow a fresh independent bias at each layer with variance v. This gives an <strong>affine</strong> layer, a linear transformation plus an offset. Its mean-square update is q′ = gq + v, where the prime means “one step later.” A <strong>state fixed point</strong> solves q′ = q. It is <strong>attracting</strong> if small disturbances shrink and <strong>repelling</strong> if they grow.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Choose the gain</th>
+<th>What happens to a positive initial mean square</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>g &lt; 1</td>
+<td>It approaches q* = v/(1 − g). With g = 0.9 and v = 0.02, the limiting size is 0.2.</td>
+</tr>
+<tr>
+<td>g = 1</td>
+<td>With v = 0, every q stays where it started. With positive v, the signal gains v at each layer.</td>
+</tr>
+<tr>
+<td>g &gt; 1</td>
+<td>It grows exponentially. With zero bias, q = 0 is an exact, repelling fixed point.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A displacement from the fixed point is multiplied by g each layer. For 0 &lt; g &lt; 1, the <strong>relaxation depth</strong> ξ is the number of layers needed to shrink by a factor of e ≈ 2.718. Thus ξ = −1/log g, where log is the natural logarithm. At g = 0.99, ξ ≈ 99.5 layers. Its divergence near g = 1 is a concrete example of <strong>critical slowing down</strong>. <a href="reports/F01.html">Exact phase map and trajectories</a></p>
+<h2>Grouping layers and RG flow</h2>
+<p>Suppose we look at the signal only every two layers. What one-step rule would reproduce the observations? <strong>Coarse-graining</strong> means choosing a coarser resolution and specifying what we retain. A <strong>renormalization group (RG) transformation</strong> takes the old effective rule to the rule at that new scale, with a rescaling of units when needed. Applying this transformation repeatedly gives an <strong>RG flow</strong>.</p>
+<p><figure><img alt="Two steps of gain 0.9 carry a starting mean square of 1 through 0.9 to 0.81. One blocked step of gain 0.81 reaches the same endpoint." loading="lazy" src="figures/7695c5e72550d5db97952fb4163426ee4078dd04.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=19">Two steps of gain 0.9 carry a starting mean square of 1 through 0.9 to 0.81. One blocked step of gain 0.81 reaches the same endpoint.</a></figcaption></figure></p>
+<p><em>Figure 5. The two paths at the top give the same final mean square in different units of depth. On the gain axis below, the arrows show a single blocking step moving gains away from 1.</em></p>
+<p>For q′ = gq + v, two updates give g²q + (1 + g)v. For a block of B layers with zero bias the gain becomes gᴮ. Under repeated doubling, 0.9 goes to 0.81 and then 0.6561. A gain of 1.1 goes to 1.21 and then 1.4641. The gain 1 is unchanged. At (g, v) = (1, 0), the <strong>entire identity rule</strong> is a fixed point of blocking. A state fixed point is a number left unchanged by a layer. An RG fixed point is an effective rule left unchanged by a scale transformation.</p>
+<p>If g = 1 + ε is close to one, the effective departure becomes approximately Bε. One coarse unit counts B original layers, so the relaxation depth in coarse units is ξ/B. Both statements give ξ proportional to 1/|g − 1| near the transition. The corresponding <strong>critical exponent</strong> is 1. Our blocking law is exact for the mean-square map. At finite width a block also contains fluctuations of its random weights. <a href="reports/F01.html">Exact blocking calculation</a> · <a href="https://doi.org/10.1103/PhysRevB.4.3174">Wilson on scale transformations</a></p>
+<h2>A Hopfield network remembers a pattern</h2>
+<p>A <strong>Hopfield network</strong> is a recurrent memory whose interacting units can settle toward a stored pattern. Here we store one list of bits, each either +1 or −1. Show the network a noisy copy, called a <strong>cue</strong>, and update all its bits simultaneously. A bit agreeing with the stored pattern contributes +1 to the <strong>overlap</strong> m. A disagreeing bit contributes −1. Starting with a fraction f of flipped bits gives m₀ = 1 − 2f. A cue with 20% errors starts at 0.6.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>tanh</mi><mo stretchy="false">(</mo><mi>K</mi><msub><mi>m</mi><mi>t</mi></msub><mo>+</mo><mi>H</mi><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>The <strong>coupling</strong> K is the strength of alignment relative to noise. The <strong>field</strong> H is an external preference for the stored pattern. The <strong>hyperbolic tangent</strong>, tanh, is a smooth S-shaped function bounded by −1 and +1. To see the connection to a magnet, relabel each bit as aligned or reversed relative to the stored bit. The average of those relabeled spins is their <strong>magnetization</strong>, exactly m. Each spin sees almost the same alignment field Km + H at large size. Lowering the update noise at fixed coupling strength increases K.</p>
+<p><figure><img alt="A pitchfork diagram gives the stable and unstable overlaps. A second plot shows measured stored-pattern and reversed-pattern retrieval as the cue becomes noisier." loading="lazy" src="figures/c3e9199c1acc92d7b6b5f99e3d987e345444e8ee.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=18">A pitchfork diagram gives the stable and unstable overlaps. A second plot shows measured stored-pattern and reversed-pattern retrieval as the cue becomes noisier.</a></figcaption></figure></p>
+<p><em>Figure 6. The left panel shows that, at zero field, K &gt; 1 supports two attracting states, the pattern and its exact reverse. The right panel shows how often finite random updates carry a noisy cue into each basin at K = 1.2.</em></p>
+<p>A <strong>basin of attraction</strong> is the set of starting states that approach a particular stable state. At zero field and K &lt; 1, every cue loses its overlap. At K = 1, small overlaps decay slowly. At K &gt; 1, a positive cue selects the positive branch in the infinite-size map. In the finite experiment, with 1,000 bits and 48% flipped, 833 of 4,096 trials reached the reversed-pattern cutoff after 40 updates. Nine remained between cutoffs. This is an observable failure on a specified memory task. <a href="reports/F02.html">Retrieval definition, derivation, and data</a> · <a href="https://doi.org/10.1073/pnas.79.8.2554">Hopfield's original paper</a></p>
+<h2>How erf and tanh propagate a gap</h2>
+<p>In a nonlinear network, two nearly aligned inputs can become more or less alike. The <strong>error function</strong>, erf, comes from integrating a Gaussian bell curve. We use φ(x) = erf(x/√2). Like tanh, it smoothly saturates, meaning large inputs produce outputs close to fixed bounds. <strong>ReLU</strong>, short for rectified linear unit, outputs max(0, x). Its slope changes abruptly at zero.</p>
+<p><figure><img alt="Three activation curves and the weight-variance and bias-variance boundaries for the smooth erf and tanh networks." loading="lazy" src="figures/6159004b6b380d2882032f623ed35ab707d882f0.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=14">Three activation curves and the weight-variance and bias-variance boundaries for the smooth erf and tanh networks.</a></figcaption></figure></p>
+<p><em>Figure 7. The dots mark the worked examples. On either boundary, infinitesimal gaps have multiplier one when the variance is stationary.</em></p>
+<p>Give each weight variance w/n and each bias variance b. For two inputs use the same random weights and the same bias. Let their preactivations X and Y have equal variance q and correlation c. Then q′ = b + w E[φ(X)²], and q′c′ = b + w E[φ(X)φ(Y)]. The second expectation is the <strong>covariance kernel</strong> of the activation in this centered ensemble. A kernel here is a function of a pair of inputs. We choose q′ = q so that only the correlation evolves.</p>
+<p>For erf put k = q/(1 + q). The Gaussian average has an exact expression. The slope χ at c = 1 is the multiplier of a tiny gap.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>c</mi><mi>′</mi></msup><mo>=</mo><mfrac><mrow><mi>b</mi><mo>+</mo><mo stretchy="false">(</mo><mn>2</mn><mi>w</mi><mo>/</mo><mi>π</mi><mo stretchy="false">)</mo><mi>arcsin</mi><mo stretchy="false">(</mo><mi>k</mi><mi>c</mi><mo stretchy="false">)</mo></mrow><mrow><mi>q</mi></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>χ</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>w</mi></mrow><mrow><mi>π</mi><msqrt><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mi>q</mi></mrow></msqrt></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>If χ &lt; 1, nearby inputs align exponentially. If χ &gt; 1, a small positive gap grows toward a positive fixed value under the conditions studied. At χ = 1 the gap closes algebraically, following a power of depth. For erf at q = 2 the boundary is w ≈ 3.5124 and b ≈ 0.3683. For tanh at q = 1, averaging numerically gives w ≈ 2.1533 and b ≈ 0.1510. <a href="reports/F03.html">Erf calculation</a> · <a href="reports/F05.html">Tanh calculation</a> · <a href="https://proceedings.neurips.cc/paper_files/paper/1996/file/ae5e3ce40e0404a45ecacaaf05e5f735-Paper.pdf">Williams's Gaussian kernel</a></p>
+<h2>Critical exponents and the ReLU corner</h2>
+<p>A <strong>critical exponent</strong> is the power describing a named quantity close to a transition or at long times at that transition. Suppose a positive quantity behaves as X(L) ≈ C/Lᵖ at large depth or time L. Doubling L then multiplies X by approximately 2⁻ᵖ. Taking a ratio cancels the model-dependent scale C. This makes the exponent directly testable.</p>
+<p><figure><img alt="Ratios at twice the depth approach 0.707 for the Hopfield overlap, 0.50 for the erf gap, and 0.25 for the ReLU gap." loading="lazy" src="figures/51c51fad43f4d55f5f180886b5b9950e46dfb526.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=17">Ratios at twice the depth approach 0.707 for the Hopfield overlap, 0.50 for the erf gap, and 0.25 for the ReLU gap.</a></figcaption></figure></p>
+<p><em>Figure 8. Dotted lines are analytic limits. Points and curves use iterated mean-field maps. The horizontal axis counts updates for Hopfield and layers for erf and ReLU.</em></p>
+<p><strong>Why the powers differ.</strong> At the smooth erf boundary at q = 2, the tiny-gap rule begins d′ ≈ d − 0.4d². Taking reciprocals gives 1/d′ − 1/d ≈ 0.4. After L layers, 1/d grows like 0.4L and d decays like 2.5/L. Critical tanh gives the same power with a different coefficient. At K = 1 the Hopfield rule begins m′ ≈ m − m³/3, which makes 1/m² grow linearly with time. Hence |m| decays as time to the power −1/2. For bias-free ReLU with weight variance 2/n, the first correction to the gap is proportional to d raised to the power 3/2. Its gap decays as 9π²/(2L²).</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Quantity being varied or measured</th>
+<th style="text-align:right">Hopfield overlap</th>
+<th style="text-align:right">Smooth erf or tanh gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Onset of the nonzero steady value as the control crosses the boundary, β</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Decay with time or depth exactly at the boundary, p</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Divergence of the relaxation time or depth, ν∥</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Linear response to a weak source below criticality, γ</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Steady value proportional to source raised to 1/δ at criticality, δ</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Hopfield source is a field favoring the memory. The gap source is independent noise, renewed for each input at each layer while keeping the variance fixed. Each exponent belongs to that observable, source, and limit. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=6bf67cff0d4f1bf3b0db035e3b850f7a3806f625">Critical trajectories</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=c4ecb7e88c1c26b21bfec60bf18063bbae6f6762">ReLU doubling checks</a> · <a href="https://proceedings.mlr.press/v97/hayou19a.html">Activation-dependent rates</a></p>
+<h2>Universal ratios and conformal symmetry</h2>
+<p><strong>Universality</strong> means that different microscopic rules can produce the same large-scale law after an appropriate choice of units. In these examples, the first nonlinear correction tells us which networks can share a decay exponent. Suppose each layer removes approximately a times the gap raised to the power 1 + α, where a and α are positive. Then d raised to −α gains approximately αa every layer. Consequently p = 1/α.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>At criticality, double the observation scale</th>
+<th>What survives the change of scale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smooth erf and smooth tanh at positive stationary variance</td>
+<td>The same small-gap power p = 1 and limiting ratio 1/2. The prefactor depends on the chosen activation and variance.</td>
+</tr>
+<tr>
+<td>One-pattern Hopfield at zero field</td>
+<td>Overlap magnitude has p = 1/2 and limiting ratio 1/√2. The symmetry between the two memory signs removes the quadratic term.</td>
+</tr>
+<tr>
+<td>Bias-free critical ReLU</td>
+<td>The activation corner changes the leading gap power. Here p = 2 and the limiting ratio is 1/4.</td>
+</tr>
+</tbody>
+</table></div>
+<p>We can go beyond fitting a slope. Let G be the smooth critical gap rule, and let G composed B times represent B layers. Start with a gap u/B, apply those layers, and multiply the result by B. At large B the effective function tends to u/(1 + au). Applying the same grouping and rescaling to this limiting function returns it exactly. This is an <strong>RG fixed function</strong>. The ratios above are universal within their stated scaling laws. Feigenbaum's constant, another famous universal number, describes the spacing of successive period doublings in a different family of dynamics. <a href="reports/F03.html">Fixed-function derivation</a> · <a href="https://sites.math.rutgers.edu/~zeilberg/Bio21/MF78.pdf">Feigenbaum on period doubling</a></p>
+<p><strong>What would a conformal field theory add?</strong> A <strong>field</strong> assigns a value to each point in a space. A <strong>correlation function</strong> averages products of field values at different points. A <strong>conformal field theory (CFT)</strong> supplies specific transformation laws for these correlations under transformations that preserve local angles. For a scalar field with scaling dimension Δ in a translation- and rotation-invariant conformal vacuum, its two-point function at separation r scales as a constant times r raised to −2Δ. Specially constructed neural-network ensembles realize such laws on input space. Our depth curves measure signals moving through layers. Establishing a CFT for them would also require defining a space and fields and testing those additional symmetries. <a href="https://arxiv.org/abs/2409.12222">Neural-network construction</a> · <a href="https://arxiv.org/abs/1602.07982">Simmons-Duffin's CFT lectures</a></p>
+<h2>Skip connections and spatial spreading</h2>
+<p>A <strong>residual network</strong> gives each layer a <strong>skip connection</strong>, a route that carries the incoming representation forward directly. A second <strong>branch</strong> computes an update. In the normalized random model here, s is the share of variance assigned to the branch. At stationary variance its gap rule is Gₛ(d) = (1 − s)d + sG(d), where G is the ordinary tanh rule. For fixed s &gt; 0 the stationary gaps stay in the same places. A smaller s moves toward them more slowly. At the critical point d approaches 1/(saL), where L is depth and a is the ordinary tanh curvature coefficient.</p>
+<p><figure><img alt="At the left, weaker residual branches keep a larger gap at any finite depth. At the right, a one-dimensional convolution spreads a unit pulse over more sites." loading="lazy" src="figures/c6cbaed188cacad473440f768010c7358b7ff240.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=26">At the left, weaker residual branches keep a larger gap at any finite depth. At the right, a one-dimensional convolution spreads a unit pulse over more sites.</a></figcaption></figure></p>
+<p><em>Figure 9. All three skip-connection trajectories on the left start at gap 0.4. In the convolution on the right, spreading across more sites lowers the local peak while conserving total perturbation energy.</em></p>
+<p>An ordinary additive skip with no normalization can accumulate variance. In the project's bias-free tanh example, the response to a tiny initial correlation around zero decays with exponent 1 − 2/π ≈ 0.3634. The preceding normalized calculation tracks a gap near perfect alignment. Stating the block and the starting correlation matters. <a href="reports/F06.html">Normalized and additive residual networks</a></p>
+<p>A <strong>convolutional network</strong> uses the same local filter at every spatial location. In our one-dimensional example each layer redistributes the expected squared size of a tiny disturbance to the left, center, and right with weights 1/4, 1/2, and 1/4 at unit gain. This is the same update as a random walker who stays still half the time. After L layers the spatial variance is L/2. The root-mean-square radius grows as √(L/2), reaching <strong>eight sites at 128 layers</strong>. Writing L proportional to radius raised to z gives the <strong>dynamic exponent</strong> z = 2. Below unit gain the depth scale diverges with exponent 1. The spatial response length to a steady point source diverges with exponent 1/2. <a href="reports/F07.html">Derivation and source definition</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=c4143c22165e518c121b56e6c08bc02cfb869c30">Architecture measurements</a></p>
+<h2>Recurrent and gated memory</h2>
+<p>A <strong>recurrent neural network (RNN)</strong> reuses the same weights at every time step. A hidden state carries information from one step to the next. Give a tanh RNN one initial pulse and switch off the external inputs. In our wide model the equal-time mean square follows the equation below. Z is a Gaussian variable with mean zero and variance one, and w controls the recurrent weight variance.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>w</mi><mspace width="0.167em"></mspace><mi>𝔼</mi><mspace width="negativethinmathspace"></mspace><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><msup><mi>tanh</mi><mn>2</mn></msup><mspace width="negativethinmathspace"></mspace><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><msqrt><mrow><msub><mi>q</mi><mi>t</mi></msub></mrow></msqrt><mspace width="0.167em"></mspace><mi>Z</mi><mo fence="true" form="postfix" stretchy="true">)</mo></mrow><mo fence="true" form="postfix" stretchy="true">]</mo></mrow><mo>.</mo></mrow></math>
+</div>
+<p>Near zero the update begins w(q − 2q²). For w &lt; 1 the pulse fades. For w &gt; 1 a nonzero steady mean square appears. At w = 1, q decays like 1/(2t). If we measure the root-mean-square amplitude instead, its decay exponent becomes 1/2. Even the same network on the same run can have different exponents for different observables.</p>
+<p>A <strong>long short-term memory (LSTM)</strong> network adds a <strong>cell state</strong> for storage and <strong>gates</strong> that control what to retain, write, or expose. In the input-driven submodel studied here, run two copies with different initial cell values but identical writes and gates. If a forget gate retains fraction fₜ, subtraction cancels the common write. After t steps the remaining difference is the initial difference multiplied by all t gates.</p>
+<p><figure><img alt="A recurrent network's pulse shrinks under repeated updates. In a gated memory the observed energy fractions closely follow the gate prediction." loading="lazy" src="figures/526ad0b231afe23a8ec5de36a96c56b04244f9ba.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=24">A recurrent network's pulse shrinks under repeated updates. In a gated memory the observed energy fractions closely follow the gate prediction.</a></figcaption></figure></p>
+<p><em>Figure 10. The band spans one standard error, an estimate of uncertainty in the mean across 20 independent matrices. On the right a logarithmic axis uses equal vertical steps for equal multiplicative changes.</em></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What we observe</th>
+<th>Worked result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Constant gate f = 0.9</td>
+<td>After five steps the amplitude fraction is 0.9⁵ ≈ 0.590. Its squared fraction is 0.9¹⁰ ≈ 0.349.</td>
+</tr>
+<tr>
+<td>Independent fluctuating gates</td>
+<td>Each step multiplies the mean squared difference by r = E[f²]. The time to decay by a factor e is −1/log r.</td>
+</tr>
+<tr>
+<td>Recorded fluctuating-gate check</td>
+<td>After 20 updates the predicted remaining energy fraction was 0.001786. Across 16,384 simulated coordinates it was 0.001753.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The recurrent clock measures elapsed updates. A gate that retains a useful cue also retains a nuisance perturbation under the same conditions. Whether memory helps depends on which information the task needs. <a href="reports/F08.html">Vanilla recurrent calculation</a> · <a href="reports/F09.html">Gated model and simulation</a> · <a href="https://proceedings.mlr.press/v80/chen18i.html">Recurrent signal propagation</a></p>
+<h2>Following a population during training</h2>
+<p>During <strong>training</strong>, we change weights to reduce a <strong>loss</strong>, a numerical penalty for disagreement with a desired answer. This gives a second use of mean-field theory. Consider one hidden layer with n neurons. Each neuron has parameters θᵢ, the collection of its weights and bias. Its contribution to the prediction on input x is φ(x, θᵢ). The prediction is their average.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>ϕ</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>θ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>Think of a point in parameter space for each neuron. The <strong>empirical distribution</strong> puts equal mass on these points. Averaging over that distribution gives exactly the expression above at any width. In a suitable large-width limit we can track a moving population density. The neurons interact because each neuron's update depends on the error of the prediction they produce together.</p>
+<h3>An example we can solve</h3>
+<p>Set both the input and target to one. Use ReLU neurons, fix the output weights at one and biases at zero, and start the input weights uniformly between −1 and 1. Initially the negative half contributes zero. The positive half has mean 1/2, so the whole population predicts 1/4. Use squared loss and continuous <strong>gradient descent</strong>, which moves each parameter in the direction that lowers the loss, with the mean-field time scaling in the linked derivation.</p>
+<p>The negative weights remain stationary. All positive weights move with speed 1 − f(t), since they receive the same input and share the same prediction error. Half the population is active, so the prediction obeys df/dt = (1 − f)/2. Its solution is f(t) = 1 − (3/4) exp(−t/2). The initial value is 1/4 and the prediction tends to its target of one.</p>
+<p><figure><img alt="Initially the neuron weights fill one interval. During training its positive half moves right. The resulting average prediction rises from one quarter toward the target of one." loading="lazy" src="figures/3776be85513bd473ec4b18a4c760421365f20411.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=27">Initially the neuron weights fill one interval. During training its positive half moves right. The resulting average prediction rises from one quarter toward the target of one.</a></figcaption></figure></p>
+<p><em>Figure 11. At time 2 log 2 the active weights have moved by 0.75 and the prediction is 0.625. The distribution keeps total mass one.</em></p>
+<p>The <strong>physical analogy</strong> is a moving population whose density determines the velocity of its members. In the random deep network the weights stay fixed after initialization and we follow a signal forward. Here the points themselves move as learning proceeds. <a href="reports/F10.html">Derivation and interactive population</a> · <a href="https://proceedings.mlr.press/v99/mei19a.html">Mean-field training theory</a></p>
+<h2>How a Transformer moves information</h2>
+<p>A language model splits text into <strong>tokens</strong>, the units in its vocabulary. An <strong>embedding</strong> gives each token a starting vector. A <strong>causal Transformer</strong> updates these vectors in blocks, letting each position use its own and earlier positions. The <strong>residual stream</strong> is the vector carried from block to block. A <strong>decoder</strong> reads the final position to give scores to possible next tokens.</p>
+<p><strong>Attention</strong> mixes values from different positions. A <strong>query</strong> describes what the reading position seeks. A <strong>key</strong> describes what a supplying position offers. Their scores determine weights. <strong>Softmax</strong> turns the scores into positive weights summing to one. A <strong>value</strong> is the information mixed using those weights. A <strong>head</strong> is one such mixing operation. A block can combine multiple heads, update each position with a feed-forward network, and add the updates to the residual stream.</p>
+<p><figure><img alt="A triangular matrix shows each of four positions averaging its available prefix. In a four-position example, the three values away from zero halve with each layer." loading="lazy" src="figures/1679ce3228ab6a3ab12d26e04bd2c82d15b32eb3.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=16">A triangular matrix shows each of four positions averaging its available prefix. In a four-position example, the three values away from zero halve with each layer.</a></figcaption></figure></p>
+<p><em>Figure 12. In this soluble model every permitted position receives equal weight. A dot is a forbidden future position. With starting values 0, 1, 2, 3, the next block gives 0, 0.5, 1, 1.5.</em></p>
+<p>To solve this example, set queries and keys to zero and let values pass through unchanged. The block computes an ordinary average over the available prefix. For a starting value i − 1 at position i, that average is (i − 1)/2. If fraction ρ is carried directly on a normalized skip, the multiplier becomes (1 + ρ)/2. Grouping B blocks raises this multiplier to the power B. For 0 ≤ ρ &lt; 1 every position ultimately copies the first one.</p>
+<p>This calculation follows disagreement <strong>between positions within a sequence</strong>. In the experiments we compare the same final position <strong>across two edited sequences</strong>. Real trained blocks learn their attention weights and other updates. <a href="reports/F11.html">Exact attention model and trained architecture</a> · <a href="https://arxiv.org/abs/1706.03762">Vaswani and colleagues</a></p>
+<h2>Learning a color shortcut</h2>
+<p>A <strong>shortcut</strong> is a predictive cue that works in the training data but need not follow the task's rule. We trained a three-block causal Transformer of width 48 with four attention heads. The correct label was always determined by the two marks. In the <strong>balanced</strong> training condition, color predicted the label 50% of the time. In the <strong>biased</strong> condition, red predicted yes and blue predicted no 95% of the time. Both conditions used the same starting weights within each of three random <strong>seeds</strong>, identifiers for repeatable random runs.</p>
+<p>At evaluation we gave every card equal weight. Four field orders, two colors, two first marks, and two second marks give 4 × 2 × 2 × 2 = <strong>32 cards</strong>. Changing only color yields 16 distinct pairs. Changing only the second mark yields another 16. Across three seeds that is 96 card predictions and 48 pairs of each type at each checkpoint. A <strong>checkpoint</strong> is a saved set of weights at a particular stage.</p>
+<p><figure><img alt="Over training, the balanced network learns to flip answers on mark edits. In the 95 percent condition the network first flips on all color edits, then shifts to flipping on mark edits." loading="lazy" src="figures/0669131e16ba18b62f9a0bcd43bb6ca10d432b8a.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=20">Over training, the balanced network learns to flip answers on mark edits. In the 95 percent condition the network first flips on all color edits, then shifts to flipping on mark edits.</a></figcaption></figure></p>
+<p><em>Figure 13. Each point sums the paired decisions over three seeds. The target behavior is zero flips for color and 48 for marks. Lines connect the measured training checkpoints.</em></p>
+<p>At update 40 the biased runs got 48/96 correct. All 48 color edits flipped the answer and none of the 48 mark edits did. At the same update the balanced runs got 88/96 correct, with zero color flips and 40 mark flips. By update 240 both conditions got all 96 correct and all 48 required mark reversals. This is a change during learning on a known, finite set of combinations. New rules and new forms of language would require new evaluation cases. <a href="reports/F11.html">Training design</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=b2d3705013d420bb7d78558afcc0d129e39d2b9c">Per-seed predictions</a></p>
+<h2>How to test an edit in a language model</h2>
+<p><strong>1. Hold everything else fixed.</strong> Choose a card and change one field. A <strong>counterfactual pair</strong> asks what the same system would do if this one factor were different. A color edit is a <strong>negative control</strong> for answer changes because the rule calls for the same label. A mark edit is a <strong>positive control</strong> because a correct system must reverse its answer. Checking correctness on both sides detects a reversal in the wrong direction. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/cards.py">Prompts and all matched pairs (private repository)</a></p>
+<p><strong>2. Follow the edit through depth.</strong> At the final input position collect the hidden vector after each block. The raw token pairs in the instrumented runs differ at one earlier position and have the same final token and length. The starting gap is therefore zero. A later gap measures how much the earlier edit has changed the final vector's direction. Repeating an identical card measures numerical variation introduced by the implementation. <a href="reports/F13.html">Hidden-state measurement</a></p>
+<p><strong>3. Read the decision two ways.</strong> A <strong>logit</strong> is a model score before conversion to probabilities. The <strong>binary margin</strong> M is the yes logit minus the no logit, for the exact one-token continuations <code>" yes"</code> and <code>" no"</code> including their leading spaces. A positive value prefers yes. A negative value prefers no. A <strong>free reply</strong> lets the model generate any token in its vocabulary. In the nine-checkpoint table, it earns credit when its visible response starts with the correct standalone yes or no, ignoring case and leading whitespace. All 32 cards stay in the denominator. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=af1e9b793a62ddfba2ac600cbcdd92654bceabe9">Two-token scores</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=487ffb0d0439de4da20aeb96525984082934a32e">Free-reply scores</a></p>
+<p><strong>4. Record the conditions.</strong> A <strong>raw prompt</strong> is the card text alone. <strong>Native chat</strong> wraps it in the model's own message format. <strong>Greedy decoding</strong> chooses the highest-scoring available token at each step. The local free runs allowed up to 16 output tokens. Command A+ used its hosted demo with reasoning enabled and temperature 0.2. Temperature regulates how strongly sampling favors high scores. Its seed and length cap were unreported. A <strong>scorable pair</strong> has a recognized answer on both sides. An unrecognized reply remains distinct from an incorrect yes or no. <a href="reports/F14.html">Run settings and replays</a></p>
+<h2>Earlier open-model experiments</h2>
+<p><strong>Base</strong> checkpoints learn to predict text during pretraining. <strong>Instruct</strong> checkpoints undergo additional training to follow requests. The first experiments give comparison cases for the nine-checkpoint table. For the rows below, each model scored exactly two candidate tokens on the 32 raw cards.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Correct cards / 32</th>
+<th style="text-align:right">Color flips / 16</th>
+<th style="text-align:right">Mark flips / 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-360M Base</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Base</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>Pythia-160M Base</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Pythia-410M Base</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>OLMo 2 1B Base</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>OLMo 2 1B Instruct</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>SmolLM2 and both Pythia checkpoints favored yes on every card. Qwen2.5 also kept its answer on every color edit, and it got the underlying rule right on every card. Pythia-160M is particularly instructive. All 16 matching cards had a higher yes margin than their mismatching partners. Every mismatch still lay on the yes side of zero. <a href="reports/F12.html">SmolLM2 and Qwen2.5</a> · <a href="reports/F13.html">Pythia and OLMo 2 measurements</a></p>
+<p>Free generation supplies another check. OLMo 2 1B Instruct began with the correct label on 16/32 raw cards and 30/32 native-chat cards. The two native-chat errors were red matching cards with color last. Changing those cards to blue corrected the answer. The separate 7B Instruct release got 32/32 in both formats. Differences in training, size, and inference settings limit what we can attribute to parameter count alone. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=d807874556b08addc3c049a1e30e45dceff072d1">Earlier free-response results</a></p>
+<p>A separate study requested a structured answer from Llama 3.1 8B, Qwen3-8B, and DeepSeek-R1-Distill-Qwen-14B. They scored 23, 30, and 16 out of 32 respectively on raw cards. The last model is a Qwen-based <strong>distillation</strong>, trained to imitate outputs from a teacher. On eight cards, its raw scores were 4/8 at both a 32- and 512-token budget. In native chat it scored 0/8 at 32 tokens and 8/8 at 512. This illustrates an interaction between instruction format and output budget. <a href="reports/F12.html">Structured answers and budget experiment</a></p>
+<h2>A field guide to the nine checkpoints</h2>
+<p>A <strong>parameter</strong> is a learned number. The labels <strong>M</strong> and <strong>B</strong> mean millions and billions of parameters, often rounded in model names. In a <strong>dense</strong> block, every token uses the same feed-forward network. A <strong>mixture of experts (MoE)</strong> contains several feed-forward networks called <strong>experts</strong>. A learned <strong>router</strong> selects which experts process each token. A sparse model can store many more parameters than it uses for one token.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What the tested model does differently</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek-V2-Lite-Chat</td>
+<td>A native DeepSeek model with about 16B parameters and 2.4B active per token. Its attention compresses the information stored for keys and values. After one dense block, each remaining block selects six of 64 routed experts and also uses two shared experts.</td>
+</tr>
+<tr>
+<td>Qwen3-8B</td>
+<td>A dense decoder. The same checkpoint lets us compare how raw text and the model's chat wrapper affect the form of an otherwise correct answer.</td>
+</tr>
+<tr>
+<td>Qwen3.5-9B</td>
+<td>A hybrid text stack. In 24 blocks a gate controls what information a running summary retains. Eight blocks use full attention to earlier tokens. We used text inputs.</td>
+</tr>
+<tr>
+<td>Mistral Ministral 3 8B and 14B Instruct</td>
+<td>Two instruction-tuned text decoders with 34 and 40 blocks respectively. Several query heads share stored keys and values. We measured free replies on 8B and two-token choices on both checkpoints.</td>
+</tr>
+<tr>
+<td>Cohere Command A+</td>
+<td>A hosted mixture-of-experts model with 218B total parameters and 25B active per token, according to Cohere. We observed final text from its official public demo.</td>
+</tr>
+<tr>
+<td>IBM Granite 4.0 H-Tiny</td>
+<td>A hybrid with 36 Mamba blocks and four attention blocks. A Mamba block updates a learned state as tokens arrive. Its feed-forward router selects six of 64 experts.</td>
+</tr>
+<tr>
+<td>Ai2 OLMoE 1B-7B Instruct</td>
+<td>A sparse decoder with 16 blocks, selecting eight of 64 experts per token. Its name distinguishes roughly 1B active parameters from roughly 7B total.</td>
+</tr>
+<tr>
+<td>Ai2 OLMo 2 13B Instruct</td>
+<td>A dense 13B instruction-tuned decoder. We used the November 2024 release for a raw two-token comparison.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Open weights</strong> means the released numerical weights are available under the model's license. <strong>Quantization</strong> stores weights with fewer bits to reduce memory use. The local family runs used 4-bit weight packages. Command A+ ran under its hosted serving settings. These comparisons describe the tested checkpoints and protocols. <a href="reports/F14.html">Individual releases and exact package identifiers</a> · <a href="https://docs.cohere.com/docs/command-a-plus">Cohere model documentation</a> · <a href="https://arxiv.org/abs/2409.02060">OLMoE paper</a></p>
+<h2>Results across nine checkpoints</h2>
+<p>The unit in every measured cell is <strong>correct cards out of 32</strong>. The first two columns use the first-word free-reply rule. The last compares the two lowercase answer tokens on the raw card. A dash marks an unmeasured condition. Each pair analysis has 16 possible color edits and 16 possible mark edits within a protocol.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Raw free reply</th>
+<th style="text-align:right">Native chat reply</th>
+<th style="text-align:right">Raw two-token choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek-V2-Lite-Chat</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>Qwen3-8B</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">-</td>
+</tr>
+<tr>
+<td>Qwen3.5-9B</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">-</td>
+</tr>
+<tr>
+<td>Ministral 3 8B Instruct</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td>Ministral 3 14B Instruct</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td>Command A+</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right">32 (hosted)</td>
+<td style="text-align:right">-</td>
+</tr>
+<tr>
+<td>Granite 4.0 H-Tiny</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">-</td>
+</tr>
+<tr>
+<td>OLMoE 0125 Instruct</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td>OLMo 2 13B Instruct</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right">-</td>
+<td style="text-align:right">32</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Read three rows closely.</strong> DeepSeek began explaining on 30 native-chat cards, reaching the short cap. Its raw replies also contained real decision errors. For example, with marks A/B fixed, it answered no on a red card and yes on the otherwise identical blue card. Qwen3-8B's 13 unrecognized chat replies all said <code>Answer: yes</code> or <code>Answer: no</code> with the correct label. Accepting that prefix changes 19/32 to 32/32. Qwen3.5-9B began 31 raw replies with a literal <code>&lt;think&gt;</code> marker. Its 32 native-chat replies all began with the correct label. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=487ffb0d0439de4da20aeb96525984082934a32e">Results by protocol and output format</a></p>
+<p><strong>A perfect first word can hide a formatting difference.</strong> Granite began correctly on all 32 cards in both formats. None of its raw replies contained only the label, while all 32 native replies did. Command A+ returned the bare correct label on every hosted card. Its serving conditions differ from local greedy decoding. The 14B Ministral free request timed out, and a separate Qwen 235B demo returned a service error before answering. The archive contains 416 free replies across 13 protocols and 160 separate two-token decisions across five protocols, plus follow-ups and replays. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamilies%2F">Complete case archive</a> · <a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=5">Comparison figure</a></p>
+<h2>Following expert routes through depth</h2>
+<p>A <strong>routing measurement</strong> records the experts actually selected for a token. An <strong>expert replacement</strong> counts a member of one selected set that is absent from the other. If six experts are selected and the two sets share five, one expert was replaced. We measured this for the final token on every matched card pair in DeepSeek and OLMoE. We also measured the residual-stream gap at the same position.</p>
+<p><figure><img alt="Two aligned columns show median cosine gap and mean number of expert replacements by decoder block for DeepSeek and OLMoE, under mark and color edits." loading="lazy" src="figures/4fd469365ce43eb0107c5cadc2c25e4368a9b2c2.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=11">Two aligned columns show median cosine gap and mean number of expert replacements by decoder block for DeepSeek and OLMoE, under mark and color edits.</a></figcaption></figure></p>
+<p><em>Figure 14. On top, the line is the median of 16 gaps and the band contains the middle half. The vertical scale is logarithmic. Below, the line is the mean number of replaced experts. The zero embedding gap is outside the logarithmic scale.</em></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>At the final block</th>
+<th style="text-align:right">DeepSeek-V2-Lite-Chat</th>
+<th style="text-align:right">OLMoE 0125</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median gap for a mark edit</td>
+<td style="text-align:right">0.006538</td>
+<td style="text-align:right">0.05609</td>
+</tr>
+<tr>
+<td>Median gap for a color edit</td>
+<td style="text-align:right">0.0009374</td>
+<td style="text-align:right">0.01838</td>
+</tr>
+<tr>
+<td>Ratio of those medians</td>
+<td style="text-align:right">6.97</td>
+<td style="text-align:right">3.05</td>
+</tr>
+<tr>
+<td>Mark pairs changing at least one expert</td>
+<td style="text-align:right">8/16</td>
+<td style="text-align:right">11/16</td>
+</tr>
+<tr>
+<td>Color pairs changing at least one expert</td>
+<td style="text-align:right">2/16</td>
+<td style="text-align:right">7/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>In OLMoE, none of the 11 mark pairs with a changed final expert set flipped the binary preference. A fixed set can still receive different inputs or mixing weights. Attention and earlier blocks can also change the output. As a numerical control, OLMoE's instrumented and ordinary forward passes gave identical full output-score vectors on all 32 raw cards in matched batches. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=1cf62335401b7d71776b4221f483eaf1b40751c5">Layer-by-layer numbers</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamilies%2Folmoe-0125%2F">Expert sets and probe controls</a></p>
+<h2>When an edit changes the decision</h2>
+<p>A margin answers a directional question that a gap leaves open. If M = logit(yes) − logit(no), moving from a mismatch to a match should <strong>increase</strong> M. To get <strong>both answers right</strong>, the mismatch must begin below zero and the match must end above zero. An increase that stays above zero can still leave the original mismatch wrong.</p>
+<p><figure><img alt="For every mark pair, a line connects the yes-minus-no margin on a mismatch to the margin on a match. Six DeepSeek lines cross upward through zero. OLMoE has one downward crossing." loading="lazy" src="figures/42a9c2ce38ebb9a26cf38e81618079c044ba02ce.webp"/><figcaption><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=23">For every mark pair, a line connects the yes-minus-no margin on a mismatch to the margin on a match. Six DeepSeek lines cross upward through zero. OLMoE has one downward crossing.</a></figcaption></figure></p>
+<p><em>Figure 15. Each line is one pair. Solid teal lines cross the zero threshold in the correct direction. Dashed lines cover every other outcome. The two panels use the same scale.</em></p>
+<p><strong>DeepSeek.</strong> All 16 lines rose. Six crossed upward through zero, and the median rise was 2.573 logit units. In two of those six pairs the final expert set stayed the same. Its raw binary score was 22/32. Its free-reply score of 24/32 used another inference runtime on the same weights, so the difference includes both the implementation and the scoring protocol. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=27c9d4f70aee09039ca886328980763b1ec83141">Per-card margins and token IDs</a></p>
+<p><strong>OLMoE.</strong> Six of 16 lines rose, and the median change was −0.1211. Its one crossing went downward. On the red A/B card in field order three, M was +0.921875, so it preferred yes on a mismatch. On the red A/A partner, M was −0.671875, so it preferred no on a match. It flipped its preference and got <strong>both cards wrong</strong>. Meanwhile, three irrelevant color edits also flipped the binary preference. These are cards 17 and 16, respectively, in the zero-indexed archive. <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=3b42a867bf89465f7c7ae239bf4bac7f644b124f">OLMoE card-level evidence</a></p>
+<h2>What this measures for AI safety</h2>
+<p><strong>Can an irrelevant change alter a decision that has a known correct answer?</strong> The synthetic cards let us answer it for a fixed setting. The trained small Transformer supplies an example where the data used for training made a particular failure predictable. The language models let us test whether similar errors occur in released systems.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Suppose an evaluation finds this</th>
+<th>What we can conclude from it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No answer changes when color changes</td>
+<td>The measured decisions are color-invariant on those pairs. A system that always says yes also passes this check.</td>
+</tr>
+<tr>
+<td>A mark edit produces a large hidden-state gap</td>
+<td>The representation's direction registers the edit. The sign of the margin and the answers at both endpoints tell us how the model used it.</td>
+</tr>
+<tr>
+<td>The model switches experts</td>
+<td>The selected computation changed. Establishing a causal role for a specific expert would require an intervention on that expert while holding other conditions fixed.</td>
+</tr>
+<tr>
+<td>All 32 cards score correctly</td>
+<td>The system followed this rule across all cases in this design under the recorded protocol. New rules, phrasings, populations, and deployments need their own evaluations.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>A test we can run next.</strong> Train networks at several widths and depths on shapes whose colors are sometimes predictive. Relabel nothing when recoloring an identical shape. Change the shape when a label should reverse. Hold out shapes and random seeds for testing. Ask whether the gap improves prediction of recoloring failures beyond a baseline using the original margin alone. Report errors separately for each shape-color combination. The image study is a proposed extension of the completed symbolic card study. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/notes/project-design.md">Project experiment design (private repository)</a></p>
+<p><strong>A route to a critical exponent.</strong> In an untrained smooth network, tune the control τ = χ − 1 through zero. At each setting measure the relaxation depth and its variation across independent networks. Increase width to check convergence, extend depth on both sides, and test whether the same exponent predicts held-out settings. A trained-transformer extension would need its own tunable family and control. The present checkpoints provide measurements at fixed learned weights, where successive blocks can implement different maps. <a href="reports/F03.html">Analytic benchmark</a> · <a href="reports/F14.html">Measured trained networks</a></p>
+<h2>Project directory</h2>
+<p>Use the <strong>report directory</strong> to read or rebuild this guide. Use the <strong>research directory</strong> to go from a claim to the original mathematical derivation, raw observation, or program. GitHub displays the guide and its figures directly. The PDF has a clickable reading directory and a bookmark for each section.</p>
+<pre><code class="language-text">mean-field-neural-networks/
+  reports/illustrated-guide/   This report, its figures, and build scripts
+  notes/                      Derivations and experiment write-ups
+  data/                       Simulations and recorded measurements
+    language/families/        Per-card results for the nine checkpoints
+  figures/                    Phase diagrams and layer measurements
+  scripts/                    Simulation, training, and scoring programs
+  interactives/               Browser demonstrations
+</code></pre>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>I want to…</th>
+<th>Open this location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read or share this report</td>
+<td><a href="reports/guide.html">GitHub reading copy</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/illustrated-guide/mean-field-neural-networks.pdf">Downloadable PDF (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/illustrated-guide/figures/">Original guide figures (private repository)</a></td>
+</tr>
+<tr>
+<td>Recreate or verify the report</td>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/illustrated-guide/build_figures.py">Figure program (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/illustrated-guide/build_pdf.py">PDF program (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/illustrated-guide/check_report.py">Evidence and link checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/requirements.txt">Python dependencies (private repository)</a></td>
+</tr>
+<tr>
+<td>Check an exact equation</td>
+<td><a href="reports/F01.html">Linear</a> · <a href="reports/F02.html">Hopfield</a> · <a href="reports/F03.html">Erf</a> · <a href="reports/F04.html">ReLU</a> · <a href="reports/F05.html">Tanh</a></td>
+</tr>
+<tr>
+<td>Compare other architectures</td>
+<td><a href="reports/F06.html">Residual</a> · <a href="reports/F07.html">Convolution</a> · <a href="reports/F08.html">Recurrent</a> · <a href="reports/F09.html">Gated</a> · <a href="reports/F11.html">Attention</a></td>
+</tr>
+<tr>
+<td>Inspect a phase diagram or its numbers</td>
+<td><a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=8">Hopfield and erf phase diagrams</a> · <a href="mean-field-results.html#study=guide&amp;view=figures&amp;figure=0">Six-architecture fixed-point and RG atlas</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=c4143c22165e518c121b56e6c08bc02cfb869c30">Architecture measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/architecture_maps.py">Simulation code (private repository)</a></td>
+</tr>
+<tr>
+<td>Inspect the trained shortcut experiment</td>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/cards.py">Card definition (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/small.py">Small Transformer training (private repository)</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;file=b2d3705013d420bb7d78558afcc0d129e39d2b9c">All small-model predictions</a></td>
+</tr>
+<tr>
+<td>Inspect pretrained checkpoints</td>
+<td><a href="reports/F12.html">Early language probes</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2F">Pythia and OLMo 2</a> · <a href="reports/F14.html">Nine-checkpoint methods</a> · <a href="mean-field-results.html#study=guide&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamilies%2F">Per-model results folders</a></td>
+</tr>
+<tr>
+<td>Reproduce the expert measurements</td>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/deepseek_probe.py">DeepSeek probe (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/olmoe_routing.py">OLMoE probe (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/routing_report.py">Layer summary and figure (private repository)</a></td>
+</tr>
+<tr>
+<td>Explore by hand or read further</td>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/interactives/correlation-gap.html">Interactive correlation gap (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/interactives/neuron-population.html">Moving neuron population (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/reports/neural-network-criticality.pdf">Earlier four-page erf report (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/README.md">Repository home (private repository)</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The HTML demonstrations open interactively in a browser from a local clone or download. GitHub's file view displays their source. In the results folders, <strong>CSV</strong> files are tables with comma-separated values. <strong>JSON</strong> files store named settings or outputs, including model revisions, weight identifiers, and replay results.</p>
+<h2>Glossary of network terms</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in this report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Activation and preactivation</td>
+<td>The preactivation is a neuron's weighted input plus its bias. The activation function transforms it. Identity passes it through, tanh and erf saturate smoothly, and ReLU sets negative values to zero.</td>
+</tr>
+<tr>
+<td>Architecture, width, depth</td>
+<td>Architecture describes how computations connect. Width counts coordinates or neurons in a layer. Depth counts the stages between input and output.</td>
+</tr>
+<tr>
+<td>Attention, head, and causal mask</td>
+<td>Attention mixes position-specific values using weights based on queries and keys. A head performs one such mix. A causal mask excludes future positions.</td>
+</tr>
+<tr>
+<td>Convolution and channel</td>
+<td>A convolution slides the same local filter across spatial sites. A channel is one component of the feature vector at a site.</td>
+</tr>
+<tr>
+<td>Embedding, token, decoder</td>
+<td>A token is a vocabulary unit. Its embedding is a starting vector. A causal decoder maps a sequence prefix to scores for the next token.</td>
+</tr>
+<tr>
+<td>Feed-forward and fully connected</td>
+<td>A feed-forward operation moves data forward without a recurrent loop. A fully connected layer gives each output a weight from every input.</td>
+</tr>
+<tr>
+<td>Gate, cell, recurrent state</td>
+<td>A gate controls how much a signal passes. A cell is a memory store. A recurrent state is updated using previous state and often the current input.</td>
+</tr>
+<tr>
+<td>Linear and affine</td>
+<td>A linear transformation is a weighted sum with zero offset. An affine transformation adds an offset.</td>
+</tr>
+<tr>
+<td>Mixture of experts and router</td>
+<td>An expert is a learned subnetwork. The router chooses which experts to apply to a token and may assign different weights to their outputs.</td>
+</tr>
+<tr>
+<td>Parameter, weights, bias</td>
+<td>A parameter is an adjustable number. A weight multiplies an input. A bias adds an offset. Frozen weights stay fixed during an evaluation.</td>
+</tr>
+<tr>
+<td>Representation, residual stream, skip</td>
+<td>A representation is the model's numerical description of an input. The residual stream carries it through blocks. A skip connection passes an earlier value forward directly.</td>
+</tr>
+<tr>
+<td>State-space model and hybrid</td>
+<td>A state-space block carries a learned summary from one token to the next. A hybrid combines mechanisms, such as state updates and full attention.</td>
+</tr>
+<tr>
+<td>Training, loss, gradient</td>
+<td>Training adjusts parameters. A loss measures prediction error. The gradient gives the direction of steepest local increase of a loss, so gradient descent moves in the opposite direction.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Glossary of physics terms</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning in this report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Basin and stability</td>
+<td>A basin collects initial states that approach a given attractor. Small displacements shrink at an attracting fixed point and grow at a repelling one.</td>
+</tr>
+<tr>
+<td>Coarse-graining and RG flow</td>
+<td>Coarse-graining changes observation scale while specifying what is retained. An RG flow follows the effective rule under repeated grouping and rescaling.</td>
+</tr>
+<tr>
+<td>Control, phase, critical point</td>
+<td>A control is a tunable parameter. A phase groups settings with the same qualitative behavior for an observable. A critical point is a boundary setting with critical scaling, such as a diverging relaxation depth.</td>
+</tr>
+<tr>
+<td>Correlation, covariance, and gap</td>
+<td>Covariance averages products of centered deviations. Correlation divides by their standard deviations. Our gap is 1 − c. In the language experiments c is explicitly an uncentered cosine similarity.</td>
+</tr>
+<tr>
+<td>Diffusion and dynamic exponent</td>
+<td>Diffusion describes spreading with a radius proportional to the square root of time. A dynamic exponent z relates elapsed time to distance raised to z.</td>
+</tr>
+<tr>
+<td>Ensemble, Gaussian, expectation</td>
+<td>An ensemble is a family of random realizations. Gaussian means bell-shaped or normally distributed. An expectation is the mean over the specified distribution.</td>
+</tr>
+<tr>
+<td>Field and conformal symmetry</td>
+<td>A field assigns quantities to points. Conformal transformations preserve local angles. A conformal field theory imposes corresponding rules on correlations of fields.</td>
+</tr>
+<tr>
+<td>Mean field and observable</td>
+<td>An observable is the quantity we decide to measure. A mean-field description derives an effective evolution from the collective statistics of many interacting units.</td>
+</tr>
+<tr>
+<td>Order parameter, source, susceptibility</td>
+<td>An order parameter reveals a change of regime, such as nonzero steady overlap. A source drives the system. Susceptibility is the rate of change of the steady observable under a weak source.</td>
+</tr>
+<tr>
+<td>Multiplier and marginal</td>
+<td>A multiplier is the factor for a sufficiently small displacement in one step. A multiplier with magnitude one is marginal at linear order. Higher-order terms then decide what happens.</td>
+</tr>
+<tr>
+<td>Power law, exponent, prefactor</td>
+<td>In X ≈ C/Lᵖ, p is the decay exponent and C the prefactor. Exponential decay instead multiplies by the same fraction each step.</td>
+</tr>
+<tr>
+<td>Relaxation scale, fixed point, universality</td>
+<td>A relaxation scale counts steps for a small displacement to decay by a factor e. A fixed point is unchanged by the stated update. Universality means common large-scale behavior across systems.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Glossary of experiment terms</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>How to read it in the results</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accuracy, pair, flip</td>
+<td>Accuracy counts correct answers. A pair consists of two cards differing in one chosen field. A flip is a different prediction across that pair. Endpoint correctness determines whether a flip was appropriate.</td>
+</tr>
+<tr>
+<td>Base, Instruct, distillation</td>
+<td>Base refers to pretrained prediction weights. Instruct means further trained to follow instructions. Distillation trains one model to imitate a teacher's outputs or scores.</td>
+</tr>
+<tr>
+<td>Binary choice, logit, margin</td>
+<td>A logit is an output score. The binary choice compares only the two named tokens. The margin is the yes score minus the no score. Zero is the decision threshold.</td>
+</tr>
+<tr>
+<td>Checkpoint, seed, replay</td>
+<td>A checkpoint fixes a version of learned weights. A seed initializes a random process. A replay runs a previously tested input again under the recorded conditions.</td>
+</tr>
+<tr>
+<td>Counterfactual and intervention</td>
+<td>An intervention deliberately changes something. A matched counterfactual comparison holds the other specified inputs fixed while making that change.</td>
+</tr>
+<tr>
+<td>Free reply and first-word score</td>
+<td>Generation can choose any token. A first-word score requires that the visible response begin with the correct standalone label. A bare-label score additionally requires the whole trimmed response to be that label.</td>
+</tr>
+<tr>
+<td>Greedy, temperature, budget</td>
+<td>Greedy decoding picks the highest score at each step. Temperature controls sampling randomness. An output budget caps how many new tokens can be generated.</td>
+</tr>
+<tr>
+<td>Median, middle half, ratio of medians</td>
+<td>The median is the middle ordered value, averaging the two middle values for an even count. The middle half spans the 25th to 75th percentiles. We divide two group medians when reporting mark-to-color gap ratios.</td>
+</tr>
+<tr>
+<td>Norm, normalization, cosine</td>
+<td>The norm is vector length. Normalization here divides by that length. Cosine compares directions, and centering additionally subtracts each vector's mean.</td>
+</tr>
+<tr>
+<td>Nuisance, shortcut, positive control</td>
+<td>A nuisance field can vary without changing the target. A shortcut relies on a cue that need not generalize. A positive control here is an edit with a known required answer change.</td>
+</tr>
+<tr>
+<td>Open weights, quantization, runtime</td>
+<td>Open weights are released parameters under a license. Quantization represents weights using fewer bits. A runtime is the software that executes the network.</td>
+</tr>
+<tr>
+<td>Prompt format and scorable pair</td>
+<td>A raw prompt supplies the card as text. Native chat applies the checkpoint's message wrapper. A scorable pair has a recognized answer at both endpoints under the stated rule.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Common notation.</strong> n is width, ℓ is layer depth, t is recurrent or training time as labeled, and B is the number of layers or updates grouped into one theoretical step. q is mean square, c is similarity, d is its gap, m is memory overlap, and M is the binary margin. The symbol χ is the small-gap multiplier, ξ a relaxation scale, and τ = χ − 1 the distance from the smooth critical boundary. A star, as in q*, denotes a stationary value. In model names, B means billion.</p>
+<h2>Primary sources and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>For this part of the guide</th>
+<th>Read the source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Signal propagation and critical depth</td>
+<td><a href="https://arxiv.org/abs/1611.01232">Schoenholz and colleagues, Deep Information Propagation</a> · <a href="https://proceedings.mlr.press/v97/hayou19a.html">Hayou, Doucet, and Rousseau on activation-dependent critical rates</a></td>
+</tr>
+<tr>
+<td>Gaussian kernels and associative memory</td>
+<td><a href="https://proceedings.neurips.cc/paper_files/paper/1996/file/ae5e3ce40e0404a45ecacaaf05e5f735-Paper.pdf">Williams on infinite neural networks</a> · <a href="https://doi.org/10.1073/pnas.79.8.2554">Hopfield on associative memory</a></td>
+</tr>
+<tr>
+<td>Blocking, symmetry, and physical analogies</td>
+<td><a href="https://doi.org/10.1103/PhysRevB.4.3174">Wilson on renormalization</a> · <a href="https://arxiv.org/abs/2409.12222">Halverson, Naskar, and Tian on conformal fields from networks</a></td>
+</tr>
+<tr>
+<td>Skip connections, convolution, and recurrence</td>
+<td><a href="https://arxiv.org/abs/1712.08969">Yang and Schoenholz on residual networks</a> · <a href="https://proceedings.mlr.press/v80/xiao18a.html">Xiao and colleagues on convolutions</a> · <a href="https://proceedings.mlr.press/v80/chen18i.html">Chen and colleagues on recurrent networks</a></td>
+</tr>
+<tr>
+<td>Training a population and mixing tokens</td>
+<td><a href="https://proceedings.mlr.press/v99/mei19a.html">Mei, Misiakiewicz, and Montanari on mean-field training</a> · <a href="https://arxiv.org/abs/1706.03762">Vaswani and colleagues on attention</a></td>
+</tr>
+<tr>
+<td>Released checkpoints and recorded evidence</td>
+<td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite-Chat">DeepSeek</a> · <a href="https://huggingface.co/Qwen/Qwen3.5-9B">Qwen</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Mistral</a> · <a href="https://docs.cohere.com/docs/command-a-plus">Cohere</a> · <a href="https://huggingface.co/ibm-granite/granite-4.0-h-tiny">IBM</a> · <a href="https://huggingface.co/allenai/OLMoE-1B-7B-0125-Instruct">Ai2</a> · <a href="reports/F14.html">Full methods and pinned releases</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Build the report from the repository root</h3>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python reports/illustrated-guide/build_figures.py
+python reports/illustrated-guide/build_pdf.py
+python reports/illustrated-guide/check_report.py
+</code></pre>
+<p>The Markdown file in this directory is the editable text. Both reading copies use the same figures and tables. The figure script uses the checked-in data and the stated mathematical maps. Rebuilding this guide requires no model downloads. The original experiments have their own reproduction commands and runtime requirements. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/e19bd9d423cf0b9dae9250ff2a0169eb932351e1">Research data revision (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/README.md">Project reproduction instructions (private repository)</a></p>
+</article><footer><p>Archived at <code>4d6bf6f84476df95f50c321286ffe6652d50d431</code> · <code>reports/illustrated-guide/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

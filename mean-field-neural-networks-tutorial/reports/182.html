@@ -1,0 +1,84 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the model track a swap while getting both original assignments wrong?">
+<title>Study 182 · Can changes in four-word score vectors identify which records traded labels even when their absolute word assignments are wrong? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 182 · Logical queries and assignments · Completed</p><h1>Can changes in four-word score vectors identify which records traded labels even when their absolute word assignments are wrong?</h1>
+<p class="lede">All seven checkpoints passed the held-out double-swap test. OPT-125M recovered 190/324 swaps, including 159/281 where both absolute word assignments were wrong. It recovered 146/1,728 directed three-cycles. LFM2 alone passed the eight-way cycle test. Base Qwen recovered 310/324 swaps and 18/1,728 cycles.</p><p><a href="mean-field-results.html#study=182&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the preceding experiment, instruction-tuned Qwen 0.5B recovered both complete word mappings on 21 of 108 held-out exchanges after reading the facts in four orders. Its base checkpoint recovered none. A different question is whether the scores reveal <em>where the words moved</em> even when a model misidentifies the words themselves. <a href="reports/181.html">Preceding experiment</a> · <a href="protocols/182-protocol.json">Registered prediction, controls and revisions</a></p>
+<h2>Identifying a move</h2>
+<p>Imagine a table whose four records are A/X, A/Y, B/X and B/Y. All four words trade places in two simultaneous swaps. There are exactly three ways to pair the records. The decoder receives the model’s scores for the two tables and these three possible moves. We withhold which pairs traded labels. The printed facts supply the answer when scoring the prediction.</p>
+<p>We average the same four fact orders for each table, remove its row and column means, restore the grand mean, and divide by the Frobenius norm. Subtracting these means removes a fixed preference for a particular record or word. For a proposed move, compare each source record's vector of four word scores with the destination record's vector using their inner product. Sum the four inner products and select the best move. The winning lead must exceed one percent of the score range, with a floor on the range itself. Zero interaction and near ties count as misses.</p>
+<p>The first control permutes the second table’s word coordinates in all nine ways that move every word. It uses the same scores, movements and norms. The second decoder finds the best absolute assignment of the four words compatible with each proposed move. On each group we also count how many moves were identified when neither absolute table had been retrieved correctly. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b105511fe0f3eeb9d6f8a60e2907bc2696256166/scripts/language/relative_record_moves.py">Scoring and synthetic tests (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b105511fe0f3eeb9d6f8a60e2907bc2696256166/scripts/language/verify_relative_record_moves.py">Independent verification (private repository)</a></p>
+<h2>Held-out comparisons</h2>
+<p>The six vocabulary and fact-frame groups supply <strong>324 double swaps</strong>. The primary prediction requires the aligned score to beat the one-in-three baseline by ten percentage points and the average scrambled-word control by five, with wins over both in five of six groups. We also withhold which move was made among eight three-cycles. Each leaves exactly one record fixed. The same rule is evaluated on 1,728 directed cases, with both directions of 864 pairs represented. This comparison requires a five-point gain over both controls. The model receives the move family for each comparison.</p>
+<p>Six archived checkpoints use the four-order scores from study 181. The prospective architecture check uses OPT-125M on the same literal questions, with its own tokenizer. Each candidate word is a single token. Its pinned release is a decoder-only Transformer from Meta. <a href="https://arxiv.org/abs/2205.01068">OPT paper</a> · <a href="https://huggingface.co/facebook/opt-125m/tree/27dcfa74d334bc871f3234de431e71c6eeba5dd6">Checkpoint release</a></p>
+<h2>Double swaps and three-cycles gave different results</h2>
+<p>Each row below uses the identical held-out prompt grid. The double-swap decoder chooses among three possible ways to pair the records. The three-cycle decoder chooses the stationary record and the direction of the other three records. Uniform choice would average 108/324 and 216/1,728, respectively. The directed three-cycle column counts each pair of tables in both directions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Double swaps, out of 324</th>
+<th style="text-align:right">Directed three-cycles, out of 1,728</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">292</td>
+<td style="text-align:right">470</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">240</td>
+<td style="text-align:right">70</td>
+</tr>
+<tr>
+<td>SmolLM2-135M-Instruct</td>
+<td style="text-align:right">244</td>
+<td style="text-align:right">42</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">310</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B-Instruct</td>
+<td style="text-align:right">315</td>
+<td style="text-align:right">250</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B-Instruct</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">316</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">190</td>
+<td style="text-align:right">146</td>
+</tr>
+</tbody>
+</table></div>
+<p>All seven checkpoints passed the registered double-swap criterion and beat both the uniform and scrambled-word controls in all six groups. Only LFM2 passed the registered three-cycle criterion. Qwen 1.5B reached 316/1,728 on three-cycles but beat both controls in four of six groups. The larger Qwen result illustrates why the registered rule also required agreement across groups. <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=6f21b9ad0b2b6547e029318167fe69dcdc267cf7">LFM2 groups</a> · <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=05aad628f25d35f213fa24ebc25f36b8f0a1d5f3">Qwen 1.5B groups</a> · <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=c2bf7f79da91b1c0b595eb4a79abb9174e7abf77">Instruction-tuned SmolLM2</a> · <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=a8917dceb18aea1eedf06e98642eb6fd3fdb7608">Base SmolLM2</a></p>
+<p>Base Qwen recovered the unknown pair of swaps on <strong>310/324</strong> cases. It still recovered <strong>303/316</strong> when neither table's complete absolute mapping was correct. The largest true movement class in that subset had 106 cases. Scrambling the second table's word coordinates yielded 296 correct out of 2,916 control decisions (10.2%). The alternative that fits both absolute assignments together recovered 318/324 swaps. The same base checkpoint recovered only <strong>18/1,728</strong> directed three-cycles, well below the 216 expected under uniform choice. These results support identification of pair exchanges when that family is supplied. They leave open whether the errors on cycles come from choosing the wrong stationary record, reversing the direction, or both. <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=90ac97c4d829bc840886d63618e0d26b11c356a5">Base Qwen scores, controls and subset denominators</a> · <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=12c2370380a71f9da848752d68eb2d1136364aaa">Instruction-tuned Qwen</a></p>
+<h2>Replication with OPT</h2>
+<p>On the new OPT pilot, the aligned decoder recovered 30/54 double swaps and 24/288 directed three-cycles. All 1,152 pilot texts were scored, with 96 individual replays and a maximum logit difference of 0.000007. The held-out panel supplies the registered architecture test. <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=6912ec39a03bb332c8b8ea1fd084c49e9c0291a7">OPT pilot</a> · <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=d03c476ef1a57cbacfa469b69922358a4aeff951">Weight hashes and input certificate</a></p>
+<p>In the prospective held-out test, OPT identified <strong>190/324 double swaps (58.6%)</strong>. With the word coordinates scrambled, it recovered 595/2,916 (20.4%). OPT beat both the scrambled control and one-in-three uniform choice in all six groups. Even when neither absolute mapping was correct, it identified 159/281 swaps. On directed three-cycles OPT identified <strong>146/1,728 (8.4%)</strong>, below the 12.5% uniform rate. It missed the registered cycle criterion in every group. Across the 6,912 input texts, the largest logit difference on 576 individual replays was 0.00000811. <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=e7342a7aa33556439809df818ad8b131157efdb4">OPT held-out results</a> · <a href="mean-field-results.html#study=182&amp;view=runs&amp;file=1a94588b39f4a14798c0a5c21343d0010f175150">Raw scores and input certificate</a></p>
+<p><figure><img alt="Accuracy with word coordinates aligned or scrambled, shown for both move families and all seven checkpoints." loading="lazy" src="figures/a8433ab10cd0cccb38f2603f4279f7396f8e2a99.webp"/><figcaption><a href="mean-field-results.html#study=182&amp;view=figures&amp;figure=0">Accuracy with word coordinates aligned or scrambled, shown for both move families and all seven checkpoints.</a></figcaption></figure></p>
+<p>The dashed line gives the uniform rate for each candidate set. The panels use different horizontal scales. Only LFM2 passed the directed-cycle criterion. The next experiment will distinguish finding the stationary record from identifying the direction of rotation. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b105511fe0f3eeb9d6f8a60e2907bc2696256166/scripts/language/plot_relative_record_moves.py">Figure source (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>The new capture verifies the weight hashes, archives the input tokens, resumes validated batches, and compares 96 pilot and 576 held-out prompts with individual forward passes. The verifier derives the answer from the literal word that occupies each record, recomputes the group counts and independently checks the competing scores for every move class in every group. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b105511fe0f3eeb9d6f8a60e2907bc2696256166/scripts/language/capture_relative_record_moves.py">OPT capture (private repository)</a></p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/capture_relative_record_moves.py --split "$split" --threads 3
+  python scripts/language/relative_record_moves.py --model opt-125m --split "$split"
+  python scripts/language/verify_relative_record_moves.py --model opt-125m --split "$split"
+done
+</code></pre>
+<p>Regenerate the figure with Matplotlib 3.9.2.</p>
+<pre><code class="language-sh">python scripts/language/plot_relative_record_moves.py --output reports/relative-record-moves/held-out-movements.png
+</code></pre>
+</article><footer><p>Archived at <code>b105511fe0f3eeb9d6f8a60e2907bc2696256166</code> · <code>reports/relative-record-moves/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

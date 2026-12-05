@@ -1,0 +1,181 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does adding a second rival explain half the remaining failures?">
+<title>Study 73 · Can a second competing token explain the remaining losses, and can one averaged score capture both rivals? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 73 · Hidden edits and decision boundaries · Completed</p><h1>Can a second competing token explain the remaining losses, and can one averaged score capture both rivals?</h1>
+<p class="lede">The second rival caught 5,875/11,727 (50.10%) of remaining losses in Qwen 0.5B, 4,138/7,533 (54.93%) in Qwen 1.5B, and 1,195/7,780 (15.36%) in LFM2. The smaller Qwen estimate cleared 50% by 0.10 points with a 1.09-point standard error. A weighted average captured at most 13.89% of the geometric gain from two separate comparisons. All six joint passing rates met the registered tolerance.</p><p><a href="mean-field-results.html#study=73&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>A second token caught about half of Qwen’s remaining losses and 15% of LFM2’s.</strong> We selected that token separately for each prompt using earlier edits, then tested it on 2,048 new directions per checkpoint. A single averaged score captured at most 14% of the geometric benefit of checking both rivals individually.</p>
+<p>At a small negative projection, Qwen 0.5B’s ending token beat its toughest individual rival 13,659 times and won the greedy next-token decision once. Where did the other 13,658 wins go? One possibility is that a second rival usually wins whenever the first falls behind. Another is that each of many tokens cuts away a different set of directions. We can distinguish these possibilities by learning the second rival on one set of edits, freezing its identity, and testing it on new edits. <a href="reports/72.html">Previous study and raw decisions</a></p>
+<h2>Which second token do we test?</h2>
+<p>Consider a prompt with two words competing to be the next token. An edit moves the model just far enough for end-of-text to beat the more restrictive word. The other word might still beat end-of-text. A <strong>residual loss</strong> is any such edit where the ending beats the toughest individual rival and loses the whole vocabulary. For each prompt, we select the most frequent actual winner among those residual losses. Our control selects the most frequent eligible rival among all losses, ignoring whether the ending passed the first comparison.</p>
+<p>We use the same 32 prompts at both negative and positive projections in Qwen 0.5B, Qwen 1.5B and LFM2-350M. A rival can change with checkpoint, prompt or projection. The original 2,048 directions per checkpoint are used for selection. A second bank of 2,048 directions per checkpoint will test the predictions. Each test direction is shared across prompts within its model. <a href="protocols/73-protocol.json">Prediction thresholds, fallback rules, seeds, and checkpoint revisions</a></p>
+<h2>Can an average stand in for two comparisons?</h2>
+<p>On a sphere of possible edit directions, beating a particular token corresponds to passing one boundary. To beat two tokens, the end token must land in the <strong>intersection</strong>, the region on the passing side of both boundaries. We can also combine the rival rows by assigning a fraction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> of the weight to the first and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>t</mi></mrow></math></span> to the second. If the ending beats both actual scores, it also meets or exceeds their weighted average. A single boundary from an average can therefore overestimate the intersection.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> denote the unit direction around the frozen ending-token axis. Each comparison takes the form <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi><mi>·</mi><msub><mi>B</mi><mi>i</mi></msub><mo>≥</mo><msub><mi>m</mi><mi>i</mi></msub></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>i</mi></msub></mrow></math></span> points toward directions that help the ending against rival <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>i</mi></msub></mrow></math></span> is the score hurdle at the chosen projection. The height of the boundary for the weighted average is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mn>2</mn></msub><mo>+</mo><mi>t</mi><mo stretchy="false">(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mrow><mo>‖</mo><msub><mi>B</mi><mn>2</mn></msub><mo>+</mo><mi>t</mi><mo stretchy="false">(</mo><msub><mi>B</mi><mn>1</mn></msub><mo>−</mo><msub><mi>B</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>‖</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>A greater height leaves a smaller passing region. We compare the equal-weight average at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math></span>, the tightest such average, and the exact two-rival intersection. The last quantity also depends on the angle between the boundaries. Set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mi>B</mi><mo>=</mo><msub><mi>B</mi><mn>1</mn></msub><mo>−</mo><msub><mi>B</mi><mn>2</mn></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo>=</mo><msub><mi>m</mi><mn>1</mn></msub><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mo>‖</mo><msub><mi>B</mi><mn>2</mn></msub><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><msub><mi>B</mi><mn>2</mn></msub><mi>·</mi><mi>Δ</mi><mi>B</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><mo>‖</mo><mi>Δ</mi><mi>B</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span>. Where the denominator is positive, the sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>h</mi><mi>′</mi></msup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> is the sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>A</mi><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><mi>B</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>p</mi><mi>B</mi><mo>−</mo><msub><mi>m</mi><mn>2</mn></msub><mi>C</mi><mo stretchy="false">)</mo><mi>t</mi></mrow></math></span>. This reduces the interior search for a maximum to a linear equation. We separately check endpoints and any weight where the normal vanishes. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4e4d8ad5acee65d8ebe0fadc02b3cce7599542dc/scripts/language/two_spherical_caps.py">Two-cap integration code (private repository)</a> · <a href="https://stacks.cdc.gov/view/cdc/191858">Spherical cap derivation</a></p>
+<p>Our main prediction is that the second comparison will explain at least half of held-out residual losses in each Qwen model and at least one quarter in LFM2 at the negative projection. A second prediction asks whether the best average recovers half the gain from using two separate comparisons. These results refer to the final next-token decision at a fixed edit length.</p>
+<h2>Which rivals did the fitting data select?</h2>
+<p>We fixed rival IDs for 192 combinations of model, prompt, and projection using 393,216 archived decisions. The table counts how often the fitted second rival was itself the greedy winner on residual losses at the negative projection. Each prompt has its own selected rival.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Residual losses</th>
+<th style="text-align:right">Selected rival won</th>
+<th style="text-align:right">Frequency control won</th>
+<th style="text-align:right">Prompts with no residual loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">13,658</td>
+<td style="text-align:right">387 (2.83%)</td>
+<td style="text-align:right">314</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">7,686</td>
+<td style="text-align:right">381 (4.96%)</td>
+<td style="text-align:right">227</td>
+<td style="text-align:right">4/32</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">8,030</td>
+<td style="text-align:right">364 (4.53%)</td>
+<td style="text-align:right">310</td>
+<td style="text-align:right">11/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Even the most frequent winning rival accounts for only a small share of the top-ranked tokens on these fitting edits. It could still have beaten the ending token on many edits where a third token ranked first. Measuring those two scores on fresh directions will distinguish those possibilities. For prompts with zero residual losses we used the frequency control as registered. Independent counts computed batch by batch and again from the concatenated arrays recovered every selection and both fitting histograms in every cell.</p>
+<p>To reproduce the selection from the repository root, run <code>python scripts/language/fit_ending_token_rival_mixtures.py</code>. The archive includes every rival ID, both denominators, fallback cases, winning-token counts and source-batch checksums. <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=88ecb8c44f5c09b40c95085795ca2abb0d4134db">Selection by prompt</a> · <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=d773b060dc5dbfc92a2df0c5e55982653cf9758f">Fitting winner counts</a> · <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=606aebc1d94beb328f7bd1d3cb48f0f04d02249d">Verification and source hashes</a></p>
+<h2>Forecasts fixed before the new edits</h2>
+<p>The table gives the exact fraction of directions where the ending passes each comparison at scaled latitude −0.25, averaged over the 32 prompts. For Qwen 0.5B, the two real comparisons together admit about one direction in ten. Even the tightest single weighted average admits nearly one in five.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">First rival alone</th>
+<th style="text-align:right">Best weighted average</th>
+<th style="text-align:right">Both actual rivals</th>
+<th style="text-align:right">Reduction captured by the average</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">19.98%</td>
+<td style="text-align:right">18.61%</td>
+<td style="text-align:right">10.04%</td>
+<td style="text-align:right">13.82%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">11.94%</td>
+<td style="text-align:right">11.01%</td>
+<td style="text-align:right">5.28%</td>
+<td style="text-align:right">13.88%</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">17.76%</td>
+<td style="text-align:right">17.76%</td>
+<td style="text-align:right">15.66%</td>
+<td style="text-align:right">0.00%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last column divides the decrease achieved by the best average by the decrease achieved by requiring both comparisons. All three checkpoints fell below our predicted 50%. Geometrically, two boundaries can exclude directions on different sides of a sphere. For example, two perpendicular planes through the center each admit half the sphere and together admit one quarter. Every nonzero weighted average of their normals still admits half.</p>
+<p>We checked all 384 intersection areas using two integrals, one computed in slices and the other in polar coordinates. Their largest absolute difference was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span>. Independent numerical searches checked all 192 optimized averages. <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=b55db062d44b7d85424d90693d4181657061bff0">Per-prompt forecasts, weights and rival angles</a> · <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=d6a00ad9db6c3f808cd691db01fd5385fadf1db9">Independent checks</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4e4d8ad5acee65d8ebe0fadc02b3cce7599542dc/scripts/language/ending_token_rival_mixtures.py">Derivation in code (private repository)</a></p>
+<h2>What happened on independent edits?</h2>
+<p>At the negative projection, each checkpoint made 65,536 decisions, spanning 32 fixed tag prompts and 2,048 new directions. The first numeric column counts cases where the ending beat the first rival but lost to some other token. The next two columns ask how many of those losses a second score comparison detects.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Losses after passing first rival</th>
+<th style="text-align:right">Detected by fitted second rival</th>
+<th style="text-align:right">Detected by frequency control</th>
+<th style="text-align:right">Still lost after passing both fitted rivals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">11,727</td>
+<td style="text-align:right">5,875 (50.10%)</td>
+<td style="text-align:right">5,373 (45.82%)</td>
+<td style="text-align:right">5,852</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">7,533</td>
+<td style="text-align:right">4,138 (54.93%)</td>
+<td style="text-align:right">3,886 (51.59%)</td>
+<td style="text-align:right">3,395</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">7,780</td>
+<td style="text-align:right">1,195 (15.36%)</td>
+<td style="text-align:right">1,298 (16.68%)</td>
+<td style="text-align:right">6,585</td>
+</tr>
+</tbody>
+</table></div>
+<p>The registered 50% point-estimate threshold was met in both Qwen models. Qwen 0.5B cleared it by just <strong>0.10 percentage points</strong>, with a standard error of <strong>1.09 points</strong>. An exploratory split into two halves of 1,024 independent directions gave 50.84% and 49.39%. Qwen 1.5B gave 55.31% and 54.60%. LFM2 missed its registered 25% threshold in both halves. Its frequency control caught 103 more losses than the fitted rival on the full bank.</p>
+<p><figure><img alt="Left, exact passing areas for the first rival, the best average, and both rivals, alongside the observed ending rate. Right, the fitted rival caught about 50%, 55%, and 15% of remaining losses in Qwen 0.5B, Qwen 1.5B, and LFM2." loading="lazy" src="figures/a9fbdfef8d7f8cf618ad29ddcd9363270e163bd7.webp"/><figcaption><a href="mean-field-results.html#study=73&amp;view=figures&amp;figure=0">Left, exact passing areas for the first rival, the best average, and both rivals, alongside the observed ending rate. Right, the fitted rival caught about 50%, 55%, and 15% of remaining losses in Qwen 0.5B, Qwen 1.5B, and LFM2.</a></figcaption></figure></p>
+<p>The left panel compares exact geometric areas with the observed whole-vocabulary ending rate. The right panel shows the fraction of residual losses the second rival caught. Error bars give one standard error across independent directions. The fixed prompts share each direction. Treating all 65,536 decisions as independent would understate sampling uncertainty.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both rivals passed, −0.25</th>
+<th style="text-align:right">Ending won, −0.25</th>
+<th style="text-align:right">Both rivals passed, +1</th>
+<th style="text-align:right">Ending won, +1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">5,852</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">24,354</td>
+<td style="text-align:right">2,166</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">3,409</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">21,995</td>
+<td style="text-align:right">3,225</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">9,693</td>
+<td style="text-align:right">3,108</td>
+<td style="text-align:right">18,358</td>
+<td style="text-align:right">11,125</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every cell has the same denominator of 65,536. At the positive projection the second rival caught 28.87%, 30.08%, and 10.96% of residual losses, respectively. All six observed joint passing rates were within the registered two percentage points of their exact areas. The largest discrepancy was 1.85 points for Qwen 0.5B at +1. <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=7b2eb3ddc465fc525699d6b6c4944eaaf5201ff1">Per-prompt counts</a> · <a href="mean-field-results.html#study=73&amp;view=runs&amp;file=b764a89ef2bf3fb58a0449c0b3db04a443dd6da9">Estimates, standard errors, split-bank check, and forecasts</a></p>
+<p>For a stopping diagnostic, these are two different questions. A score comparison can accurately forecast how often a particular rival beats the ending. Thousands of edits still passed both comparisons and produced an ordinary next token or another ending. Seeing that a third token wins leaves open how many other tokens also outrank the target on the same edit. The experiment covers the first greedy decision after editing a final hidden state on this prompt panel.</p>
+<h2>Reproduce the three-checkpoint experiment</h2>
+<p>Set <code>WEIGHTS</code> to the directory containing the three model folders named in the protocol. From the repository root, run the following commands. The measurement resumes from completed batches. The analysis rebuilds the table and figure from the archived batches without model weights.</p>
+<pre><code class="language-sh">python scripts/language/fit_ending_token_rival_mixtures.py
+python scripts/language/ending_token_rival_mixtures.py --weights-root "$WEIGHTS"
+python scripts/language/measure_ending_token_rival_mixtures.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_ending_token_rival_mixtures.py
+</code></pre>
+<p>The three fresh seeds were 202611290730, 202611290731, and 202611290732, in table order. All 1,966,080 direct-score comparisons on 393,216 decisions matched the projected inequalities. The checkpoints’ native normalization and output layers reproduced all 48 prespecified token IDs on prompt 49. The raw batches store the actual winning token and five comparison outcomes for every prompt and direction. <a href="mean-field-results.html#study=73&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-rival-mixtures%2Fqwen2.5-0.5b-instruct%2Fbatches%2F">Qwen 0.5B batches</a> · <a href="mean-field-results.html#study=73&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-rival-mixtures%2Fqwen2.5-1.5b-instruct%2Fbatches%2F">Qwen 1.5B batches</a> · <a href="mean-field-results.html#study=73&amp;view=runs&amp;prefix=data%2Flanguage%2Fending-token-rival-mixtures%2Flfm2-350m%2Fbatches%2F">LFM2 batches</a></p>
+</article><footer><p>Archived at <code>4e4d8ad5acee65d8ebe0fadc02b3cce7599542dc</code> · <code>reports/ending-token-rival-mixtures/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

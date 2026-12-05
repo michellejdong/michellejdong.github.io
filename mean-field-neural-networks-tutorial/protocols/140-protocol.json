@@ -1,0 +1,115 @@
+{
+  "study": 140,
+  "question": "Does the relative influence of a label and its neighboring punctuation depend on the punctuation mark itself?",
+  "motivation": "Study 139 compared a fixed vector at the later printed label and the immediately following period. The pilot showed different stronger sites by checkpoint. General sensitivity to adding emphasis anywhere in the text could imitate a local effect. This study changes the neighboring punctuation and uses the identical punctuation change after the earlier fact as a control.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0,
+      "seed_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2,
+      "seed_index": 1
+    },
+    "smollm2-135m-instruct": {
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "block_index": 0,
+      "seed_index": 2
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "design": "Use the same 16 factual templates, two missing-color queries and two answer markers in each word combination. Change the final period of the earlier or later statement to an exclamation mark in a crossed two-by-two design. Order the four texts as both periods (00), later exclamation (01), earlier exclamation (10), both exclamations (11). Tokenizer-only checks before the study confirmed each individual change replaces exactly one token in all three checkpoints. Require unchanged sequence length, word positions, candidate IDs and final marker. The opening quote is primary. The parenthesis and the pilot combination are descriptive. Held-out word combinations were seen in study 139 with periods. Their new punctuation interventions are reserved here. Analyze each checkpoint separately.",
+  "physical_control": "At the first full-attention block, obtain the feed-forward interaction vector at the later word from the original two-period causal prefix. Subtract precisely that vector from the later word or the next token in every text. Comparing two native prompt variants separately accounts for their different baseline word preferences. Changing a following token cannot affect the prefix field in a causal model. An earlier punctuation change can affect the naturally generated field, so freeze the original vector in all four texts to compare their response to the same intervention.",
+  "arms": [
+    "native",
+    "zero",
+    "word",
+    "neighbor"
+  ],
+  "variants": [
+    "00",
+    "01",
+    "10",
+    "11"
+  ],
+  "measure": "Let m be the first target word logit minus the second. For each text let Delta_word=m_native-m_word and Delta_neighbor=m_native-m_neighbor. Take D=abs(Delta_neighbor)-abs(Delta_word), positive when punctuation is more influential. Average the local punctuation effect across both settings of the earlier mark, L=((D01-D00)+(D11-D10))/2. Average the earlier control effect across both settings of the later mark, R=((D10-D00)+(D11-D01))/2. Also report the interaction I=D11-D10-D01+D00, plain-text baseline margin shifts, and separate effects in each background. All differences are paired within a prompt.",
+  "eligibility": "Each template, question and answer marker is one record. Require positive historical donor norm, original word-vector length divided by donor norm above 1e-6, the neighbor strictly before the answer marker, and a native-vs-zero margin difference at most 0.001 in every text. For retention, additionally require |D00|>0.001. A winning site must exceed the other by strictly more than 0.001. A tie after replacement counts as loss of retention. Empty denominators remain unresolved.",
+  "predictions": {
+    "H1": "Among all qualifying held-out opening-quote cases in each checkpoint, predict that |L|>|R|+0.001 in at least two-thirds. This means the local punctuation effect exceeds the earlier control effect in absolute value by more than 0.001 logit.",
+    "H2": "Among held-out opening-quote cases with a decisive stronger site in the both-period text, at least 75% retain the same decisive winner when the later period alone becomes an exclamation mark. Report retention separately for original word winners and original punctuation winners as well as the combined registered denominator.",
+    "interpretation": "High retention with weak local specificity supports transfer between these two statement endings. Frequent loss of the original winner and larger local effects support a role for punctuation identity. A changed baseline label preference alone does not establish local specificity."
+  },
+  "verification": "Hash the original study 139 capture certificates, token archives, raw scores and checkpoint files. Verify original, zero, word and neighbor logits against the parent within 0.002 per logit and the prefix vector lengths within 2e-6 relative to each donor norm. For template 0 question 0 quote and template 15 question 1 parenthesis per combination and checkpoint, reconstruct the field via four full-model single-sequence forwards for both the both-period and later-exclamation text. Compare both word vectors with the truncated-prefix computation within 2e-6 of the reference norm. Score all 16 text-by-arm conditions singly through the full vocabulary and the next-block input hook, checking per-logit error <=0.002 and recording any threshold changes. Independently reconstruct the factorial effects via signed contrast weights and verify every count from raw logits.",
+  "seeds": "Fixed released checkpoints, deterministic token substitutions, fixed template order and deterministic interventions. No sampled prompts or random direction controls are used in this study.",
+  "sources": [
+    "https://arxiv.org/abs/1706.03762",
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://arxiv.org/abs/2502.02737",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/139"
+  ],
+  "parent": {
+    "registration_sha256": "69fca07ff2609a67c4d50d841ab8de14053618717cccf63465d86180cf269025",
+    "pilot_commit": "2504ca3f8662af87f7df27d2e5e8d616f026effe",
+    "held_out_commit": "c1440fd5edecabbe926f60a413f6bb84d7177371",
+    "known": "At the opening quote Qwen favored the word over its neighbor in 95/160 cases, LFM2 in 85/160, and SmolLM2 in 135/160. These data all use periods. No exclamation intervention has been measured for this study."
+  },
+  "source_captures": {
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "c2901b087863c9ae50c5c4654498a4cf3685c5a4e8acd5bb06dafd57ad21dd49",
+      "edge-3-4": "75cbe7c6df5efa54a029aad5be6acffd2c4a5d47e3dae910f9133d3f80f4fef8",
+      "edge-4-5": "d285fc87c7fff9592402fb3af51df9ff023406a627314a9b7d6c8833be1f20cc",
+      "edge-5-2": "332f4782b27073a8139846066344de06d4a5ca6c575ea0bec56cb47cacaa75ef",
+      "edge-2-4": "6f5744be3b3e00eb286fbe102df1bca034936e8f2d223aa675226263a0e383d3",
+      "edge-3-5": "7b8c6babf3bcae437dcbb3c5276113833eea05d2b646e8cc94fc12f7dd53ccfd"
+    },
+    "lfm2-350m": {
+      "edge-2-3": "b822fa435a2d2afb89b9b6b0c813a4648bd0477c898d9f25662dacc72c021781",
+      "edge-3-4": "cd53783449d38c12521c63375197f5ece5702a29e97e7c63ab6c5bc6cb9f1496",
+      "edge-4-5": "ff8921f340b4e239ddfc6a67a20935592998b6c664d3c85300ed0ba0cab3f935",
+      "edge-5-2": "2e19350f7e709742a25f9cbf8e76b1107800e0c49dd7116f3560cbc7b08d7235",
+      "edge-2-4": "cfd61270c2317a06b5158bf0acd62ce13b659b119d40d7969b502d315f1a97d0",
+      "edge-3-5": "d7d69f80eb5eb2ed99b62f558d56b19aaa0333566e3356f259bc2949717cff94"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "1b68815dacc3cdd66a1e462bf5ae34ace1874720265c112c5048f6b219e5216b",
+      "edge-3-4": "157746a063cf8dd6464a0193b45bd746aacf2b763876862165eab8d68b6ea67a",
+      "edge-4-5": "d5c0f674f5ce1ee461e6f6a80a5291b5a2e3309f2b91e87078a9bac61b0d4a76",
+      "edge-5-2": "458fb333c852bfb27ec54bc184e22f8a2d9c0f63abbc273aa9026b5bd0581dfa",
+      "edge-2-4": "d03c412727f5f3851e479c344c2bc850785ad6e64e70782b2efc8cc787435f72",
+      "edge-3-5": "6791c755b7728f673c2c1e49363e067672c5de1c0093d974ab4fbf11796fcd2d"
+    }
+  }
+}

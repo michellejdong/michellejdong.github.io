@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which calculation breaks Pythia&#x27;s shift symmetry?">
+<title>Study 57 · Where does numerical precision break the channel-shift symmetry in Pythia? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 57 · Hidden edits and decision boundaries · Completed</p><h1>Where does numerical precision break the channel-shift symmetry in Pythia?</h1>
+<p class="lede">Raising only output-head precision retained 68% of the uniform-shift response in both Pythia-70M and Pythia-160M. Raising decoder and head precision lowered the worst reserved total variation to 1.04 × 10⁻¹², while equal-length random edits retained their effect. All five predictions passed in each checkpoint.</p><p><a href="mean-field-results.html#study=57&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing the decoder to 64-bit arithmetic reduced the mean next-token response to a uniform input shift to <strong><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.70</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span> in Pythia-70M</strong> and <strong><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.53</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span> in Pythia-160M</strong> when the output head also used 64 bits. Changing <em>only</em> the output head left about <strong>68%</strong> of the ordinary 32-bit response in both models. Equal-length random edits still moved the distributions. These results explain the failed Pythia tolerances in the preceding study and replicate across a second checkpoint. <a href="reports/56.html">Previous Pythia and Qwen result</a> · <a href="protocols/57-protocol.json">Preregistered comparisons</a></p>
+<p><figure><img alt="Two precision maps show a mean uniform-shift response near 0.00025 with ordinary decoder precision and below one trillionth with a double-precision decoder and head." loading="lazy" src="figures/f336c5bf6957309955f545fbdde14ca43ad26bc4.webp"/><figcaption><a href="mean-field-results.html#study=57&amp;view=figures&amp;figure=0">Two precision maps show a mean uniform-shift response near 0.00025 with ordinary decoder precision and below one trillionth with a double-precision decoder and head.</a></figcaption></figure></p>
+<p>Read <strong>across a row</strong> to change the output head while keeping the same hidden vectors. Read <strong>down a column</strong> to change the decoder arithmetic while keeping the head precision fixed. Each colored cell contains the mean total variation on 32 signed edits. Gray is an observed zero in the stored distributions. For example, <code>2.59e-04</code> means 0.000259 of the total probability mass, or 0.0259%. <a href="mean-field-results.html#study=57&amp;view=runs&amp;file=dd14ff3786e81415107713791393e0ff8cd49b3f">Every matched cell and threshold</a></p>
+<h2>Why precision can imitate sensitivity</h2>
+<p>Pythia uses a <strong>residual stream</strong>, the vector each block carries forward and updates. <strong>LayerNorm</strong> subtracts the average of that token’s features before processing the vector. Adding the same number to every feature changes its mean by exactly that number. In exact arithmetic, subtracting the mean removes the shift. Each block therefore adds the same update to the ordinary and shifted streams. The residual connection carries the offset, and the terminal LayerNorm eliminates it before the vocabulary readout. <a href="https://arxiv.org/abs/1607.06450">Layer normalization</a> · <a href="reports/56.html">Step-by-step derivation</a></p>
+<p>A computer rounds intermediate results to a finite number of representable values. <strong>Single precision</strong> uses 32 bits and <strong>double precision</strong> uses 64. At either precision the learned weights, token IDs, prompts and intended edits came from the same source. Raising the arithmetic precision makes it possible to ask <em>where</em> the small discrepancy entered. The <strong>decoder</strong> includes the input embedding, all blocks and the terminal normalization. The <strong>output head</strong> is the final learned matrix multiplication that produces the scores for the next token. Both arms of each comparison use the same rotary position tables. <a href="https://arxiv.org/abs/2304.01373">Pythia model family</a> · <a href="mean-field-results.html#study=57&amp;view=runs&amp;file=5abe7320f5bbbe41e7250182969e9bc63dcada6e">Exact checkpoint revisions and files</a></p>
+<h2>What distinguishes the explanations?</h2>
+<p>We ran all 32 prompts on two checkpoints. Pythia-70M has six blocks of width 512. Pythia-160M, specified in advance as a transfer test, has twelve blocks of width 768. Every prompt had an ordinary copy, a duplicate, a positive and a negative uniform shift, and four equal-length random control edits. Each edit changed only the final prompt token. Its length was 10% of the original embedding’s length. The last two layouts, covering 16 cards, determined the registered decisions. The earlier Pythia-70M single-precision states were reused from their original archives. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/50fec5c4b9530fcf863a689be7b3a0c3041c44dc/scripts/language/cards.py">Prompt definitions (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/50fec5c4b9530fcf863a689be7b3a0c3041c44dc/scripts/language/pythia_precision.py">Capture code (private repository)</a></p>
+<p><strong>Total variation</strong> is half the sum of the absolute differences in next-token probabilities over the full vocabulary. It ranges from zero for identical distributions to one for disjoint distributions. The table uses fractions of total probability.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved measurement</th>
+<th style="text-align:right">Pythia-70M</th>
+<th style="text-align:right">Pythia-160M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean uniform-shift response, 32-bit decoder and head</td>
+<td style="text-align:right">0.00025942</td>
+<td style="text-align:right">0.00023276</td>
+</tr>
+<tr>
+<td>Mean uniform-shift response, 32-bit decoder and 64-bit head</td>
+<td style="text-align:right">0.00017589</td>
+<td style="text-align:right">0.00015876</td>
+</tr>
+<tr>
+<td>Mean uniform-shift response, 64-bit decoder and 32-bit head</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Mean uniform-shift response, 64-bit decoder and head</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.70</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span></td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.53</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>Mean random-shift response, 32-bit decoder and head</td>
+<td style="text-align:right">0.012062</td>
+<td style="text-align:right">0.005982</td>
+</tr>
+<tr>
+<td>Mean random-shift response, 64-bit decoder and head</td>
+<td style="text-align:right">0.012061</td>
+<td style="text-align:right">0.005998</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are two checks on the interpretation. First, the 64-bit decoder carried the uniform offset through every measured block to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9.71</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span> of the clean state’s length, even in the worst reserved case across both models. Second, changing both precisions altered the mean response to a <em>random</em> edit by less than 0.3% relative in either model. The high-precision computation still transmitted changes that LayerNorm can see.</p>
+<p>All five preregistered tests passed in <strong>each</strong> checkpoint on the reserved cards and also in the descriptive halves. No uniform edit changed the most likely token in any of the four precision combinations on the reserved panels. The random controls changed it on 1/64 cases at 70M and 0/64 at 160M in each precision combination. The two models each provide one trained checkpoint, and the four precision combinations reuse the same prompts. These results identify a numerical contribution to a particular sensitivity measurement. A critical exponent or a general law of scaling with model size would require different evidence. <a href="mean-field-results.html#study=57&amp;view=runs&amp;file=dd14ff3786e81415107713791393e0ff8cd49b3f">Both splits and all denominators</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/57-protocol.json">Preregistration</a> and <a href="mean-field-results.html#study=57&amp;view=runs&amp;file=5abe7320f5bbbe41e7250182969e9bc63dcada6e">manifest</a></td>
+<td>Predictions recorded before the full-precision and 160M runs, exact releases and file hashes</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=57&amp;view=runs&amp;prefix=data%2Flanguage%2Fpythia-precision%2Fpythia70%2F">Pythia-70M archives</a> and <a href="mean-field-results.html#study=57&amp;view=runs&amp;prefix=data%2Flanguage%2Fpythia-precision%2Fpythia160%2F">Pythia-160M archives</a></td>
+<td>Per-card input IDs, signed offsets, actual block outputs, terminal vectors, whole-vocabulary response, scores for yes and no, and top tokens. Reserved card 17 also contains the complete logits from both heads</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=57&amp;view=runs&amp;file=a1277c320a9e57b309abafaf640375dfc1bb3d3a">Case-level observations</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/50fec5c4b9530fcf863a689be7b3a0c3041c44dc/scripts/language/analyze_pythia_precision.py">figure code (private repository)</a></td>
+<td>2,048 observations from 32 cards, two models, two decoders, two heads and eight conditions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/50fec5c4b9530fcf863a689be7b3a0c3041c44dc/scripts/language/verify_pythia_precision.py">Independent token-ID replay (private repository)</a> and <a href="mean-field-results.html#study=57&amp;view=runs&amp;file=4704a06e3ecd1cf265ddc2124691c327593b8529">verification results</a></td>
+<td>Independently reconstructed all four precision combinations for card 17 in both checkpoints</td>
+</tr>
+</tbody>
+</table></div>
+<p>The independent run applied the signed shifts in an embedding hook and called the ordinary token-ID interface in batches of two. It compared 3,219,456 logits. The largest absolute score difference was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.51</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span>, the largest discrepancy in total variation was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.19</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span>, and all 64 vocabulary winners agreed. At the smallest measured responses, the details of the arithmetic still matter. <a href="mean-field-results.html#study=57&amp;view=runs&amp;file=4704a06e3ecd1cf265ddc2124691c327593b8529">Per-checkpoint replay errors</a></p>
+<p>From the repository root, download the pinned files into directories named <code>pythia70</code> and <code>pythia160</code>, then run the capture, analysis and native replay. The runner verifies local hashes, uses the previous study’s archived 70M single-precision states and resumes completed cards.</p>
+<pre><code class="language-sh">python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+from huggingface_hub import snapshot_download
+manifest = json.loads(Path("data/language/pythia-precision/checkpoints.json").read_text())
+for name, spec in manifest.items():
+    snapshot_download(spec["repo"], revision=spec["revision"],
+                      allow_patterns=list(spec["files"]), local_dir=Path("weights") / name)
+PY
+python scripts/language/pythia_precision.py --weights-root weights
+python scripts/language/analyze_pythia_precision.py
+python scripts/language/verify_pythia_precision.py --weights-root weights
+</code></pre>
+</article><footer><p>Archived at <code>50fec5c4b9530fcf863a689be7b3a0c3041c44dc</code> · <code>reports/pythia-precision/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

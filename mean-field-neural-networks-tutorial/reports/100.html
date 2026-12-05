@@ -1,0 +1,310 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do the actual letter probabilities repair the mixture forecast?">
+<title>Study 100 · Can the probability assigned to tokens outside A and B explain the failure of the two-state answer mixture? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 100 · Coded answers and identity cues · Completed</p><h1>Can the probability assigned to tokens outside A and B explain the failure of the two-state answer mixture?</h1>
+<p class="lede">Restoring the measured letter masses rescued 0/10 eligible LFM2 failures on the reserved words and 0/11 on the original words. On the reserved set, LFM2 fit 19/32 lookups with actual masses and 32/32 after exchanging the line orders’ masses. Every weight passed on every Qwen base lookup, yet a letter was its top token on 0/128 prompts. Qwen 0.5B Instruct ranked a letter first on 126/128 of the same inputs.</p><p><a href="mean-field-results.html#study=100&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On one lookup, Qwen 0.5B base gave A <strong>92.4%</strong> when we restricted its choices to A and B. Across everything it could say next, A received <strong>2.20%</strong>, B received <strong>0.18%</strong>, and other tokens received <strong>97.62%</strong>. Its most likely next token was <code>You</code> (ID 2610). The table said that square means cat, the question asked whether square goes with cat, and the legend assigned A to yes. This is the second legend on the worked card from study 99. <a href="reports/99.html">Exact card and letter ranges</a> · <a href="mean-field-results.html#study=100&amp;view=runs&amp;file=5d754bb6bc3cd6d317650d6a9202b021e506e785">Full-vocabulary case measurements</a></p>
+<h2>What the measurements mean</h2>
+<p>A <strong>token</strong> is a unit the model can emit in one step. We pool the bare and space-prefixed forms of A, do the same for B, and call the event of emitting any of those four tokens <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span>. The <strong>letter mass</strong>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow></math></span>, is the share of all next-token probability assigned to them. A <strong>forced-choice probability</strong>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∣</mo><mi>L</mi><mo stretchy="false">)</mo></mrow></math></span>, asks how often the model would choose A if the output were restricted to those four tokens. Multiplying the two gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></math></span>. In the example, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.02384</mn><mi>×</mi><mn>0.92416</mn><mo>≈</mo><mn>0.02203</mn></mrow></math></span>.</p>
+<p>We scored the same 16 lookup cards at four open-weight checkpoints. Qwen2.5 is a transformer family. Its base model was pretrained for text prediction, and its Instruct models also received instruction tuning. The suffixes give approximate parameter counts. LFM2-350M is a roughly 350-million-parameter hybrid that combines convolutions and attention. Both 0.5B Qwen checkpoints received exactly the same input tokens, including the instruction formatting. <a href="https://huggingface.co/LiquidAI/LFM2-350M">Liquid AI model card</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Qwen base</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen 0.5B Instruct</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen 1.5B Instruct</a></p>
+<p>Each card has two tables with the same word counts. Swapping two entries changes the truth of the lookup. For each table we show four legends, exchanging which letter means yes and which line is printed first. We measure the ordinary unassisted answer and two matched answers with an explicit yes or no hint. That gives <strong>32 card/table cases</strong>, <strong>128 unassisted prompts</strong>, and <strong>256 hinted prompts</strong> per checkpoint and vocabulary. <a href="protocols/100-protocol.json">Registered design and checkpoint revisions</a></p>
+<h2>Reserved-word results</h2>
+<p>Changing circle/square and cat/dog to river/lake and wind/dust preserved the contrast between the two 0.5B models. Qwen base again ranked a letter first on <strong>0/128</strong> unassisted prompts. Qwen Instruct ranked one first on <strong>126/128</strong> of the same prompts, and that letter was correct on 62. The base model still gave the right letter on 64/128 when the scorer restricted its choice to A or B. With either vocabulary, that score alone conceals how rarely the base model would start its reply with the requested label.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Median letter mass</th>
+<th style="text-align:right">Majority mass (/128)</th>
+<th style="text-align:right">Top letter (/128)</th>
+<th style="text-align:right">Top correct letter (/128)</th>
+<th style="text-align:right">Forced-choice correct (/128)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">25.09%</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">65</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">2.51%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">60.01%</td>
+<td style="text-align:right">103</td>
+<td style="text-align:right">126</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">63</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">99.66%</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">66</td>
+</tr>
+</tbody>
+</table></div>
+<p>Can accounting for the other tokens explain the failures of the two-state model? The <strong>ten eligible LFM2 failures yielded zero rescues</strong>. Looking across all 32 lookups, the mixture passed on 19 using the measured letter masses and on all 32 after exchanging the masses between the two line orders. None passed the joint test of the absolute and conditional probabilities. For Qwen base, every mixture weight passed the joint test on every lookup. For both instruction-tuned Qwen models, no weight worked on any lookup.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Fixed (/32)</th>
+<th style="text-align:right">Actual masses (/32)</th>
+<th style="text-align:right">Joint (/32)</th>
+<th style="text-align:right">Exchanged masses (/32)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The reserved-word panel shows how much probability went to A or B and how many lookups passed each mixture test. The LFM2 line-order exchange fits every case even though the actual masses fit 19." loading="lazy" src="figures/38e6f903a577d2c6197462047c6afd205963cf24.webp"/><figcaption><a href="mean-field-results.html#study=100&amp;view=figures&amp;figure=0">The reserved-word panel shows how much probability went to A or B and how many lookups passed each mixture test. The LFM2 line-order exchange fits every case even though the actual masses fit 19.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered prediction</th>
+<th>Outcome on the reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1. Rescue at least four and at least half of the eligible LFM2 failures.</td>
+<td><strong>Missed.</strong> 0/10 eligible cases were rescued. The original-word panel gave 0/11.</td>
+</tr>
+<tr>
+<td>H2. Qwen base keeps at least 24 joint fits.</td>
+<td><strong>Met.</strong> 32/32 fit, and every weight from zero to one worked on each case.</td>
+</tr>
+<tr>
+<td>H3. Each checkpoint gives the four letter-token forms a majority of probability on at least 96/128 prompts.</td>
+<td><strong>Met by both Qwen Instruct models</strong> with 103/128 at 0.5B and 128/128 at 1.5B. LFM2 reached 9/128 and Qwen base reached 0/128.</td>
+</tr>
+<tr>
+<td>H4. Actual LFM2 masses beat the line-order exchange by at least two points on at least eight lookups.</td>
+<td><strong>Missed.</strong> 0/32 passed the registered advantage threshold.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The replication added 1,536 model-prompt evaluations with a cached-prefix replay for each. Each pass scored <strong>200,196,096</strong> output rows. All top tokens agreed on replay, every fit cleared the numerical guard, and two independent optimizers agreed to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></span> in probability. The two word panels together cover 3,072 model-prompt evaluations. They share the same table layouts. Whether a model gives an answer <em>after</em> starting with another token requires inspecting its continuation. <a href="mean-field-results.html#study=100&amp;view=runs&amp;file=b1fc1fbb2d2058c96236f1b552e4003af3f70803">Reserved-word verification</a> · <a href="mean-field-results.html#study=100&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-mass%2Ffresh%2F">Reserved-word raw data</a></p>
+<h2>What the four models did on the original words</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Median letter mass</th>
+<th style="text-align:right">Majority mass (/128)</th>
+<th style="text-align:right">Top letter (/128)</th>
+<th style="text-align:right">Top correct letter (/128)</th>
+<th style="text-align:right">Forced-choice correct (/128)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">21.16%</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">65</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">2.49%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">63.42%</td>
+<td style="text-align:right">104</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">63</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">99.66%</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">65</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each prompt contributes once per checkpoint. <em>Top letter</em> counts cases where the single most likely token in the entire vocabulary is one of the four letter forms. <em>Top correct letter</em> also requires that token to match the table and the printed legend. <em>Forced-choice correct</em> scores the larger of the pooled A and B probabilities. The majority column uses a small replay guard above 50%. The fit and answer counts describe these fixed prompts.</p>
+<p><figure><img alt="Left panel shows how much next-token probability goes to the four letter forms. The right panel counts four-legend lookups that fit each of four mixture descriptions." loading="lazy" src="figures/0caa744530a51003e4599335b68b95644025f592.webp"/><figcaption><a href="mean-field-results.html#study=100&amp;view=figures&amp;figure=1">Left panel shows how much next-token probability goes to the four letter forms. The right panel counts four-legend lookups that fit each of four mixture descriptions.</a></figcaption></figure></p>
+<h2>Can the missing probability explain the failed mixture?</h2>
+<p>Study 99 asked whether a single number <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>, the weight given to the supplied-yes answer, could explain all four unassisted letter responses. In physics language, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is the occupation probability of one state in a two-state description. Selecting only outcomes where a letter appears can change the apparent weights. A state that produces letters more often will be overrepresented among the selected outcomes.</p>
+<p>For one legend, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> denote the probability of A <strong>given a letter</strong> under the supplied-no and supplied-yes hints. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>N</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>Y</mi></msub></mrow></math></span> be their total letter masses. The original test predicted <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><mi>n</mi><mo>+</mo><mi>w</mi><mi>y</mi></mrow></math></span>. If we first mix the two distributions and then select the letter outputs, the prediction becomes</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mi>w</mi></msub><mo stretchy="false">(</mo><mi>A</mi><mo>∣</mo><mi>L</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><msub><mi>m</mi><mi>N</mi></msub><mi>n</mi><mo>+</mo><mi>w</mi><msub><mi>m</mi><mi>Y</mi></msub><mi>y</mi></mrow><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><msub><mi>m</mi><mi>N</mi></msub><mo>+</mo><mi>w</mi><msub><mi>m</mi><mi>Y</mi></msub></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>For example, if both hinted states are equally likely, the no state emits a letter 10% of the time and the yes state emits a letter 90% of the time, 90% of the selected letter outputs come from the yes state. The same underlying <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> can look different across printed legends. The prediction still lies between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span>, because it is a weighted average with positive weights. A response outside that range by more than five points rules out every such mixture at that tolerance. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>Y</mi></msub><mo>/</mo><msub><mi>m</mi><mi>N</mi></msub></mrow></math></span> is the same on every legend, replacing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> by the effective fraction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><msub><mi>m</mi><mi>Y</mi></msub><mo>/</mo><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><msub><mi>m</mi><mi>N</mi></msub><mo>+</mo><mi>w</mi><msub><mi>m</mi><mi>Y</mi></msub><mo stretchy="false">]</mo></mrow></math></span> just reparametrizes the full interval from zero to one.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Fixed (/32)</th>
+<th style="text-align:right">Actual masses (/32)</th>
+<th style="text-align:right">Joint (/32)</th>
+<th style="text-align:right">Exchanged masses (/32)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">21</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>One percentage point is an absolute difference of 0.01 in probability. A <em>fit</em> requires a single weight to keep the largest error across all four legends within five percentage points after allowing for replay differences. <em>Fixed</em> uses the original conditional probabilities. <em>Actual masses</em> uses the formula above. <em>Joint</em> additionally requires the same weight to explain all three absolute probabilities, A, B and other, on every legend. <em>Exchanged masses</em> is the matched control. It swaps the two line orders’ hinted masses within each letter assignment while keeping each measured conditional letter preference in place.</p>
+<p>LFM2 had <strong>11 eligible failures</strong> on these words. In each, every individual legend could fit but a common fixed weight failed. Restoring the measured letter masses rescued <strong>0/11</strong>. Across all 32 cases, the actual masses fit 8, the exchanged masses fit 21, and the joint description fit none. On 0/32 cases did the actual allocation improve the best conditional error by the registered two-point margin over the exchange. This outcome weakens the explanation that the actual mass associated with each line order repairs the discrepancy. <a href="mean-field-results.html#study=100&amp;view=runs&amp;file=c1b41abac2b5ec5075589e1234073745a5541b0c">All LFM2 cases and control fits</a></p>
+<p>Both instruction-tuned Qwen models failed the conditional mixture on every lookup even after restoring letter mass. Each had an observation outside the two hinted endpoints in every case. Qwen 0.5B base fit all 32 even under the joint requirement. At the five-point tolerance <strong>every</strong> weight from always-no to always-yes worked on each case. A good fit here leaves the putative yes/no weight undetermined. <a href="mean-field-results.html#study=100&amp;view=runs&amp;file=5d754bb6bc3cd6d317650d6a9202b021e506e785">Base-model compatible intervals</a> · <a href="reports/99.html">Earlier endpoint test</a></p>
+<p>The hint also changes the text of the prompt. Rejecting a mixture of the two measured hinted responses leaves open how the unassisted model internally represents the lookup. These fixed checkpoints give a test of an effective description. Estimating a critical exponent would require a separate scaling experiment.</p>
+<h2>Why this matters for safety evaluations</h2>
+<p>An evaluation can report both the forced-choice answer and how often the model would actually start with an allowed label. In this experiment Qwen 0.5B base selected the correct forced-choice letter on 64/128 prompts, yet its unrestricted top token was a letter on 0/128. On the same literal inputs, Qwen 0.5B Instruct had a letter as its top token on 128/128, and that letter was correct on 63/128. Format adherence and correctness therefore give different information even within one model family. A model that starts with another token could still explain or give the correct answer later. The safety implication here concerns the design of the scoring procedure. Assessing completed replies would require following the generation beyond the first token. Prior work directly compares first-token evaluation with generated text. <a href="https://aclanthology.org/2024.findings-acl.441/">Wang et al., Findings of ACL 2024</a></p>
+<h2>Registered predictions and thresholds</h2>
+<p>The original words were circle/square and cat/dog. Four predictions were recorded for river/lake and wind/dust before any full-vocabulary measurements. The original-word panel is exploratory. <a href="protocols/100-protocol.json">Frozen predictions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction</th>
+<th>Evidence that would support it on the reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restoring mass rescues eligible LFM2 failures.</td>
+<td>At least four definite rescues and at least half of all eligible cases. Fewer than four eligible cases gives an insufficient denominator.</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base keeps the joint fit.</td>
+<td>At least 24/32 lookups pass the conditional and absolute-category requirements with one weight.</td>
+</tr>
+<tr>
+<td>Each model usually places a majority of its probability on the requested letters.</td>
+<td>At least 96/128 unassisted prompts per checkpoint put at least half the full probability plus the replay guard on the four tokens.</td>
+</tr>
+<tr>
+<td>The actual allocation of LFM2’s masses matters.</td>
+<td>On at least 8/32 lookups its best conditional error beats the line-order exchange by at least two points plus the guard.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Directory or file</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/100-protocol.json">Registered protocol</a></td>
+<td>Fixed design, source revisions, matched control, numerical tolerances and predictions.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=100&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-mass%2Fsource%2F">Original-word data</a></td>
+<td>Per-checkpoint input token IDs, selected raw scores, normalizers, per-block maxima and token IDs, metadata, case fits and summaries.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=100&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-mass%2Ffresh%2F">Reserved-word data</a></td>
+<td>Full-head measurements for the replication, case fits, replay checks and registered prediction outcomes.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=100&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-code-mixture%2Fsource%2F">Previous measurements</a></td>
+<td>The same cards and four target scores used to check the new model runs.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=100&amp;view=runs&amp;file=95ebe0c7fee19d66908d0b1129d6db6ab4526658">Independent verification</a></td>
+<td>Counts, checksum links, scalar optimization errors, independent partition reconstructions and replay errors.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/47713b9cf8bef6878a1b26c453f563a944943b0a/scripts/language/capture_rule_letter_mass.py">Model capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/47713b9cf8bef6878a1b26c453f563a944943b0a/scripts/language/rule_letter_mass.py">Equations (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/47713b9cf8bef6878a1b26c453f563a944943b0a/scripts/language/analyze_rule_letter_mass.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/47713b9cf8bef6878a1b26c453f563a944943b0a/scripts/language/check_rule_letter_mass.py">Independent checker (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/47713b9cf8bef6878a1b26c453f563a944943b0a/scripts/language/plot_rule_letter_mass.py">Plot (private repository)</a></td>
+<td>Runnable measurements, two fit methods, four synthetic controls and figure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the original words, the four checkpoints contributed <strong>1,536 distinct model-prompt evaluations</strong> and a second pass on each. Each pass scored <strong>200,196,096</strong> output rows in total, covering 65,536 rows per LFM2 input and 151,936 per Qwen input. The archive includes 6,144 selected raw scores per pass and all 1,536 full-vocabulary normalizers per pass. The largest discrepancies between passes were 0.000128 in a selected raw score and 0.0000688 in a log partition. Independently optimizing every fit agreed within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.7</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></span> in probability. No fit fell in the numerical ambiguity band, and the replay preserved the top token on every prompt.</p>
+<p>The <strong>log partition</strong> is the logarithm of the sum of exponentials of all raw token scores. Subtracting it from a raw score gives that token’s log probability. The first pass reduced every full output vector. The replay cached the input prefix, reran the final token, and used blocks of 6,143 vocabulary rows in place of 8,192. The archive retains the four raw target scores and per-block statistics for reconstructing each full denominator and top token. All rows of the output projection enter the sums, including any model-reserved rows. <a href="https://doi.org/10.1093/imanum/draa038">Blanchard, Higham and Higham on log-sum-exp</a></p>
+<p>For a given tolerated error, multiplying by the positive letter masses turns the four conditional requirements into linear inequalities in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>. The main calculation finds their common interval and bisects on the tolerated error. The checker optimizes the worst error directly over <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>, checks zero and one explicitly, and separately reconstructs the interval boundaries. Per checkpoint the <strong>replay guard</strong> is the larger of 0.0001 and eight times the largest direct/replay difference in conditional probabilities, masses, endpoint bounds or fitted errors. Fits use a tolerance of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn></mrow></math></span> minus that guard and definite failures must exceed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn></mrow></math></span> plus the guard.</p>
+<p>Use the study branch from the repository root. The run used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4, and SciPy 1.13.1. The figure also requires Matplotlib. The model passes used the CPU with float32 projections and float64 probability reductions. No sampling seed is needed. To reproduce a full model pass, set <code>WEIGHTS_DIR</code> to the folder containing the pinned checkpoints and use a checkout with an empty capture directory for the desired phase. The analysis, verifier and plot also run directly from the archived inputs. Set <code>PHASE</code> to <code>source</code> for the original wording set or <code>fresh</code> for the reserved words.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+PHASE=source
+python scripts/language/capture_rule_letter_mass.py --phase "$PHASE" --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_letter_mass.py --phase "$PHASE"
+python scripts/language/check_rule_letter_mass.py --phase "$PHASE"
+python scripts/language/plot_rule_letter_mass.py --phase "$PHASE"
+</code></pre>
+</article><footer><p>Archived at <code>47713b9cf8bef6878a1b26c453f563a944943b0a</code> · <code>reports/rule-letter-mass/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,90 @@
+{
+  "study": 255,
+  "base_revision": "8b7a04d44c43fe859637e405a0419b191c5d110a",
+  "question": "Does the effect of changing which words fill masked records transfer to disjoint factual tables when the calibration also withholds the scoring matching?",
+  "motivation": "On the donor half-turn, individual word-pair contributions reduced held-out matching error by 89.14% against the training mean. The smaller replacement-role forecast learned on earlier masks increased pooled error by 0.97% against flat. Both comparisons shared the same 32 factual tables.",
+  "minimum_gain": 0.2,
+  "minimum_control_advantage": 0.1,
+  "planted_seed": 255021,
+  "replacement_matchings": {
+    "half_turn": [
+      2,
+      3,
+      0,
+      1
+    ]
+  },
+  "source_table_seed": 252021,
+  "source_mask_row_seed": 252022,
+  "target_mask_row_seed": 248021,
+  "design": "The donor is the prospective 32-table panel of study 252 under its original mask and the half-turn of study 254. The target is the disjoint 32-table reference panel of study 252. Its original-mask outputs come from studies 248 (base) and 249 (Instruct). Only its half-turn is new. Both panels have four distinct physical tables in each of the same eight template blocks, all four queries per table, identical score vocabularies, 14 header orders, nonempty masks and checkpoint revisions. Keep all rows and score the same 24 reciprocal bijections.",
+  "observable": "Y(P,m,p,g) is the signed difference between the two checkpoint (R−T)/B leads on table panel P, under masking dictionary m and scoring matching p, in group g. Measure the mask-induced change D_P=Y(P,half-turn)−Y(P,original). Compute each ratio from the complete panel cell means. The endpoint prediction is the already measured target original-mask Y plus a forecast of D. Fixed-denominator sensitivity uses the donor original tuned identity B within each group for every checkpoint, masking and table panel.",
+  "prediction": "On the held-out target, predicting the change with the individual pair contributions from the opposite 12 donor matchings reduces pooled MSE by at least 20% relative to the donor training-half mean change. Require a gain of at least ten percentage points of that mean-control error over the mean error of three equally fitted wrong pairings, positive gain over the mean in both parity directions and on both printed lists averaged across directions, and lower pooled MSE than making no correction to the target's original-mask forecast.",
+  "controls": "Freeze no edit, the opposite-parity donor mean edit, the opposite-parity donor additive edit, the full donor lookup using all 24 assignments and three wrong donor pair fits before any new target-half-turn scores. The three wrong forecasts use the nonidentity double transpositions of the four cloud labels, preserving parity and changing every pair. Fit the additive change with the balanced rank-ten estimator from study 254. For each new target matching the main forecast reads only the opposite donor parity; the known original-mask target matching is used to anchor its forecast. The full lookup is descriptive and has extra donor information.",
+  "competing_explanation": "Strong parity prediction within one set of logits can reflect table-specific word sensitivities. Pair-specific mask changes should beat the donor mean on disjoint physical tables if the relationship extends beyond that sample. After evaluation, fit the same pair model and training mean within the new target half-turn-minus-original change as an explicitly target-calibrated diagnostic. A successful local fit and an unsuccessful frozen transfer distinguish local predictability from portability. With one common denominator, the target mask change is the difference of two additive fields. Its local pair reconstruction must be exact to absolute and relative tolerance 2e-9. A frozen transfer error on that scale measures a change in the mean or in pair contributions across panels.",
+  "decision": "Evaluate MSE over even and odd held-out matchings separately, then average their losses before dividing. Compare native and fixed scales separately; native is primary. Return unresolved for a nonfinite change or forecast, or any zero donor-mean MSE in either fold/group. In other cases apply all registered cutoffs. The 24 matchings exhaust the scoring choices on shared physical prompts. Factual replication is measured in tables.",
+  "verification": "Independently recover the 32 disjoint physical table bodies in each panel by stripping the query from source strings. Verify the new edits token by token, the two native checkpoint inputs, the 1,792 fully restored prompts per body against its original target archive, and all eight word scores on every 32nd prompt to absolute tolerance 0.003. Recompute frozen deltas from the three previous cell banks, find parity by permutation determinants and fit all four pair forecasts by least squares. Plant matching, reversed, flat and mean-only changes. Independently recompute the new cell pattern from signed sums of literal word scores and recover losses from the predicted final target endpoints.",
+  "denominators": {
+    "donor_tables": 32,
+    "target_tables": 32,
+    "target_templates": 8,
+    "queries_per_table": 4,
+    "target_queries": 128,
+    "header_orders": 14,
+    "nonempty_masks": 15,
+    "checkpoint_prompt_evaluations": 53760,
+    "eight_word_scores": 430080,
+    "fully_restored_scores": 28672,
+    "individual_replay_prompts": 1680,
+    "individual_replay_scores": 13440,
+    "reciprocal_matchings": 24,
+    "donor_matchings_per_primary_prediction": 12,
+    "held_target_matchings_per_direction": 12,
+    "wrong_pair_designs": 3,
+    "active_cells_per_matching": 32
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/reports/predicting-held-out-word-matchings/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/73f85428f368a59c3bf0c644f3fa01d8f8157e05/reports/the-scored-word-and-its-three-rivals/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/4a11fe2705ae55f8156f5fbdf8878cb5475048d9/reports/the-same-readouts-after-instruction-tuning/README.md",
+    "https://arxiv.org/abs/2310.11324",
+    "https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "study_235": {
+    "inputs.json": "85c7fa8ff1f033982af288adf54bcad536a089616c85eb4754a977502a178450",
+    "design.npz": "1587357f08a44eec2d76ca417f055a660fe0c8e98687fac5463d87ff23be842c"
+  },
+  "study_248": {
+    "protocol.json": "234d49cb15e8c57a525ae4e612a0e0f82070febd2df3557c960e8a5290a2212b",
+    "inputs.json": "03b03d49ff4ce4a5b6d37fc91b67efaccc12b776bffb148817de029c4e55c24b",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506"
+  },
+  "study_249": {
+    "protocol.json": "72beffec374540866951de70fbef24778f8730914e64c3599f504e27c9f1f87a",
+    "inputs.json": "d267c04bc57cc8f54016a894e4e516c86cb384e60b157fc417d082bbb65aa6a8",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506"
+  },
+  "study_252": {
+    "protocol.json": "7e2c6545722392831a9293b79f256a5923032ca634f6facec9c6a982ec47642b",
+    "reference.json": "20b1f4de95aa8dcef2d1c966c26245734073da3b470cef13232699faf4cca525",
+    "reference-cells.npz": "679d875c782d406eed9b1e7a1e2a6cd05f3876c4b2a2ef541de6959514fac9af",
+    "prospective-cells.npz": "7d9750d8a7dcf021ed6730226bf9ab7544df63a0d3802826d0b9b9530bff8e11",
+    "base/inputs.json": "328559beb32e980c6bd90b9eb255551cea6fe04e62cfb1f1d2737078a326474f",
+    "base/questions.npz": "4ec9fa5d64e087cffdffd7b867106335d1b61d02e669867a6f8aea79c0210007",
+    "base/design.npz": "30d69ffd6885a565f305647e7aa26bf7499e36964c71134c657b991031f74cd6",
+    "base/choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54"
+  },
+  "study_254": {
+    "protocol.json": "d44b788ab60561c9c6b0236e7189dd2108c2de4decfd6e339aecd6db1bd5622b",
+    "forecast-design.npz": "d83dfbe3a98770f2fe15fddf462a4735b4f76176e670b5c00ef5fcbb20b48f9e",
+    "held-out.npz": "e5d26928b14c803a8be180c6ae929dabe3ef311f7594c13e359e8a830623bfca",
+    "results.json": "282741bda87543798d044af336533849db471bf3c5b0890b6a5b1a998871e08f"
+  }
+}

@@ -1,0 +1,77 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does instruction tuning change how often shuffled tests agree?">
+<title>Study 30 · Do Qwen’s formatting tests also succeed or fail together? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 30 · Formatting and hidden directions · Completed</p><h1>Do Qwen’s formatting tests also succeed or fail together?</h1>
+<p class="lede">In Qwen2.5-0.5B base, 11,452/12,870 shuffles (89.0%) got all or none of 16 time swaps right in plain text, and 10,274/12,870 (79.8%) in chat. Instruct had zero such shuffles in both formats. One of four predictions passed.</p><p><a href="mean-field-results.html#study=30&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>For LFM2-350M, 91.7% of balanced training-label shuffles in chat got either all or none of 16 factual time swaps right. In plain text the fraction was 35.6%. All 16 tests use the same two-record structure. If that structure is enough to produce the pattern across model families, two Qwen checkpoints should also concentrate at the extremes more strongly in chat than in plain text. A small or reversed difference would limit this explanation. <a href="reports/29.html">LFM2 experiment and full distribution</a></p>
+<h2>What happened on Qwen?</h2>
+<p><strong>On the same 16 time-swap tests, most shuffled directions got either everything right or everything wrong for Qwen base. None of the 12,870 shuffles did so for Qwen Instruct in either format.</strong> For the base checkpoint, these extremes were more frequent in plain text (89.0%) than in chat (79.8%). The predicted 20-percentage-point rise in chat failed for both checkpoints. <strong>One of four</strong> registered checks passed. <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=ec62b87c632d4710395c96c10ff719164661ad64">All four decisions</a></p>
+<p><figure><img alt="The share of shuffles scoring zero or 16 is 35.6% in text and 91.7% in chat for LFM2, 89.0% and 79.8% for Qwen base, and exactly zero for Qwen Instruct in either format." loading="lazy" src="figures/934eaa5479d073ac1748f8b11ba55db6444508a6.webp"/><figcaption><a href="mean-field-results.html#study=30&amp;view=figures&amp;figure=0">The share of shuffles scoring zero or 16 is 35.6% in text and 91.7% in chat for LFM2, 89.0% and 79.8% for Qwen base, and exactly zero for Qwen Instruct in either format.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen checkpoint and format</th>
+<th style="text-align:right">Shuffles scoring 0/16 or 16/16</th>
+<th style="text-align:right">Fitted direction’s score</th>
+<th style="text-align:right">Tests with a positive unedited time-swap effect</th>
+<th style="text-align:right">Median absolute unedited effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base, plain text</td>
+<td style="text-align:right">11,452/12,870 (89.0%)</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">0.426 logit</td>
+</tr>
+<tr>
+<td>Base, chat</td>
+<td style="text-align:right">10,274/12,870 (79.8%)</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1.037 logits</td>
+</tr>
+<tr>
+<td>Instruct, plain text</td>
+<td style="text-align:right">0/12,870</td>
+<td style="text-align:right">9/16</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">0.239 logit</td>
+</tr>
+<tr>
+<td>Instruct, chat</td>
+<td style="text-align:right">0/12,870</td>
+<td style="text-align:right">5/16</td>
+<td style="text-align:right">11/16</td>
+<td style="text-align:right">0.458 logit</td>
+</tr>
+</tbody>
+</table></div>
+<p>A score of 16/16 means that a direction correctly predicted, on every test, how swapping the two printed times would change the effect of moving the line breaks. A score of 0/16 means that every prediction went the other way. The blue and orange bars count <em>both</em> possibilities. For Qwen Instruct, the plain-text shuffles scored between 3 and 13 and the chat shuffles between 2 and 14. All 16 unedited effects were nonzero in every condition. <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=7ddf441a3b656f8c4ea3d909830a62b02c40ae90">Histogram</a> · <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=dc7be378c49613ce403df05260f06cf0b03219d8">Counts and effect sizes</a></p>
+<p>On the eight matched tests whose fitting and evaluation prompts also had equal token lengths, the base extremes were 11,664/12,870 in plain text and 10,408/12,870 in chat. For Instruct, the counts were 32/12,870 and 2/12,870. This subset checks whether the difference survives a stricter token-length match. Its extreme scores are 0/8 and 8/8. <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=dc7be378c49613ce403df05260f06cf0b03219d8">Length-matched results</a></p>
+<p>For a safety evaluation, zero extreme scores has an important ambiguity. A model’s hidden-state edits could move many predictions in the same direction while the actual formatting changes move some scores up and others down. The unedited effects already show this difference between the checkpoints. Separating the directions of the model’s responses from the signs used to score them would test that explanation. This experiment measures local sensitivity at one block in fixed, trained models. Estimating a critical exponent would require a separate scaling study.</p>
+<h2>Predictions frozen before measuring scores</h2>
+<p>We use the same printed fitting and evaluation records, the same held-out names and reference codes, and all 12,870 balanced reversals of the 16 training groups. The models are Qwen2.5-0.5B base and Qwen2.5-0.5B-Instruct. Both have 24 blocks, and we intervene after block 18. This matches the fractional depth of block 12 of 16 in the LFM2 study. Each checkpoint receives a separately fitted direction in each input format. There are 32 fitting pairs and 32 held-out layout pairs per checkpoint and format, with 16 matched factual time swaps. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Base model card</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Instruction-tuned model card</a> · <a href="protocols/30-protocol.json">Checkpoint revisions and protocol</a></p>
+<p>An <strong>extreme shuffle</strong> gets either 0/16 or 16/16 time-swap signs right. The primary statistic is the fraction of all 12,870 balanced shuffles that are extreme. For <strong>each checkpoint</strong>, we predict both that (1) at least <strong>50%</strong> of chat shuffles are extreme, and (2) that fraction is at least <strong>20 percentage points</strong> higher in chat than in plain text. These are four prospective checks. We will also report the fitted direction’s own sign counts, the complete histogram, and the size of the clean changes. Correlated prompts make these finite-set frequencies descriptive.</p>
+<p>Before inference we tokenized both layouts with each checkpoint’s own tokenizer and chat template. Every layout pair in both splits had the same token counts and length after moving the line breaks. Between fitting and evaluation, 32/64 corresponding recipient prompts matched in length per format. We retain all records to keep the printed texts identical across model families. We will report a descriptive comparison restricted to the eight matched tests in which token length also transfers. <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=092c808c7dd7c288b4bd1816afe7430cc795da88">Prompt lengths and matched identifiers</a> · <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=f2f30904fcb9f84b5cb6bcc4710dbdb9809a2b98">Fitting forms</a> · <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=71494057ce6721d54d237ec3fda2795fdccc10d2">Evaluation forms</a></p>
+<p>For each recipient we differentiate the evening-minus-morning score with respect to the final token’s block-18 vector. We verify that derivative against direct turns of relative length 1/256 for both the correctly oriented direction and one preselected shuffled direction. For each checkpoint, format, and direction, the median absolute discrepancy must be below 0.05 and the maximum below 0.5 logit per unit of relative displacement. We will retain failures and report the validation before interpreting the sign counts. <a href="reports/29.html">Derivation and matched controls</a></p>
+<h2>Numerical checks and reproduction</h2>
+<p>All eight numerical checks passed. Across 512 comparisons of derivatives with direct finite interventions, the largest absolute slope discrepancy was 0.00374 after rounding up, in logits per unit of relative displacement. An independent calculation built the actual vector for every shuffle in every condition and reproduced <strong>823,680 continuous time-swap comparisons</strong>, with maximum disagreement below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=c81501b20c2bdd385dc466da85345dea445f82e9">Derivative checks</a> · <a href="mean-field-results.html#study=30&amp;view=runs&amp;file=56c806b45e7d1ff24cb83d64ce31f7713130e8cf">Raw finite-step slopes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9dbf3822a08f570fc125bd0de7c0eac7790b9bcc/scripts/language/verify_qwen_layout_shuffles.py">Independent verifier (private repository)</a></p>
+<p>Use Python 3.12.7 with PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, Jinja2 3.1.6, NumPy 1.26.4, and Matplotlib 3.9.2. From the repository root, these commands rebuild the tables and figure from the archived fitting states, evaluation activations, score gradients, and finite edits. Each format also archives all the shuffle contrasts, mask identifiers, and unedited time-swap effects. <a href="mean-field-results.html#study=30&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-layout-shuffles%2Fbase%2F">Base measurements</a> · <a href="mean-field-results.html#study=30&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-layout-shuffles%2Finstruct%2F">Instruct measurements</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_qwen_layout_shuffles.py
+python scripts/language/verify_qwen_layout_shuffles.py
+python scripts/language/plot_qwen_layout_shuffles.py
+</code></pre>
+<p>To repeat all four CPU measurements in a fresh directory, run the following commands. A local checkpoint directory can be supplied via <code>--snapshot</code> on the measurement command. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9dbf3822a08f570fc125bd0de7c0eac7790b9bcc/scripts/language/measure_qwen_layout_gradients.py">Measurement code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/qwen_shuffle_panel.py
+for model in base instruct; do
+  for mode in raw native; do
+    python scripts/language/measure_qwen_layout_gradients.py --model "$model" --mode "$mode" --output-root /tmp/qwen-layout-shuffles
+  done
+done
+</code></pre>
+</article><footer><p>Archived at <code>9dbf3822a08f570fc125bd0de7c0eac7790b9bcc</code> · <code>reports/qwen-layout-shuffles/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

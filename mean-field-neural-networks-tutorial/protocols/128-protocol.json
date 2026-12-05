@@ -1,0 +1,89 @@
+{
+  "study": 128,
+  "question": "When a probe can see just one printed answer word, do the two single-word changes add up to the effect of seeing both?",
+  "parent": {
+    "revision": "cb8e456295f5f8f06e9de2a09dd429d15074dc75",
+    "verification_sha256": "7c6c5eca34a1db64127cf7174638cd7876e1bc244a2fa186d19954c7c6a7cacd",
+    "registration_sha256": "04b807d89b16ebc14f482c1c513676505b1a885012031010a1f53214214ac5da"
+  },
+  "known": "Study 127 measured probes with both target words or neither. At the quote, LFM2's order-dependent squared-error disadvantage was 18.19 with the actual words and 0.59 with five other choices on average. The experiments did not measure prompts with just one target word. Only the both and neither corners are known before registration.",
+  "models": {
+    "primary": "lfm2-350m",
+    "replication": "smollm2-135m-instruct"
+  },
+  "splits": {
+    "pilot": {
+      "targets": [
+        0,
+        1
+      ],
+      "donors": [
+        1,
+        0
+      ],
+      "models": [
+        "lfm2-350m"
+      ]
+    },
+    "reserved": {
+      "targets": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "donors": [
+        3,
+        4,
+        5,
+        2
+      ],
+      "models": [
+        "lfm2-350m",
+        "smollm2-135m-instruct"
+      ]
+    }
+  },
+  "words": [
+    [
+      "horn",
+      "vest"
+    ],
+    [
+      "roll",
+      "mark"
+    ],
+    [
+      "yard",
+      "rust"
+    ],
+    [
+      "shore",
+      "clip"
+    ],
+    [
+      "fur",
+      "loop"
+    ],
+    [
+      "van",
+      "wash"
+    ]
+  ],
+  "design": "The indices select word pairs from Study 127. A designated other pair replaces missing target words in the same roles. No pilot word appears as a target or replacement in the reserved panel. Retain the parent's box/locker, colors, assignments, two fact orders, green/gray probes and two supplied markers. Keep every one of the 16 configurations per target pair. This gives 32 pilot records and 64 reserved records per checkpoint. The primary measurement is at the opening quote on reserved LFM2. Evaluate the same three decisions separately in the reserved SmolLM2 replication. The parenthesis and pilot are descriptive.",
+  "arms": "Label the target words u and v. In arm 00 both printed labels come from the other pair. In 10 keep u and substitute its partner, in 01 keep v and substitute its partner, in 11 keep both. The numerical score in every arm always compares the original target words u and v. Read existing 00 and 11 states for the designated donor and target from parent native captures. Make fresh model measurements for 10 and 01. Check every text differs from 00 and 11 at exactly one printed token in each mixed arm, retaining both marker and candidate boundaries. Verify left/right order and correct target word in each line.",
+  "measurement": "Average the green and gray target margins in each arm to obtain a00, a10, a01, a11. The additive prediction is aadd=a10+a01-a00. Define I=a11-aadd. At fixed readout this equals w dotted with h11-h10-h01+h00. Define even and order-sensitive parts of each offset using half-sums and half-differences of the two fact presentations. Evaluate first-only and last-only arms according to the words actually printed and the same-case 00, 11 and zero offsets. No model weight or coefficient is fitted.",
+  "competing": "Independent contributions from the two printed labels predict a small I. A cooperative or competitive response to the pair can make I comparable to the entire both-versus-neither contrast. A separate position explanation predicts that the second fact alone captures more of the offset than the first.",
+  "predictions": {
+    "H1": "Sum |a11-aadd| across all reserved configurations and divide by sum |a11-a00|. Predict at most 0.50. Report both sums and the unmatched case count. Denominator at or below 1e-6 is unresolved.",
+    "H2": "For the 32 reserved pairs of reversed presentations, divide sum |I_odd| by sum |(a11-a00)_odd|, where odd means half the difference. Predict at most 0.40, unresolved if the denominator is at or below 1e-6.",
+    "H3": "The sum of |a11-a_last_only| is at most 80% of the sum of |a11-a_first_only|. Read first and last identity directly from the fact text. The comparison is unresolved when the first-only error sum is at or below 1e-6."
+  },
+  "checks": "Archive exact mixed prompts and input IDs, final states, output rows, the four new neutral queries at each marker per configuration and the complete amount of each denominator. Reconstruct the four outputs directly from the two vocabulary rows for u and v. Test the mixed finite-difference identity per case and its order-odd form. Independently replay the first and last records with native input IDs and full-vocabulary logits at both markers for all four new queries. Report strict sign changes across all six target word pairs and the maximum discrepancy. Score both genuine questions with each offset and preserve gains and losses. The factorial contrast acts on the prompt and a two-word readout.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/127",
+    "https://arxiv.org/abs/2511.23404",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

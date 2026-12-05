@@ -1,0 +1,39 @@
+{
+  "study": 169,
+  "question": "Does covering all immediate record neighbors reduce the error left after positions are balanced, and can an order-dependent response be predicted on unseen permutations from shared neighbor effects or effects specific to the last two records?",
+  "timing": "The position-balanced pilot of study 168 was known and its 18-group capture was still running. Only permutation counts and design matrix ranks were inspected for this follow-up. No adjacency-class model results, fitted forecasts, or Mamba scores on this corpus were examined before registration.",
+  "source_protocol_sha256": "4168b5388b0dfa11384b062c1e319a331344550ab60fdd0d1c5855ffda370954",
+  "models": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "mamba-130m": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1"
+  },
+  "mamba": {
+    "repository": "state-spaces/mamba-130m-hf",
+    "revision": "1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+    "files": {
+      "config.json": "784825b6b6cdde47a1602278db0e66d6764169af4a8e662404701bc636a2686a",
+      "tokenizer.json": "b074ad869d4f45d1265ca5c9814f78604f3d7e187acc063b15dd232b27585fcf",
+      "model.safetensors": "1a5ed29c492ef4d485df3b7c2c8109771696589855b2162ad1ba618b6067cbea"
+    },
+    "model_type": "mamba",
+    "width": 768
+  },
+  "input": "Use the exact six balanced word assignments, four queries and 24 permutations in each four-record half of study 168. Use its archived raw logits for the Transformers. Evaluate Mamba-130M in ordinary plain-text completion, float32, no sampling or added special tokens. Independently tokenize each candidate as one token preceded by a space and check both counts. Each model uses its own tokenizer and the identical printed text in matched halves.",
+  "sampling": "The pilot includes all four train/moon halves for each model. Both Transformers use all 72 reserved halves (six other word pairs in three contexts, four halves each). For the fresh state-space checkpoint, choose one half in each reserved group before measuring. Number the groups g=context_index*6+pair_index, starting at zero; take element g mod 4 in the archived order (normal,side)=(1,0),(1,1),(7,0),(7,1). This gives 18 halves and 216 exchanges. Report both the full Transformer panels and their identical 18-half subsets. Mamba uses 2,304 distinct pilot texts and 10,368 new reserved texts, with users querying the same four records in each half.",
+  "primary_comparison": "Start with the 24 position-balanced four-order schedules. Primary treatment: six Williams schedules covering all twelve directed within-list neighbors once. Matched control: the six remaining position-balanced schedules made of two reversal pairs. Every treatment and control schedule contains two orders and their reverses; every single permutation occurs once within each six-schedule class. The controls cover eight directed edges rather than twelve. Report the remaining twelve schedules descriptively by adjacency coverage and reversal count. The primary contrast holds cost, marginal positions, reversal pairing and the aggregate frequency of each order fixed.",
+  "scores": "For each schedule and exchange use the study-168 four-query change vector centered across queries and its squared distance to the all-24-order mean. Report mean squared errors and their ratio, per-group wins, both edited records identified with the 0.002-logit tie tolerance, and the full-order reference. Count abstentions in all accuracy denominators. Six schedules times 48, 864 or 216 exchanges give 288, 5,184 or 1,296 trials in each matched class. The paired comparisons reuse prompts. No p values based on those repeated trials.",
+  "prediction_test": "The six Williams schedules partition all 24 permutations. Leave one four-permutation schedule out at a time. Within each half, exchange and query, fit by ordinary least squares to the remaining twenty centered response vectors. Position-only features are the sixteen record/position indicators (rank 10, including the constant). Positions plus counts of all twelve directed adjacent pairs and positions plus indicators for only the last ordered pair each have rank 15 on every training fold and globally. Pool prediction SSE across all withheld orders and queries, without rescaling on test responses. Also report the SSE of predicting each fold's training mean. Check predictions with independent least-squares and pseudoinverse implementations. A numerical-zero comparator leaves relative thresholds unresolved.",
+  "hypotheses": {
+    "H1": "For each checkpoint separately, covering all neighbors yields at most 80% of the reversal-paired control MSE and strictly wins in at least 12/18 reserved vocabulary groups. Judge both Transformers on all 72 halves and Mamba on its prespecified 18 halves.",
+    "H2": "For each Transformer, predict at least 10% lower held-out order SSE for the shared-adjacency model than for the equal-rank terminal-pair model, and lower SSE than position alone in at least 12/18 groups. For the selective state-space checkpoint predict the reverse comparison: at least 10% lower SSE for the terminal-pair model than shared adjacency, and lower SSE than position alone in at least 12/18 groups. This compares these released checkpoints only."
+  },
+  "verification": "Enumerate schedules using permutations and independently construct the two primary six-schedule classes by relabeling one example of each. Check additive positions and planted shared pair effects cancel under Williams averaging; check reversal-odd functions cancel under both matched schedules and a fixed terminal-pair counterexample leaves error. Verify exact ranks on all train folds, planted held-out recovery, count denominators and source hashes. Compare study 168 parent vectors/summary arrays for the Transformers. For Mamba independently repeat both endpoints of the first registered swap at all 24 orders and four queries for the first selected half of each context (192 pilot and 576 reserved texts). Compare uncached forwards and replay decisions, reporting any 0.002 tolerance crossings. Recompute arrays and JSON in a fresh directory.",
+  "sources": [
+    "https://doi.org/10.1071/CH9490149",
+    "https://aclanthology.org/2022.acl-long.556/",
+    "https://arxiv.org/abs/2312.00752",
+    "https://huggingface.co/state-spaces/mamba-130m-hf/tree/1e76775f628fbf1350fbe4dbb3d971ba64af25a1",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/168"
+  ]
+}

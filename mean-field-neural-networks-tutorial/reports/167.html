@@ -1,0 +1,176 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the model locate both ends of a word exchange?">
+<title>Study 167 · If two records exchange words while each word still appears twice, can the model identify both records and predict how their scores change? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 167 · Reading order and exchanges · Completed</p><h1>If two records exchange words while each word still appears twice, can the model identify both records and predict how their scores change?</h1>
+<p class="lede">In 864 held-out exchanges across 18 groups, Qwen identified both records 860 times, SmolLM2 base 732, SmolLM2 Instruct 548, LFM2 454 and OPT 114. All four printed-word choices were correct on 202, 20, 35, 113 and zero exchanges, respectively. Instruct fell 21.30 percentage points below base and led in one group. The two models used identical token sequences. Qwen and LFM2 each met their registered localization and forecast thresholds.</p><p><a href="mean-field-results.html#study=167&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Take four printed records, two labeled with each candidate word. Exchange the labels on two records. Both words still appear twice, all four keys and queries are the same, and the same four orders are used at both endpoints. For each query we measure the change in its preference for word one. We credit a swap when the largest signed change identifies the key that gained that word and the smallest signed change identifies the key that lost it. We also check the actual signs of the changes and whether all four endpoint word choices are correct. <a href="protocols/167-protocol.json">Registered design and predictions</a></p>
+<p>A response driven entirely by how many times each word appears gives zero on every exchange, even if each query responds differently to word frequency. In the preceding single-word pilot, Qwen identified every edited key while sometimes choosing the same word before and after the edit. The exchange tests whether the location of both words can be recovered in a setting where frequency stays fixed. Earlier three-record color edits motivated controlling counts. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/166">Single-label study (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/151">Three-record color-count experiment (private repository)</a></p>
+<p>For the forecast, we use a disjoint set of printed tables. We measure the effect of changing each key once when all other words are the first candidate and once when they are all the second. Their average gives a four-query response vector for that key. Subtracting the two relevant key vectors predicts the response to their exchange. These ten calibration tables contain zero, one, three or four copies of word one. The six balanced tables supply the test responses.</p>
+<h2>Held-out exchanges across eighteen groups</h2>
+<p>Qwen identified both records on 860 of 864 exchanges after averaging its scores across four printed orders. It preferred the word actually printed at both records before and after only 202 times. OPT identified both records 114 times and made all four word choices correctly on zero exchanges. Its calibration measurements still predicted the pattern of query changes, reducing squared error by 80.6% relative to predicting zero change.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both edited records identified</th>
+<th style="text-align:right">Eleven wrong pairs</th>
+<th style="text-align:right">Both changes have the expected signs</th>
+<th style="text-align:right">All four word choices correct</th>
+<th style="text-align:right">Forecast skill</th>
+<th style="text-align:right">Wrong-pair forecast skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">860/864</td>
+<td style="text-align:right">4/9,504</td>
+<td style="text-align:right">849/864</td>
+<td style="text-align:right">202/864</td>
+<td style="text-align:right">98.2%</td>
+<td style="text-align:right">-109.8%</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">454/864</td>
+<td style="text-align:right">407/9,504</td>
+<td style="text-align:right">520/864</td>
+<td style="text-align:right">113/864</td>
+<td style="text-align:right">90.2%</td>
+<td style="text-align:right">-115.8%</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">114/864</td>
+<td style="text-align:right">617/9,504</td>
+<td style="text-align:right">124/864</td>
+<td style="text-align:right">0/864</td>
+<td style="text-align:right">80.6%</td>
+<td style="text-align:right">-113.1%</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">732/864</td>
+<td style="text-align:right">121/9,504</td>
+<td style="text-align:right">432/864</td>
+<td style="text-align:right">20/864</td>
+<td style="text-align:right">96.4%</td>
+<td style="text-align:right">-144.1%</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">548/864</td>
+<td style="text-align:right">303/9,504</td>
+<td style="text-align:right">508/864</td>
+<td style="text-align:right">35/864</td>
+<td style="text-align:right">98.4%</td>
+<td style="text-align:right">-133.5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen and LFM2 each beat the eleven wrong key pairs for both identification and forecasting in all 18 groups. Both met their registered thresholds. Qwen identified 46–48 of the 48 exchanges per group, LFM2 identified 15–34, and OPT identified 1–19. At a single printed order, the three models identified 1,167, 1,166 and 440 of 3,456 exchanges, respectively. Each order reuses the same exchange, so these four decisions per exchange are paired.</p>
+<p>The four-query forecast error also separated by interaction order. Differences in three-key interactions accounted for 91.3% of Qwen’s squared forecast error, 65.9% of LFM2’s and 24.4% of OPT’s. Two-key interactions account for the rest. The derivation below gives the exact partition. Each percentage uses that checkpoint’s total error after centering across queries.</p>
+<p>The base and instruction-tuned SmolLM2 checkpoints identified 732/864 and 548/864 exchanges, respectively. The paired change was -21.30 percentage points, with the instruction-tuned checkpoint ahead in 1/18 groups. The registered prediction required a gain of at least ten points and wins in at least twelve groups. That prediction fell short. Instruct did choose all four printed words on 35 exchanges, compared with 20 for base, and both signed changes pointed the expected way in 508 versus 432. These comparisons apply to the two released checkpoints on the plain-text task. <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=f2953b9f86d36ee7d05822ae9fe5fe034c75d307">Paired release comparison</a></p>
+<p><figure><img alt="Measured identification accuracy and forecast skill on matched word exchanges" loading="lazy" src="figures/6e0de04b7ed25a3d65be10aac0fabf37c30315f3.webp"/><figcaption><a href="mean-field-results.html#study=167&amp;view=figures&amp;figure=1">Measured identification accuracy and forecast skill on matched word exchanges</a></figcaption></figure></p>
+<p>Each SmolLM2 checkpoint scored the same 18,432 distinct texts in plain completion format. <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=1728c4af416bdee62a3a2cd2e24837bd31aa11fb">Base capture</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=b34d57e02e900563f0aaa256b29e852ec254f52f">Instruct capture</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8d5c3c6733705f525d2bfa5de15b998188575298/scripts/language/plot_record_exchanges.py">Figure code (private repository)</a></p>
+<p>Fresh calculations reproduced every archived measurement array and summary byte for byte. The result files include all group counts, signed effects, forecast errors and single-prompt replays. <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=95e711d01125773ecccd481b136764e8ac106d97">Qwen2.5-0.5B</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=c06ad85a047abcfa9c60ce051048600d58a79c3d">LFM2-350M</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=4d3281d7693e87be0623f96ebf88eee59a9db9eb">OPT-125M</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=bf68145b4581293c4490f71fbce231bfb53289a4">SmolLM2-135M base</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=fef68ccd3cbf8605e82357bc239df9593133d75d">SmolLM2-135M Instruct</a></p>
+<h2>Pilot exchanges on train and moon</h2>
+<p>When <em>train</em> and <em>moon</em> exchanged places, the base SmolLM2 checkpoint identified both edited records on 37/48 exchanges. The instruction-tuned checkpoint did so on 26/48 using identical inputs. Neither preferred the printed word for all four endpoint queries on any exchange. All 48 exchanges share this word pair and context.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Both edited records identified</th>
+<th style="text-align:right">Eleven wrong pairs</th>
+<th style="text-align:right">Both changes have the expected signs</th>
+<th style="text-align:right">All four word choices correct</th>
+<th style="text-align:right">Forecast skill</th>
+<th style="text-align:right">Wrong-pair forecast skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">0/528</td>
+<td style="text-align:right">48/48</td>
+<td style="text-align:right">17/48</td>
+<td style="text-align:right">99.2%</td>
+<td style="text-align:right">-120.0%</td>
+</tr>
+<tr>
+<td>LFM2-350M</td>
+<td style="text-align:right">22/48</td>
+<td style="text-align:right">25/528</td>
+<td style="text-align:right">41/48</td>
+<td style="text-align:right">0/48</td>
+<td style="text-align:right">92.2%</td>
+<td style="text-align:right">-78.6%</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">2/48</td>
+<td style="text-align:right">43/528</td>
+<td style="text-align:right">11/48</td>
+<td style="text-align:right">0/48</td>
+<td style="text-align:right">92.9%</td>
+<td style="text-align:right">-131.8%</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">37/48</td>
+<td style="text-align:right">11/528</td>
+<td style="text-align:right">8/48</td>
+<td style="text-align:right">0/48</td>
+<td style="text-align:right">95.6%</td>
+<td style="text-align:right">-134.7%</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">26/48</td>
+<td style="text-align:right">19/528</td>
+<td style="text-align:right">14/48</td>
+<td style="text-align:right">0/48</td>
+<td style="text-align:right">96.1%</td>
+<td style="text-align:right">-146.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Single-prompt replays agreed on all twelve checked exchanges per checkpoint. On the four-order average, Qwen identified all 48 exchanges, whereas at individual printed orders it identified 63/192. OPT identified two exchanges even though its forecast reduced centered squared error by 92.9%.</p>
+<p>The paired difference between SmolLM2 releases was -22.92 percentage points on this pilot. The eighteen-group test above evaluates the registered prediction. <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=f45ae3f7827f932adbb500daf2fdb60fe1654455">Paired release comparison</a></p>
+<p><figure><img alt="Measured identification accuracy and forecast skill on matched word exchanges" loading="lazy" src="figures/6c3361b96d613cfac0f6060a6acac8a53155c3ae.webp"/><figcaption><a href="mean-field-results.html#study=167&amp;view=figures&amp;figure=0">Measured identification accuracy and forecast skill on matched word exchanges</a></figcaption></figure></p>
+<p>Each SmolLM2 checkpoint scored the same 1,024 distinct texts in plain completion format. <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=8f5baa41229eb6d0a6d8d86b6cf4495bfa2058e3">Base capture</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=953fa56b329496de3818ca6d7479e9f881c8f9a6">Instruct capture</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8d5c3c6733705f525d2bfa5de15b998188575298/scripts/language/plot_record_exchanges.py">Figure code (private repository)</a></p>
+<p>Fresh calculations reproduced every archived measurement array and summary byte for byte. The result files include all group counts, signed effects, forecast errors and single-prompt replays. <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=61fe060b976deabce03df026ce7c43b9639206fe">Qwen2.5-0.5B</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=523135809fc1d607aca6044b844d2b872a19bedf">LFM2-350M</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=e330604811520d2a055d7dc3b5e07b706079597a">OPT-125M</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=ffd164a37b69afd526188a6ee4feb2acaec3b38a">SmolLM2-135M base</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=eeae5c50ccb44d3512aa9eb425e02938ee2e3b0f">SmolLM2-135M Instruct</a></p>
+<h2>What determines the forecast error?</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math></span> be the difference between the two word logits for query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> on label assignment <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>∈</mo><mo stretchy="false">{</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><msup><mo stretchy="false">}</mo><mn>4</mn></msup></mrow></math></span>. Work one query at a time and write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>T</mi></msub><mo>=</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><msub><mo>∑</mo><mi>s</mi></msub><msub><mi>m</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><msub><mo>∏</mo><mrow><mi>a</mi><mo>∈</mo><mi>T</mi></mrow></msub><msub><mi>s</mi><mi>a</mi></msub></mrow></math></span>. For distinct edited keys <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi><mo>,</mo><mi>k</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi><mo>,</mo><mi>m</mi></mrow></math></span> be the two remaining keys. Orient the exchange so <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> gains word one and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> loses it. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>ℓ</mi></msub><mo>=</mo><mi>t</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>m</mi></msub><mo>=</mo><mo>−</mo><mi>t</mi></mrow></math></span>, denote the observed change by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>t</mi></msub></mrow></math></span>. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>b</mi><mi>j</mi></msub></mrow></math></span> be the average change at the two unbalanced calibration endpoints for an edit at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>. The forecast is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><msub><mi>b</mi><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>k</mi></msub></mrow></math></span>. <a href="https://arxiv.org/abs/2105.10386">Boolean Fourier expansion</a></p>
+<p>I first expand the difference between the two balanced tables. A term containing neither edited key cancels. A term containing both keys also cancels, since their product stays at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span>. The sign of a term containing just <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi></mrow></math></span> or just <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> changes when I exchange the background. Their product is always <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span>. Grouping the remaining terms gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><msub><mi>D</mi><mo>+</mo></msub><mo>+</mo><msub><mi>D</mi><mo>−</mo></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><msub><mi>c</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mi>k</mi></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>j</mi><mi>ℓ</mi><mi>m</mi></mrow></msub><mo>+</mo><msub><mi>c</mi><mrow><mi>k</mi><mi>ℓ</mi><mi>m</mi></mrow></msub><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><mfrac><mrow><msub><mi>D</mi><mo>+</mo></msub><mo>−</mo><msub><mi>D</mi><mo>−</mo></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi>j</mi><mi>ℓ</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>j</mi><mi>m</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>k</mi><mi>ℓ</mi></mrow></msub><mo>+</mo><msub><mi>c</mi><mrow><mi>k</mi><mi>m</mi></mrow></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>At the two calibration endpoints every other key has the same sign. Averaging the two edits cancels terms containing an odd number of other keys. In <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>b</mi><mi>j</mi></msub><mo>−</mo><msub><mi>b</mi><mi>k</mi></msub></mrow></math></span> the triples containing both <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> cancel as well. This gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><msub><mi>c</mi><mi>j</mi></msub><mo>−</mo><msub><mi>c</mi><mi>k</mi></msub><mo>+</mo><msub><mi>c</mi><mrow><mi>j</mi><mi>ℓ</mi><mi>m</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>k</mi><mi>ℓ</mi><mi>m</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. Consequently the mean forecast error is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>4</mn><mo stretchy="false">(</mo><msub><mi>c</mi><mrow><mi>j</mi><mi>ℓ</mi><mi>m</mi></mrow></msub><mo>−</mo><msub><mi>c</mi><mrow><mi>k</mi><mi>ℓ</mi><mi>m</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. A difference between the two balanced backgrounds measures two-key interactions. The error shared by those backgrounds measures a difference between three-key interactions.</p>
+<p>The identities hold separately for all four queries. Subtracting each response vector's mean across queries preserves them. Over the two complementary backgrounds, the squared errors then split exactly into the squared mean error and squared background deviation, each counted twice. The code checks all sixteen Boolean monomials, a seeded mixture, a direct label reader and a query-dependent nonlinear word-count model. The direct reader identifies all twelve exchanges in a half. The count-only model abstains on all twelve. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8d5c3c6733705f525d2bfa5de15b998188575298/scripts/language/record_exchange_geometry.py">Algebra and planted checks (private repository)</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=bf4b4423bc8c5ad48b47d50820c227b2cda821c2">Numerical verification</a></p>
+<h3>What a correct swap can establish</h3>
+<p>A model that uses only word counts gives the same response on both balanced endpoints. A model that infers the queried label from the other three records can still identify both keys. For example, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>s</mi><mi>q</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>q</mi></mrow></msub><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> agree on every balanced assignment. Both identify all twelve exchanges and give the same forecast from the unbalanced calibration tables. On single-label edits the first model changes the edited query, while the second changes only the other three queries.</p>
+<p>More generally, adding an arbitrary function <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math></span> of word count <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> to each query leaves every balanced exchange vector unchanged. Each calibration vector for that query gains the same amount <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">[</mo><msub><mi>u</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><msub><mi>u</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>+</mo><msub><mi>u</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo><mo>−</mo><msub><mi>u</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow></math></span>, which also cancels in the forecast difference. We checked both invariances for a nonlinear, query-dependent count function. Signed single-word responses in study 166 retain information discarded by this swap. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/166">Signed-edit controls (private repository)</a> · <a href="mean-field-results.html#study=167&amp;view=runs&amp;file=bf4b4423bc8c5ad48b47d50820c227b2cda821c2">Planted exchange results</a></p>
+<h2>Measurements and controls</h2>
+<p>Each of four halves per vocabulary group contributes six unordered pairs of edited keys and two balanced backgrounds. Counting each swap once gives 48 pilot or 864 held-out exchanges per model. Reversing a swap would reproduce the same decision with the gain and loss keys interchanged. Each of the eleven alternative directed key pairs is scored on the same measured response. We report a tie as an abstention if the top or bottom change is separated from its runner-up by at most 0.002 logits. Literal word following requires the correct word for both edited keys in both versions.</p>
+<p>The forecast sees which two keys were edited and predicts all four query changes. Its score is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mo>∑</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mi>c</mi></msub><mo>−</mo><msub><mi>P</mi><mi>c</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mo>∑</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>D</mi><mi>c</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>, where the subscript denotes subtraction of the mean across queries. Predicting zero change gives a score of zero whenever the measured energy is positive. A score below zero means the forecast incurs more squared error than that baseline. For a cost-matched control we also compute the average error over eleven choices of the incorrect gain/loss pair using the same calibration vectors. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8d5c3c6733705f525d2bfa5de15b998188575298/scripts/language/measure_record_exchanges.py">Scoring, printed-record checks and replay (private repository)</a></p>
+<p>There is an exact check on each control. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> exchanges yield <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> correct pairs and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> abstentions, the eleven alternatives together score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>−</mo><mi>C</mi><mo>−</mo><mi>A</mi></mrow></math></span> hits on <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>11</mn><mi>N</mi></mrow></math></span> comparisons. Beating their accuracy means more than one twelfth of resolved exchanges identified the correct ordered pair. For the continuous forecast, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mi>i</mi></msub></mrow></math></span> be key <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>’s calibration response centered across queries, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> the observed centered exchange. The twelve directed predictions <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>u</mi><mi>i</mi></msub><mo>−</mo><msub><mi>u</mi><mi>j</mi></msub></mrow></math></span> sum to zero. Summing their squared errors gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>12</mn><mo fence="false" stretchy="false">‖</mo><mi>y</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mn>8</mn><msub><mo>∑</mo><mi>i</mi></msub><mo fence="false" stretchy="false">‖</mo><msub><mi>u</mi><mi>i</mi></msub><mo>−</mo><mover><mi>u</mi><mo stretchy="true">¯</mo></mover><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. We check that identity against the matched error plus eleven times the mean displaced error on every measured exchange. A forecast can beat the displaced comparison and still do worse than predicting zero change.</p>
+<p>OPT-125M, Qwen2.5-0.5B and LFM2-350M reuse the logits recorded for study 166. We additionally run SmolLM2-135M and SmolLM2-135M-Instruct on exactly the same inputs, with the same tokenizer and plain completion format. Both tokenizer files produced identical token IDs on every one of the 1,024 pilot and 18,432 reserved texts. The comparison concerns these two released checkpoints. Six other word pairs in three contexts from study 166 supply the reserved test. The registered predictions concern joint identification in Qwen and LFM2, prediction of their centered response vectors, and the difference between the two SmolLM2 checkpoints. <a href="https://arxiv.org/abs/2502.02737">SmolLM2 paper</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M">Base release</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">Instruction-tuned release</a></p>
+<h2>Reproduction</h2>
+<p>Run from the repository root. The first command verifies the exact identities without using model weights. The second reproduces a pilot from archived logits.</p>
+<pre><code class="language-sh">exchange_dir=$(mktemp -d)
+python scripts/language/measure_record_exchanges.py --fixtures --output "$exchange_dir"
+python scripts/language/measure_record_exchanges.py --model qwen2.5-0.5b --split pilot --output "$exchange_dir"
+cmp "$exchange_dir/pilot/qwen2.5-0.5b/results.json" data/language/count-preserving-record-exchanges/pilot/qwen2.5-0.5b/results.json
+</code></pre>
+<p>To recompute a new SmolLM2 capture, pass an empty directory to the capture script. It checks the pinned release files and compares the batched scores with independent single-prompt forwards.</p>
+<pre><code class="language-sh">capture_dir=$(mktemp -d)
+python scripts/language/capture_smol_record_exchanges.py --model smollm2-135m --split pilot --directory "$capture_dir"
+python scripts/language/measure_record_exchanges.py --model smollm2-135m --split pilot --capture-directory "$capture_dir" --output "$capture_dir"
+</code></pre>
+<p>Use the reserved split for all eighteen groups. The capture script also accepts a directory of verified local weights. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8d5c3c6733705f525d2bfa5de15b998188575298/scripts/language/capture_smol_record_exchanges.py">SmolLM2 inference (private repository)</a></p>
+</article><footer><p>Archived at <code>8d5c3c6733705f525d2bfa5de15b998188575298</code> · <code>reports/count-preserving-record-exchanges/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

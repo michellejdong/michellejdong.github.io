@@ -1,0 +1,48 @@
+{
+  "study": 73,
+  "parent": "24097442068b92fbbf2c525c9afe6052cc7b2ad7",
+  "question": "Can a second actual rival explain the ending decisions missed by the strongest single rival, and can one averaged output row capture the joint effect of those two comparisons?",
+  "prior_evidence": "At scaled latitude −0.25 in study 72, another token won after the strongest comparison passed on 13,658/65,536, 7,686/65,536 and 8,030/65,536 decisions in Qwen 0.5B, Qwen 1.5B and LFM2, respectively. These are fitting data for this study. The second rival, its frequency and the two-rival geometry have not been calculated at registration.",
+  "parent_forecast_commit": "455dff4f810eba813f1d6fb0c09d6429e63d6f7b",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "seed": 202611290730
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "seed": 202611290731
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "seed": 202611290732
+    }
+  },
+  "latitudes_scaled": [
+    -0.25,
+    1
+  ],
+  "directions": 2048,
+  "directions_per_batch": 64,
+  "panel": "Take cards 32–63, the filler final states, target ID, axes, lengths and strongest rival at each latitude from study 72. The first 2,048 directions come from its archived datasets only for selecting rivals. Use 2,048 new directions per checkpoint for testing. Keep token tie-breaking and direction construction from study 72, with the new seeds in this file. Each new direction is shared across prompts and latitudes within a checkpoint.",
+  "selection": "For each model, card and latitude, let r1 be the frozen strongest rival. A residual loss is an edit that passes r1 but whose greedy winner is not the target. Choose r2 as the most frequent winning token ID on residual losses. Among ties take the smallest token ID. The frequency control r0 is the most frequent winner over all losses after excluding the target and r1, using the same tie rule. When no residual losses exist, use r0 for r2 and record zero support. If the frequency-control pool is empty, take the smallest vocabulary ID other than the target and r1. Report fitting support and both selected IDs for every cell, including fallbacks. Fitting hit shares count only observed greedy winners with that ID. A runner-up can also beat the target.",
+  "controls": "Evaluate r1 alone, r1 paired with r0, r1 paired with r2, and the equal-weight and optimized blends of r1 and r2. Use identical states, radii and directions within each cell. A convex blend defines one necessary comparison for beating both real rivals. Freeze selected IDs, probabilities of the two comparisons together and individual-mixture bounds before evaluating new full-vocabulary outcomes.",
+  "geometry": "For each competitor write its inequality as v·B_i >= m_i for a uniform unit tangent in d−1 dimensions. Compute the intersection of two spherical caps using their thresholds and the cosine between projected normals. Independently integrate in polar coordinates. A convex blend yields one cap with height (t m1+(1−t)m2)/||t B1+(1−t)B2||. Choose the weight t in [0,1] giving the smallest passing probability. Include endpoints, stationary points and possible zero normals, breaking equal probabilities by smallest weight. Use actual token tie handling for token endpoints. For an interior zero normal, a zero scalar threshold passes conservatively. The two-cap area must be at most the optimized one-cap probability, which must be at most either individual passing probability. The equal mixture is a matched control.",
+  "predictions": [
+    "At scaled latitude −0.25, requiring the fitted second comparison removes at least 50% of held-out residual losses in each Qwen model. The fraction is the number passing r1, losing overall and failing r2 divided by the number passing r1 and losing overall. Pool fixed prompts equally by edit. An empty denominator gives no support.",
+    "At scaled latitude −0.25, the same residual-loss fraction removed is at least 25% for LFM2.",
+    "At scaled latitude −0.25, the optimized blend captures at least half of the geometric reduction from r1 alone to the true two-cap intersection in at least two of three checkpoints. Compute (mean P1 − mean Pblend)/(mean P1 − mean Pboth) using equally weighted cards. A zero denominator provides no support.",
+    "For each checkpoint the observed fraction passing r1 and r2 lies within two percentage points of the exact two-cap area averaged across prompts at both registered latitudes."
+  ],
+  "alternative": "If two rivals still allow many observed false positives, further competitors contribute. If the exact pair removes substantially more probability than the optimized blend, reducing the two comparisons to a single averaged field loses directional information. A fitted token can cover many old losses yet cover few on new directions.",
+  "verification": "Independently reconstruct the selected IDs and all fitting counts from the 96 archived batch files using two counting methods. Check all per-cell two-cap areas with two integrals and the optimized mixture against a direct numerical search. For the fresh bank independently compare direct score differences with inequalities and rerun a native-head subsample on card 49. Report numerators, denominators, clustered standard errors across independent directions, seeds, source hashes, model revisions and any failed predictions.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/24097442068b92fbbf2c525c9afe6052cc7b2ad7/reports/ending-token-latitude-caps/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/24097442068b92fbbf2c525c9afe6052cc7b2ad7/scripts/language/two_spherical_caps.py",
+    "https://stacks.cdc.gov/view/cdc/191858",
+    "https://dlmf.nist.gov/8.17",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

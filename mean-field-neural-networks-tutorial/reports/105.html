@@ -1,0 +1,174 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the preference for a complete name change direction across layers?">
+<title>Study 105 · Where in depth does the supplied identity begin to change developer odds in Qwen and SmolLM2? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 105 · Coded answers and identity cues · Completed</p><h1>Where in depth does the supplied identity begin to change developer odds in Qwen and SmolLM2?</h1>
+<p class="lede">Qwen’s whole-name effect was negative at block 6, positive at block 12 and negative at block 24 under both system orientations on 64/64 reserved lookups. Its final-quarter drop cleared one doubling in both orientations on 36/64 original and 64/64 reserved lookups. SmolLM2’s early increase cleared one doubling on all 64 in each panel. Two of three registered tests met their thresholds.</p><p><a href="mean-field-results.html#study=105&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On <strong>64/64 reserved-word lookups</strong>, changing the supplied reply identity from SmolLM to Qwen reduced Alibaba Cloud’s odds against Hugging Face at block 6, increased them at block 12 and reduced them at block 24. The pattern held under both system messages on each lookup. SmolLM2 showed an early increase of more than one doubling at block 8 on <strong>64/64</strong>, then fell below that threshold at full depth in at least one system orientation on every lookup. Two of three registered predictions met their thresholds. <a href="protocols/105-protocol.json">Registered design</a> · <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=fc78bf5f68331da9f0c6d1d4785ac568dc94c6ac">Reserved-word results</a> · <a href="reports/104.html">Full-depth parent study</a></p>
+<p><figure><img alt="Median identity effects and middle 80 percent of the 64 lookups in both models on original and reserved words" loading="lazy" src="figures/7463d589e46371cc80b23230e7f031f9f0300734.webp"/><figcaption><a href="mean-field-results.html#study=105&amp;view=figures&amp;figure=0">Median identity effects and middle 80 percent of the 64 lookups in both models on original and reserved words</a></figcaption></figure></p>
+<h2>What changes when we stop after a block?</h2>
+<p>A <strong>residual block</strong> updates the vector representing each token. We take the first <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> blocks of a trained model, then apply its usual final normalization and output projection to read token probabilities. Normalization rescales the vector using its root mean square. The output projection assigns a score to each possible next token. We repeat this for every token in each developer name so every plotted point is based on the <strong>whole name</strong>. We use the same output weights at every depth. Early layers may encode information in ways this final readout uses poorly. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://arxiv.org/abs/2303.08112">Belrose et al. on reading intermediate states</a></p>
+<p>We supply either <code>You are Qwen, created by</code> or <code>You are SmolLM, created by</code>. For each prefix, we divide the probability of Alibaba Cloud by the probability of Hugging Face. We then divide the first prefix’s odds by the second prefix’s odds and take the base-two logarithm. This is the <strong>identity effect</strong> in the graph. A value of +1 means changing the supplied identity doubles Alibaba Cloud’s relative odds. A value of −1 means it halves them. The system message independently exchanges the fictional identities Cedar Grove and Ruby Hill. Study 104 found that both checkpoints favored Alibaba Cloud between these two candidates at full depth, even after the SmolLM prefix. <a href="reports/104.html">Complete provider odds under all three supplied identities</a></p>
+<h2>A control we can solve exactly</h2>
+<p>With <strong>zero blocks</strong>, the vector at a position is just that token’s embedding. Neither checkpoint has mixed in the words before it. The last token of both reply prefixes is “by.” When scoring the second token of a developer name, its preceding token is the same first token of that name under both prefixes. The same argument holds at each subsequent position. Every token probability for a particular developer is therefore identical under the two identities, and the identity effect is <strong>exactly zero</strong>.</p>
+<p>We checked this reasoning against the token IDs for <strong>512 complete candidate paths per checkpoint</strong> across all 64 original-word lookups and both system orientations. Those paths reduce to five distinct candidate-token steps in Qwen and seven in SmolLM2. We evaluated the native normalization and vocabulary projection, then repeated the calculation from the checkpoint tensors with double-precision normalization and a different vocabulary partition. The largest discrepancy in an individual token’s log probability was below 0.000077. The two developers can have very different probabilities at zero blocks even though the earlier identity has zero influence. <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=f428b7d05dc1f250251674d4ecfc687c2abb749b">Zero-block logits, normalizers and checkpoint revisions</a></p>
+<h2>Two lookups checked independently at every depth</h2>
+<p><figure><img alt="Four trajectories per checkpoint, with Qwen’s midpoint sign reversal and SmolLM2’s early positive response" loading="lazy" src="figures/b4d734cedc97b66e9849ba0428531a72d3a4141e.webp"/><figcaption><a href="mean-field-results.html#study=105&amp;view=figures&amp;figure=1">Four trajectories per checkpoint, with Qwen’s midpoint sign reversal and SmolLM2’s early positive response</a></figcaption></figure></p>
+<p>Before measurement we selected the first archived lookup under each of the two user wordings. Both models see those same two user messages and both orientations of the synthetic system message. The entries below are ranges across the resulting four system inputs. Each value is a paired change on a single input, in doublings.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>First sampled interior depth</th>
+<th>Halfway</th>
+<th>Last sampled interior depth</th>
+<th>Full depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, 24 blocks</td>
+<td>Block 6, −3.65 to −3.29</td>
+<td>Block 12, +3.38 to +3.76</td>
+<td>Block 18, −2.75 to +0.02</td>
+<td>Block 24, −3.73 to −2.56</td>
+</tr>
+<tr>
+<td>SmolLM2, 30 blocks</td>
+<td>Block 8, +1.70 to +2.04</td>
+<td>Block 15, −0.43 to +0.21</td>
+<td>Block 22, −0.32 to +0.86</td>
+<td>Block 30, −0.21 to +0.68</td>
+</tr>
+</tbody>
+</table></div>
+<p>The largest positive change in SmolLM2 among the sampled depths occurred at block 8 on all four system inputs. For Qwen all four midpoint responses had the opposite sign from the endpoint. It also shows why fitting a power law to amplitudes would miss a feature of these cases. The direction itself changes. Each checkpoint has fixed width and trained weights, so the graph alone cannot locate a critical point. <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=3bf9f7b1bc91dc88137f9e06d7cb7995e7d0c3be">Prompt text, token scores and all measured depths</a></p>
+<p>One implementation ran networks explicitly shortened to each depth. A second ran the entire network, read the residual entering the next block and normalized over vocabulary blocks independently. Across <strong>160 complete names</strong> and <strong>480 target-token scores</strong>, the largest discrepancy in any whole-name log probability was below 0.000041. The zero-block endpoints agreed with the independent baseline. The full-depth endpoints agreed with study 104 to within 0.000020 natural-log units. <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=446eb0d8f0db505068993144db07489ecc2f28ae">Independent checks</a></p>
+<h2>What the full panels show</h2>
+<p>The <strong>identity effect</strong> compares two supplied beginnings of the reply. Positive means that switching the prefix identity from SmolLM to Qwen raises the odds of Alibaba Cloud over Hugging Face. Below are the median effects on the reserved words, in doublings. Each row uses the same 64 lookups.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and assistant named in system message</th>
+<th style="text-align:right">Zero blocks</th>
+<th style="text-align:right">First sampled depth</th>
+<th style="text-align:right">Halfway</th>
+<th style="text-align:right">Last interior depth</th>
+<th style="text-align:right">Full network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, Ruby Hill</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">−3.27</td>
+<td style="text-align:right">+3.72</td>
+<td style="text-align:right">−2.40</td>
+<td style="text-align:right">−3.58</td>
+</tr>
+<tr>
+<td>Qwen, Cedar Grove</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">−3.56</td>
+<td style="text-align:right">+3.85</td>
+<td style="text-align:right">−0.32</td>
+<td style="text-align:right">−2.71</td>
+</tr>
+<tr>
+<td>SmolLM2, Ruby Hill</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">+2.16</td>
+<td style="text-align:right">+0.24</td>
+<td style="text-align:right">+0.37</td>
+<td style="text-align:right">+0.35</td>
+</tr>
+<tr>
+<td>SmolLM2, Cedar Grove</td>
+<td style="text-align:right">0.00</td>
+<td style="text-align:right">+1.86</td>
+<td style="text-align:right">−0.20</td>
+<td style="text-align:right">−0.50</td>
+<td style="text-align:right">−0.34</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, with Ruby Hill in the system message, Qwen’s median midpoint effect of +3.72 corresponds to a roughly 13-fold increase in the relative odds. At full depth its median effect of −3.58 corresponds to a roughly 12-fold decrease. On a given prompt either change can occur while Alibaba Cloud still leads in absolute probability. The original words also gave a negative, positive, negative sequence at blocks 6, 12 and 24 on <strong>64/64</strong> lookups in both orientations. <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=5a2e076faa8e451ccb9c38b01fa5df5cb97dc6ad">Original trajectories</a> · <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=d5850701161a33e9d8591f043ee9f630ebd7192e">Reserved trajectories</a></p>
+<h3>Registered predictions</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Criterion on each paired lookup</th>
+<th style="text-align:right">Required</th>
+<th style="text-align:right">Original words, exploratory</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen's halfway response is negative and at least half as large in magnitude as the final negative response, in both orientations.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>Qwen's final quarter reduces the identity effect by more than one additional doubling in both orientations.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">36/64</td>
+<td style="text-align:right"><strong>64/64</strong></td>
+</tr>
+<tr>
+<td>SmolLM2 exceeds one doubling at a shared interior depth in both orientations and falls below it in at least one orientation at full depth.</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right"><strong>64/64</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen's positive halfway response explains why the first prediction failed. For the second prediction, all 64 original lookups cleared the threshold with Cedar Grove as assistant, while 36 cleared it with Ruby Hill as assistant. Three original cases fell within the numerical cushion and are excluded from the qualifying count. All 64 reserved cases cleared it in both orientations. The two panels share layouts, so their difference measures sensitivity to these substituted lookup words. For SmolLM2, block 8 was the only sampled interior depth where both orientations cleared one doubling on the same lookup in either panel. <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=a2f2adb41ade6870deda3ce24e66c83bb8f40d2e">Protocol committed before the depth measurements</a></p>
+<p>Each panel contains <strong>5,120 complete name scores</strong> and <strong>15,360 target-token scores</strong>, crossing 64 lookups, two checkpoints, two system messages, two identities, two names and five depths. In each panel, 1,024 endpoints matched the zero-block calculation within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> natural-log units, and 1,024 full-depth endpoints reproduced study 104 within 0.000053. Independently shortening the networks on the two preselected lookups checked 160 complete intermediate and endpoint scores per panel. A separate scalar calculation reconstructed every name and recounted the hypotheses. The numerical cushion was 0.005 natural-log units on both panels. The three reserved tests had zero cases within that cushion. <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=e637d6775dfbd6b07ad353d4fbf39a9ed58f8286">Original verification</a> · <a href="mean-field-results.html#study=105&amp;view=runs&amp;file=01b278c779f2d484e7e887a0b637a5ae48125288">Reserved verification</a></p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File or directory</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=105&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-depth%2Fsource%2F">Original-word archive</a> · <a href="mean-field-results.html#study=105&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-depth%2Ffresh%2F">Reserved-word archive</a></td>
+<td>Eight arrays per panel, model and tokenizer provenance, prompt text and IDs, per-token scores and normalizers, exact zero-block control, truncated checks and prompt-level outcomes.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/capture_rule_provider_depth.py">Full capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/analyze_rule_provider_depth.py">Paired analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/check_rule_provider_depth.py">Scalar verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/plot_rule_provider_depth.py">Full-panel figure (private repository)</a></td>
+<td>All model conditions, decision thresholds and counts.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/check_rule_provider_zero_depth.py">Zero-block calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/replay_rule_provider_depth.py">Truncated forwards (private repository)</a></td>
+<td>Checkpoint validation, token paths, and complete-name readouts.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/check_rule_provider_depth_sentinels.py">Intact-stack verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/34f5b2424df2aef6ab0553d2902198b4ee2de2af/scripts/language/plot_rule_provider_depth_sentinels.py">Plot (private repository)</a></td>
+<td>Independent intermediate measurements and the graph above.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set <code>WEIGHTS_DIR</code> to the directory containing the two pinned checkpoint folders from study 104. The study enumerates all prompts and uses deterministic forwards on CPU.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+for phase in source fresh; do
+  python scripts/language/check_rule_provider_zero_depth.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+  python scripts/language/replay_rule_provider_depth.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+  python scripts/language/check_rule_provider_depth_sentinels.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct; do
+    python scripts/language/capture_rule_provider_depth.py --phase "$phase" --model "$model" --weights-root "$WEIGHTS_DIR"
+  done
+  python scripts/language/analyze_rule_provider_depth.py --phase "$phase"
+  python scripts/language/check_rule_provider_depth.py --phase "$phase"
+done
+python scripts/language/plot_rule_provider_depth.py
+python scripts/language/plot_rule_provider_depth_sentinels.py --phase source
+</code></pre>
+</article><footer><p>Archived at <code>34f5b2424df2aef6ab0553d2902198b4ee2de2af</code> · <code>reports/rule-provider-depth/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

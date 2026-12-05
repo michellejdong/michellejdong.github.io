@@ -1,0 +1,42 @@
+{
+  "study": 189,
+  "source_revision": "dfa9985f5bcfaa612b214d059af85e73f9ce63c3",
+  "model": "qwen2.5-0.5b-instruct",
+  "release": {
+    "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+    "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "files": {
+      "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+      "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    "model_type": "qwen2",
+    "width": 896,
+    "blocks": 24
+  },
+  "known": "Study 188's base vs instruction-tuned test found that a two-axis correction on normalized four-word score tables recovers 558/576 held-out rotations for Qwen-Instruct on double-negative questions and the requested address recovers 0/576. These comparison-level outcomes and its fitted-free mean residual scores are known. Prompt-level top-word counts, vocabulary ranks and unrestricted greedy IDs have not been measured for this study.",
+  "question": "Does the address that recovers relative word movements predict Qwen-Instruct's top next token on individual prompts?",
+  "math": "For each four-by-four score table L, H=I-11^T/4. Adding any target-independent vector of word logits or any word-independent vector of target logits leaves HLH unchanged. Enumerate the 24 planted assignments with scores favoring the opposite cell. Add a word-specific offset that makes the same one of the four words win every query. Then introduce a fifth, unprinted token above every printed word. Verify the exact centered integers and every pairwise rotation score stay invariant even while direct word and unrestricted choices change.",
+  "design": "Use the prior Qwen2.5-0.5B-Instruct, revision and all exact raw-text input tokens from study 188 without changing sampling, format, precision or word IDs. Compare each affirmative question with its double-negative equivalent for the same facts, query order and desired cell. Inside the four printed label tokens, record the unique highest logit on every individual input without centering or averaging. On the double-negative wording, classify the semantically requested label, the diagonally opposite label (the printed tags), the two single-axis alternatives, and ties. For the full vocabulary record top two token IDs and logits, ranks of all four candidates (strictly greater logits plus one), vocabulary log normalizer, four candidate logits and total probability mass. Classify each unrestricted next token into the same categories plus outside. Count exact leading-space label tokens as in study 188. Count a top gap at most 1e-7 as unresolved and keep it in the denominator. No unconstrained multi-token generation, fitting or draws.",
+  "primary": "The registered primary checkpoint is Qwen2.5-0.5B-Instruct. On double-negative held-out prompts predict that the opposite label wins the four-word comparison on at least 25% of all inputs and at least 15 percentage points more frequently than the requested label. In at least five of six groups it must beat each of chance (1/4), the requested label and the opposite label on the matched affirmative wording. Register the converse counts regardless of outcome.",
+  "unrestricted": "Predict that the opposite label also wins unrestricted greedy decoding at least 10 percentage points more often than the requested label over all double-negative held-out inputs. It must retain at least half of its four-word wins in aggregate. In at least five of six groups its unrestricted count must exceed the requested-label count and retain at least half its nonzero four-word wins. Verify each unrestricted printed-label win was also a restricted win. If it fails because another token wins, report that token ID, outside-token frequencies, label probability mass and ranks. Report an equal-weight per-input paired contrast in opposite-minus-requested choice between wordings and all group counts for both decoding rules.",
+  "controls": "Same true target and same facts under the two wordings, all four competing addresses in every block, unchanged fixed candidate token IDs, the full vocabulary and the planted example. Candidate words are assigned evenly to cells. Keep the four fact presentations and two query-clause orders as repeated readings. Each held-out group has twelve assignments, four fact orders, two clause orders and four requested targets, giving 384 inputs. There are 72 underlying held-out assignments across six vocabulary-by-frame groups.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "inputs_per_wording": 384,
+      "replays_per_wording": 32
+    },
+    "reserved": {
+      "groups": 6,
+      "inputs_per_wording": 2304,
+      "replays_per_wording": 192
+    }
+  },
+  "verify": "A second parser obtains targets and label assignments from the printed clauses and checks the rowwise word decisions against the archived four-word arrays and the new whole-vocabulary readout. Run all registered individual replays, verify candidate logits against study 188 within 0.003, and archive the largest replay discrepancy. Replay near-ties as near-ties, record changed IDs and gaps. Recheck the full distribution and ranks via an independent calculation on held-out or individual inputs as well as exact accounting of every row in every group.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/188",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://arxiv.org/abs/2412.15115"
+  ]
+}

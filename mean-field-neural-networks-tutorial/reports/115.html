@@ -1,0 +1,166 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do the same switches survive moving whole groups of features?">
+<title>Study 115 · How does copying hidden coordinates in blocks change the first-token boundary at fixed distance? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 115 · Groups of hidden features · Completed</p><h1>How does copying hidden coordinates in blocks change the first-token boundary at fixed distance?</h1>
+<p class="lede">With native blocks of eight, SmolLM2 admitted first-token switches on 64/64 reserved Cedar Grove messages and 0/64 Ruby Hill messages. LFM2 admitted none under either message. At size four the median shuffled gain ratios were 1.539 and 1.663. Only LFM2 met the 1.6–2.4 range. The predicted suppression of paired switches and agreement between native and shuffled order held in both models.</p><p><a href="mean-field-results.html#study=115&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 64 held-out lookups, changing which coordinates had to move together changed which next-token switches were possible.</strong> With individual coordinates, every prompt state admitted a switch in both models. With neighboring groups of eight, SmolLM2 still admitted a switch in <strong>64/64 Cedar Grove states and 0/64 Ruby Hill states</strong>. LFM2 admitted a switch in <strong>0/64 under either message</strong>. With groups of 16, every stored-order copy preserved the leading token within the 0.001-logit threshold in both models. The permitted copies at every block size moved the same distance for a given prompt. <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=74263a966558ee7207bb14ef7357da6b0e7af8e9">Reserved-word measurements</a> · <a href="protocols/115-protocol.json">Protocol fixed before measurement</a></p>
+<p><figure><img alt="Held-out curves for both models. Increasing block size from four to eight dropped the number of states admitting a literal switch from 128 to 64 in SmolLM2 and from 128 to zero in LFM2." loading="lazy" src="figures/f146a0a7032000f97f098c4865f97f4f5b1df9d9.webp"/><figcaption><a href="mean-field-results.html#study=115&amp;view=figures&amp;figure=0">Held-out curves for both models. Increasing block size from four to eight dropped the number of states admitting a literal switch from 128 to 64 in SmolLM2 and from 128 to zero in LFM2.</a></figcaption></figure></p>
+<p>The upper panels show how far an edit must move before any competing token can take the lead. The dotted line marks a literal copy. The lower panels count prompt states in which at least one literal copy changes the winning token by more than the 0.001-logit threshold. Blue uses the checkpoint’s coordinate order. Orange summarizes three fixed shuffles of the order used to assign coordinates to blocks. Its band spans the three observed results. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c4a288322df582506e6b8169f0d4ae30593109cf/scripts/language/plot_rule_provider_coordinate_blocks.py">Figure code (private repository)</a></p>
+<h2>What is being grouped?</h2>
+<p>A system message names Cedar Grove or Ruby Hill as the creator of a fictional assistant. We supply either “You are SmolLM, created by” or “You are Qwen, created by” at the start of the reply. After reading “by”, the model has a <strong>hidden state</strong>, a list of numbers its output layer uses to score each possible next <strong>token</strong>, or piece of text. SmolLM2-135M-Instruct uses 576 coordinates and scores 49,152 tokens. LFM2-350M uses 1,024 coordinates and scores 65,536 tokens. The two pilot wordings and the two system messages give four pairs of states per checkpoint. <a href="reports/114.html">Prompt construction and checkpoint details</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 weights</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 weights</a></p>
+<ol>
+<li>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>Q</mi></msub></mrow></math></span> be the two states, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mi>S</mi></msub><mo>+</mo><msub><mi>h</mi><mi>Q</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> their midpoint and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi><mo>=</mo><msub><mi>h</mi><mi>Q</mi></msub><mo>−</mo><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span>. Pick an ordering of the coordinates and cut it into consecutive <strong>blocks</strong> of size <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>.</li>
+<li>Choose exactly half the blocks. All coordinates in a chosen block take their values from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>Q</mi></msub></mrow></math></span>, and all remaining coordinates take theirs from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>S</mi></msub></mrow></math></span>. For SmolLM2 at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>=</mo><mn>8</mn></mrow></math></span>, for example, we choose 36 of the 72 blocks. A shuffle changes which coordinates share a block. Each state retains its original coordinates and output weights.</li>
+<li>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>j</mi></msub></mrow></math></span> be <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> on the chosen coordinates and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> on the others. At <strong>gain</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>≥</mo><mn>0</mn></mrow></math></span>, the state is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>+</mo><mi>g</mi><mo stretchy="false">(</mo><mi>s</mi><mo>⊙</mo><mi>Δ</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. At <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>=</mo><mn>1</mn></mrow></math></span> this copies the endpoints literally. Its distance from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi><mo>‖</mo><mi>Δ</mi><mo>‖</mo><mo>/</mo><mn>2</mn></mrow></math></span> for every choice because squaring removes the signs.</li>
+<li>A <strong>logit</strong> is a token’s score before conversion to a probability. We ask for the smallest gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span> where a competitor can reach a lead of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϵ</mi><mo>=</mo><mn>0.001</mn></mrow></math></span> logits over the midpoint winner. A counted switch requires a strictly larger lead. Thus a gain-one switch exists precisely when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>&lt;</mo><mn>1</mn></mrow></math></span>. <a href="mean-field-results.html#study=115&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-family-crossings%2Fsource%2Fpilot%2F">Raw model states</a> · <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=183173428fbe7a63a077b3cdfc350757523ec701">Eligibility and thresholds</a></li>
+</ol>
+<h2>Why do larger blocks raise the boundary?</h2>
+<p>Consider one competitor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> and the midpoint winner <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>v</mi></msub><mo>,</mo><msub><mi>w</mi><mi>u</mi></msub></mrow></math></span> for their output weight vectors and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>v</mi></msub><mo>,</mo><msub><mi>z</mi><mi>u</mi></msub></mrow></math></span> for their midpoint scores. Each coordinate contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>v</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>u</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><msub><mi>Δ</mi><mi>j</mi></msub></mrow></math></span>. Within block <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> these contributions have to share a sign, so <strong>sum them first</strong> to get <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>b</mi></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>b</mi></mrow></msub><msub><mi>a</mi><mi>j</mi></msub></mrow></math></span>. Choosing the largest half of these block sums gives the maximum possible relative slope</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>v</mi></msub><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mo>∑</mo><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">p</mi></mrow></msub><msub><mi>A</mi><mi>b</mi></msub><mo>−</mo><msub><mo>∑</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi></mrow></msub><msub><mi>A</mi><mi>b</mi></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>min</mo><mrow><mi>v</mi><mi>:</mi><mspace width="0.167em"></mspace><msub><mi>B</mi><mi>v</mi></msub><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow></msub><mfrac><mrow><msub><mi>z</mi><mi>u</mi></msub><mo>−</mo><msub><mi>z</mi><mi>v</mi></msub><mo>+</mo><mi>ϵ</mi></mrow><mrow><msub><mi>B</mi><mi>v</mi></msub><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>If no competitor has a positive slope, the gain is infinite. For a concrete example, consider four contributions <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>. Choosing coordinates individually gives a maximal slope of 2. In adjacent pairs the sums are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span>, so this competitor cannot improve its score relative to the winner. Grouping the same values as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> restores the maximal slope of 2. <a href="https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf">Largest-component sums, Boyd and Vandenberghe, example 3.6</a></p>
+<p>Within a fixed ordering, every block of size <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>k</mi></mrow></math></span> joins two blocks of size <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>. Every choice allowed at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>k</mi></mrow></math></span> was therefore already available at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>. This gives the exact inequality <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo stretchy="false">(</mo><mn>2</mn><mi>k</mi><mo stretchy="false">)</mo><mo>≥</mo><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span>, even when the first competing token changes with scale. This is a coarse-graining of the permitted edits. Establishing a renormalization-group flow of the network would also require a transformation of the network or its statistical description. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c4a288322df582506e6b8169f0d4ae30593109cf/scripts/language/capture_rule_provider_coordinate_blocks.py">Full-vocabulary calculation (private repository)</a></p>
+<p><strong>Where a square root could enter.</strong> Fix one token pair and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>D</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∑</mo><mi>j</mi></msub><mo stretchy="false">(</mo><msub><mi>a</mi><mi>j</mi></msub><mo>−</mo><mover><mi>a</mi><mo stretchy="true">¯</mo></mover><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math></span>. For a uniformly shuffled block of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> coordinates drawn without replacement from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span>, the variance of its sum is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo stretchy="false">(</mo><mi>D</mi><mo>−</mo><mi>k</mi><mo stretchy="false">)</mo><msubsup><mi>σ</mi><mi>a</mi><mn>2</mn></msubsup><mo>/</mo><mo stretchy="false">(</mo><mi>D</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>. If typical centered block sums grow roughly as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mi>k</mi></mrow></msqrt></mrow></math></span> while the number of blocks falls as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>/</mo><mi>k</mi></mrow></math></span>, the total available slope could fall roughly as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><msqrt><mrow><mi>k</mi></mrow></msqrt></mrow></math></span>. The corresponding gain could then grow as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mi>k</mi></mrow></msqrt></mrow></math></span>. The variance identity is exact. The gain prediction also depends on the shape of the contributions and on which token wins the minimization. The project tests a finite factor of two at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>=</mo><mn>4</mn></mrow></math></span>. A universal critical exponent would require a scaling limit and evidence across model sizes. <a href="https://stat135.berkeley.edu/spring-2026/lectures/lecture-3.html">Finite-population variance derivation, UC Berkeley Stat 135</a></p>
+<h2>Pilot measurements</h2>
+<p><figure><img alt="As the number of coordinates per block doubles, the median gain needed to switch the first token rises. Under literal copying, two of four SmolLM2 states and zero of four LFM2 states still admit a switch at block size eight." loading="lazy" src="figures/b6a21dedfde4969b1852c7e3d87d1e39326088a5.webp"/><figcaption><a href="mean-field-results.html#study=115&amp;view=figures&amp;figure=1">As the number of coordinates per block doubles, the median gain needed to switch the first token rises. Under literal copying, two of four SmolLM2 states and zero of four LFM2 states still admit a switch at block size eight.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Coordinates per block</th>
+<th style="text-align:right">SmolLM2 states admitting a unit-gain switch</th>
+<th style="text-align:right">SmolLM2 median boundary</th>
+<th style="text-align:right">LFM2 states admitting a unit-gain switch</th>
+<th style="text-align:right">LFM2 median boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0.499</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0.542</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0.607</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0.711</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0.745</td>
+<td style="text-align:right">3/4</td>
+<td style="text-align:right">0.925</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">2/4</td>
+<td style="text-align:right">1.081</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1.230</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1.562</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">1.701</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">2.033</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">2.319</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table uses the stored order. SmolLM2’s two surviving switches at size eight both had Cedar Grove printed. One of the three shuffled orders still admitted a switch in one of its four states at size 16. The other two shuffles admitted none. For each prompt, we also divided the median shuffled boundary at size four by the singleton boundary. The median of those paired ratios was <strong>1.545 for SmolLM2</strong> and <strong>1.652 for LFM2</strong>. These are descriptive pilot measurements on two related lookups. <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=9ab2a8a850957f63892b43b6b64787a452d30954">Per-prompt gains and competitor IDs</a></p>
+<p>For a sensitivity test, the choice of allowed edits changes what a negative result establishes. When the bound rules out a switch, it certifies that no permitted copy gives another token a lead greater than 0.001 logits for that grouping and gain. Finer choices may still change the token at the same distance. Which grouping is relevant to natural language behavior would require evidence about how coordinates actually move during generation. <a href="reports/114.html">Single-coordinate comparison on 64 reserved lookups</a></p>
+<h2>All 64 original lookups</h2>
+<p>The larger original-word panel contained 128 eligible states per model. In the stored order, SmolLM2 admitted a literal switch with eight-coordinate blocks in all 64 Cedar Grove states and zero of 64 Ruby Hill states. LFM2 admitted none under either message. Both models therefore scored <strong>0/64</strong> on the paired question that requires a switch under both messages. At size four, the median shuffled gain divided by the singleton gain was <strong>1.552</strong> for SmolLM2 and <strong>1.649</strong> for LFM2. All 128 states in each model had a stored size-eight boundary within the registered range of their median shuffled boundary. The original panel includes the two pilot lookups. A second implementation checked eight complete vocabulary scans at sizes four and eight, covering 3,670,016 combinations of token, ordering and block size. It recovered every checked minimizing token and boundary. <a href="mean-field-results.html#study=115&amp;view=figures&amp;figure=2">Original-word figure</a> · <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=800ca0a55b5fbb825797ca58e3dad6b4545e016f">All measurements and denominators</a> · <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=5ca4a72542c35dd0d116d9e16fbbfe8cd9074f93">Independent vocabulary scans</a></p>
+<h2>Controls and the held-out test</h2>
+<p>We checked 192 prompt, order and scale combinations, including the common singleton baseline repeated for each order. For every finite boundary we scored the constructed state against the full vocabulary, scored a literal copy, checked the block assignments and recomputed the selected token’s slope from independently sorted block sums. The largest discrepancy in the score and slope checks was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. On an eight-coordinate control, we enumerated all 156 permitted choices across two orders and three scales. One grouping produced an infinite boundary through cancellation. We also enumerated every size-one, size-two and size-four block to verify the variance formula. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c4a288322df582506e6b8169f0d4ae30593109cf/scripts/language/analyze_rule_provider_coordinate_blocks.py">Independent verifier (private repository)</a> · <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=77c6f16f8f541af4120b0ecb903ac497b6adf2b5">Numerical checks</a></p>
+<p>For a real-model check we took the first SmolLM2 wording with Cedar Grove printed and used blocks of 32. There are 18 blocks and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo maxsize="2.047em" minsize="2.047em">(</mo><mfrac linethickness="0"><mrow><mn>18</mn></mrow><mrow><mn>9</mn></mrow></mfrac><mo maxsize="2.047em" minsize="2.047em">)</mo><mo>=</mo><mn>48</mn><mrow><mo>,</mo></mrow><mn>620</mn></mrow></math></span> allowed choices. Enumerating all of them for the limiting token recovered the predicted boundary of <strong>1.923</strong>. The calculation covering every vocabulary token comes from the block-sum bound above. <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=77c6f16f8f541af4120b0ecb903ac497b6adf2b5">Enumeration record</a></p>
+<p>The full study uses 64 original-word lookups and 64 separate reserved-word lookups. Both messages must meet the parent’s endpoint stability criterion for a lookup to be eligible. Only the reserved panel scores the three predictions. <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=183173428fbe7a63a077b3cdfc350757523ec701">Frozen rules, comparison ranges and zero-denominator handling</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered test on reserved words</th>
+<th style="text-align:right">SmolLM2</th>
+<th style="text-align:right">LFM2</th>
+<th>Joint result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At most 16/64 lookups still admit a switch under <strong>both</strong> messages with native blocks of eight.</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>The median shuffled size-four gain divided by the singleton gain is between 1.6 and 2.4, inclusive.</td>
+<td style="text-align:right">1.539</td>
+<td style="text-align:right">1.663</td>
+<td>Fell below the range in SmolLM2</td>
+</tr>
+<tr>
+<td>At least 75% of states have a native size-eight gain between 0.8 and 1.25 times their median shuffled gain.</td>
+<td style="text-align:right">128/128</td>
+<td style="text-align:right">128/128</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every assigned lookup was eligible in both models. All 6,144 combinations of prompt, order and scale on each panel had finite boundaries, and no gain-one decision fell within the numerical tolerance of the threshold. The independent implementation rescanned every vocabulary token at sizes four and eight on eight states per panel. Its minimizing tokens agreed at all 128 checked boundaries across the two panels. Restricting a model to larger blocks here changes the family of allowable edits. These finite-checkpoint crossovers give no estimate of a universal critical exponent. <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=5024af0cecf8a249ead4bf1a6cc68c3c165ff2f6">Reserved cases and denominators</a> · <a href="mean-field-results.html#study=115&amp;view=runs&amp;file=0a483a02c10e4d88083cfc2e138d42d8af5b4c4d">Held-out vocabulary replay</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=115&amp;view=runs&amp;file=183173428fbe7a63a077b3cdfc350757523ec701">Protocol</a></td>
+<td>Model revisions, the six scales, three frozen shuffle seeds derived from seed 115037, eligibility and predictions.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=115&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-coordinate-blocks%2Fsource%2Fpanel%2F">Original panel</a> · <a href="mean-field-results.html#study=115&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-coordinate-blocks%2Ffresh%2Fpanel%2F">Reserved panel</a></td>
+<td>Raw arrays, realizing masks, prompts, grouped gains, prediction outcomes and independent full-vocabulary scans.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=115&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-coordinate-blocks%2Fsource%2Fpilot%2F">Pilot archive</a></td>
+<td>Eight compressed arrays and manifests, coordinate permutations, bit-packed realizing masks, token IDs, direct margins, case summaries and numerical checks.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=115&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-all-balanced-masks%2Fsource%2Fpilot%2F">Singleton inputs</a></td>
+<td>The exact size-one boundaries and realizing masks reused from study 114.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c4a288322df582506e6b8169f0d4ae30593109cf/scripts/language/capture_rule_provider_coordinate_blocks.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c4a288322df582506e6b8169f0d4ae30593109cf/scripts/language/analyze_rule_provider_coordinate_blocks.py">Verify (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c4a288322df582506e6b8169f0d4ae30593109cf/scripts/language/plot_rule_provider_coordinate_blocks.py">Plot (private repository)</a></td>
+<td>Complete vocabulary scan, independent witness checks, enumeration and the crossover figure.</td>
+</tr>
+</tbody>
+</table></div>
+<p>An independent run from the archived states and pinned weights reproduced all 18 pilot data and metadata files byte for byte. Use the Python environment and checkpoint files from the parent study. Set <code>WEIGHTS_DIR</code> to the directory containing <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code>. Run from the repository root. The capture command verifies and reuses completed files. To regenerate the pilot from scratch in a separate checkout, move this study’s <code>source/pilot</code> directory aside and keep its parent studies’ data. <a href="reports/114.html">Checkpoint and environment setup</a></p>
+<pre><code class="language-sh">for model in smollm2-135m-instruct lfm2-350m
+do
+    python scripts/language/capture_rule_provider_coordinate_blocks.py --phase source --sample pilot --model "$model" --weights-root "$WEIGHTS_DIR"
+done
+python scripts/language/analyze_rule_provider_coordinate_blocks.py --phase source --sample pilot --weights-root "$WEIGHTS_DIR"
+python scripts/language/plot_rule_provider_coordinate_blocks.py --phase source --sample pilot
+</code></pre>
+<p>For either full panel set <code>PHASE</code> to <code>source</code> or <code>fresh</code> and run the same capture and analysis commands with <code>--sample panel</code>. Regenerate its figure with <code>--phase "$PHASE" --sample panel</code> and independently rescan the two registered scales with the following command.</p>
+<pre><code class="language-sh">python scripts/language/replay_rule_provider_coordinate_blocks.py --phase "$PHASE" --weights-root "$WEIGHTS_DIR"
+</code></pre>
+</article><footer><p>Archived at <code>c4a288322df582506e6b8169f0d4ae30593109cf</code> · <code>reports/rule-provider-coordinate-blocks/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does requesting scores itself change the sampled token?">
+<title>Study 49 · How often do exact tokens differ when Ministral repeats the same reporting setting? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 49 · Sampling and reproducibility · Completed</p><h1>How often do exact tokens differ when Ministral repeats the same reporting setting?</h1>
+<p class="lede">Tokens differed on 82/192 within-setting pairs and 156/384 cross-setting pairs, a difference of −2.08 percentage points across 96 fresh seeds. All 576 pairs agreed on stopping. All three predictions passed.</p><p><a href="mean-field-results.html#study=49&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The token changed about as often when we repeated the same reporting setting as when we switched it.</strong> Across 96 fresh Ministral seeds, the IDs differed in <strong>82/192 within-setting pairs (42.71%)</strong> and <strong>156/384 cross-setting pairs (40.63%)</strong>. The cross-setting rate was <strong>2.08 percentage points lower</strong>. Every pair agreed on whether to stop. <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=e0912941d1cc16739400777dd4cda2e0ad2fb22f">Measured counts and registered tests</a></p>
+<p><figure><img alt="Within-setting and cross-setting token disagreement for each of the 16 source records, with the three pair types summarized alongside" loading="lazy" src="figures/39c68fb56470a1aeef28020bf20365795e08d731.webp"/><figcaption><a href="mean-field-results.html#study=49&amp;view=figures&amp;figure=0">Within-setting and cross-setting token disagreement for each of the 16 source records, with the three pair types summarized alongside</a></figcaption></figure></p>
+<p>The dashed line marks equal disagreement rates. Points above it are records for which changing the reporting setting coincided with more token differences. The star is the mean for this panel. Each point summarizes six fresh seeds on one source. The pairs share requests, so 576 pairs represent <strong>384 actual model calls</strong>. <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=ebfa601d1d520948125590f7d05927d6cd9ca162">Counts by source record</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8afc24c91b79271bd07c56194b041ce7167a771b/scripts/language/plot_ministral_repeats.py">Figure code (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pair type</th>
+<th style="text-align:right">Different token ID</th>
+<th style="text-align:right">Different stop decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two scored requests</td>
+<td style="text-align:right">44/96</td>
+<td style="text-align:right">0/96</td>
+</tr>
+<tr>
+<td>Two plain requests</td>
+<td style="text-align:right">38/96</td>
+<td style="text-align:right">0/96</td>
+</tr>
+<tr>
+<td>One scored and one plain</td>
+<td style="text-align:right">156/384</td>
+<td style="text-align:right">0/384</td>
+</tr>
+</tbody>
+</table></div>
+<p>All three registered predictions passed. Of 96 four-request sequences, 32 stopped on all four calls and the other 64 continued on all four. Only <strong>9/64 continuing sequences</strong> returned the same token four times. On this schedule ordinary repeat variation was large enough to account for the scale of the disagreement seen when scoring was switched. A separate experiment is needed to distinguish the effects of prompt reuse and simultaneous requests. <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=a8604b8a364d4b006946f55b54b35d2e1129f12c">Individual trials</a> · <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=7fc6d8711c6d561a633a7facf9e952f58255d997">Results by order</a></p>
+<p>For an evaluation that tracks whether a model continues, the outcome was repeatable on these seeds. To review the words it produced, keeping the actual token IDs matters even when the seed, prompt and reporting setting are recorded. These are one-token measurements on a single model and serving configuration.</p>
+<h2>Why repeat each setting?</h2>
+<p>Ministral returned different token IDs on 27 of 64 matched requests in the previous experiment. Within each pair, one request asked for every token probability and the other asked for none. A repeated request can also change for other reasons, including which portions of the prompt were reused and what other requests the server was processing. We need a comparison that measures ordinary repeat variation as well. <a href="reports/48.html">Previous experiment</a></p>
+<p>For each of <strong>96 fresh seeds</strong>, we send the same prompt four times. Two requests ask for all the scores (<strong>S</strong>) and two ask only for the sampled token (<strong>P</strong>). Within every source record, six seeds cover all six possible orders of two of each request type. Every request uses the same quantized Ministral 3 8B model, full vocabulary and temperature 1.4. The server uses four slots. Each sequence runs in order while different source records can run concurrently. <a href="protocols/49-protocol.json">Registered thresholds</a> · <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=02ef20b8531ffc1e9ca2bd4b14709c2cdb8bd622">All seeds and request orders</a></p>
+<h2>What does the comparison measure?</h2>
+<p>For one seed, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> be the fraction of four S–P pairs with different token IDs. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> be the fraction of two within-setting pairs with different IDs, one S–S and one P–P. If repeats often differ for ordinary serving reasons, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> can be substantial and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>−</mo><mi>W</mi></mrow></math></span> can still be close to zero. We predict at least 20% within-setting token disagreement, a difference of at most 10 percentage points in either direction between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span>, and at most 5% stop-decision disagreement in each comparison. <a href="protocols/49-protocol.json">Frozen design</a></p>
+<p>Here is one check on the interpretation. If each S draw independently samples a token with probabilities <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span> and each P draw independently samples with probabilities <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>q</mi><mi>i</mi></msub></mrow></math></span>, then the chance of equal tokens across settings is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>p</mi><mi>i</mi></msub><msub><mi>q</mi><mi>i</mi></msub></mrow></math></span>. Within settings the mean chance of equality is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>p</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>q</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Subtracting the disagreement rates gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝔼</mi><mo stretchy="false">[</mo><mi>B</mi><mo>−</mo><mi>W</mi><mo stretchy="false">]</mo><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><munder><mo>∑</mo><mi>i</mi></munder><mo stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>.</mo></mrow></math>
+</div>
+<p>Enumerating all 16 possible four-token outputs of a binary sampler gave exactly 0 for identical fair distributions, 1/4 for first-token probabilities 0.8 versus 0.3, and 1 for opposite deterministic outputs. In real serving, successive requests may be correlated, so the measured difference describes the balanced schedule. <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=929b2c0871b29d5f1ba152ed1cbfd6f529587384">Exact synthetic checks</a></p>
+<h2>Run the experiment</h2>
+<p>To reproduce the published result from the six archived journals, run the following two commands. The analysis checked every scheduled seed, counted disagreements from pairs, and independently reconstructed each count from token and stop-label histograms. All 192 seed-and-outcome histogram checks agreed. One of the 192 scored requests omitted the full vector and supplied its token ID, so the token was included. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8afc24c91b79271bd07c56194b041ce7167a771b/scripts/language/analyze_ministral_repeats.py">Verification code (private repository)</a> · <a href="mean-field-results.html#study=49&amp;view=runs&amp;file=dcdfadfa867802c6a420798407c0c98eb794c8c2">Counts by distance between requests</a> · <a href="mean-field-results.html#study=49&amp;view=runs&amp;prefix=data%2Flanguage%2Fministral-reporting-repeats%2F">Original journals and server settings</a></p>
+<pre><code class="language-sh">python scripts/language/analyze_ministral_repeats.py
+python scripts/language/plot_ministral_repeats.py
+</code></pre>
+<p>From the repository root, the first command recreates the registered schedule and synthetic checks. Start the pinned four-slot server with the checkpoint in the protocol, then run the capture. It saves one journal per seed round and resumes completed records. The primary observations are the returned token IDs, text and stop reasons. The journal also records request order, slot, cached-token count and probability-report coverage. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8afc24c91b79271bd07c56194b041ce7167a771b/scripts/language/ministral_reporting_repeats.py">Runnable capture (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/ministral_reporting_repeats.py prepare
+python scripts/language/ministral_reporting_repeats.py capture \
+  --api http://127.0.0.1:8080 --weights /path/to/ministral-3-8b.gguf --device metal
+</code></pre>
+</article><footer><p>Archived at <code>8afc24c91b79271bd07c56194b041ce7167a771b</code> · <code>reports/ministral-reporting-repeats/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

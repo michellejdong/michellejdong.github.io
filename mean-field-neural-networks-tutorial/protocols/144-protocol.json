@@ -1,0 +1,175 @@
+{
+  "study": 144,
+  "question": "When base and instruction-tuned language models differ on which lexical edit responds more to punctuation, does that difference follow the model that supplied the directions or the model in which the directions are applied?",
+  "families": {
+    "Qwen2.5-0.5B": [
+      "qwen2.5-0.5b",
+      "qwen2.5-0.5b-instruct"
+    ],
+    "SmolLM2-135M": [
+      "smollm2-135m",
+      "smollm2-135m-instruct"
+    ]
+  },
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "model_catalog_sha256": "7e932df0064d2e3920ebe836cb0a989f1d8457f96f5830d3ee19f05fd57de52e",
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "contexts": [
+    "00",
+    "01",
+    "10"
+  ],
+  "markers": [
+    "quote",
+    "parenthesis"
+  ],
+  "arms": [
+    "native",
+    "zero",
+    "base_own_word",
+    "base_own_punctuation",
+    "base_disjoint_word",
+    "base_disjoint_punctuation",
+    "instruct_own_word",
+    "instruct_own_punctuation",
+    "instruct_disjoint_word",
+    "instruct_disjoint_punctuation"
+  ],
+  "intervention": "Within each model family, take the four same-container source vectors from study 143 in the fixed order base own words, base disjoint words, Instruct own words, Instruct disjoint words. On each matched template set the common length to the smaller of the base and Instruct own-word norms. Scale all four directions to that length, subtract each separately after block zero at the second label word or its following punctuation, and evaluate identical input tokens in each receiving checkpoint. Transfer uses the raw residual coordinates within a family, with no fitted alignment. All eight interventions and the native and zero controls use the same recipient text, site indices and candidate token IDs. The fed-in vector is identical in both receivers. The receiver includes its original prompt state, downstream blocks, final normalization and output head.",
+  "measure": "Use the original two periods, the nearby exclamation or the earlier exclamation. For each receiving checkpoint r and source checkpoint s, find the punctuation response T of its own-word and disjoint-word vectors exactly as registered in study 143. Set W_rs=abs(T_own)-abs(T_disjoint). Classify W using the strict 0.001-logit buffer. In the 2 by 2 table rows are base/Instruct receivers and columns are base/Instruct sources. With entries bb, bi, ib, ii, the receiver contrast is R=((ib-bb)+(ii-bi))/2, the source contrast is S=((bi-bb)+(ii-ib))/2, and the interaction is ii-ib-bi+bb. Archive medians in logits and the cross-checkpoint source cosines and size ratios. The primary endpoint is nearby punctuation with an opening quote. Earlier punctuation and parenthesis endings are separate descriptive controls.",
+  "eligibility": "A matched family record requires positive finite norms for all four sources, matching text, both edit locations before the final answer marker, and a native-to-zero margin difference no larger than 0.001 in every context in both receivers. Native-length retention additionally requires a positive norm for all four vectors from the relevant study 143 record, its zero-control eligibility, and a decisive same-checkpoint result there. For end-to-end disagreement use common-length diagonal decisions that are both decisive and opposite. Keep every selected case in the denominator, including hybrid ties. Empty prediction denominators stay unresolved.",
+  "predictions": {
+    "H1": "In each family at least two-thirds of held-out primary cases with opposite decisive common-length diagonal winners will have both cross-checkpoint winners follow the receiver. Also count both following the source, mixed decisive outcomes and any hybrid tie.",
+    "H2": "In each family abs(R) exceeds abs(S)+0.001 in at least two-thirds of all eligible held-out primary cases. Report reversed comparisons, ties and the interaction. This continuous contrast and the categorical hybrid decisions come from the same four cells.",
+    "H3": "In each checkpoint the common-length same-checkpoint diagonal preserves the registered native-length lexical winner from study 143 in at least 90% of eligible primary cases that had a decisive native-length winner. Common-length ties count as failures. Archive the complete 3 by 3 transition table."
+  },
+  "verification": "Read only pinned, digest-verified captures and compare case and replay identities, common tokenizer files, candidate IDs and word positions across each family. Require every intervention norm to match its common length within 1e-12 relative error. Reproduce the earlier native and zero logits for both receivers, and the own/disjoint same-checkpoint logits wherever the receiving checkpoint's own-word norm sets the common length (maximum absolute difference 0.002). For the two prespecified replay prompts per checkpoint and edge, take the full-prompt independent fields from study 143, normalize independently with a scalar sum of squares, intervene at the next block input one sequence at a time, then score the full vocabulary. Report all changes in hybrid classes and factorial or retention decisions even when logits agree to the 0.002 limit. An independent analysis must reconstruct event counts and denominators from raw logits and check (R+S)(R-S)=(ii-bb)(ib-bi).",
+  "sources": [
+    "https://arxiv.org/abs/2309.16042",
+    "https://papers.neurips.cc/paper/2021/hash/01ded4259d101feb739b06c399e9cd9c-Abstract.html",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/bea816e89b5ad4237cdd9a05c755c6aa9bad2e05/reports/lexical-direction-transfer/README.md"
+  ],
+  "parent": {
+    "study": 143,
+    "registration": "cca9fdfc5c515622bfdc99b02b6ab8a8b1fb261c0721c78c882f8f7e92318b04",
+    "revision": "bea816e89b5ad4237cdd9a05c755c6aa9bad2e05",
+    "pilot_revision": "d58bb296f6a8b0971bff6fda3274986753cb0f72",
+    "reason": "On five held-out recipients, the base and Instruct checkpoints agreed on the lexical winner in 62/148 jointly decisive Qwen2.5 prompts and 43/83 SmolLM2 prompts. At their native edit sizes, 86 Qwen and 40 SmolLM2 prompts reversed between checkpoints. This follow-up varies the source and the receiver separately at a common edit length."
+  },
+  "captures": {
+    "qwen2.5-0.5b": {
+      "edge-2-3": "babba9cf5c417700e098645263fd91497c251898c9a4f66da2145e752ebcec02",
+      "edge-3-4": "a9aa8ddd717d425bdb3dee2bcf10a59032c70c12164f38d27b6934493516812f",
+      "edge-4-5": "5454df995fc4de47db504fc3993fb762ef41ebe37781466d0dadb1a650c77bbb",
+      "edge-5-2": "34a559f25295fed7009d611194c22c0bcbe35abdd77d3f284b171d12436e9763",
+      "edge-2-4": "871fa77315c13cce604fa9dabb14a05b682ca9172d04f77e28b8ddad48dc1276",
+      "edge-3-5": "e6b2e69291993bf7044268f561bafddaa514d56bc692339d52253092b5e45c61"
+    },
+    "qwen2.5-0.5b-instruct": {
+      "edge-2-3": "45f42ed217ff1668a699d2eab74f0e5c31495d639c61e7272010a54ec7ac16fd",
+      "edge-3-4": "3f56a13a68e093b4b1a06034eb53690c56afa5818112567400a4bbf5493a5bc8",
+      "edge-4-5": "353b140e25dc51d961be3f7dd9928a6650bb5eaecfc16b171ed8f612dbab0f6e",
+      "edge-5-2": "6a1f845cd98a53468a06b0bf393d18db43b58125677766fa1c2db6bc9c80cc5e",
+      "edge-2-4": "b4a40393fa2c1ef33bfcb499304a2c643cb24677004760026607fc5e2eab0b15",
+      "edge-3-5": "af6d20354161c13543d63b7f614f9ece74436ed3778245c08238c77983613971"
+    },
+    "smollm2-135m": {
+      "edge-2-3": "4903c8d882847a3bd3e4dfa16ddf706c2f51f2f4fa89d04aa98c34f0cc352a87",
+      "edge-3-4": "21ac267fe5cdc1ec61b80a405f420702630f8b69534edd67c7f3c2f7c163387b",
+      "edge-4-5": "97a2889e74b0c0cfdb099b00a22db6a85f411bdc5bf947903ae9ba59a8bba894",
+      "edge-5-2": "ab68e9935a2a08f86383a3ea10c0abc4bf67cffb117c752f655a3ded01bc36d5",
+      "edge-2-4": "fe98184256a0f305b41a1d9b8a068da71bfe2181374639a118535a4f390f59bf",
+      "edge-3-5": "a02f1006eb93df225993b2b9ce85f3e0c73a698999cce81985034326cca134c1"
+    },
+    "smollm2-135m-instruct": {
+      "edge-2-3": "17b77b0cc9c25d9013c49fdaa9da49e91d72bea2271706a4968d56bf6f4f115b",
+      "edge-3-4": "df596cc6a16a9126144b9c9db82f7a6b6110f06d4c657ac721f07d57f2416ecb",
+      "edge-4-5": "7459f7e945760bcef5c7996bbd52caa13ac58081167e4c183b0055e0ee4326b1",
+      "edge-5-2": "4b8491fc46dc2abdf5f345c5a609d99cc07b57d3974ce2236d22cbac8e1dbdeb",
+      "edge-2-4": "e47c01cc5dd64de47287b5e6e84f575275496c8a1db058c121f776aba279ed7d",
+      "edge-3-5": "26732d6ae9899402dfadf87911d6329c0efcf4bd86279e1d225ae89da5657f30"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "study": 62,
+  "parent": "1d8a15e52db52fb241d9f5e9543b8e81a57991bb",
+  "question": "Does high-dimensional angular concentration predict how often a random final-state edit switches a token, or do many different token boundaries add substantial risk?",
+  "known": "Studies 60 and 61 found 0/384 switching controls at approximately one shortest boundary radius on each respective comparison. These few directions and small lengths cannot distinguish one narrow angular cap from contributions of many competitors. No random-direction outcomes for the new seeds and larger radii have been measured.",
+  "panel": "The same three pinned checkpoints and their 64 frozen input states, with the 32 tag cards reserved for the primary criteria and the 32 ticket cards descriptive. Use the full archived vocabulary. Checkpoint identities, pinned input hashes, EOS IDs and the ordinary token radius come from studies 60 and 61.",
+  "parent_inputs": "../stop-decision-radius/protocol.json",
+  "direction_seeds": {
+    "qwen2.5-0.5b-instruct": 682701,
+    "qwen2.5-1.5b-instruct": 682703,
+    "lfm2-350m": 682707
+  },
+  "directions": 256,
+  "generator": "Draw float64 standard normal coordinates in a (256, width) array using NumPy Generator(PCG64(seed)), then normalize each row to length 1. Reuse each direction across cards and amplitudes within a model. Directions are sampled independently, with no sign-paired duplication.",
+  "amplitudes": [
+    0.5,
+    1,
+    2
+  ],
+  "amplitude_rule": "For unit clean p, use p+t*u with t=c*sqrt(d)*r_token for each card. At fixed c, the angular threshold for the nearest plane is 1/(c*sqrt(d)). In d dimensions the exact nearest-plane rate is half the regularized incomplete beta I_{1-1/(c*c*d)}((d-1)/2,1/2), or zero when the threshold is at least one.",
+  "predictions": {
+    "max_abs_nearest_plane_rate_error_any_c": 0.035,
+    "min_any_token_excess_over_nearest_plane_at_c1": 0.08,
+    "max_any_token_excess_over_nearest_eight_planes_at_c1": 0.03,
+    "max_qwen_stop_switch_fraction_of_token_switches_at_c1": 0.25,
+    "min_lfm_stop_switch_fraction_of_token_switches_at_c1": 0.5
+  },
+  "decision": "Apply each applicable criterion separately to each model on its 32 reserved cards. Use pooled counts over the fixed panel (8192 direction–prompt pairs at each amplitude). For the uncertainty of the rate, first average over prompts per direction and use the 256 independent direction means. Compare the mean to the single-plane prediction and to the observed union of the eight nearest rival planes. Break equal distances by increasing token ID. Report the direction-level standard error and all point estimates including failed thresholds. A rate close to the single cap across models would favor angular concentration alone.",
+  "controls": "For each clean state and amplitude, a same-length outward radial edit along the clean state preserves its full ranking in real arithmetic. Verify it through native readout on all cards. For the exact same random edits compare one plane, the eight nearest planes, the entire vocabulary, and the observed end-token action. These paired comparisons hold width, direction, edit length, and clean state fixed.",
+  "verification": "Independently integrate the one-coordinate density or use an equivalent Student-t expression to recover the cap probability at every width and amplitude. Replay directions 0–15 from native RMSNorm and vocabulary head on card 49 at all three amplitudes and compare IDs and actions with the independent full-vocabulary computation. Save seeds, actual directions, all winner IDs, boundary-crossing indicators, raw denominators, and native controls. An intermediate pilot may use only card 49 and a prefix of the 256 registered directions. Keep it separate from final aggregates.",
+  "scope": "A conditional geometric law for uniformly random directions of a fixed-length edit at the trained final readout. The ratio of edit length to the nearest boundary and the width set the single-plane probability. The relative orientations of other output rows can change the full winner rate. No width limit or critical exponent is inferred from these three trained checkpoints.",
+  "sources": [
+    "https://www.math.uci.edu/~rvershyn/papers/HDP-book/HDP-book.html",
+    "https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.betainc.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/bc4d82296e2e8f8df596fcd744d9863c94a6b49d/reports/terminal-decision-radius/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1d8a15e52db52fb241d9f5e9543b8e81a57991bb/reports/stop-decision-radius/README.md"
+  ]
+}

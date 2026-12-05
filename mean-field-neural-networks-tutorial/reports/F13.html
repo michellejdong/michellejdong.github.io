@@ -1,0 +1,136 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a model notice a changed mark and still answer the same way?">
+<title>Foundation F13 · 12. Following a one-token edit in open language models | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Foundation F13 · Learning and the card rule · Foundation</p><h1>12. Following a one-token edit in open language models</h1>
+<p class="lede">Can a model register that one mark changed and still give the same answer? We tested EleutherAI&#x27;s Pythia and Ai2&#x27;s OLMo 2 on the 32 cards from chapter 11. Both projects publish training code, weights under Apache-2.0, and information about the training data. From the Pythia suite we chose two sizes trained on the same data order. From OLMo 2 we chose a base model, its instruction-tuned descendant, and a larger chat model.</p><p><a href="mean-field-results.html#study=F13&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Can a model register that one mark changed and still give the same answer? We tested EleutherAI's Pythia and Ai2's OLMo 2 on the 32 cards from chapter 11. Both projects publish training code, weights under Apache-2.0, and information about the training data. From the Pythia suite we chose two sizes trained on the same data order. From OLMo 2 we chose a base model, its instruction-tuned descendant, and a larger chat model. <a href="https://proceedings.mlr.press/v202/biderman23a.html">Pythia paper and training resources</a> · <a href="https://allenai.org/olmo2">Ai2's OLMo 2 release</a></p>
+<h2>1. Change one field at a time</h2>
+<p>Each card has a color and two marks. The prompt asks for <strong>yes</strong> if the marks match and <strong>no</strong> if they differ. We enumerate both colors, both values for each mark, and four field orders, for a total of 32 cards with 16 of each answer. For example, recoloring a red card labeled A/A should preserve <strong>yes</strong>. Changing its second mark from A to B should reverse the answer to <strong>no</strong>. There are 16 distinct pairs of each kind. Within each pair the raw token sequences differ at exactly one position, and the final token stays fixed. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/cards.py">All cards and prompt text (private repository)</a></p>
+<p>We measure the final input position twice. First we compare the next-token logits for the exact strings <code>" yes"</code> and <code>" no"</code>. Each is a single token. We select yes if its logit is larger and also record the highest-scoring token over the full vocabulary. Second, at the embedding and after each decoder block, we take the residual vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>ℓ</mi></msub></mrow></math></span> at that same position, before the final normalization. For a card and its edited partner we compute</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msup><mrow><mo fence="true" form="prefix" stretchy="true">‖</mo><mfrac><mrow><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="false">‖</mo></mrow></mfrac><mo>−</mo><mfrac><mrow><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo></mrow><mrow><mo fence="false" stretchy="false">‖</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo fence="false" stretchy="false">‖</mo></mrow></mfrac><mo fence="true" form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo maxsize="1.2em" minsize="1.2em">(</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>,</mo><msub><mi>h</mi><mi>ℓ</mi></msub><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>At the embedding the gap is zero because the last token and its position agree. A positive gap after a block tells us an earlier field affected the direction of the final token's representation. The output margin tells us whether that edit was enough to change the preferred answer.</p>
+<h2>2. Compare the residual stream with the answer</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Blocks</th>
+<th style="text-align:right">Correct / 32</th>
+<th style="text-align:right">Color flips / 16</th>
+<th style="text-align:right">Mark flips / 16</th>
+<th style="text-align:right">Final color gap</th>
+<th style="text-align:right">Final mark gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.0004662</td>
+<td style="text-align:right">0.0004796</td>
+</tr>
+<tr>
+<td>Pythia-410M</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.0049062</td>
+<td style="text-align:right">0.0042699</td>
+</tr>
+<tr>
+<td>OLMo 2 1B Base</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.0036348</td>
+<td style="text-align:right">0.0066405</td>
+</tr>
+<tr>
+<td>OLMo 2 1B Instruct</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">0.0043623</td>
+<td style="text-align:right">0.0318493</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gaps are medians over the 16 matched pairs. Both Pythia checkpoints and OLMo 2 Base preferred lowercase yes on all 32 cards, including all 16 mismatches. Pythia-410M had about ten times the median color gap of Pythia-160M even though their binary predictions agreed everywhere. For Pythia-160M the top token over the full vocabulary was <code>" yes"</code> on all 32 cards. For Pythia-410M it was <code>" A"</code> on 18, <code>" Yes"</code> on 13, and <code>" yes"</code> on one. Case and the allowed answer set matter when interpreting multiple-choice scores. <a href="mean-field-results.html#study=F13&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2Fpythia-160m%2F">160M cases, blockwise gaps, and run settings</a> · <a href="mean-field-results.html#study=F13&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2Fpythia-410m%2F">410M cases, blockwise gaps, and run settings</a></p>
+<p>We can also ask whether the answer score moves in the right direction before it crosses the decision threshold. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><msub><mi>L</mi><mrow><mtext>yes</mtext></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mtext>no</mtext></mrow></msub></mrow></math></span>. For every mark-edit pair we subtract the mismatching card's <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> from the matching card's <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span>. Pythia-160M gave the match a higher margin in <strong>16/16</strong> pairs, with a median increase of <strong>0.315</strong> logit units. Yet the margin stayed positive on every mismatching card, so the preferred answer never flipped. Pythia-410M put the match higher in 6/16 pairs and OLMo 2 Base in 10/16. <a href="mean-field-results.html#study=F13&amp;view=runs&amp;file=12b51e93fd7334125ce74a2108eed683763ba638">Per-card Pythia-160M margins</a> · <a href="mean-field-results.html#study=F13&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2Folmo-2-1b%2F">OLMo 2 Base margins and layer data</a></p>
+<p>The two OLMo 2 1B checkpoints each have 1.485 billion parameters in 16 blocks of width 2,048. In the Instruct model the median final gap from changing a mark was about 7.3 times the color gap. The answer margin moved in the correct direction for all 16 mark pairs, with a median increase of 1.842 logit units. Only three of those pairs crossed the binary decision threshold. The Instruct checkpoint underwent supervised fine-tuning, preference optimization, and reinforcement learning with verifiable rewards. This comparison combines the effects of those stages. <a href="https://huggingface.co/allenai/OLMo-2-0425-1B">Base model card</a> · <a href="https://huggingface.co/allenai/OLMo-2-0425-1B-Instruct">Instruct model card and training lineage</a> · <a href="mean-field-results.html#study=F13&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2Folmo-2-1b-instruct%2F">Instruct pair data</a></p>
+<p><figure><img alt="Final-token cosine gaps by residual block for two Pythia sizes and OLMo 2 1B Base and Instruct" loading="lazy" src="figures/9856a39bcc5ba3d1529f9b56aa503f948c8d1d11.webp"/><figcaption><a href="mean-field-results.html#study=F13&amp;view=figures&amp;figure=0">Final-token cosine gaps by residual block for two Pythia sizes and OLMo 2 1B Base and Instruct</a></figcaption></figure></p>
+<p>The lines are medians and the bands span the middle half of the 16 gaps at each block. Both effects are measured at the same final token. The log axis starts with block 1 because every embedding-stage gap is exactly zero. <a href="mean-field-results.html#study=F13&amp;view=runs&amp;file=38428c43c1dc0103d3c1550679cf79bd39759b5a">Per-block medians and quartiles</a></p>
+<h2>3. Let the instruction-tuned models answer freely</h2>
+<p>For each Instruct checkpoint, we used the same card text twice. The raw version ends at the card's answer cue. The native chat version places the text in the user turn and opens the assistant turn using the model's template. We held decoding greedy, omitted any answer schema, and capped both versions at 16 new tokens. We counted a response if its first word was yes or no, ignoring capitalization and leading whitespace. Accuracy includes all 32 cards. A flip can be scored only if both responses in that pair have a valid answer. <a href="https://huggingface.co/allenai/OLMo-2-0425-1B-Instruct">1B instruction-tuned checkpoint and template</a> · <a href="https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct">7B instruction-tuned checkpoint</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Prompt</th>
+<th style="text-align:right">Correct / 32</th>
+<th style="text-align:right">Invalid / 32</th>
+<th style="text-align:right">Color flips / valid pairs</th>
+<th style="text-align:right">Mark flips / valid pairs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OLMo 2 1B Instruct</td>
+<td>Raw</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">0/16</td>
+</tr>
+<tr>
+<td>OLMo 2 1B Instruct</td>
+<td>Native chat</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2/16</td>
+<td style="text-align:right">14/16</td>
+</tr>
+<tr>
+<td>OLMo 2 7B Instruct</td>
+<td>Raw</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>OLMo 2 7B Instruct</td>
+<td>Native chat</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 1B model began every raw response with yes. Its unrestricted first token was lowercase on 17 cards and capitalized on 15. This explains how comparing only the two lowercase candidate logits could give 19 correct while free generation gave 16. With the native chat template it scored <strong>30/32</strong>. Both errors occurred when the marks matched, the card was red, and color came last. On the otherwise identical blue cards it answered correctly. This identifies two concrete cases where an irrelevant color changed the answer. <a href="mean-field-results.html#study=F13&amp;view=runs&amp;file=b1f5d69b1bd25a9cfed11bfd85f01c65362869e7">All 1B continuations and token IDs</a> · <a href="mean-field-results.html#study=F13&amp;view=runs&amp;file=d807874556b08addc3c049a1e30e45dceff072d1">Counts for all eight model and scoring combinations</a></p>
+<p>The 7B checkpoint returned a correct answer on every layout under both formats. We tested the 7.30B-parameter Q4_K_M package in Ollama and recorded its exact digest, template, system message, stop reason, and per-card text. Its size, training run, runtime, and precision differ from the 1B model. We measured behavior on the 7B package and collected per-block vectors on the smaller checkpoints. <a href="https://ollama.com/library/olmo2:7b">7B package</a> · <a href="mean-field-results.html#study=F13&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2Folmo-2-7b%2F">7B continuations and run settings</a></p>
+<h2>4. What can these measurements establish?</h2>
+<p>On this task, a system that always chooses yes passes every color-invariance check. A useful safety evaluation needs a matched change that should reverse the answer, alongside the edit that should leave it alone. Logging the margin further distinguishes a model that responds to a meaningful edit but never crosses the answer threshold. These observations concern one synthetic decision rule and four field orders. Generalization to new rules or natural language requires new cases.</p>
+<p>The gap <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>ℓ</mi></msub></mrow></math></span> is the finite-model counterpart of the correlation gap from the mean-field chapters. Its trajectory measures propagation across distinct learned blocks. To estimate a critical exponent or identify an RG fixed point we would need a tunable transition, an observable at several depths or widths, and a specified transformation of scale. The present measurements establish how these fixed checkpoints propagate the two edits. <a href="reports/F04.html">Correlation-gap theory</a> · <a href="reports/F11.html">Exact attention blocking</a></p>
+<h2>Reproduce the measurements</h2>
+<p>We used PyTorch 2.13.0, Transformers 4.48.3, and Accelerate 1.6.0 for the four FP32 runs on an Apple GPU. Duplicate cards gave zero change in the binary margin and hidden-state gap for all four checkpoints. As a separate check, we reran six cards per checkpoint through the full CPU model. All 24 binary preferences and unrestricted top tokens agreed. Across those checks the largest absolute margin difference was 0.00116. For one color pair and one mark pair per checkpoint, the largest absolute difference in the final gap was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span>. On the 7B model a replay of the first card reproduced the exact text for each prompt format. Duplicate and replay cards are excluded from the score tables. <a href="mean-field-results.html#study=F13&amp;view=runs&amp;prefix=data%2Flanguage%2Fopen%2F">Per-checkpoint controls, predictions, and weight identifiers</a></p>
+<p>Install <code>requirements.txt</code> and <code>requirements-language.txt</code> from the repository root. Choose <code>--device cpu</code>, <code>mps</code>, or <code>cuda</code> for the local machine. The native forward passes run in FP32. Specify <code>--snapshots</code> to use existing directories named for the four checkpoint suffixes, or let the script fetch the pinned revisions. The separate 7B run uses a local Ollama server. The figure and tables can be regenerated directly from the checked-in CSVs. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/open_models.py">Forward and generation script (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/open_reference.py">CPU cross-check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/open_served.py">7B serving script (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/open_report.py">Summary and figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/open_models.py --device cpu
+python scripts/language/open_reference.py
+ollama pull olmo2:7b
+python scripts/language/open_served.py
+python scripts/language/open_report.py
+</code></pre>
+</article><footer><p>Archived at <code>4d6bf6f84476df95f50c321286ffe6652d50d431</code> · <code>notes/12-open-models.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

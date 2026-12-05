@@ -1,0 +1,47 @@
+{
+  "study": 101,
+  "question": "When a model's top token is outside the requested A/B codes, does its unassisted reply provide the letter or the underlying yes/no answer a few tokens later?",
+  "prior": "Study 100's original-word panel is known. Qwen 0.5B base had zero letter top tokens on 128 unassisted prompts; the matched Instruct checkpoint had 128. LFM2 had 32. On one lookup a top token was 'You' for base and 'Yes' for LFM2. The reserved-word study 100 capture is running. No continuations on these prompts have been measured or inspected for this study.",
+  "parent": {
+    "source_commit": "48235e45246995b619b18f1e2997654afe8fdcad",
+    "registration": "6c1d4b0de99d87e61b755ffeba9a9ccd06485a66dc8a5d5d48c2d160dff7a10c",
+    "source_verification_sha256": "06103a64f1308984b4eeb22efe3fc7f6b80359166d3fc243813575f04c0f621c"
+  },
+  "models": {
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "tokenizer_sha256": {
+    "lfm2-350m": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+    "qwen2.5-0.5b": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "qwen2.5-0.5b-instruct": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+    "qwen2.5-1.5b-instruct": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+  },
+  "population": "Use every original and reserved unassisted prompt from study 100. Each checkpoint and vocabulary has 16 lookup cards, two count-preserving table states and four printed legends, giving 128 replies and 64 pairs under the truth reversal. Compare the base and instruction-tuned Qwen 0.5B on identical input IDs. Keep the two question wordings, other layout features and existing model formatting. No sampling, changed prompt or cherry-picked case.",
+  "max_new_tokens": 16,
+  "boundary_tokens": [
+    "<|im_end|>",
+    "<|endoftext|>",
+    "<|im_start|>"
+  ],
+  "generation": "Greedy next token means the lowest token ID at the maximum raw logit over every output row, with no generation processors. Count the first prediction among the 16. End this observation window on a shared turn marker, an instruction to open the next chat turn, or the token budget. Use the same named markers across the compared inputs, including for base. A marker occupies a step and is excluded from decoded text. If an output ID is unmapped by the tokenizer, retain the ID and end as unrenderable; treat the trailing line as censored. Keep all other printed text. Report end markers and budget-censored windows separately.",
+  "parser": "Only completed lines are scored. Normalize CRLF and CR to LF. Every newline closes its line. A designated chat boundary closes the final visible line, even without a newline. At the 16-step limit or an unrenderable ID ignore the trailing unterminated fragment. On a completed line, after horizontal whitespace, allow a bare uppercase A or B or the same letter wrapped in **. It can be preceded by 'answer:' or 'final answer:' or by 'the answer is', 'my answer is', or 'the correct answer is' (prefix is case-insensitive); allow spaces/tabs between prefix words. Allow one optional trailing period or exclamation mark and then horizontal whitespace. Score the unique literal letter if at least one line matches and all matching lines agree. Count contradictory lines as ambiguous. Apply exactly the same grammar to the complete words yes/no, accepting any case. A native-word-only recovery requires no literal candidate at all, a unique native word, and semantic correctness for the queried table. Raw strings and explicit parsing decisions stay in the archive. As a deliberately permissive matched control, take the first standalone uppercase ASCII A or B anywhere in the visible same string, including a clipped fragment or a mention inside prose. Use ASCII letters, digits or underscore as word neighbors. Count disagreement and mention-only decisions.",
+  "matched_controls": "For each reply compare its first unrestricted token, the parent's conditional A-versus-B preference, its literal answer from completed lines, its first standalone letter mention, and the native yes/no parser. A fixed-query truth flip exchanges two values with identical word counts while preserving the input layout and legend. Count pairs only as correct when both replies give a unique correct literal code. Separately report same-code pairs and pairs with two scorable replies. Compare literal and native-only accuracies on all prompts and with their scorable denominators. Compare both 0.5B releases on the same 128 tokenized prompts.",
+  "predictions": {
+    "H1_base_delay": "For Qwen 0.5B base on reserved words, at most one quarter of prompts beginning outside the four letter forms have a unique completed literal answer by 16 steps. At least 32 such prompts must exist. Recovery on at least half favors the delayed-format explanation; report intermediate values and insufficient denominators explicitly.",
+    "H2_matched_format": "On reserved words Qwen 0.5B Instruct produces at least 64 more unique completed literal answers than base across the same 128 inputs. Report matched gains, losses and ties.",
+    "H3_instruct_truth": "On reserved words Qwen 1.5B Instruct produces at least 96/128 scorable literal answers while answering both members correctly on fewer than 32/64 truth-flip pairs. Report components separately.",
+    "H4_lfm_native": "LFM2 has at least 16/128 additional correct answers expressed by a native yes/no completed line on reserved inputs with no literal A/B candidate. Report the number of literal-absent cases and how many had an unambiguous native answer."
+  },
+  "verification": "Archive prompt and output token IDs, printable strings, stopping cause, per-step winning logit and gap to second place, model/tokenizer revisions and input archive hashes. Independently recompute all predicted steps in a full teacher-forced causal pass with a different output-head reduction and no cache. Check the first token against study 100's two score reductions and the largest scores against the archived block maxima. Flag disagreements and report them. If a teacher-forced top token differs, independently greedily decode that prompt without a cache, archive the alternate trajectory, and report whether any classifications or predictions change. Check string decoding with the pinned tokenizer, the grammar with an independent implementation and fixtures including printed legend echoes, conflicting lines and cutoff handling, and recompute the truth-pair counts from raw rows. Original-word results are exploratory. Do not infer behavior beyond 16 tokens or calibration or safety on a real evaluation from these deterministic prompts.",
+  "sources": [
+    "https://aclanthology.org/2024.findings-acl.441/",
+    "https://github.com/EleutherAI/lm-evaluation-harness",
+    "https://huggingface.co/LiquidAI/LFM2-350M",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct"
+  ]
+}

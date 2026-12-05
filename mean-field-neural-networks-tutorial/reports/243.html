@@ -1,0 +1,71 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="After words move, does a good starting point follow the word or its slot?">
+<title>Study 243 · After moving each word to a new reference slot, does the best starting-word choice follow word identity or header position? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 243 · Word identity and position · Completed</p><h1>After moving each word to a new reference slot, does the best starting-word choice follow word identity or header position?</h1>
+<p class="lede">On 4,608 margins the word rule reduced uniform squared error by 16.30% and the position rule by 28.02%. Position won by 11.72 percentage points pooled and by 14.21 and 8.39 on the two lists, reversing the registered word advantage. The two-place rotation was tied within 0.003 points. All 168 single-prompt replays agreed.</p><p><a href="mean-field-results.html#study=243&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 32 held-out tables, choosing a starting word using the header and focal candidate cut squared error by 55.47%. The extra gain from using the correct header was 2.23 percentage points on the list containing <em>cloud</em> and 29.53 points on the list containing <em>brick</em>. Each list always began in the same order, so the previous study assigned the same word to the same starting position. <a href="reports/242.html">Verified choices, controls and measurements</a></p>
+<p>I keep the 32 tables, queries, candidates and restoration masks fixed. I change the reference header by exchanging two pairs of words. There are three ways to do this, and together they move every word into each of its three other positions. From each reference I swap two slots and measure the margin of each candidate that stayed put. Earlier work on option order motivates varying positions while holding the question fixed. Here the outcome is squared error in the forecast of a logit margin. <a href="https://aclanthology.org/2024.findings-naacl.130/">Pezeshkpour and Hruschka (2024)</a></p>
+<p>Both rules use the choices already learned on 64 separate tables. The <strong>word rule</strong> looks up the identities of the swapped words and the focal candidate and uses the selected word. The <strong>position rule</strong> looks up the slots of the swap and the candidate, then uses the word now occupying the selected slot. Each forecasts from one starting word using the same seven measured terms. In the original reference header both rules give exactly the same forecast.</p>
+<p>Before measuring the new references, I predict that the word rule will cut pooled squared error by at least 10% relative to a uniformly selected word and improve on both lists. I also predict that it will beat the position rule by at least five percentage points of the uniform error, with a positive advantage on each list. The symmetric reversal favors position. A smaller pooled difference or opposite signs across lists leaves the relative explanation open. I will report the cases in which the rules choose different words. <a href="protocols/243-protocol.json">Registered predictions, denominators and source revisions</a></p>
+<p>The three references require 5,376 new partial-restoration prompts. Their fully restored targets and all necessary swapped headers were measured previously on this checkpoint. The crossover tests how the rule carries across headers on these same 32 tables. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Pinned SmolLM2-135M checkpoint</a></p>
+<h2>Cases that distinguish the rules</h2>
+<p>The two rules choose different starting words in <strong>46 of 72</strong> vocabulary, reference, swap and candidate combinations. That gives 2,944 of 4,608 margins on which the choice can change the forecast. Twenty of the 36 combinations on the <em>cloud</em> list disagree, as do 26 of 36 on the <em>brick</em> list. These counts follow from the frozen policy alone.</p>
+<p>For example, start with <em>book, cloud, shell, glass</em>, then swap the last two words while measuring the margin of <em>book</em>. The word rule starts the forecast from <em>book</em>. The position rule starts from <em>glass</em>. Both use a singleton observation, the three pairs containing it and the three triples containing it. A second implementation reproduced every starting-word choice from the literal word lists. It checked the body of every new prompt against its original record, decoded all 5,376 inputs and verified all 21,504 candidate continuations. <a href="mean-field-results.html#study=243&amp;view=runs&amp;file=c8347c96b58bd98fb1ec96b3d7f23b7325f671cc">Frozen choices</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/49c1a28aa96867292aae33b055d63efc0469913f/scripts/language/verify_restoration_anchor_reordering.py">Independent verifier (private repository)</a></p>
+<h2>Results on the three reordered headers</h2>
+<p>The word-identity rule reduced squared error by <strong>16.30%</strong> relative to a uniformly selected starting word. The position rule reduced it by <strong>28.02%</strong>. Both word lists met the first registered prediction for word identity. The second prediction reversed direction. Position beat identity by <strong>11.72 percentage points</strong> on the uniform-error denominator, with advantages of 14.21 points on the <em>cloud</em> list and 8.39 on the <em>brick</em> list. <a href="mean-field-results.html#study=243&amp;view=runs&amp;file=22b9ed041d1d2fb1d44619dea72d22d19316dc03">Absolute error sums, denominators and registered decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th style="text-align:right">Margins</th>
+<th style="text-align:right">Uniform SSE</th>
+<th style="text-align:right">Word-identity SSE</th>
+<th style="text-align:right">Position SSE</th>
+<th style="text-align:right">Position advantage, percentage points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All reordered references</td>
+<td style="text-align:right">4,608</td>
+<td style="text-align:right">1,613.76</td>
+<td style="text-align:right">1,350.77</td>
+<td style="text-align:right">1,161.59</td>
+<td style="text-align:right">11.72</td>
+</tr>
+<tr>
+<td>Only where the rules chose different words</td>
+<td style="text-align:right">2,944</td>
+<td style="text-align:right">1,008.26</td>
+<td style="text-align:right">1,042.56</td>
+<td style="text-align:right">853.38</td>
+<td style="text-align:right">18.76</td>
+</tr>
+<tr>
+<td>Original reference, both choices coincide</td>
+<td style="text-align:right">1,536</td>
+<td style="text-align:right">495.23</td>
+<td style="text-align:right">220.54</td>
+<td style="text-align:right">220.54</td>
+<td style="text-align:right">0.00</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Paired reductions in squared error for word identity and header position. The two rules nearly coincide for order 3 4 1 2 and separate most for the full reversal." loading="lazy" src="figures/5f755f2b63a22a9d4ccfbf6dc502f8d72aac5af8.webp"/><figcaption><a href="mean-field-results.html#study=243&amp;view=figures&amp;figure=0">Paired reductions in squared error for word identity and header position. The two rules nearly coincide for order 3 4 1 2 and separate most for the full reversal.</a></figcaption></figure></p>
+<p>The labels in the figure give each word’s position in the original list, counting from one. For the two-place rotation (3 4 1 2), the word and position rules gave squared-error sums of 334.793 and 334.804. Their gains differed by just 0.0027 percentage points. For the full reversal (4 3 2 1), the position rule improved on uniform by 12.21%, while the word rule increased error by 16.63%. That order contributed 143.31 of the 189.17 units of pooled squared-error difference. Across the cases where the rules made different choices, the position rule gained 15.36% over uniform and the word rule lost 3.40%.</p>
+<p>All 168 single-prompt replays agreed with the batched best listed word and unrestricted top token. The maximum absolute difference among 672 replayed candidate logits was 0.000021. A second calculation reconstructed all four seven-term forecasts from raw logits and recovered the original study-242 control. The same 32 physical tables and single SmolLM2 checkpoint underlie all three reordered comparisons. The six other starting orders that move all four words are four-cycles. They offer a fresh comparison with the simpler rule that always starts from the candidate whose margin is being forecast. <a href="mean-field-results.html#study=243&amp;view=runs&amp;prefix=data%2Flanguage%2Fstarting-word-after-header-reordering%2Fcaptures%2F">Raw logits and replays</a> · <a href="mean-field-results.html#study=243&amp;view=runs&amp;file=fb0db08e5fafd57c2e57b07af1d95e23963d46af">Individual forecast errors</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/49c1a28aa96867292aae33b055d63efc0469913f/scripts/language/verify_restoration_anchor_reordering.py">Independent calculation (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Use the complete study branch, or supply the three pinned parent data directories. Capture needs the pinned checkpoint under <code>WEIGHTS_ROOT</code> and resumes from validated batches.</p>
+<pre><code class="language-sh">set -- --study-235 "$STUDY235" --study-238 "$STUDY238" --study-242 "$STUDY242" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/restoration_anchor_reordering.py prepare "$@"
+python scripts/language/verify_restoration_anchor_reordering.py inputs "$@"
+python scripts/language/capture_restoration_anchor_reordering.py capture "$@"
+python scripts/language/capture_restoration_anchor_reordering.py verify "$@"
+python scripts/language/restoration_anchor_reordering.py evaluate "$@"
+python scripts/language/verify_restoration_anchor_reordering.py results "$@"
+python scripts/language/plot_restoration_anchor_reordering.py
+</code></pre>
+</article><footer><p>Archived at <code>49c1a28aa96867292aae33b055d63efc0469913f</code> · <code>reports/starting-word-after-header-reordering/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

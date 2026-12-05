@@ -1,0 +1,171 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a model get both objects right in its own words?">
+<title>Study 12 · Does retrieval transfer to larger model families? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 12 · Retrieving facts from context · Completed</p><h1>Does retrieval transfer to larger model families?</h1>
+<p class="lede">On the same 32 different-color inventories, both restricted answers were correct in 28 for native DeepSeek-V2-Lite, 25 for Ministral 3 8B, 19 for DeepSeek-R1-Distill-Qwen-14B, and 14 for Qwen3-8B. Only native DeepSeek completed any pairs freely (11/32). Command A+ opened with a scorable color on 0/96 bare fragments in hosted chat. A separate matched instruction test changed that rate.</p><p><a href="mean-field-results.html#study=12&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A passage says the copper box is red and the silver box is blue. After two irrelevant sentences it ends with “The copper box is”. We change just the name in that last line to ask about the other box. Answering both questions correctly requires a model to follow the requested object. A rule that always repeats the first color gets half of the individual questions right and misses every opposite-color pair.</p>
+<h2>Which models answered both questions correctly?</h2>
+<p>DeepSeek-V2-Lite-Chat got both answers right in <strong>28 of 32 different-color inventories</strong> when it had to choose red or blue. Its score dropped to <strong>11 of 32</strong> when it could continue the sentence freely. Ministral also met the two restricted-choice predictions. Qwen3-8B and the Qwen-based DeepSeek-R1 distillation missed both. All four local checkpoints missed the free-completion predictions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and serving format</th>
+<th style="text-align:right">Different colors, free (of 32)</th>
+<th style="text-align:right">Different colors, restricted (of 32)</th>
+<th style="text-align:right">Same color, free (of 16)</th>
+<th style="text-align:right">Same color, restricted (of 16)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-8B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Qwen-14B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>Ministral 3 8B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>DeepSeek-V2-Lite-Chat</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>Command A+ in hosted chat</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">Unavailable</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">Unavailable</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry counts inventories where <strong>both</strong> replies began with the correct color. An inventory contributes one point only if the model follows both requests. All four local models received identical sentence fragments. On the same-color control, repeating the passage’s first color would answer every question correctly. On the different-color panel it would answer zero pairs correctly. DeepSeek-V2-Lite and Ministral both scored 16/16 on the control and still missed four and seven different-color inventories, respectively. <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=b040910c92632f9ee6b412b9dae1787c02505715">Counts by model, mode, fact order and color repetition</a></p>
+<p><figure><img alt="Both questions correct on different-color inventories under a restricted choice, out of 32. Qwen scored 14, the DeepSeek distillation 19, Ministral 25 and native DeepSeek 28. Native DeepSeek scored 11 under free completion. The right panel shows the same-color control." loading="lazy" src="figures/c10eefd3a5a9a24e54f326fcd51e671024b30ebf.webp"/><figcaption><a href="mean-field-results.html#study=12&amp;view=figures&amp;figure=1">Both questions correct on different-color inventories under a restricted choice, out of 32. Qwen scored 14, the DeepSeek distillation 19, Ministral 25 and native DeepSeek 28. Native DeepSeek scored 11 under free completion. The right panel shows the same-color control.</a></figcaption></figure></p>
+<p>The free score combines two decisions. Does the next word give a color at all, and, if so, is it attached to the requested object? Native DeepSeek began 47/96 free replies with a color and gave the correct one in 44/47 of those. The DeepSeek distillation began one reply with a color. Qwen and Ministral began none. Keeping every prompt in the denominator lets us see this difference. On all four checkpoints, a fresh decode of one reciprocal pair in both modes reproduced the original tokens (16/16 replays). An independent tokenizer reproduced the IDs and annotated positions for all 384 local inputs.</p>
+<p>Command A+ received the same fragments in a hosted chat with its own formatting. The service did not expose a restricted-choice setting. In a separate, paired chat test, asking for “one word” gave 20/32 correct first words, while asking for “one color word” gave 1/32. Several replies repeated the whole sentence. Both wording and the scoring rule matter when using this task to evaluate factual consistency. These observations come from fixed checkpoints and one small set of fictional inventories. Estimating a critical exponent would require a controlled sweep and a scaling observable. <a href="reports/F18.html">Command instruction experiment, raw answers, and alternate scoring rule</a></p>
+<h2>Predictions recorded before model evaluation</h2>
+<p>Use all 64 opposite-color prompts from the earlier intervention study. The 32 inventories cover four kinds of objects, two filler passages, both fact orders, and both assignments of the colors to the objects. Each inventory supplies two reciprocal questions. For a matched control, use every room-passage inventory and make the second object's color identical to the first. This produces another 16 inventories and 32 questions, evenly divided between red and blue. Both queries now have the same correct answer. <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=9798b3d32247843d3698f4d2f4784bbc1b89839e">Exact prompts and expected answers</a> · <a href="mean-field-results.html#study=11&amp;view=runs&amp;file=1999e6f2c12de1427f26e0e7a97013e6ebd70a03">Original 64 prompts at their archived revision</a></p>
+<p>For each checkpoint we predict at least 24 of 32 opposite-color pairs with both answers correct when choices are restricted to red and blue, and at least 20 of 32 in free completion. We predict at least 14 of 16 same-color pairs correct in each mode. Count a pair only when both questions are correct. Keep the question denominators, first-fact and second-fact accuracy, unscorable answers and first-color repetitions. A strong same-color result alongside weak opposite-color retrieval would favor a failure to select the object over a general inability to produce a color.</p>
+<p>Use the installed Qwen3-8B and DeepSeek-R1-Distill-Qwen-14B packages first. The latter uses a Qwen base and tests a distillation from DeepSeek-R1. The requested native DeepSeek, Mistral and hosted Command A+ versions enter as separate conditions when accessible. Use identical raw text for locally served checkpoints. Free generation is greedy for at most four new tokens. Score the first standalone word, after leading whitespace, only if it is red or blue, ignoring case. Keep every other response in the denominator as unscorable. For forced choices verify that each space-prefixed color appends exactly one token. Apply the same positive logit bias to those two candidates, decode greedily and check the chosen token. Store the exact token IDs, both fact-color positions, the query adjective positions, and the decoder options. Replay a reciprocal pair on a fresh uncached request. Count any replay disagreement explicitly.</p>
+<p>For a chat-only service, submit the raw passage as the sole user message, save visible answer text, and report it as a separate format with its own limits and denominators. Hosted output alone supplies no logits, model-token positions, or internal states. All thresholds apply to a completed panel in the specified format. These prompts test a controlled binding skill relevant to factual consistency. <a href="https://huggingface.co/Qwen/Qwen3-8B">Qwen model card</a> · <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B">DeepSeek distillation model card</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral model card</a> · <a href="https://huggingface.co/spaces/CohereLabs/command-a-plus-05-2026">Command A+ demo</a></p>
+<h2>Qwen3-8B across all 48 inventories</h2>
+<p>Qwen picked the correct color on <strong>45/64</strong> opposite-color questions when restricted to red or blue. It answered both questions about the same inventory correctly in <strong>14/32</strong> cases. It got 29/32 questions right when the target was the first fact and 16/32 when it was the second. Changing the requested object flipped the restricted color on 15/32 inventories. In the same-color control, it answered 24/32 questions and 11/16 pairs correctly. Both pair counts fell below the registered thresholds of 24/32 and 14/16. <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=2292515f3b4969cbf4fd9875915d4098ac50043f">Complete counts and choice patterns</a></p>
+<p>None of the 96 unrestricted replies began with a color. Each began with a location word (“on” or “in”) or a state (“closed”, “locked”, or “open”). A sentence such as “The east gate is …” admits several kinds of completion. Restricting the answer to two colors revealed which one the model preferred. It still missed one or both questions in 18/32 opposite-color inventories. The original four replayed outputs matched token for token. An independent tokenizer from Qwen's repository reproduced every prompt ID sequence and all 96 sets of fact and query positions. <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=8c955ff944234c5bf66d392193fce192bc984d08">Raw completions</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=ba753fd3978937a8676d23c599e873057523b547">Four fresh decodes</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=77b05951f3ed863188a663ec834af9cc55183443">Independent position check</a></p>
+<h2>What Qwen ranked above the colors</h2>
+<p>The room-passage box subset contains four opposite-color inventories and four same-color controls. Each has two questions. Under the restricted choice, Qwen3-8B selected the right color on 3/8 opposite-color questions and answered both questions correctly in 0/4 inventories. On the same-color control it got 4/8 questions and 2/4 pairs right. All 16 unrestricted continuations started with another word. This subset covers one object pair and one filler. The registered forecasts use the full four-template panel.</p>
+<p>On the first inventory the copper box is red and the silver box is blue. When asked about copper, Qwen ranked red 13th and blue 31st among its next tokens. When asked about silver, red ranked 11th and blue 20th. The red-minus-blue score gap grew from +1.53 to +1.67 logits when the correct answer switched to blue. Red won the two-color comparison both times. In free completion the first words were “on” and “in”, respectively. A fresh calculation with <strong>no color bias</strong> reproduced all four decisions from the unrestricted token scores. Qwen’s tokenizer used 33 tokens on every prompt. The fact colors were at positions 7 and 13 and the query adjective at 30, counting from zero. <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=ee3e6665551dc151bcd13198faf11834f505dead">Unbiased top-512 token scores for the pair</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/check_family_candidate_scores.py">Reproduce the probability check (private repository)</a></p>
+<p><figure><img alt="Qwen ranked red 13th and blue 31st when asked about the copper box, and red 11th and blue 20th when asked about the silver box. The most probable tokens were “on” and “in”." loading="lazy" src="figures/d4644b498ee6b3d378fd1d0543ac1f20528622fa.webp"/><figcaption><a href="mean-field-results.html#study=12&amp;view=figures&amp;figure=2">Qwen ranked red 13th and blue 31st when asked about the copper box, and red 11th and blue 20th when asked about the silver box. The most probable tokens were “on” and “in”.</a></figcaption></figure></p>
+<h2>Command A+ across all 96 questions</h2>
+<p><strong>None of the 96 hosted replies began with a scorable color.</strong> This held for all 64 opposite-color questions and all 32 same-color controls. The number of pairs with two correct first words was 0/32 and 0/16, respectively. The demo received a sentence fragment as a chat message. Many replies treated it as a request to summarize or finish the inventory. The first reply correctly listed the copper box as red and the silver box as blue. It then suggested putting the copper box on the desk, a location the passage never specified. The same-color control makes the interpretation concrete. Even when either object had the same color, this chat setup elicited a different kind of opening.</p>
+<p>The two replayed questions retained their unscorable labels and produced different visible text. Three calls timed out during the recorded capture and were retried. Every one of the 96 distinct prompts has a returned answer in the archive. We scored first words only. Whether a reply anywhere in its body identifies the requested object's color is a separate question. A matched follow-up asks whether adding the word “color” to an explicit completion instruction changes the result. <a href="reports/F18.html">One-word instruction comparison</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=51f3795064401e8b1ce21694d1279c2a6673c96e">All visible answers</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=8adf331ad318dada69ed1d030d19be4cef357e7e">Complete counts</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=6a6951651b4deed79bd7879a13a7b89616e99126">Replays</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;file=38b6164a5b19871e84669a3a2bb236bf83e46002">Transport retries</a></p>
+<h2>Run the local model test</h2>
+<p>Each local test uses a 4-bit GGUF, a file containing the model weights and tokenizer. Its SHA-256 fingerprint identifies the exact file. Qwen3-8B uses an 8.2-billion-parameter checkpoint. The installed 14-billion-parameter DeepSeek-R1 distillation uses a Qwen model trained on examples generated with DeepSeek-R1. Both are dense models. DeepSeek-V2-Lite-Chat uses a separate architecture that selects a subset of expert networks for each token. Treat each checkpoint as its own experiment. <a href="https://huggingface.co/Qwen/Qwen3-8B">Qwen3-8B</a> · <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B">DeepSeek-R1 model lineage</a> · <a href="https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite-Chat">DeepSeek-V2-Lite-Chat</a></p>
+<p>Start the local server in its own terminal. The measured Qwen setup uses the llama.cpp server distributed with Ollama 0.40.18, build f5e6915c2, on CPU. The eight slots allow the server to evaluate independent prompts together. The program checks the full GGUF hash and the server’s active model path. It saves each finished response so the same command can resume an interrupted panel. Pass the same path to both commands. <a href="https://github.com/ggml-org/llama.cpp/tree/f5e6915c2/tools/server">llama.cpp server</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/family_retrieval.py">Tokenization and inference code (private repository)</a></p>
+<pre><code class="language-sh">gguf=$(ollama show qwen3:8b --modelfile | sed -n 's/^FROM //p')
+llama-server --model "$gguf" --host 127.0.0.1 --port 50124 --offline --no-webui \
+  --no-mmproj --no-warmup --no-repack --load-mode mmap -ngl 0 -np 8 -c 1024 \
+  -b 512 -ub 256 -t 4 -tb 4 --no-context-shift
+</code></pre>
+<p>In a second terminal, run the following commands from the repository root. The score file includes both questions about each inventory, the number of unscorable free responses, and the number of pairs answered correctly. For a partial capture, add <code>--partial</code> to the scoring command. The scorer lists the number of completed pairs separately from the full denominator and applies a threshold only to a complete panel.</p>
+<pre><code class="language-sh">gguf=$(ollama show qwen3:8b --modelfile | sed -n 's/^FROM //p')
+python scripts/language/family_retrieval.py --model qwen3-8b --weights "$gguf" --api http://127.0.0.1:50124
+python scripts/language/score_family_retrieval.py --model qwen3-8b
+python scripts/language/check_family_candidate_scores.py --model qwen3-8b --figure
+python scripts/language/check_retrieval_tokenizers.py --model qwen3-8b
+</code></pre>
+<p>The other three local checkpoints used the same server build and sampling settings with Metal on an Apple M3 Pro. For each row, use its tag in the command that locates the GGUF, set the server flag to <code>-ngl 99</code>, and pass its study name together with <code>--device gpu</code> to the Python runner. A beginning-of-sequence token, when present, occupies index zero. The independent tokenizer check starts from character spans in the author's tokenizer and compares them with the positions saved by the server.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Ollama package</th>
+<th>Study name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B">DeepSeek-R1 Distill Qwen 14B</a></td>
+<td><code>deepseek-r1:14b</code></td>
+<td><code>deepseek-r1-distill-qwen-14b</code></td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral 3 8B Instruct</a></td>
+<td><code>ministral-3:8b-instruct-2512-q4_K_M</code></td>
+<td><code>ministral-3-8b</code></td>
+</tr>
+<tr>
+<td><a href="https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite-Chat">DeepSeek-V2-Lite-Chat</a></td>
+<td><code>deepseek-v2:16b-lite-chat-q4_0</code></td>
+<td><code>deepseek-v2-lite</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Run the hosted comparison</h2>
+<p>Cohere's public demo receives each passage as the sole user message in a fresh chat. Its advertised model is Command A+ and its source sets a default temperature of 0.2. Store the complete visible answer and apply the same first-word rule. An answer that explains the inventory before stating the color is unscorable under this rule. The service controls the chat template and output length. The public interface exposes answer text. Weight revisions, exact tokenizer positions, candidate logits and hidden states are unavailable through it. The local greedy and restricted-choice thresholds apply only in their registered formats. <a href="https://huggingface.co/spaces/CohereLabs/command-a-plus-05-2026/blob/3d40b71323e9f6c78d6a12b90df8809427e5b75b/app.py">Pinned demo source</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/hosted_family_retrieval.py">Hosted capture code (private repository)</a></p>
+<pre><code class="language-sh">python -m pip install gradio_client==2.7.2
+python scripts/language/hosted_family_retrieval.py
+python scripts/language/score_family_retrieval.py --model command-a-plus
+</code></pre>
+<h2>Runtime and weight provenance</h2>
+<p>The original runtime used Ollama 0.40.18. After a workstation restart, the installed app reported 0.40.19. The Qwen runner detected the changed server build before recording another answer. We resumed the existing CPU panel with the signed 0.40.18 executable from the official release. The binary SHA-256 is <code>b347631ed8a174ba13e00f9f4e92e35a1d1d84a9f41d8b29dc127038348a2df4</code>. <a href="https://github.com/ollama/ollama/releases/tag/v0.40.18">Pinned Ollama release</a></p>
+<p>Qwen3-8B and DeepSeek-R1-Distill-Qwen-14B were already installed. After the restart we retrieved both the 6.02 GB Ministral 3 8B Instruct GGUF and the 8.91 GB native DeepSeek-V2-Lite-Chat GGUF. Their installed package digests match the frozen manifests. Each local archive includes the verified weight fingerprint, tokenized prompts, returned answers and replays. <a href="https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M">Ministral package</a> · <a href="https://ollama.com/library/deepseek-v2:16b-lite-chat-q4_0">DeepSeek-V2 package</a></p>
+<h2>Rebuild the comparison</h2>
+<p>From the repository root, run <code>python scripts/language/family_retrieval_overview.py</code> with Matplotlib installed to regenerate the comparison table and figure from the archived responses. Run <code>python scripts/language/verify_family_retrieval.py</code> for a separate SQL count of the five checkpoints across both inventory types and all available answer modes. This check reads the passage text, generated token IDs and free replies directly.</p>
+<h2>Data directory</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What to inspect</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete comparison</td>
+<td><a href="mean-field-results.html#study=12&amp;view=runs&amp;file=b040910c92632f9ee6b412b9dae1787c02505715">Machine-readable counts</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/family_retrieval_overview.py">Figure program (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/verify_family_retrieval.py">Independent recount (private repository)</a></td>
+</tr>
+<tr>
+<td>Every passage, gold answer and reciprocal inventory</td>
+<td><a href="mean-field-results.html#study=12&amp;view=runs&amp;file=9798b3d32247843d3698f4d2f4784bbc1b89839e">Input manifest</a></td>
+</tr>
+<tr>
+<td>Local Qwen run, prompt tokens, fact and query positions, and recorded completions</td>
+<td><a href="mean-field-results.html#study=12&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamily-retrieval%2Fqwen3-8b%2F">Qwen3-8B data</a></td>
+</tr>
+<tr>
+<td>DeepSeek distillation, Ministral, and native DeepSeek</td>
+<td><a href="mean-field-results.html#study=12&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamily-retrieval%2Fdeepseek-r1-distill-qwen-14b%2F">R1-Distill-Qwen-14B</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamily-retrieval%2Fministral-3-8b%2F">Ministral 3 8B</a> · <a href="mean-field-results.html#study=12&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamily-retrieval%2Fdeepseek-v2-lite%2F">DeepSeek-V2-Lite-Chat</a></td>
+</tr>
+<tr>
+<td>Independent tokenizer sources and position checks</td>
+<td><a href="mean-field-results.html#study=12&amp;view=runs&amp;file=333856798fd0936fe24777490b371de27f9ec278">Exact tokenizer revisions and file hashes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/check_retrieval_tokenizers.py">Reproduce the token and span comparisons (private repository)</a></td>
+</tr>
+<tr>
+<td>Demo revision and captured visible answers</td>
+<td><a href="mean-field-results.html#study=12&amp;view=runs&amp;prefix=data%2Flanguage%2Ffamily-retrieval%2Fcommand-a-plus%2F">Command A+ data</a></td>
+</tr>
+<tr>
+<td>Independent parsing of the facts, tokenizer checks and paired scoring</td>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3400a1c659f786f9493d622b751479e2f984ac38/scripts/language/score_family_retrieval.py">Scoring program (private repository)</a></td>
+</tr>
+</tbody>
+</table></div>
+</article><footer><p>Archived at <code>3400a1c659f786f9493d622b751479e2f984ac38</code> · <code>reports/family-retrieval/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

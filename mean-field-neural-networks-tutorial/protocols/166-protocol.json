@@ -1,0 +1,41 @@
+{
+  "study": 166,
+  "question": "When a single printed label changes, can the change in the four queried word preferences identify which record was edited?",
+  "timing": "Registered before any new label patterns were evaluated or edit influences were calculated. The study 165 pilot and its held-out OPT result were known. Study 165 held-out Qwen was still running. Those data cover balanced patterns only. For OPT and Qwen the six already printed balanced patterns are reused. The ten other patterns and the LFM2-350M intervention are new.",
+  "sources_from_repository": {
+    "four_record_protocol_sha256": "639642657eb32a74ab2b47db4bf3ad0c5f3e874d7932e25072d7ad02df214a1b",
+    "lfm_release_protocol_sha256": "d27c0adee49ac34e675fb65c951e7a01660850b1991cbde10caf513b375e1bb8"
+  },
+  "model_revisions": {
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "rotation": 0,
+  "partition_normals": [
+    1,
+    7
+  ],
+  "sides": [
+    0,
+    1
+  ],
+  "tolerance_logits": 0.002,
+  "design": "Use the source train/moon pilot and all 18 reserved word-pair/context groups. Select the color and three-bit parity partitions by fixed design, on both halves of the identity rotation. Each half has four distinct printed orders among its eight translations. Order the four cell keys numerically. Independently assign the first or second candidate to each cell. Include all 16 assignments, including constant words, all 3:1 mixtures, and all balanced assignments. Every assignment uses the same four queries. Use the original plain template, no chat wrapper, sampling or fitting. Both source checkpoints reuse exact matched text for balanced cases; LFM2 runs the complete factorial design. Archive exact tokens and signed two-candidate logits.",
+  "primary": "For edited key j and each of the eight assignments to the other three keys, average the candidate margins over four distinct orders, then subtract the margin with j carrying word two from that with j carrying word one. Compare all four queried keys on precisely these same two tables. The response identifies j if its change exceeds the other three by more than 0.002 logits. A tied top margin abstains. Score the matched displaced controls by scoring the same winning key against each of the three cyclic nonidentity relabelings of the four sorted keys. Also measure direct word following at the edited query: the model favors word one by >0.002 with that word printed at j and word two by >0.002 in the other table.",
+  "secondary": "Report four-way localization and abstention, direct two-way following, signed target excess over the mean three other queries, counts by background label frequency, per-group and per-partition outcomes, as well as the single-print-order counterpart. For each queried key expand its sixteen order-averaged margins in the uniform Walsh basis. Report target first-order energy, other first-order energy, and residual higher-order energy as fractions of the pooled nonconstant squared response. Each signed mean edge response must equal twice its degree-one coefficient. Check all 16 margins by inverse transform and their variance by Parseval. These are finite intervention responses.",
+  "denominators": "Each checkpoint uses 1,024 pilot prompts and 18,432 held-out prompts. OPT/Qwen reuse 384 and 6,912 exact balanced source texts, respectively, and each adds 640/11,520 previously unmeasured texts. LFM2 adds all 1,024/18,432. Four panels per vocabulary group give 128 order-averaged directed edges per group or 2,304 held out. There are four times as many single-order edges. The three wrong-key assignments share every measured logit and have three times the denominator. Report group dispersion without treating repeated edits as independent samples.",
+  "hypotheses": {
+    "H1": "Qwen identifies the edited record on at least 50% of held-out primary edges and beats the average matched displaced control in at least twelve of eighteen groups.",
+    "H2": "OPT identifies the edited record at least ten percentage points above its equally weighted displaced control while following the printed target word in both directions on fewer than 25% of primary edges. This separates sensitivity to the edited key from always selecting its word.",
+    "H3": "LFM2-350M identifies the edited record at least ten points above its displaced control and beats that control in at least twelve of eighteen groups. Treat the three releases as checkpoints with different training histories."
+  },
+  "verification": "Independently parse each printed cell, queried cell, position, target word, and the difference between both endpoints of each edge. Verify exact string identity and token IDs for every reused parent prompt and release hashes for each checkpoint. Repeat all 16 assignments, four orders and four queries from the first pair/color partition/side zero in each context one at a time, including reused balanced cases. Archive calibrated numerical tolerances and all changed decisions. Recompute the finite differences, maximum versus runner-up, inverse Walsh transform, variance and planted query-specific/frequency-only/null examples independently. Replay the archived scoring in clean directories. Use CPU float32 ordinary candidate logits.",
+  "sources": [
+    "https://arxiv.org/abs/2105.10386",
+    "https://arxiv.org/abs/2511.23404",
+    "https://huggingface.co/LiquidAI/LFM2-350M",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/165"
+  ]
+}

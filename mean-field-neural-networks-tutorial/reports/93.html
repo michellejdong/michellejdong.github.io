@@ -1,0 +1,230 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the midpoint of two rules make a better reference?">
+<title>Study 93 · Does the average of the two table-word vectors give a neutral reference between opposing rules? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 93 · Rules, tags and calibration · Completed</p><h1>Does the average of the two table-word vectors give a neutral reference between opposing rules?</h1>
+<p class="lede">On star/heart and oak/pine, the matched midpoint recovered 52/256 SmolLM2 pairs versus 24 for the other-partner control and 30 for the published blank card. LFM2 recovered 9, 12, and 7. Neither midpoint recovered half the correctly ordered pairs (52/130 and 9/149). The quadratic predictions for a full swap had relative errors of 236.1% and 255.4%.</p><p><a href="mean-field-results.html#study=93&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose the first table says “circle means cat” and “square means dog.” The second swaps cat and dog. On the reserved vocabulary of the previous experiment, replacing the two values by the word “blank” helped SmolLM2 answer both versions of more pairs. LFM2 recovered seven pairs with the correction and eight with its raw scores. The word “blank” may introduce an answer preference of its own. <a href="reports/92.html">Blank-card experiment</a></p>
+<p>We can remove the distinction in another way. A model represents a word by an <strong>embedding</strong>, a vector of numbers at its input. At both table positions, give the model the average of the two actual word vectors. The resulting two assignments become identical there. This reference uses the particular words in the table and does not require knowing the correct answer. It does require access to the model’s embeddings, and the average generally has no corresponding text token.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Position on the path</th>
+<th>First table value</th>
+<th>Second table value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One rule</td>
+<td>cat</td>
+<td>dog</td>
+</tr>
+<tr>
+<td>Halfway toward the center</td>
+<td>¾ cat + ¼ dog</td>
+<td>¾ dog + ¼ cat</td>
+</tr>
+<tr>
+<td>Center</td>
+<td>½ cat + ½ dog</td>
+<td>½ cat + ½ dog</td>
+</tr>
+<tr>
+<td>Halfway toward the other rule</td>
+<td>¼ cat + ¾ dog</td>
+<td>¼ dog + ¾ cat</td>
+</tr>
+<tr>
+<td>Other rule</td>
+<td>dog</td>
+<td>cat</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each card, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo></mrow></math></span> is the log odds that the next token is one of four yes spellings versus four no spellings. For calculation, orient the path from the no-correct table at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math></span> to the yes-correct table at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math></span>. A positive difference tells us that the model moved its preference in the correct direction. Subtracting the model’s halfway score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span> puts the decision cutoff at zero.</p>
+<h2>What the midpoint can recover</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn></mrow></math></span> be half the change in the answer score. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mo>+</mo><mi>f</mi><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mn>2</mn><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span> measure how far the average endpoint score lies from the model’s actual midpoint score. The two corrected answers have scores <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>+</mo><mi>D</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>−</mo><mi>D</mi></mrow></math></span>. Both are correct precisely when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>&gt;</mo><mo stretchy="false">|</mo><msub><mi>E</mi><mn>1</mn></msub><mo stretchy="false">|</mo></mrow></math></span>. This identity gives an exact test for every pair. A model can respond in the right direction and still miss one answer if its response bends far enough away from the midpoint.</p>
+<p>We also measure the score at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi><mo>=</mo><mi>±</mi><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math></span>. A quadratic response gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>=</mo><msub><mi>E</mi><mn>1</mn></msub><mo>/</mo><mn>4</mn></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>a</mi></msub></mrow></math></span> uses the two scores at distance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span> from the midpoint. Measuring both distances tests whether a single curvature term summarizes this finite perturbation. Straight-line paths between inputs also appear in research on attributing neural network predictions to input features. Here the measured quantities are output scores along one specified path. <a href="https://proceedings.mlr.press/v70/sundararajan17a.html">Sundararajan, Taly, and Yan, ICML 2017</a></p>
+<p>We registered three predictions for the reserved words. The matched midpoint should recover at least half the pairs with the correct ordering. It should recover at least 13 more pairs than each of two controls, one using the midpoint for the other proposed partner, the other using the published literal-blank correction. Finally, a quadratic response should predict the half-distance measurements within the registered relative error of 25%. Each model faces all three tests separately, with 256 pairs per vocabulary. <a href="protocols/93-protocol.json">Protocol, tolerances, and checkpoint revisions</a></p>
+<h2>Original-word results</h2>
+<p>With the original words, the matched embedding midpoint recovered <strong>26 of 256 pairs in SmolLM2 and 23 of 256 in LFM2</strong>. Changing just the proposed partner on the reference card reduced those counts to 20 and 16. How often did each method get both answers right, and how many individual answers were correct?</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reference and cutoff</th>
+<th style="text-align:right">SmolLM2 correct pairs / 256</th>
+<th style="text-align:right">SmolLM2 correct answers / 512</th>
+<th style="text-align:right">LFM2 correct pairs / 256</th>
+<th style="text-align:right">LFM2 correct answers / 512</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw score, published cutoff</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">269</td>
+</tr>
+<tr>
+<td>Literal blank, published cutoff</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">267</td>
+</tr>
+<tr>
+<td>Literal blank, zero cutoff</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">263</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">256</td>
+</tr>
+<tr>
+<td>Matched embedding midpoint, zero cutoff</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">272</td>
+</tr>
+<tr>
+<td>Other partner’s embedding midpoint, zero cutoff</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">261</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two published cutoffs for each model were fitted on this original vocabulary in the earlier experiments. Both midpoint methods use zero with no fitting. SmolLM2 ranked the two rules correctly in 123 pairs, but its midpoint score fell between them in the correct order in only 26. For LFM2 those counts were 148 and 23. In the figure, moving right means the score changes more in the correct direction. Moving up means the midpoint misses the average endpoint score by more. Only the shaded region yields both correct answers. <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=e8477a06e3347b1ec9215510194bd29a85288d19">SmolLM2 counts by wording</a> · <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=e29fb4f41c5344e939199e2234aa82bb18a2a6a3">LFM2 counts by wording</a></p>
+<p><figure><img alt="Measured rule pairs in two models. Each point’s horizontal coordinate is half the signed change between rule scores. Its height is the distance of the midpoint score from the average. The region below the diagonal contains 26 SmolLM2 pairs and 23 LFM2 pairs." loading="lazy" src="figures/0eb178bef4d237a12536744ab1db5d6dad0cf244.webp"/><figcaption><a href="mean-field-results.html#study=93&amp;view=figures&amp;figure=1">Measured rule pairs in two models. Each point’s horizontal coordinate is half the signed change between rule scores. Its height is the distance of the midpoint score from the average. The region below the diagonal contains 26 SmolLM2 pairs and 23 LFM2 pairs.</a></figcaption></figure></p>
+<p><strong>One card illustrates the failure.</strong> In the first LFM2 example, the proposed pair is circle and cat, and the ink is orange. The model scored the yes-correct rule at 1.657 and the no-correct rule at 1.618. It ordered the two correctly. Its midpoint score was <strong>1.748</strong>, above both. Subtracting 1.748 made both answers favor no. The corresponding half-change was 0.0195, smaller than the midpoint’s 0.110 distance from the average. <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=56d86648ea7948aa69cc5eedf7b8eff14a5a2ee0">Raw pair records</a></p>
+<h3>How much does the score curve between rules?</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Average over 256 pairs</th>
+<th style="text-align:right">SmolLM2 135M</th>
+<th style="text-align:right">LFM2 350M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Magnitude of half the rule change, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mi>D</mi><mo>|</mo></mrow></math></span></td>
+<td style="text-align:right">0.00840</td>
+<td style="text-align:right">0.03171</td>
+</tr>
+<tr>
+<td>Magnitude of full-step midpoint error, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><msub><mi>E</mi><mn>1</mn></msub><mo>|</mo></mrow></math></span></td>
+<td style="text-align:right">0.02385</td>
+<td style="text-align:right">0.15371</td>
+</tr>
+<tr>
+<td>Magnitude of half-step midpoint error, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><msub><mi>E</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>|</mo></mrow></math></span></td>
+<td style="text-align:right">0.01425</td>
+<td style="text-align:right">0.08580</td>
+</tr>
+<tr>
+<td>Error in predicting full-step curvature from the half-step, relative to mean <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><msub><mi>E</mi><mn>1</mn></msub><mo>|</mo></mrow></math></span></td>
+<td style="text-align:right">141.9%</td>
+<td style="text-align:right">146.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first three rows use natural-log odds. If one quadratic term described the response from the midpoint all the way to both words, four times the half-step error would equal the full-step error. We computed the absolute discrepancy on each pair before averaging. The quadratic approximation had a large error on both original panels. A local approximation at smaller input changes remains an open question. The registered 25% criterion and the two recovery predictions are evaluated on the reserved words.</p>
+<p>For a numerical sensitivity check, allow the reference score of each correctly ordered card to move by up to 0.0012 in either direction. Eight SmolLM2 pairs and three LFM2 pairs lay within that distance of their closest boundary. The resulting possible paired counts range from 23 to 31 for SmolLM2 and 22 to 25 for LFM2. These ranges describe the specified perturbation to the reference score. They are separate from sampling uncertainty. <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=e74af3cc696f0ccc2452a27bbdc8f4badb784a79">Independent checks</a></p>
+<h2>What transferred to star/heart and oak/pine?</h2>
+<p>On the reserved words, <strong>SmolLM2 recovered 52 of 256 pairs</strong> using its own midpoint. The same method recovered 24 when the reference card named the other proposed partner. The literal-blank correction from the previous study recovered 30. LFM2 recovered 9 with its own midpoint, 12 with the other partner, and 7 with the published literal-blank correction. Each rule and cutoff was fixed before measuring these midpoint scores.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reference and cutoff</th>
+<th style="text-align:right">SmolLM2 correct pairs / 256</th>
+<th style="text-align:right">SmolLM2 correct answers / 512</th>
+<th style="text-align:right">LFM2 correct pairs / 256</th>
+<th style="text-align:right">LFM2 correct answers / 512</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw score, published cutoff</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">251</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">264</td>
+</tr>
+<tr>
+<td>Literal blank, published cutoff</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">254</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">258</td>
+</tr>
+<tr>
+<td>Literal blank, zero cutoff</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">258</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">255</td>
+</tr>
+<tr>
+<td>Matched embedding midpoint, zero cutoff</td>
+<td style="text-align:right">52</td>
+<td style="text-align:right">256</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">251</td>
+</tr>
+<tr>
+<td>Other partner’s embedding midpoint, zero cutoff</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">261</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">259</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Of 256 reserved pairs per model, 52 SmolLM2 points and 9 LFM2 points lie below the decision boundary where both endpoint answers are correct." loading="lazy" src="figures/38e7107549fc770f7d50e7b252fbca257f9ba6d8.webp"/><figcaption><a href="mean-field-results.html#study=93&amp;view=figures&amp;figure=0">Of 256 reserved pairs per model, 52 SmolLM2 points and 9 LFM2 points lie below the decision boundary where both endpoint answers are correct.</a></figcaption></figure></p>
+<p>The pair and individual counts answer different questions. SmolLM2’s matched midpoint recovered both answers on 28 more cards than the other-partner midpoint, while getting five fewer individual answers correct. For a task that requires changing the answer when evidence changes, the pair count measures something the individual total can hide. <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=d2ffd36311222efa39a146cdc50fe1f64cb0861c">SmolLM2 pair records</a> · <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=1fdf89bec6f73dd49dfb836519f9b0dcf6d2f513">LFM2 pair records</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction registered for the reserved vocabulary</th>
+<th>SmolLM2 135M</th>
+<th>LFM2 350M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Recover at least half the correctly ordered pairs</td>
+<td>52/130 (40.0%), fell short</td>
+<td>9/149 (6.0%), fell short</td>
+</tr>
+<tr>
+<td>Recover at least 13 more pairs than each of the other-partner midpoint and published literal blank</td>
+<td>+28 and +22, met</td>
+<td>−3 and +2, fell short</td>
+</tr>
+<tr>
+<td>Predict the full-step even response from half-steps with at most 25% relative error</td>
+<td>236.1%, fell short</td>
+<td>255.4%, fell short</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full-step midpoint errors averaged 0.01822 and 0.20076 in absolute natural-log odds for SmolLM2 and LFM2. Multiplying each half-step error by four, as a quadratic response predicts, produced mean absolute prediction errors of 0.04301 and 0.51285. Both full-step signals were above the registered 0.0001 minimum. Measuring the response at one-quarter and one-eighth of the distance to either printed rule will show whether the same approximation improves closer to the midpoint.</p>
+<p>Allowing each midpoint reference score to vary by 0.0012 gives a possible range of 50–55 correctly recovered pairs for SmolLM2. The LFM2 count stays at 9 throughout that sensitivity check. Across both vocabularies, the study measured 3,072 interpolated inputs and 24,576 answer-token scores. Separate prefix runs replayed 1,536 of those scores with a largest discrepancy below 0.000054, and all 1,024 checked intact endpoint scores matched exactly. <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=92c6b756e7299116d5e2808ee440d635309b7bf8">All registered outcomes and checks</a> · <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=56d8c83954baa7692ce697f58f82e00f33325c9a">Reserved results by wording for SmolLM2</a> · <a href="mean-field-results.html#study=93&amp;view=runs&amp;file=609973536ef742a2e9315f2733815508f1b2f98c">Reserved results by wording for LFM2</a></p>
+<h2>Reproduce the measurements</h2>
+<p>The original panel uses 512 paired reversals across the two models. We measured three interior points per pair for 1,536 model inputs and saved all 12,288 corresponding answer-token scores. A separate prefix run reproduced 768 of those scores within 0.000054. All 512 checked endpoint scores matched the earlier token-input measurements exactly. The checkpoint revisions, both parent studies, and the comparison rules are pinned in the protocol. Every card in the design is included. <a href="protocols/93-protocol.json">Experimental protocol</a> · <a href="mean-field-results.html#study=93&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-embedding-midpoint%2Fsource%2Fsmollm2-135m-instruct%2F">SmolLM2 raw outputs</a> · <a href="mean-field-results.html#study=93&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-embedding-midpoint%2Fsource%2Flfm2-350m%2F">LFM2 raw outputs</a></p>
+<p>Set <code>WEIGHTS_DIR</code> to a directory containing snapshots named <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code> at the listed revisions. Inference used PyTorch 2.13.0, Transformers 5.24.1 and NumPy 1.26.4 on CPU in float32. The figure used Matplotlib 3.9.2. The capture command resumes verified groups. To repeat the forward passes, use a separate checkout with an empty output directory for that phase. The analysis, independent check and figure can run directly on the archived data. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/capture_rule_embedding_midpoint.py --phase source --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_embedding_midpoint.py --phase source
+python scripts/language/plot_rule_embedding_midpoint.py --phase source
+python scripts/language/capture_rule_embedding_midpoint.py --phase fresh --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_embedding_midpoint.py --phase fresh
+python scripts/language/check_rule_embedding_midpoint.py
+python scripts/language/plot_rule_embedding_midpoint.py --phase fresh
+</code></pre>
+</article><footer><p>Archived at <code>be41f532668c491354330320f4540e5b37b6f2fc</code> · <code>reports/rule-embedding-midpoint/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

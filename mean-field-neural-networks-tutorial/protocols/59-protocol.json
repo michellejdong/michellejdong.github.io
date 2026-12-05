@@ -1,0 +1,41 @@
+{
+  "study": 59,
+  "question": "Can the curvature of a token's score response explain wrong replacement-token forecasts on fresh prompts?",
+  "parent": "f1622ca9d658d87121c7869a0b955ae361722676",
+  "basis": "Qwen2.5-0.5B Instruct's first-order extrapolation detected all 27 switches, yet named only 13 replacement tokens on the original reserved uniform-shift panel. It also produced 19 false alarms. No fresh wording or curvature forecast has been measured at registration.",
+  "models": [
+    "qwen2.5-0.5b-instruct",
+    "qwen2.5-1.5b-instruct"
+  ],
+  "model_manifest": "../qwen-depth-amplitude/checkpoints.json",
+  "primary_model": "qwen2.5-0.5b-instruct",
+  "transfer_model": "qwen2.5-1.5b-instruct",
+  "inputs": "The 64 unique prompts form two new wordings × four field layouts × two colors × two marks on the first field × two marks on the second. The 32 ticket prompts (IDs 0–31) are descriptive. Use the 32 tag prompts (IDs 32–63) to make decisions. Both models see plain text. Neither wording appeared in study 58.",
+  "sites_in_quarters": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "direction_seed": 7841,
+  "intervention": "Use both signs of the study 58 uniform shift and its matched centered random direction, with the same local relative lengths. Save the clean vocabulary scores and normalized endpoint for every measurement. For a fixed sign the observed small scores are z0, z05, and z10 at relative lengths 0, .05, and .10. Forecast the actual .40 winner without incorporating .20 or .40 into any estimator.",
+  "competing_explanation": "One explanation is curvature of individual vocabulary scores. Another is that any later, better-placed small measurement would work. The later secant starts at .10 and uses the immediately preceding .05 measurement. Compare both it and the original early line with a quadratic fit using these same low-amplitude observations. Also test whether a narrow gap between forecast leaders predicts wrong forecasts.",
+  "forecasts": {
+    "early_line": "8 z05 − 7 z0",
+    "later_secant": "7 z10 − 6 z05",
+    "quadratic": "21 z0 − 48 z05 + 28 z10",
+    "always_clean": "z0"
+  },
+  "criteria": {
+    "min_quadratic_gain_in_exact_replacement_over_later_secant": 0.1,
+    "max_quadratic_loss_in_stable_accuracy_vs_later_secant": 0.05,
+    "min_early_forecast_margin_auc_for_wrong_winner": 0.65
+  },
+  "thresholds": "On the held-out 32 prompts for each checkpoint, aggregate five depths and two uniform signs (320 cases). Define replacement accuracy only among actually switched winners and stable accuracy only among unchanged cases. Compare differences in proportions on paired cases. Test whether the quadratic gains at least 10 percentage points in exact replacement accuracy versus the later secant and loses at most five points in stable accuracy. The third test is AUROC using minus the early forecast's top-two score gap to identify wrong exact-winner forecasts across all cases; give tied scores half credit. Zero denominators are unassessable. Report counts, later-secant and early-line baselines, stable-only baseline, false alarms, and random edits separately. No forecast is fitted on the held-out wording.",
+  "checks": "Keep raw endpoint and model hashes. Independently reproduce the polynomial coefficients using a constant, linear and quadratic example. On card 49 check the held-out endpoint with the native decoder and independently reproject learned heads from the saved hidden states. Check a single registered forecast in the vocabulary score space against extrapolating the hidden state before the learned linear output head. Retain failed curvature predictions.",
+  "sources": [
+    "https://arxiv.org/abs/2412.15115",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/f1622ca9d658d87121c7869a0b955ae361722676/reports/qwen-depth-amplitude/README.md"
+  ]
+}

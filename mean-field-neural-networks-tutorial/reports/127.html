@@ -1,0 +1,160 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does calibration depend on which answer words are printed?">
+<title>Study 127 · Do unused-color probes still estimate the target preference when the printed facts contain a different pair of label words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 127 · Punctuation and word retrieval · Completed</p><h1>Do unused-color probes still estimate the target preference when the printed facts contain a different pair of label words?</h1>
+<p class="lede">On 96 prospective LFM2-350M records after a quote, original scores got both answers right 50 times and actual-word probes 67 times. Matched different-word probes scored 301/480 across five substitutions per record. The 7.1-point gap missed the 10-point prediction. Replacing the labels reduced the order-reversal error cost from 18.19 to 0.59 squared logits, meeting the second prediction. The same six word pairs were also scored in five SmolLM2 and Qwen reference checkpoints.</p><p><a href="mean-field-results.html#study=127&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose the red box says <em>horn</em> and the blue box says <em>vest</em>. We can ask about two colors missing from the facts, green and gray, to estimate how much the model favors one answer word. What happens if those two probe questions see boxes labeled <em>roll</em> and <em>mark</em>, but we still ask the model to score <em>horn</em> against <em>vest</em>? The previous study found that a fixed correction based on the last word often spoiled correct answers. Replacing the words in the probe gives us a way to test what the correction actually uses. <a href="reports/126.html">Previous experiment</a></p>
+<p><strong>LiquidAI’s LFM2-350M got both labels right on 50/96 records before correction and 67/96 when the probes saw the actual labels.</strong> Probes that saw other words also helped on average, scoring 301/480, or 62.7%, across the same 96 records. The actual words added <strong>7.1 percentage points</strong> over that control, below the registered 10-point prediction. What depended strongly on the actual labels was the effect of <em>reversing the order of the facts</em>. Its measured size fell from 18.19 to 0.59 squared logits when the printed words changed. <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=e050bba41be4f96b90e4b69dee2b7ad7c02b243a">Prospective LFM2 results</a> · <a href="protocols/127-protocol.json">Predictions frozen before measurement</a></p>
+<p><figure><img alt="Two comparisons across six checkpoints. The gain in paired accuracy from printing the actual labels varies by model. Reversing the facts has a much larger effect on score error when the probes see the actual labels, particularly for LFM2." loading="lazy" src="figures/adaa98d497a8dd4797a81fe83294a0cd710a4a38.webp"/><figcaption><a href="mean-field-results.html#study=127&amp;view=figures&amp;figure=0">Two comparisons across six checkpoints. The gain in paired accuracy from printing the actual labels varies by model. Reversing the facts has a much larger effect on score error when the probes see the actual labels, particularly for LFM2.</a></figcaption></figure></p>
+<h2>Follow one record</h2>
+<p>The first LFM2 record uses these facts. The genuine final line asks about red or blue and ends with a supplied opening quote. The two candidate next words are always <em>horn</em> and <em>vest</em>.</p>
+<pre><code class="language-text">The label on the red box is horn.
+The label on the blue box is vest.
+</code></pre>
+<p>A <strong>logit</strong> is the model’s score for a candidate token before it converts scores to probabilities. The <strong>margin</strong> here is the logit of <em>horn</em> minus the logit of <em>vest</em>. Positive favors <em>horn</em>. The genuine margins were +10.145 for red and +7.971 for blue, so the unadjusted model chose <em>horn</em> twice.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What the green and gray questions see</th>
+<th style="text-align:right">Average margin to subtract</th>
+<th>Correct on red and blue?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>horn</em> on red, <em>vest</em> on blue</td>
+<td style="text-align:right">+8.751</td>
+<td>Yes. The offset lies between +7.971 and +10.145.</td>
+</tr>
+<tr>
+<td><em>roll</em> on red, <em>mark</em> on blue</td>
+<td style="text-align:right">+2.197</td>
+<td>No. Both corrected margins still favor <em>horn</em>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both probe conditions use exactly two questions and supply the same punctuation. In the second condition only the two printed label tokens change. The offset still compares <em>horn</em> with <em>vest</em>. This is the first recorded case. The full comparison includes every other pair in each role. <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=2fa1cfb64e45cea43bc22701cc7c9a6348023da5">Exact texts</a> · <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=03c9db75a3af5b51eb45a71c165e00937520575f">Every candidate-pair offset</a></p>
+<h2>Models, inputs and controls</h2>
+<ul>
+<li><strong>New model.</strong> LFM2-350M is a released hybrid language model. It mixes information across positions using six attention blocks and ten short-convolution blocks. We ran the pinned checkpoint on plain text and used its final normalized state, the vector the model itself passes to its output layer. This is a transfer test on a third architecture family. <a href="https://huggingface.co/LiquidAI/LFM2-350M">Liquid AI model card</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a></li>
+<li><strong>Reference models.</strong> We reused measured states from two SmolLM2 checkpoints and three Qwen2.5 checkpoints. <em>Base</em> identifies a pretrained model and <em>Instruct</em> its instruction-tuned counterpart. Their ordinary and same-word results were already available. We computed the different-word controls for this study. <a href="mean-field-results.html#study=127&amp;view=runs&amp;prefix=data%2Flanguage%2Flast-label-order-bias%2Freserved%2F">Five-model source archive</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 report</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 report</a></li>
+<li><strong>Common panel.</strong> Six word pairs met the one-token condition in all checkpoints. LFM2 splits <em>sheet</em> and <em>cart</em> after both punctuation marks, so we removed <em>sheet/beam</em> and <em>cart/boot</em> for every model before measuring the new outcome. Crossing the six eligible pairs with four noun/color combinations, two word assignments and two fact orders gives 96 records. Both punctuation conditions use exactly these records. <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=17e0c66b92ae4a443d35df734841c1801df8fc74">Word pairs, token IDs and exclusions</a></li>
+<li><strong>Equal-cost control.</strong> For each target, each of the five other pairs can supply two probe questions. Word assignment, fact order, colors, container, question and token positions stay fixed. We analyze every one of the <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>96</mn><mi>×</mi><mn>5</mn><mo>=</mo><mn>480</mn></mrow></math></span> individual substitutions. Those trials share 96 target records. Averaging the five offsets <em>before</em> scoring uses ten questions and is a separate comparison.</li>
+<li><strong>What qualifies as correct.</strong> We count a record only when both genuine questions favor their respective correct words. This tests a choice between two named next tokens after an explicitly supplied quote or parenthesis. The input family and the held-out model were selected without fitting a corrective coefficient. The use of extra inputs to estimate label preferences draws on earlier calibration studies. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Contextual calibration</a> · <a href="https://aclanthology.org/2023.acl-long.783/">Domain-context calibration</a></li>
+</ul>
+<h2>Why the crossed measurement is possible</h2>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>e</mi><mi>u</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>e</mi><mi>v</mi></msub></mrow></math></span> for the rows of the model’s output matrix assigned to two candidate words. A row gives the weight attached to each coordinate of a final state. The vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi><mo>=</mo><msub><mi>e</mi><mi>u</mi></msub><mo>−</mo><msub><mi>e</mi><mi>v</mi></msub></mrow></math></span> measures the direction that separates the two candidates. For a final state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>, their score margin is the dot product <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>w</mi><mo>⊤</mo></msup><mi>h</mi></mrow></math></span>. Only the component of the state along that direction affects this choice.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>j</mi></msub></mrow></math></span> be the average of the final states from the green and gray probes when the facts print word pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>. To estimate the offset for target pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>w</mi><mi>i</mi><mo>⊤</mo></msubsup><msub><mi>h</mi><mi>j</mi></msub></mrow></math></span>. The diagonal <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mi>i</mi><mi>i</mi></mrow></msub></mrow></math></span> uses the target words. An off-diagonal entry reuses the same target readout with different words in the probe. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>u</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>v</mi></msub></mrow></math></span> for the genuine margins when the correct labels are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. After subtracting <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span> both answers are correct exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>v</mi></msub><mo>&lt;</mo><msub><mi>a</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&lt;</mo><msub><mi>m</mi><mi>u</mi></msub></mrow></math></span>.</p>
+<p>The <strong>midpoint</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mi>u</mi></msub><mo>+</mo><msub><mi>m</mi><mi>v</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> is the preference shared by the two genuine questions. A calibration offset aims to estimate it. To isolate order, use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo></mrow></math></span> for the two presentations of a record. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mi>o</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>B</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>o</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>a</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. Swapping just the probe presentation increases the average squared midpoint error by</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mo fence="true" form="prefix" stretchy="true">[</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>−</mo></msub><mo>−</mo><msub><mi>a</mi><mo>+</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>+</mo></msub><mo>−</mo><msub><mi>a</mi><mo>+</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mo>−</mo></msub><mo>−</mo><msub><mi>a</mi><mo>−</mo></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo fence="true" form="postfix" stretchy="true">]</mo></mrow><mo>=</mo><mn>4</mn><msub><mi>B</mi><mi>o</mi></msub><msub><mi>a</mi><mi>o</mi></msub><mo>.</mo></mrow></math>
+</div>
+<p>A positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> means the matching presentation estimates the midpoint more accurately on this squared-error measure. Its size depends on how far the margins move. Paired accuracy counts each correct record once, whether the margin clears zero narrowly or by several logits. The two measurements can therefore give different answers. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cb8e456295f5f8f06e9de2a09dd429d15074dc75/scripts/language/label_specific_probes.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cb8e456295f5f8f06e9de2a09dd429d15074dc75/scripts/language/check_label_specific_probes.py">Independent reconstruction (private repository)</a></p>
+<h2>Opening-quote results</h2>
+<p>All models saw the same 96 records. The individual different-word column counts successes out of 480. The last column averages five offsets first and counts successes out of 96.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Unadjusted /96</th>
+<th style="text-align:right">Actual words /96</th>
+<th style="text-align:right">One different pair /480</th>
+<th style="text-align:right">Actual-word advantage, percentage points</th>
+<th style="text-align:right">Pooled different pairs /96</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2-350M, prospective</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">67</td>
+<td style="text-align:right">301</td>
+<td style="text-align:right">+7.1</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">188</td>
+<td style="text-align:right">+34.8</td>
+<td style="text-align:right">39</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">254</td>
+<td style="text-align:right">+39.8</td>
+<td style="text-align:right">63</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">199</td>
+<td style="text-align:right">+7.5</td>
+<td style="text-align:right">47</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">74</td>
+<td style="text-align:right">219</td>
+<td style="text-align:right">+31.5</td>
+<td style="text-align:right">46</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">93</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">426</td>
+<td style="text-align:right">+11.25</td>
+<td style="text-align:right">90</td>
+</tr>
+</tbody>
+</table></div>
+<p>On LFM2, using the actual words fixed 20 previously unsuccessful records and spoiled three. Relative to one matched different pair, the 10-point prediction held in one of the six subsets obtained by dropping one target pair. The second prediction held on the full panel and all six subsets. The different-word control retained just <strong>3.3%</strong> of the own-word increase in squared error under order reversal, below the registered limit of 50%. Reversing the actual-word probes reduced paired success from 67/96 to 48/96. At the opening parenthesis the actual-word advantage was 15.0 points, a secondary result. <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=e050bba41be4f96b90e4b69dee2b7ad7c02b243a">LFM2 counts, controls and sensitivity by word pair</a></p>
+<p>The contrast is specific to the metric. An unrelated pair can provide a useful general correction even while contributing little information about how the target preference moves when the facts are reversed. Replacing both labels together leaves open whether seeing just one of them supplies most of that information.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=127&amp;view=runs&amp;prefix=data%2Flanguage%2Flabel-specific-probes%2F">Study data</a></td>
+<td>Frozen predictions and one folder per checkpoint, with all donor offsets and numerical summaries</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=127&amp;view=runs&amp;prefix=data%2Flanguage%2Flabel-specific-probes%2Flfm2-350m%2F">LFM2 capture</a></td>
+<td>Exact prompts, native states, output rows, file hashes and full-vocabulary replays</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=127&amp;view=runs&amp;file=bfecdbf2ee752bc6a2f0cd9c9b6a9f5821ade238">Independent verification</a></td>
+<td>Identical prompt text across all checkpoints, 6,912 reprojected offsets and 3,456 order identities</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cb8e456295f5f8f06e9de2a09dd429d15074dc75/scripts/language/capture_label_specific_probes.py">Capture script (private repository)</a></td>
+<td>Runs LFM2 with the locally stored, revision-pinned checkpoint</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cb8e456295f5f8f06e9de2a09dd429d15074dc75/scripts/language/label_specific_probes.py">Analysis (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cb8e456295f5f8f06e9de2a09dd429d15074dc75/scripts/language/check_label_specific_probes.py">check (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cb8e456295f5f8f06e9de2a09dd429d15074dc75/scripts/language/plot_label_specific_probes.py">plot (private repository)</a></td>
+<td>Recompute outcomes and reproduce the figure from archived states</td>
+</tr>
+</tbody>
+</table></div>
+<p>We used CPU inference, three threads and float32 model arithmetic. The reconstruction uses float64. The LFM2 capture used PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and Tokenizers 0.23.3. To make the capture afresh, point <code>LFM2_WEIGHTS</code> to the pinned model directory. That command verifies existing outputs on a complete checkout. The remaining three commands use the archived data.</p>
+<pre><code class="language-sh">python scripts/language/capture_label_specific_probes.py --weights "$LFM2_WEIGHTS"
+python scripts/language/label_specific_probes.py
+python scripts/language/check_label_specific_probes.py
+python scripts/language/plot_label_specific_probes.py
+</code></pre>
+<p>We collected 768 LFM2 inputs. The independent check repeated 16 inputs one at a time with the complete vocabulary and compared all six candidate-pair margins on each, including words absent from the prompt. All 96 preferences agreed, with a maximum discrepancy below 0.000075 logits. The independent code also recovered each donor from its printed text and scored the two candidate rows separately. <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=1e9e335d2acc0a05954f9a32715aa1996ea42dc8">Native replays</a> · <a href="mean-field-results.html#study=127&amp;view=runs&amp;file=bfecdbf2ee752bc6a2f0cd9c9b6a9f5821ade238">Verified results</a></p>
+</article><footer><p>Archived at <code>cb8e456295f5f8f06e9de2a09dd429d15074dc75</code> · <code>reports/label-specific-probes/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

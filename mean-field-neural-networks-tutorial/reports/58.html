@@ -1,0 +1,117 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a small internal nudge forecast the replacement word?">
+<title>Study 58 · Where do larger edits switch the winning token in pretrained Qwen, and can a smaller edit predict it? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 58 · Hidden edits and decision boundaries · Completed</p><h1>Where do larger edits switch the winning token in pretrained Qwen, and can a smaller edit predict it?</h1>
+<p class="lede">Across five depths and four amplitudes, a 5% uniform edit forecast the exact replacement at 40% on 24/28 switches in the 0.5B base model, 13/27 in 0.5B Instruct and 21/24 in 1.5B Instruct. The smaller Instruct model flagged all 27 true switches but produced 19 false alarms.</p><p><a href="mean-field-results.html#study=58&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>For Qwen2.5-1.5B Instruct, a uniform shift with length 40% of the last token’s state changed the most likely next token in <strong>2/32</strong> reserved comparisons at the input and <strong>15/32</strong> immediately before the final normalization. A much smaller shift predicted the <em>exact new token</em> in <strong>21 of 24</strong> actual switches pooled over all five depths. The same forecasting rule worked less often on Qwen2.5-0.5B Instruct, where it found the correct replacement in <strong>13 of 27</strong> switches. <a href="protocols/58-protocol.json">Preregistered predictions</a> · <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=94190a8075c2a39da619556fb58e7e37bc0e23bc">Full results</a></p>
+<p><figure><img alt="Depth-by-amplitude diagrams for Qwen2.5-0.5B base, 0.5B Instruct, and 1.5B Instruct. Large terminal edits switch 12, 7, and 15 of 32 decisions, respectively. The middle of the 0.5B Instruct model switches 13." loading="lazy" src="figures/6dc9db15c5858ebca625b7a20c8111652feffde4.webp"/><figcaption><a href="mean-field-results.html#study=58&amp;view=figures&amp;figure=0">Depth-by-amplitude diagrams for Qwen2.5-0.5B base, 0.5B Instruct, and 1.5B Instruct. Large terminal edits switch 12, 7, and 15 of 32 decisions, respectively. The middle of the 0.5B Instruct model switches 13.</a></figcaption></figure></p>
+<p><strong>How to read the map.</strong> Choose a model column. Each horizontal axis gives the number of completed Transformer blocks when the edit is applied. Zero means the input embedding. The final column in each panel places the edit between the last block and the final normalization. Move up a panel to make the edit larger. The upper panels show mean probability mass moved across the vocabulary. The lower panels count how many times the winning token changed. Each cell uses the same 16 reserved prompts and both signs of the edit. <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=d97950c70eb477b06be0e7534f028eec5438679d">Exact values and equal-length random controls</a></p>
+<h2>What is being edited?</h2>
+<p>A <strong>residual state</strong> is the vector carried forward by a Transformer block. <strong>Uniform shift</strong> means adding the same value to every feature of the last token’s state. Earlier tokens and model weights stay fixed. At each depth, the length of the added vector is 5%, 10%, 20% or 40% of that state’s ordinary length. A matched <strong>random direction</strong> changes features by different signed amounts. We subtract its feature mean and give it exactly the same length. Because each intervention is measured relative to the state at its own layer, its absolute length can differ across layers.</p>
+<p>All three pretrained models use <strong>RMSNorm</strong>, which rescales a vector by its root mean square and can transmit a uniform shift. The 0.5B base and instruction-tuned checkpoints each contain 24 blocks at width 896. The 1.5B instruction-tuned checkpoint contains 28 at width 1,536. All three saw identical plain-text prompts about whether two marks match. We used the released tokenizer for each and the models’ learned output heads. The test concerns continuous internal interventions under this prompt format. Instruction-tuned chat behavior is a separate setting. <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 model report</a> · <a href="https://arxiv.org/abs/1910.07467">RMSNorm</a> · <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=e5c8ef9123f04b54c944400bc878cc5f521a272d">Checkpoint revisions and SHA-256 hashes</a></p>
+<p><strong>Total variation</strong> is half the sum of the absolute changes in next-token probabilities. If the score is 10%, redistributing 10% of the probability mass would turn one distribution into the other. A <strong>logit</strong> is a vocabulary token’s score before probabilities are calculated. The token with the largest logit is the <strong>greedy winner</strong>. Many tokens can gain or lose probability while the same token keeps first place. For the 0.5B base model, a 10% terminal edit moved 10.1% of the mass on average, yet changed 0/32 winners. <a href="reports/56.html">Preceding input-only study</a></p>
+<h2>Can a small edit forecast the new winner?</h2>
+<p>For a fixed card, depth and direction, save the clean logit vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mn>0</mn></msub></mrow></math></span> and the logits <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>0.05</mn></mrow></msub></mrow></math></span> from a signed 5% edit. If locally observed score changes continue at the same rate, an edit eight times larger gives the forecast</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover><mrow><mi>z</mi></mrow><mo>^</mo></mover><mrow><mn>0.40</mn></mrow></msub><mo>=</mo><msub><mi>z</mi><mn>0</mn></msub><mo>+</mo><mn>8</mn><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>0.05</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>Take the token with the largest forecast score, then compare it with the actual winner at 40%. <strong>Exact replacement</strong> gives credit only when the forecast names the actual new token. A <strong>false alarm</strong> forecasts a switch when the actual winner stays fixed.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved uniform shifts at 40%</th>
+<th style="text-align:right">0.5B base</th>
+<th style="text-align:right">0.5B Instruct</th>
+<th style="text-align:right">1.5B Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Actual switches, out of 160</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">24</td>
+</tr>
+<tr>
+<td>Correct replacement on actual switches</td>
+<td style="text-align:right">24/28</td>
+<td style="text-align:right">13/27</td>
+<td style="text-align:right">21/24</td>
+</tr>
+<tr>
+<td>Correct forecast on stable cases</td>
+<td style="text-align:right">124/132</td>
+<td style="text-align:right">114/133</td>
+<td style="text-align:right">133/136</td>
+</tr>
+<tr>
+<td>False alarms</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Overall exact winner forecast</td>
+<td style="text-align:right">92.50%</td>
+<td style="text-align:right">79.38%</td>
+<td style="text-align:right">96.25%</td>
+</tr>
+<tr>
+<td>Accuracy from always predicting the clean winner</td>
+<td style="text-align:right">82.50%</td>
+<td style="text-align:right">83.13%</td>
+<td style="text-align:right">85.00%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The smaller instruction-tuned model illustrates why detecting a switch and identifying its outcome need separate scores. The forecast flagged <strong>all 27</strong> real switches but named the wrong replacement in <strong>14</strong> of them. It also produced 19 false alarms. Its mean distribution response at 10% still stayed within 6.4% of twice the response at 5%, even at its least linear depth. Near-linear movement of total probability can coexist with competing tokens exchanging places. <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=5599e25d023620907729b303831c8ba32a860f05">Per-card actual and forecast token IDs</a></p>
+<p>The registered uniform-shift comparisons passed <strong>5/5, 4/5 and 5/5</strong> in the order shown. The smaller instruction-tuned model missed the 50% exact-replacement threshold on reserved layouts. On the other two layouts it reached the threshold exactly, with 13/26 correct replacements. For equal-length random shifts on the reserved layouts, exact-replacement counts were 19/31, 2/24 and 18/29. The 160 comparisons in each column reuse 16 cards at five sites with two signs. <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=94190a8075c2a39da619556fb58e7e37bc0e23bc">Decision criteria and separate prompt splits</a></p>
+<h2>What does this tell us about robustness?</h2>
+<p>A one-number stability score misses two different effects. The same relative edit has a different impact depending on where it enters a model, and predicting that a decision will switch can be easier than predicting which token takes its place. An evaluation can record both answers and count false alarms on genuinely stable cases. The output here is a single unrestricted token from a synthetic task. These finite response maps establish neither a model-wide safety level nor a critical exponent.</p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/58-protocol.json">Protocol</a> and <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=e5c8ef9123f04b54c944400bc878cc5f521a272d">checkpoint manifest</a></td>
+<td>Original predictions, registered model panel, tokenizers and verified files</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=58&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-depth-amplitude%2Fqwen2.5-0.5b%2F">0.5B base</a>, <a href="mean-field-results.html#study=58&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-depth-amplitude%2Fqwen2.5-0.5b-instruct%2F">0.5B Instruct</a>, <a href="mean-field-results.html#study=58&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-depth-amplitude%2Fqwen2.5-1.5b-instruct%2F">1.5B Instruct</a></td>
+<td>Per-card input IDs, edit axes and signs, ordinary site vectors, clean vocabulary scores, final normalized vectors, measured probabilities, scores for yes and no, and forecast winners</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=58&amp;view=runs&amp;file=5599e25d023620907729b303831c8ba32a860f05">All observations</a> and <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=d97950c70eb477b06be0e7534f028eec5438679d">map cells</a></td>
+<td>8,640 observations including duplicate controls, and 240 summarized cells from both prompt splits</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f1622ca9d658d87121c7869a0b955ae361722676/scripts/language/qwen_depth_amplitude.py">Capture (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f1622ca9d658d87121c7869a0b955ae361722676/scripts/language/analyze_qwen_depth_amplitude.py">analysis and plot (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f1622ca9d658d87121c7869a0b955ae361722676/scripts/language/verify_qwen_depth_amplitude.py">verification (private repository)</a></td>
+<td>Rebuild the experiment, compute the forecast scores, and compare them with full-sequence model forwards</td>
+</tr>
+</tbody>
+</table></div>
+<p>The capture reuses each shared prompt prefix and loads weights one block at a time. A separate computation replayed the entire sequence from its ordinary token IDs on reserved card 17, at the first and last intervention sites, for the two directions and both signs at 5% and 40%, plus clean. All 54 next-token winners matched. Across 8,204,544 vocabulary scores, the largest absolute difference was below 0.000091, and the total-variation estimates agreed to within 0.0000095. The four comparable 10% input edits also reproduced the earlier Qwen base study to within 0.0000018 in total variation. <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=b8ea3164a8d5c2b013b93d5475e0a81780719ef9">Verification data</a></p>
+<p>The output head is a linear map. This gave us a separate way to check every 40% forecast by extrapolating the hidden state first, then applying the trained head. All 1,920 forecast token IDs agreed across the two calculation orders. <a href="mean-field-results.html#study=58&amp;view=runs&amp;file=b8ea3164a8d5c2b013b93d5475e0a81780719ef9">Forecast checks</a></p>
+<p>From the repository root, fetch the named immutable releases and run the commands below. The runner checks each local file against the manifest and resumes completed cards. The recorded environment uses PyTorch 2.13.0 and Transformers 4.48.3 on CPU.</p>
+<pre><code class="language-sh">python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+from huggingface_hub import snapshot_download
+manifest = json.loads(Path("data/language/qwen-depth-amplitude/checkpoints.json").read_text())
+for name, spec in manifest.items():
+    snapshot_download(spec["repo"], revision=spec["revision"],
+                      allow_patterns=list(spec["files"]), local_dir=Path("weights") / name)
+PY
+python scripts/language/qwen_depth_amplitude.py --weights-root weights
+python scripts/language/analyze_qwen_depth_amplitude.py
+python scripts/language/verify_qwen_depth_amplitude.py --weights-root weights
+</code></pre>
+</article><footer><p>Archived at <code>f1622ca9d658d87121c7869a0b955ae361722676</code> · <code>reports/qwen-depth-amplitude/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

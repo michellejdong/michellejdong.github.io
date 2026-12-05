@@ -1,0 +1,165 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can two separate word effects predict restoring both words?">
+<title>Study 128 · Do the two separate changes from restoring individual printed labels add up to the effect of restoring both? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 128 · Punctuation and word retrieval · Completed</p><h1>Do the two separate changes from restoring individual printed labels add up to the effect of restoring both?</h1>
+<p class="lede">On four held-out word pairs, the opening-quote additive error was 71.5% of the total absolute two-word change in LFM2 and 68.1% in SmolLM2 Instruct. Both exceeded the predicted 50% maximum on 64 records per checkpoint. SmolLM2 alone met the two order-related predictions. All 192 replayed word-pair preferences agreed.</p><p><a href="mean-field-results.html#study=128&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Seeing the actual label words made LFM2’s calibration much more sensitive to the order of the facts. Here we restore one word at a time. If each word contributes independently to the score, adding their two individual effects should predict what happens when both appear together. <a href="reports/127.html">Six-checkpoint comparison</a></p>
+<p><strong>In a 32-record LFM2-350M pilot, adding the two single-word effects left 33.0% of the absolute two-word change unexplained after an opening quote.</strong> The unexplained fraction was 30.8% for the component that changes sign when we swap the two facts. Keeping the last printed target word alone was a weaker approximation than keeping the first one on this panel. On the four held-out word pairs, the unexplained fraction rose to 71.5% in LFM2 and reached 68.1% in SmolLM2 Instruct. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=9ff698994b23055e9daff9d3595c6e13014b02f1">Pilot results</a> · <a href="protocols/128-protocol.json">Frozen study design</a></p>
+<p><figure><img alt="Scatterplots of the observed and predicted two-word score changes in LFM2. At both a quote and a parenthesis, points near the diagonal have approximately additive single-word effects." loading="lazy" src="figures/d0a4d131fe999466ead2ea88a25a09182148daa9.webp"/><figcaption><a href="mean-field-results.html#study=128&amp;view=figures&amp;figure=0">Scatterplots of the observed and predicted two-word score changes in LFM2. At both a quote and a parenthesis, points near the diagonal have approximately additive single-word effects.</a></figcaption></figure></p>
+<h2>The four measurements</h2>
+<p>In the first record, the target labels are <em>horn</em> on red and <em>vest</em> on blue. We use <em>roll</em> and <em>mark</em> as their respective substitutes. For each version of the facts we ask about green and gray, two colors absent from the record. The <strong>offset</strong> is the average logit for <em>horn</em> minus the logit for <em>vest</em> across those two questions. A logit is the next-token score before conversion to a probability. Each entry below measures the same target words at a supplied opening quote. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=35e0e52f21e3e5471a756970b5d834f07e6d634a">Prompts and token IDs</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed label on red</th>
+<th>Printed label on blue</th>
+<th>Target words present</th>
+<th style="text-align:right">Measured offset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>roll</td>
+<td>mark</td>
+<td>Neither</td>
+<td style="text-align:right">+2.197</td>
+</tr>
+<tr>
+<td>horn</td>
+<td>mark</td>
+<td>First target only</td>
+<td style="text-align:right">+7.579</td>
+</tr>
+<tr>
+<td>roll</td>
+<td>vest</td>
+<td>Second target only</td>
+<td style="text-align:right">+3.106</td>
+</tr>
+<tr>
+<td>horn</td>
+<td>vest</td>
+<td>Both</td>
+<td style="text-align:right">+8.751</td>
+</tr>
+</tbody>
+</table></div>
+<p>Restoring <em>horn</em> moves the score by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7.579</mn><mo>−</mo><mn>2.197</mn><mo>=</mo><mn>5.382</mn></mrow></math></span> logits. Restoring <em>vest</em> moves it by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.106</mn><mo>−</mo><mn>2.197</mn><mo>=</mo><mn>0.909</mn></mrow></math></span>. Starting from the measured baseline and adding the two changes gives <strong>8.488</strong> using unrounded values. The actual two-word offset is <strong>8.751</strong>, leaving an interaction of <strong>+0.263</strong> logits. The single-word arms are new model measurements. The two endpoints use the same records as the preceding study. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=a4a0f6d8b8484ed15cf65814d953e6b24ce4bdc1">All four offsets per record</a></p>
+<h2>What the interaction means</h2>
+<p>Use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> for neither word, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> for the first target identity alone, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span> for the second identity alone and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span> for both. These subscripts identify <em>words</em>. Each word appears in the first printed fact in half of its presentations. The additive prediction and its error are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub><mo>,</mo><mspace width="2em"></mspace><mi>I</mi><mo>=</mo><msub><mi>a</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>a</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mn>00</mn></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>The subtraction counts the common baseline once. When <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><mn>0</mn></mrow></math></span>, restoring both labels produces exactly the sum of their separate changes. The neural network can still be nonlinear internally. This comparison measures what reaches the output score difference between the two target words.</p>
+<p>To see the connection, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub></mrow></math></span> be the final model state averaged over the green and gray questions in each version. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> be the difference between the output weights for the two target words. Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><msup><mi>w</mi><mo>⊤</mo></msup><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>h</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. Reversing the facts gives a second value for each quantity. Half the difference between the two presentations isolates the <strong>order-sensitive component</strong>. The checker calculates the interaction from both individual token scores and the state vectors. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/500721ce5620ac60ad22f898578b9735f17866e8/scripts/language/check_single_label_interaction.py">Independent check (private repository)</a></p>
+<h2>Pilot and reserved comparison</h2>
+<p>The pilot swaps <em>horn/vest</em> with <em>roll/mark</em> in both directions. For each pair we cross two containers, two color palettes, two assignments of words to colors and two orders of the facts. Every mixed prompt changes exactly one token from each endpoint. The held-out test uses <em>yard/rust</em>, <em>shore/clip</em>, <em>fur/loop</em> and <em>van/wash</em>. None of their target or replacement words appear in the pilot. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=6c500ca43358f9e71d2b8f2ed9dd937fe2b958c8">Panel and checkpoint definitions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pilot measurement</th>
+<th style="text-align:right">Opening quote</th>
+<th style="text-align:right">Opening parenthesis</th>
+<th style="text-align:right">Predicted maximum on reserved quotes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unexplained fraction of total absolute two-word change</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">0.503</td>
+<td style="text-align:right">0.50</td>
+</tr>
+<tr>
+<td>Unexplained fraction of the absolute order-sensitive change</td>
+<td style="text-align:right">0.308</td>
+<td style="text-align:right">0.421</td>
+<td style="text-align:right">0.40</td>
+</tr>
+<tr>
+<td>Error with the last word alone divided by error with the first alone</td>
+<td style="text-align:right">1.823</td>
+<td style="text-align:right">1.267</td>
+<td style="text-align:right">0.80</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the quote, the first ratio is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>17.886</mn><mo>/</mo><mn>54.187</mn></mrow></math></span> across all 32 records. The second is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>6.739</mn><mo>/</mo><mn>21.871</mn></mrow></math></span> across their 16 matched order pairs. Both single-position rules gave paired success on 17/32 records despite their different score errors. With both target words, the count was 22/32. The additive estimate gave 24/32 and the original scores gave 7/32. Here <strong>paired success</strong> means choosing the correct printed label on both genuine color questions. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=9ff698994b23055e9daff9d3595c6e13014b02f1">Counts, gains, losses and denominators</a></p>
+<h2>What happened on the four held-out word pairs?</h2>
+<p>The two individual changes left more than half of the total absolute score change unexplained at the opening quote in both models. The pilot prediction of at most 50% missed in both. We tested 64 records per model, including both orders of the facts in 32 matched pairs. Each fraction below divides a sum of absolute errors by its registered reference sum. A fraction of 0.71 means 71 error logits for every 100 logits of total absolute change across the panel.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opening-quote comparison</th>
+<th style="text-align:right">Predicted maximum</th>
+<th style="text-align:right">LFM2-350M</th>
+<th style="text-align:right">SmolLM2-135M Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Error from adding the separate effects / total two-word change</td>
+<td style="text-align:right">0.50</td>
+<td style="text-align:right">93.23 / 130.48 = <strong>0.715</strong></td>
+<td style="text-align:right">56.35 / 82.80 = <strong>0.681</strong></td>
+</tr>
+<tr>
+<td>Error in the order-sensitive component / order-sensitive two-word change</td>
+<td style="text-align:right">0.40</td>
+<td style="text-align:right">32.41 / 47.53 = <strong>0.682</strong></td>
+<td style="text-align:right">12.37 / 33.53 = <strong>0.369</strong></td>
+</tr>
+<tr>
+<td>Error with the last word alone / error with the first alone</td>
+<td style="text-align:right">0.80</td>
+<td style="text-align:right">134.05 / 140.45 = <strong>0.954</strong></td>
+<td style="text-align:right">239.70 / 304.01 = <strong>0.788</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>SmolLM2 met the two order-related predictions at the opening quote. LFM2 missed all three. At the opening parenthesis, the additive error fraction rose to 0.813 for LFM2 and 0.952 for SmolLM2. These four word pairs used one replacement pair each, so the experiment leaves open how much the choice of replacement affects the result. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=6d646338b98ca1df2d3ddc903c8a9433c16b55ba">LFM2 measurements</a> · <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=13314fab4b7912ccb67e87c9b6bad7102c7dbced">SmolLM2 measurements</a></p>
+<p><figure><img alt="Measured two-word score changes plotted against the sum of the individual changes across 64 records in each of two models. The panels compare a quote with a parenthesis." loading="lazy" src="figures/6db3508802c85f761f7d4911bc7a084f72c0433e.webp"/><figcaption><a href="mean-field-results.html#study=128&amp;view=figures&amp;figure=1">Measured two-word score changes plotted against the sum of the individual changes across 64 records in each of two models. The panels compare a quote with a parenthesis.</a></figcaption></figure></p>
+<p>The score error had different consequences for answering the genuine questions. At the quote, LFM2 answered both questions correctly on 43/64 records with the original scores, 44/64 with the additive estimate and 45/64 with the measured two-word offset. SmolLM2 scored 17/64, 36/64 and 61/64 respectively. Pooling those counts would hide how much more the additive approximation cost SmolLM2 on this panel.</p>
+<p>For each model we ran 512 new inputs, independently reconstructed 1,024 offsets and replayed 16 inputs through the full output vocabulary. All 192 replayed word-pair preferences across both models agreed with the saved-state calculation. The largest absolute margin errors were 0.000041 logits in LFM2 and 0.000009 in SmolLM2. The comparison covers four word pairs and two checkpoints. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=7fc7e81104c9cef56f84731699ff604d417c185f">LFM2 verification</a> · <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=3642ad22cd5c889d1ed6263f7aeb967c1d9a426b">SmolLM2 verification</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=128&amp;view=runs&amp;file=6c500ca43358f9e71d2b8f2ed9dd937fe2b958c8">Registration</a></td>
+<td>Frozen word assignments, thresholds and held-out models</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=128&amp;view=runs&amp;prefix=data%2Flanguage%2Fsingle-label-interaction%2Fpilot%2Flfm2-350m%2F">Pilot data</a></td>
+<td>Mixed prompts, token IDs, normalized states, readout rows, four-arm scores and native replays</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=128&amp;view=runs&amp;prefix=data%2Flanguage%2Fsingle-label-interaction%2Freserved%2F">Held-out data</a></td>
+<td>Prompt and token checks, captured states, scalar results, replay scores and independent verification for both checkpoints</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/500721ce5620ac60ad22f898578b9735f17866e8/scripts/language/single_label_interaction.py">Capture and analysis (private repository)</a></td>
+<td>Constructs the four prompt versions, verifies token positions and computes the interaction</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/500721ce5620ac60ad22f898578b9735f17866e8/scripts/language/check_single_label_interaction.py">Independent calculation (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/500721ce5620ac60ad22f898578b9735f17866e8/scripts/language/plot_single_label_interaction.py">plot (private repository)</a></td>
+<td>Verifies scalar scores, identities and denominators, and draws the figure</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pilot used the same pinned CPU model and libraries as its parent study. We collected 256 new model inputs. Independent scoring checked 512 offsets, and full-vocabulary single-input replays agreed on all 96 candidate-pair preferences. <a href="mean-field-results.html#study=128&amp;view=runs&amp;file=9606d2b9bc58160b33e8c5d21a18270e01ac6923">Verification</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 technical report</a></p>
+<pre><code class="language-sh">python scripts/language/single_label_interaction.py capture --split pilot --weights-dir "$WEIGHTS_DIR"
+python scripts/language/single_label_interaction.py analyze --split pilot
+python scripts/language/check_single_label_interaction.py --split pilot
+python scripts/language/plot_single_label_interaction.py --split pilot
+</code></pre>
+<p>The reserved input audit passed for all 64 records per checkpoint in LFM2 and SmolLM2 Instruct. Every mixed question differed from each endpoint by exactly one printed token. Use <code>--split reserved</code> for the registered four-pair comparison. The weights directory uses model keys as subdirectory names. Capture verifies completed records and can resume a saved run.</p>
+</article><footer><p>Archived at <code>500721ce5620ac60ad22f898578b9735f17866e8</code> · <code>reports/single-label-interaction/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

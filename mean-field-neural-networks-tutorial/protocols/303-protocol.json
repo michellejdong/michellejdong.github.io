@@ -1,0 +1,34 @@
+{
+  "study": 303,
+  "question": "Does removing the signed attention update from block 24 reduce the final edited-word response by as much as its direct projection predicts?",
+  "prediction": "I predict that the later computation offsets at least one quarter of the direct deletion pattern on the instruction-tuned edits to records outside the question. In Study 302, block 24 made a large positive attention contribution and block 25 made an opposing contribution. If that opposing write stays fixed when the source is removed, the actual and final-only losses should be close. Later layers could also amplify the perturbation.",
+  "intervention": "Use the 512 rectangles of Study 302 on each checkpoint. For each rectangle define m=C(A24), the signed contrast across sixteen native block-24 self-attention outputs at the last prompt token, after the attention output projection and before its residual addition. The actual deletion subtracts s_i*m from that last-token attention output. All subsequent operations, beginning with the block-24 MLP, respond to the edit. The direct comparison subtracts the identical vector s_i*m from the native last-token final residual immediately before RMSNorm. Use the native mean inverse RMS across the sixteen rows, the same learned gain, and the same physical word direction in every condition.",
+  "controls": "Compare native and both source shams, which add or subtract t_i*m at exactly the same site. The t_i omit the reciprocal-question factor of s_i and are orthogonal to s_i across rows. They have identical perturbation lengths and preserve the targeted factorial component immediately after intervention. Both signs applied at the final residual are exact fixed-scale sham controls. Reconstruct the unaltered suffix beside a normal native forward on each input. Report the queried edit, unedited word direction, and base checkpoint as matched comparisons.",
+  "statistics": "Let U be the native unit-word readout, V the actual source-deleted readout and U-D the final-only readout. D is the native fixed-scale projection of m onto the gain-weighted physical word difference divided by the word-difference length. For each baseline H in {U, source positive sham, source negative sham}, measure k_H = sum[D*(H-V)]/sum[D^2]. One means the loss along the direct pattern equals the final-only loss. Also measure E=RMS((U-V)-D)/RMS(D) to detect casewise differences hidden by k, the direct and actual RMS losses relative to U, both sham RMS shifts relative to D, and the signed norm denominators. Classify only the pooled tuned other-record edit in the edited-word direction as primary.",
+  "rule": "Zero direct or native sum of squares is undefined. Flag a weak direct reference if pooled RMS(D)/RMS(U)<0.10. Flag a sizable sham response if either source sham has pooled RMS shift greater than 0.25*RMS(D). Otherwise call at least quarter offset when all three pooled k values are <=0.75 and all three are below 1 on every one of the eight query/family/header/fact halves and on at least 12/16 paired source-block omissions. Negative k indicates a sign reversal of the native-aligned loss and must be reported. Call amplification symmetrically when all three pooled k >=1.25 with all three >1 on those same checks. Call near-direct when all three pooled k lie in [0.85,1.15], E<=0.25, and all three k are in [0.75,1.25] on every half and at least 12 omissions. Other patterns are unresolved. Apply the same rules descriptively to all arms, word roles and the base model.",
+  "secondary": "The total downstream change is B=V-(U-D). I also record the change in the block-25 attention write when block 24 is deleted, B25=C(A25_deleted-A25_native), on the identical fixed word scale. The remainder B-B25 pools the block-24 MLP, block-25 MLP and subsequent writes. Report each contribution along D with its RMS. This identifies where an altered forward changes the measured word gap. An intervention at block 25 is needed to estimate its causal mediation.",
+  "verification": "Compare native and direct gaps in every rectangle to the independent Study 302 archive. Check source deletion clears the targeted contrast, both source shams preserve it, and the native suffix replay recovers the unmodified model. On independent tuples, retokenize the original text, obtain m and the native scale from singleton full-network forwards, then apply all six nonnative interventions in complete model forwards through the full vocabulary head. Intervene at the attention output linear projection itself, and vary the final residual in the final-normalization hook. Recover signed gaps from fourth-corner differences of row logits. Require maximum signed gap discrepancies below 0.0008 logits, source contrast and native-replay state discrepancies below 0.0001 per coordinate, and relative RMS discrepancies on direct and actual losses below 1% of native RMS in each edit arm.",
+  "design": "Use group zero across four panels for the pilot, 16 cases per arm and 32 rectangles. Use all 16 groups and 256 cases per arm in the full test. Seed 303 selects one direct replay tuple per source block and two per vocabulary panel, excluding full pilot measurement rows and prior direct replay rows in Studies 300–302. A separate pilot replay uses one group-zero tuple. The complete comparison uses 7,040 distinct inputs per checkpoint. Record actual full-network and suffix denominators separately.",
+  "block": 24,
+  "late_blocks": 30,
+  "seed": 303,
+  "logit_tolerance": 0.0008,
+  "state_tolerance": 0.0001,
+  "relative_replay_tolerance": 0.01,
+  "primary_sources": [
+    "https://transformer-circuits.pub/2021/framework/index.html",
+    "https://arxiv.org/abs/2202.05262",
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "8fab248e08ebf7d4e2f6b3fda95af4adc99fcd90",
+  "source_panel": "data/language/attention-and-mlp-writes-after-the-midpoint",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

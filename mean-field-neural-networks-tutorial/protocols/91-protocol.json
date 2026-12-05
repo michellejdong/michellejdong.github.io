@@ -1,0 +1,37 @@
+{
+  "study": 91,
+  "question": "Does the limit on recovering correctly ordered lookup pairs with one yes/no cutoff recur in two released model families outside Qwen?",
+  "parent_commit": "c3eebcda5e1c1db3e00bfce496b9a712c6079e36",
+  "parent_summary_sha256": "a9509b55f1644ea4bf18c3e5cbd05d710a46b69eebb841d15b8219cec3723962",
+  "known": "Qwen2.5-1.5B recovered 36/256 pairs with its frozen cutoff on star/heart and oak/pine. Its best shared cutoff reached 66 of 159 individually orderable pairs. These Qwen results and earlier SmolLM2 experiments on other card designs are known. For the present panels, only checkpoint metadata, templates and tokenization have been inspected in the comparison models. No logits or cutoffs for those panels have been measured.",
+  "models": {
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "manifest": "smollm2-ending-transfer/state-audit.json",
+      "manifest_sha256": "fe988136456415957023e79fdebed9fb1d4f8906e86f0b777b002ed6e4194958"
+    },
+    "lfm2-350m": {
+      "repo": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "manifest": "terminal-decision-radius/checkpoints.json",
+      "manifest_sha256": "02acd95e71d5b23de18b6459ada1b05d7a20ceb2e06664d8df5e1b64be932d98"
+    }
+  },
+  "population": "Use the exact user messages from study 90 in the original-word and star/heart plus oak/pine panels. Per checkpoint and vocabulary there are 256 matched rule pairs, 512 prompts, eight balanced word-and-ink triples, and all four wording transformations. Preserve the same card, table order, physical role order, unused-row placement, and correct answer. Use each checkpoint's released one-user-turn chat template and its tokenizer. Store full rendered text, token IDs, lengths and raw scores. Any length variation across families is retained. The two models also differ in size, training and chat wrapper; comparisons describe checkpoints.",
+  "control": "Fixed t=0 versus one fitted cutoff per model from the same exhaustive candidate set and deterministic tie rules as study 90. Fit on the original panel, publicly freeze each threshold before a star/heart forward pass, and evaluate without adjustment. Recompute the best shared and individually orderable ceilings and the three-part failure count. The original Qwen results on the same user messages give a comparison. A competing explanation is that the low overlap and modest transfer were particular to the Qwen checkpoints.",
+  "outcomes": {
+    "H1_fragmented_cutoffs": "On the reserved star/heart panel, fewer than half the correctly ordered pairs admit a common cutoff (2*O < U); unevaluable for U=0.",
+    "H2_pair_gain": "The published cutoff adds at least 26 both-correct pairs out of 256 compared with the default.",
+    "H3_individual_accuracy": "The fitted cutoff preserves or raises individual answers correct out of 512 compared with the default."
+  },
+  "scope": "Evaluate all three thresholds separately on each new checkpoint. Treat the fragmentation prediction as replicated across these two families only if H1 holds for both. Publish pair counts and absolute rates even if calibration fails. These are closed-set first-token tests on one finite card template.",
+  "checks": "Verify revision and weight, tokenizer and chat-template hashes; use the same eight distinct single-token yes/no surface forms in each tokenizer. Independently parse the table and question and verify answer polarity. Compare full-prompt unedited float32 scores with a separate prefix-cache replay on the lowest (card,entry_order) in each wording, physical layout and unused-row placement, both polarities (256 individual logits per checkpoint and vocabulary). Require max discrepancy below 0.0003; preserve any unresolved numerical failures. Recompute margins independently and verify each best cutoff and ceiling by a separate interval endpoint sweep. Enumerate all cases with no sampling.",
+  "sequence": "Publish design, run and verify both original-vocabulary panels, and publish a pair of full-precision thresholds. Next, run the untouched star/heart and oak/pine panels in the two new checkpoints.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/c3eebcda5e1c1db3e00bfce496b9a712c6079e36/reports/rule-decision-offset/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

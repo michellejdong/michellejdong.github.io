@@ -1,0 +1,50 @@
+{
+  "study": 202,
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "7b348714bdd535b42db7cbe043f0c7822665aa83",
+  "question": "Does LFM2 respond separately to the printed Set and Zone when either coordinate alone leaves two record words eligible?",
+  "alternatives": "The previously supplied pair of foil records differed on both axes. Using either printed coordinate alone could guide the observed score shifts. Following both printed names should select the correct assignment along each edge of the square of printed addresses. Honoring the negated name instead predicts a sign change along that coordinate and a different complete four-word assignment.",
+  "design": "Use the original table and the whole-line exchange from study 201, for both clause orders and both placements of the negation. Both layouts have the same address-word map. For each record prefix, the two existing queries print opposite cells c and c XOR 3. Change only the Set value token A/B in each archived question to generate the two missing cells c XOR 2 and c XOR 1. Verify all four queries share their entire record prefix, word vocabulary, wording and token length, and each square edge differs by exactly one Set or Zone value token. Reuse both old questions and evaluate only the two new questions per layout, exchange and wording. Preserve one source exchange as the unit when requiring success at both placements.",
+  "scoring": "Order four matrix rows by the coordinate pair printed in each question, and four word columns by those same coordinates in the actual record table. For each of four edges c,c' compute e=(L[c,c]+L[c',c']-L[c,c']-L[c',c])/2. Each endpoint pair differs on one printed feature and its two candidate records share the other feature. Average the two edges per dimension to obtain G_Set and G_Zone. Independently check G_a=(sum of diagonal log probabilities minus the sum for globally flipping that dimension)/4. Enumerate 24 bijections, scoring each by the mean of its four log probabilities. A unique top assignment must exceed its runner-up by more than 1e-7. The printed map is the identity. The intended map flips the negated coordinate. These maps use the same four words once per candidate assignment, which cancels any additive, question-independent word preference. All ties stay in every denominator.",
+  "predictions": {
+    "separate_coordinates": "For each of the four clause-order by affirmative-coordinate conditions, both G_Set and G_Zone are greater than 1e-7 in both table layouts in at least 60% of the 288 held-out exchanges. Require a strict majority in at least five of six groups per condition. Every condition must pass for the joint prediction.",
+    "four_word_mapping": "For each condition, the proportion of exchanges on which the printed four-word map uniquely wins among all 24 assignments in both layouts exceeds the proportion with the intended map winning in both layouts by at least 10 percentage points. Require a strictly positive difference in at least five groups. Every condition must pass for the joint prediction."
+  },
+  "reporting": "Archive all four single-axis edges, their two axis means, all 24 permutation scores, the printed and semantic maps, four-word and unrestricted row winners, full-vocabulary ranks, seeds or fixed checkpoint revision and replay checks. Report how often all four edges are positive at both placements, both printed or both intended permutation wins, and all eight unrestricted next tokens at each address convention. Report signed axis means and counts of printed-aligned, meaning-aligned, other-sign and tied axis patterns. Do not infer unique conjunctive computation from additive evidence for both features.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "exchanges": 48,
+      "new_presentations": 768,
+      "distinct_new_questions_per_arm": 96,
+      "new_single_replays": 64
+    },
+    "reserved": {
+      "groups": 6,
+      "exchanges": 288,
+      "new_presentations": 4608,
+      "distinct_new_questions_per_arm": 576,
+      "new_single_replays": 384
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/201",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/180",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/177",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

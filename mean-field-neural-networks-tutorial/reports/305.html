@@ -1,0 +1,163 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a direction invisible to the direct word scores still matter?">
+<title>Study 305 · Does the amplification at block 24 depend on the part of the attention write that has zero direct projection onto both word gaps? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 305 · Attention pathways and word scores · Completed</p><h1>Does the amplification at block 24 depend on the part of the attention write that has zero direct projection onto both word gaps?</h1>
+<p class="lede">Across 256 edits outside the question, reflection at fixed direct word projections and update length changed the gain from +1.547 to -0.188 on tuned and from +1.482 to -0.158 on base. The orthogonal component supplied 158.7% and 170.1% of their respective excess gains. Both checkpoints passed independent checks using 2,272 full-model sequences apiece.</p><p><a href="mean-field-results.html#study=305&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 256 edits to records outside the question, reflecting the attention write while matching both direct word scores changed the native gain from +1.547 to -0.188 on the instruction-tuned checkpoint and from +1.482 to -0.158 on base. The component orthogonal to both direct readouts supplied 158.7% and 170.1% of the respective gains above one.</p>
+<p>Study 304 compared a small change at block 24 with a full deletion. Here I ask why the local word response is larger than the write’s direct projection. Later layers could amplify any write with the same direct word information. They could also convert other features of this particular attention write into the scored words. I change the latter features while keeping the write’s length and both direct word gaps fixed. <a href="reports/304.html">Study 304 and its numerical derivative checks</a></p>
+<h2>A control with the same length and the same direct word gaps</h2>
+<p>I keep the same 16 prompts in each factorial contrast. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>A</mi><mi>i</mi></msub><mo>/</mo><mn>16</mn></mrow></math></span> be the signed native attention write at the last token of block 24. For each of the two scored word pairs, the direct linear readout is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>w</mi></msub><mo>=</mo><mover><mi>a</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">(</mo><mi>g</mi><mo>⊙</mo><mi>w</mi><mo stretchy="false">)</mo><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>w</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is the physical output-word difference, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> is the learned gain and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>a</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> is the mean native inverse RMS across the rectangle. The directly projected change is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><msubsup><mi>v</mi><mi>w</mi><mi>𝖳</mi></msubsup><mi>m</mi></mrow></math></span>.</p>
+<p>I project <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> onto the span of the two readouts to get <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>, and write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi><mo>=</mo><mi>m</mi><mo>−</mo><mi>p</mi></mrow></math></span>. My control is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>m</mi><mi>′</mi></msup><mo>=</mo><mi>p</mi><mo>−</mo><mi>c</mi></mrow></math></span>. The original and reflected writes have the same Euclidean length because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> are orthogonal. They also give the same two direct word gaps because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>v</mi><mi>w</mi><mi>𝖳</mi></msubsup><mi>c</mi><mo>=</mo><mn>0</mn></mrow></math></span> for both words. I use the Euclidean metric of the residual coordinates in which the experiment applies its perturbations. The downstream computations are free to respond to the direction of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span>. Park, Choe and Veitch discuss the distinction between reading out a feature and intervening along a direction in a language model. <a href="https://proceedings.mlr.press/v235/park24c.html">Linear representations and model geometry</a> · <a href="https://transformer-circuits.pub/2021/framework/index.html">Additive residual streams</a></p>
+<h2>Measuring the two contributions</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mi>w</mi></msub></mrow></math></span> be the mean over the 16 prompts of the gradient of that final word gap with respect to the native block-24 attention write. Each perturbation uses the factorial sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> on its prompt, which cancels the outer factorial sign in the derivative. The native and reflected derivatives are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><msubsup><mi>H</mi><mi>w</mi><mi>𝖳</mi></msubsup><mi>m</mi><mo>=</mo><mi>L</mi><mo>+</mo><mi>O</mi><mo>,</mo><mspace width="2em"></mspace><mi>R</mi><mo>=</mo><msubsup><mi>H</mi><mi>w</mi><mi>𝖳</mi></msubsup><msup><mi>m</mi><mi>′</mi></msup><mo>=</mo><mi>L</mi><mo>−</mo><mi>O</mi><mo>,</mo></mrow></math>
+</div>
+<p>where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><msubsup><mi>H</mi><mi>w</mi><mi>𝖳</mi></msubsup><mi>p</mi></mrow></math></span> is the part in the direct word-readout plane and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi><mo>=</mo><msubsup><mi>H</mi><mi>w</mi><mi>𝖳</mi></msubsup><mi>c</mi></mrow></math></span> is the contribution from its orthogonal complement. Thus <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>J</mi><mo>+</mo><mi>R</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>=</mo><mi>L</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>J</mi><mo>−</mo><mi>R</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn><mo>=</mo><mi>O</mi></mrow></math></span>. The calculated gradients, both intervention vectors and the two readouts are archived per rectangle. I recover both responses again using finite perturbations through the full language model. <a href="https://arxiv.org/abs/2403.00745">Attribution patching and gradient checks</a></p>
+<p>For each response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span>, write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>k</mi><mi>X</mi></msub><mo>=</mo><mo>∑</mo><mi>D</mi><mi>X</mi><mo>/</mo><mo>∑</mo><msup><mi>D</mi><mn>2</mn></msup></mrow></math></span> across cases. The share of the gain <strong>above the direct baseline of one</strong> that comes from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo>=</mo><mfrac><mrow><mo>∑</mo><mi>D</mi><mi>O</mi></mrow><mrow><mo>∑</mo><mi>D</mi><mo stretchy="false">(</mo><mi>J</mi><mo>−</mo><mi>D</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>k</mi><mi>J</mi></msub><mo>−</mo><msub><mi>k</mi><mi>R</mi></msub></mrow><mrow><mn>2</mn><mo stretchy="false">(</mo><msub><mi>k</mi><mi>J</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>The component in the readout plane contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>f</mi></mrow></math></span>. A negative share means its contribution offsets the observed excess. A share above one means the other component offsets it. I retain those signed values. I also compare the RMS of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>O</mi></mrow></math></span> to the size expected if I replace <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> by a uniformly oriented vector of the same length in the complement. That random vector has zero mean and covariance <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>c</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mi>I</mi><mo>/</mo><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math></span> within a complement of dimension <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>−</mo><mi>r</mi></mrow></math></span>. The resulting conditional variance is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>c</mi><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo fence="false" stretchy="false">‖</mo><msub><mi>H</mi><mrow><mi>w</mi><mo>,</mo><mi>⟂</mi></mrow></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math></span>. Averaging these variances describes the geometric reference on this panel without treating related prompts as independent draws.</p>
+<h2>Prediction and decision</h2>
+<p>I predict that <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> supplies at least three quarters of the excess gain on the tuned model’s edited-word response when the question concerns the other records. A pooled share of at least 0.75 supports that prediction if it also exceeds 0.50 in all eight registered halves and at least 12 of the 16 paired block omissions. The reverse result, a pooled share at most 0.25 with the corresponding split checks below 0.50, supports readout-plane dominance. An intermediate pooled share with positive contributions from both components across the same checks supports a shared contribution. I require a measurable direct pattern, a small reciprocal-even sham and pooled native gain of at least 1.25 before interpreting the share. All splits retain the signed excess denominator. <a href="protocols/305-protocol.json">Preregistered thresholds and alternative outcomes</a></p>
+<p>The two checkpoints each use 512 rectangles, 256 edits per arm and 7,040 distinct inputs. The independent perturbation calculation uses eight tuples selected by seed 303, covering all eight source blocks and all four vocabulary panels. I retokenize the original texts, obtain each native update from singleton full-model passes, and reconstruct its reflection by least squares using the actual unembedding and gain. I measure centered differences for both writes at steps 1/8 and 1/16. This adds 224 singleton forwards and 256 eight-condition calls, or 2,272 full-vocabulary sequences per checkpoint. These validation prompts are disjoint from this pilot and from the direct checks used in Study 304. <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=d7a0e0f665f92c022e0a695208ed952e14ed9e66">Inputs and checkpoint revisions</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Full matched comparison</h2>
+<p>Each row gives the local edited-word response across 256 cases. The native gain adds the readout-plane and orthogonal coefficients. The reflected gain subtracts the latter from the former. Both changes use the same direct projections and the same intervention length.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Native gain</th>
+<th style="text-align:right">Reflected gain</th>
+<th style="text-align:right">Readout plane</th>
+<th style="text-align:right">Orthogonal</th>
+<th style="text-align:right">Orthogonal share of excess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td style="text-align:right">+1.5713</td>
+<td style="text-align:right">-0.2574</td>
+<td style="text-align:right">+0.6569</td>
+<td style="text-align:right">+0.9143</td>
+<td style="text-align:right">160.1%</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td style="text-align:right">+1.5465</td>
+<td style="text-align:right">-0.1880</td>
+<td style="text-align:right">+0.6793</td>
+<td style="text-align:right">+0.8673</td>
+<td style="text-align:right">158.7%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">+1.4758</td>
+<td style="text-align:right">-0.1703</td>
+<td style="text-align:right">+0.6528</td>
+<td style="text-align:right">+0.8230</td>
+<td style="text-align:right">173.0%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">+1.4822</td>
+<td style="text-align:right">-0.1578</td>
+<td style="text-align:right">+0.6622</td>
+<td style="text-align:right">+0.8200</td>
+<td style="text-align:right">170.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Native and reflected word derivatives for each matched edit against their common direct projection" loading="lazy" src="figures/bf35ed57cd041e55684c7fb059bf78ad5748cbf7.webp"/><figcaption><a href="mean-field-results.html#study=305&amp;view=figures&amp;figure=0">Native and reflected word derivatives for each matched edit against their common direct projection</a></figcaption></figure></p>
+<p>Each point shows one local derivative on an edit outside the question. Both axes use the pooled direct RMS of the corresponding checkpoint. The dashed line gives a gain of one.</p>
+<p>On tuned, the orthogonal component met the registered dominance rule. The orthogonal share of excess ranged from 154.8% to 162.5% across the eight registered halves and from 156.4% to 164.0% across 16 paired block omissions. The direct sum of squares was 0.0761203, and the signed excess cross-product was 0.0416036. The reciprocal-even sham RMS was 2.33% of direct RMS. <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=897531bbf5de3f989e002305b2e11e1380a4be95">Both word directions, splits and signed denominators</a></p>
+<p>Native and reflected derivatives had opposite signs in 216 of 256 individual edits. The pooled native coefficient was positive and the reflected coefficient negative in all eight registered halves and all 16 paired block omissions.</p>
+<p>On base, the orthogonal component met the registered dominance rule. The orthogonal share of excess ranged from 165.1% to 175.3% across the eight registered halves and from 169.0% to 173.8% across 16 paired block omissions. The direct sum of squares was 0.0892806, and the signed excess cross-product was 0.0430517. The reciprocal-even sham RMS was 2.25% of direct RMS. <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=f97c783dc1252738938f5db9bbb04d607289299d">Both word directions, splits and signed denominators</a></p>
+<p>Native and reflected derivatives had opposite signs in 201 of 256 individual edits. The pooled native coefficient was positive and the reflected coefficient negative in all eight registered halves and all 16 paired block omissions.</p>
+<p>A share above 100% has a concrete interpretation. On each checkpoint the plane alone gave a gain below the direct baseline of one. The orthogonal component supplied enough positive response to make up that deficit and then generate the measured excess.</p>
+<h2>Size and orientation</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Write energy in readout plane</th>
+<th style="text-align:right">Observed orthogonal RMS / isotropic RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">12.59%</td>
+<td style="text-align:right">7.09</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">14.34%</td>
+<td style="text-align:right">7.53</td>
+</tr>
+</tbody>
+</table></div>
+<p>The isotropic comparison fixes the length of each orthogonal component and averages its conditional variance over all orientations. The ratio measures alignment within these checkpoints and prompts. All measurements use the last token at a single layer and a fixed final normalization scale. A further test can ask whether sensitivities measured on different prompts for the same words predict the orthogonal response in a held-out context.</p>
+<h2>Independent model measurements</h2>
+<p>On tuned, 512 rectangles covered 7,040 distinct prompts. There were 7,168 clean full-forward sequences and 14,336 row-level word gradients. The two word readouts spanned a rank-2 subspace on every rectangle.
+The largest changes under reflection in direct word projection and write length were 9.4e-16 logits and 6.2e-15 residual units. In 2,272 independent full-model sequences, the maximum smaller-step discrepancies on native and reflected derivatives were 5.6e-05 and 4.6e-05 logits per unit dose. The largest smaller-step RMS error across arms, words and directions was 0.263% of direct RMS. <a href="mean-field-results.html#study=305&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-direct-word-readouts-at-block-24%2Fcaptures%2Finstruct%2F">Matched vectors and mean word gradients</a> · <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=af70262190d6fc435f92b3aab10413403b2e61fc">Centered differences and raw word scores</a></p>
+<p>On base, 512 rectangles covered 7,040 distinct prompts. There were 7,168 clean full-forward sequences and 14,336 row-level word gradients. The two word readouts spanned a rank-2 subspace on every rectangle.
+The largest changes under reflection in direct word projection and write length were 6.9e-16 logits and 3.1e-15 residual units. In 2,272 independent full-model sequences, the maximum smaller-step discrepancies on native and reflected derivatives were 5.6e-05 and 3.9e-05 logits per unit dose. The largest smaller-step RMS error across arms, words and directions was 0.200% of direct RMS. <a href="mean-field-results.html#study=305&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-direct-word-readouts-at-block-24%2Fcaptures%2Fbase%2F">Matched vectors and mean word gradients</a> · <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=ae5ba2b5c5f2f08925d6372a42d7064afe321847">Centered differences and raw word scores</a></p>
+<h2>First layout group</h2>
+<p>The tuned pilot has 16 cases per edit arm. Each coefficient gives the response along the same direct word-projection pattern.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th style="text-align:right">Native gain</th>
+<th style="text-align:right">Reflected gain</th>
+<th style="text-align:right">Readout-plane coefficient</th>
+<th style="text-align:right">Orthogonal coefficient</th>
+<th style="text-align:right">Orthogonal share of excess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">1.5274</td>
+<td style="text-align:right">-0.1194</td>
+<td style="text-align:right">0.7040</td>
+<td style="text-align:right">0.8234</td>
+<td style="text-align:right">156.1%</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">1.5496</td>
+<td style="text-align:right">-0.1283</td>
+<td style="text-align:right">0.7107</td>
+<td style="text-align:right">0.8389</td>
+<td style="text-align:right">152.7%</td>
+</tr>
+</tbody>
+</table></div>
+<p>On 16 tuned pilot edits outside the question, the native and matched reflected writes gave gains of 1.550 and -0.128. The component orthogonal to both direct word readouts supplied 152.7% of the native gain above one. The plane alone gave 0.711, below the direct baseline of one. The orthogonal term added +0.839, making its share of the excess greater than 100%. The readout plane contained 14.83% of the pooled write energy. The observed orthogonal RMS was 7.64 times the geometric reference under isotropic reorientation. The direct sum of squares was 0.0130102 and the signed excess cross-product was 0.00714998. The registered decision uses all 16 layout groups. <a href="mean-field-results.html#study=305&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-direct-word-readouts-at-block-24%2Fcaptures%2Finstruct%2F">Raw gradients and matched vectors</a> · <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=c0d294a40bd7a78427e0c0ba74c2a847d763a166">Pilot results and denominators</a></p>
+<p>The maximum change in either direct word gap under reflection was 7.8e-16 logits, and the maximum change in update length was 3.6e-15. The independent check passed the derivative error bounds on two rectangles in 284 complete forward sequences. At step 1/16, native and reflected maximum discrepancies were 2.9e-05 and 1.6e-05 logits per unit dose. Across arms and words, the largest smaller-step RMS discrepancy was 0.890% of direct RMS. <a href="mean-field-results.html#study=305&amp;view=runs&amp;file=3448a40e41ca582ba193764ce136a7d1175e1bcf">Independent perturbations, row scores and finite differences</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the pinned parent studies listed in the protocol and design manifest. Set WEIGHTS_ROOT to the directory containing the two checkpoints. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base weights</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned weights</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_block24_matched_readouts.py
+for model in instruct base; do
+    python scripts/language/measure_block24_readout_gradients.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/compare_block24_reflected_updates.py --model "$model"
+    python scripts/language/replay_block24_reflected_updates.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/verify_block24_reflected_results.py --model "$model"
+done
+python scripts/language/plot_block24_reflected_gains.py
+</code></pre>
+<p>To check the saved results without loading model weights, run the verification command for each checkpoint. It reconstructs the derivatives from the four saved word logits on every validation prompt and fits the reported gains independently.</p>
+<p>For the tuned pilot, add <code>--pilot</code> to each model-specific command. The full run reuses its eight-rectangle capture groups.</p>
+</article><footer><p>Archived at <code>d131efda94577a821e438841576545429ae58b4d</code> · <code>reports/matching-direct-word-readouts-at-block-24/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

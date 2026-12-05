@@ -1,0 +1,146 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do different routes to the same cache count give the same token?">
+<title>Study 52 · Can the way a prompt cache was built change the token at the same final reuse count? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 52 · Sampling and reproducibility · Completed</p><h1>Can the way a prompt cache was built change the token at the same final reuse count?</h1>
+<p class="lede">Across 960 calls, changing the primer changed 0/64 final tokens in Ministral and 3/64 in Qwen. Repeating the identical history changed 0/32 in each model. The forecasts located all three Qwen changes. Every stop decision agreed. Three of five registered predictions passed.</p><p><a href="mean-field-results.html#study=52&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Imagine asking the same question twice with the same random seed. On the final request, the model sees the same tokens and the server reports the same number of reused tokens. Could an earlier, slightly rearranged version of the question still affect the answer? We registered this test on <strong>Qwen3-8B</strong> and <strong>Ministral 3 8B Instruct 2512</strong>, using eight text records shared by the two models. The model-specific chat formatting gives Qwen 106–107 input tokens and Ministral 640. We make comparisons within each model. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=45e946531a2bbf7da96e52665b92513c5eb64943">Model revisions and file hashes</a> · <a href="protocols/52-protocol.json">Preregistered protocol</a></p>
+<h2>Results on fresh seeds</h2>
+<p>Changing how the server built the prompt cache changed <strong>0/64</strong> final tokens in Ministral and <strong>3/64</strong> in Qwen. In all 128 comparisons, both final requests reused exactly the same number of tokens. Repeating an identical history changed <strong>0/32</strong> tokens in either model. The three Qwen changes occurred on three different prompts. Each was forecast before validation. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=46d1b6f55ef1b71f97a67d2a89f32a39819f28d3">Seed-level results</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/commit/582baae306b1a80ab3946fbe74c96b05593d4c24">Forecast commit (private repository)</a></p>
+<p><figure><img alt="Both cache histories reach the same final reuse count, with zero changed tokens in Ministral and three in Qwen" loading="lazy" src="figures/a30b47420f885f966e387ef3b53cd3ad5ec2758e.webp"/><figcaption><a href="mean-field-results.html#study=52&amp;view=figures&amp;figure=0">Both cache histories reach the same final reuse count, with zero changed tokens in Ministral and three in Qwen</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out measurement</th>
+<th style="text-align:right">Ministral 3 8B</th>
+<th style="text-align:right">Qwen3-8B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Final token differed after early versus late primer</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">3/64</td>
+</tr>
+<tr>
+<td>Stop decision differed</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Switching histories, on the repeated-control seeds</td>
+<td style="text-align:right">0/64 comparisons</td>
+<td style="text-align:right">2/64 comparisons</td>
+</tr>
+<tr>
+<td>Repeating the identical history, on those same seeds</td>
+<td style="text-align:right">0/32 comparisons</td>
+<td style="text-align:right">0/32 comparisons</td>
+</tr>
+<tr>
+<td>Exact token forecast, early / late history</td>
+<td style="text-align:right">64/64 and 64/64</td>
+<td style="text-align:right">63/64 and 64/64</td>
+</tr>
+<tr>
+<td>Correct forecast of whether the pair would change</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Three of five registered predictions passed.</strong> The cache manipulation worked on every pair. The distribution-based forecast missed the observed change rate by just 0.077 percentage points in Qwen and was exact in Ministral. Both models stayed below the 5% stop-disagreement limit. Ministral’s control-adjusted increase was zero, missing the predicted 10 percentage points. Qwen’s observed <strong>4.6875%</strong> fell just below the 5% threshold. With 64 seeds, at least four changes were required to pass. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=0e203e074e350458931da405f88a86bbcafb306e">All thresholds, counts and decisions</a></p>
+<p>The <strong>quantitative forecasts from the earlier scores</strong> and the <strong>initial scientific predictions</strong> were recorded at different times. The calibrated scores identified exactly which three Qwen seed pairs would differ. They recovered 127/128 exact Qwen tokens and 128/128 Ministral tokens. In one Qwen pair the forecast correctly anticipated a change but missed the specific token on the early path. A difference in exact vocabulary IDs can matter for replay even when stopping stays the same. Whether it changes the meaning of a longer answer remains open. The models used different native tokenizations and input lengths, so a comparison of these two totals alone cannot isolate architecture. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=b0a380b479680b10c42dcfaa49f4e4092611a466">Independent check of 960 validation requests</a> · <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=e6329b5d6a97ca06965dc4505eadd9e254796448">Per-source results</a></p>
+<h2>What the calibration runs predict</h2>
+<p>The servers returned all 32 requested full-vocabulary score profiles on the first attempt, 16 per model. The early and late histories changed how many tokens could be reused on the middle request. By the final request, both histories reused exactly the same number of tokens for every prompt. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=810dd939d99be6bf7e021b8db119e25982831441">Calibration inputs and profile digests</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Tokens reused on middle request, early / late</th>
+<th>Tokens reused on both final requests</th>
+<th style="text-align:right">Identical raw score vectors</th>
+<th style="text-align:right">Forecast token changes on 64 fresh seeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ministral 3 8B</td>
+<td>80 / 560</td>
+<td>639</td>
+<td style="text-align:right">8/8 prompts</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Qwen3-8B</td>
+<td>15 / 92–93</td>
+<td>105–106, depending on prompt length</td>
+<td style="text-align:right">0/8 prompts</td>
+<td style="text-align:right">3/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>The Ministral profiles matched byte for byte across the entire vocabulary on every prompt. In Qwen the two distributions differed by an average of 0.1145% in total variation. Sampling both with the same random number gives an expected exact-token disagreement of 4.76%. For the particular held-out seeds, the profiles forecast three changes. These forecasts can disagree with our initial hypotheses. We retain both the thresholds set before calibration and the numerical forecasts made before validation. The models use different tokenizers and prompt lengths, so a difference between them can have more than one explanation. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=bc5b4c225f3f4ad92da113f562f97b1914a26a71">Locked per-seed forecasts</a> · <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=910bebbb012649577f9dad9c133e492f85531798">Independent C++ verification</a></p>
+<h2>What changes in the experiment</h2>
+<p>A <strong>primer</strong> is the first request in a sequence. We make it by swapping two adjacent tokens in the target prompt. The early and late primers contain exactly the same tokens as the target, in a slightly different order. For Ministral, the first difference occurs at position 80 or 560, counting from zero. For Qwen it occurs at 15 or 92–93. A <strong>prompt cache</strong> saves intermediate numerical states for tokens the server has already processed. The server can reuse the common prefix when the unmodified target arrives. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=fc94a2ffc0bde07525f2502a1c8d2e3e93756292">Full inputs, swap positions and random seeds</a></p>
+<pre><code class="language-mermaid">flowchart LR
+  E[Erase slot] --&gt; P[Early or late swap]
+  P --&gt; T[Original target]
+  T --&gt; F[Identical target again]
+  F --&gt; O[Record returned token and reused-token count]
+</code></pre>
+<p>Each path starts with an empty slot, runs alone, and has exactly three requests. The third request is the primary measurement. It should reuse all but the final token in either path. A <strong>matched control</strong> repeats one entire path from an empty slot with the same seed. Comparing the two different primers against those identical-path repeats tells us how much more often tokens change when we change the history. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ba56cd56290b76258d0f2b9bf060c12aaf32a1a0/scripts/language/measure_cache_primer_history.py">Measurement code (private repository)</a></p>
+<h2>What exact arithmetic predicts</h2>
+<p>A decoder uses <strong>causal attention</strong>. At position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, it can depend only on positions up to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>. If two prompts share their first <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> tokens, those positions have identical mathematical inputs at every layer. Reusing those states and recomputing the rest should reproduce the entire target. We tested the reasoning on a two-layer causal attention example with rational weights, which let us compute every value exactly. Both primer histories reproduced all eight positions in both layers. A real model also uses floating-point operations. A difference in the serving experiment would motivate inspecting when its implementation rounds intermediate results. <a href="mean-field-results.html#study=52&amp;view=runs&amp;file=98f8a0b2c9e87ebbdd8fab6e76d153d97ee085a4">Exact worked control</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ba56cd56290b76258d0f2b9bf060c12aaf32a1a0/scripts/language/cache_primer_history_panel.py">Control code (private repository)</a> · <a href="https://arxiv.org/abs/1706.03762">Causal decoder attention</a></p>
+<h2>Predictions recorded before sampling</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Registered expectation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Did the intervention work?</td>
+<td>In each model, on at least 95% of pairs, the first target reuses more tokens after the late swap and both final targets reuse all but one token.</td>
+</tr>
+<tr>
+<td>Does the history matter beyond repeat variability?</td>
+<td>In Ministral, switching primer histories raises disagreement by at least 10 percentage points over repeating the same history, on 32 control seeds.</td>
+</tr>
+<tr>
+<td>Does the effect transfer?</td>
+<td>The final token changes between histories on at least 5% of Qwen’s 64 seeds.</td>
+</tr>
+<tr>
+<td>Do earlier scores predict the rate?</td>
+<td>In each model, disagreement predicted from calibration probabilities falls within 12.5 percentage points of the observed rate on the same prompts. This comparison needs paired score vectors for at least seven of eight prompts per model.</td>
+</tr>
+<tr>
+<td>Does the decision to stop change too?</td>
+<td>Within each model, the two final requests disagree about stopping on at most 5% of seeds.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>score vector</strong> gives a score for every possible next token. We first request these scores from each history on a separate calibration seed. At temperature 1.4 the scores define probabilities in token-ID order. Inverse cumulative sampling assigns each token an interval. The total length of intervals for which the two histories assign different tokens predicts disagreement with a shared seed. We publish exact seed-level forecasts before testing the eight fresh seeds per text. A missing score profile stays in the sample accounting. <a href="reports/51.html">Derivation and illustrated four-token example</a></p>
+<p>The eight prompts supply 64 paired seeds per model. Repeating one history on half those seeds brings the total to <strong>960 validation requests</strong> across both models. Calibration adds at least 96 requests. A stable stop flag can coexist with a changed token, so we measure both. These endpoints address the reproducibility of a one-token evaluation. A claim about user-facing reliability also needs a task-level outcome. <a href="protocols/52-protocol.json">Matched controls and decision rules</a></p>
+<h2>Reproduce the study</h2>
+<p>Use Python with NumPy and the pinned four-slot llama.cpp Metal build. Start each registered model separately with the earlier server options, including explicit slot erasure, and supply its GGUF weights file. The capture addresses slot zero and saves each completed sequence. Run calibration for both models before generating the forecasts. The validation command checks the SHA-256 of the published forecast file. <a href="reports/50.html">Exact server options</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md">Pinned server documentation</a></p>
+<pre><code class="language-sh">python scripts/language/cache_primer_history_panel.py
+python scripts/language/measure_cache_primer_history.py calibrate \
+  --model ministral --api http://127.0.0.1:8080 --weights /path/to/ministral.gguf
+# Run the same calibration command against the Qwen server with --model qwen and its weights.
+python scripts/language/forecast_cache_primer_history.py
+python scripts/language/verify_cache_primer_forecasts.py
+python scripts/language/measure_cache_primer_history.py validate \
+  --model ministral --api http://127.0.0.1:8080 --weights /path/to/ministral.gguf \
+  --forecast-digest PUBLISHED_FORECAST_SHA256
+# Repeat validation against the Qwen server with its weights.
+python scripts/language/analyze_cache_primer_history.py
+python scripts/language/verify_cache_primer_outcomes.py
+python scripts/language/plot_cache_primer_history.py
+</code></pre>
+</article><footer><p>Archived at <code>ba56cd56290b76258d0f2b9bf060c12aaf32a1a0</code> · <code>reports/cache-primer-history/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

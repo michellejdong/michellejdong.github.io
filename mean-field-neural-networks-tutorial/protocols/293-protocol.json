@@ -1,0 +1,41 @@
+{
+  "study": 293,
+  "question": "At a fixed header and question, does removing the entire address-by-word interaction reduce literal next-token accuracy specifically on the facts being exchanged?",
+  "parent": "b1344b03ded7ba44d8a9e280e9aad2cd87cc9ff4",
+  "source_291": "9074468d361dbc31144469ef2e52f444e60d3866",
+  "source_panel": "data/language/reading-either-pair-of-answer-words",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "motivation": "Study 292 isolates the part of factual nonadditivity that also changes with the order of the other header pair, the edited word's position and the question. The complete interaction may support correct answers at a fixed header even when that higher-order component rarely decides the winner. A competing explanation is that a factual perturbation of this size disturbs any near-tied answer irrespective of which facts were edited.",
+  "factorial": "At a fixed question, header, assignment and group, take the logit gap between the two label tokens of the queried pair in the four factual tables A,X,W,B. All other printed strings are held fixed within the set except the two registered exchanges. Let F=(+,-,-,+), b=(y_A-y_X-y_W+y_B)/4. The factual component of the raw gap in row f is F_f*b. Remove it with opposite half-adjustments to the two logits. The counterfactual concerns output scores. On literal own-pair questions X and W exchange the correct word while A and B agree. On other-pair questions the same literal answer is correct in all four conditions. Score correctness against every token.",
+  "nested": "On the Set-first reference verify the relation to Study 292. The higher-order coefficient is the average of the fixed-header factual coefficients multiplied by the header/role/query sign P over the 32 configurations. Squared full factual energy equals the squared higher-order coefficient plus the average squared orthogonal remainder. Report fractions of energy and the actual winners changed by deleting the full or the higher-order term.",
+  "new_panel": "Use the same 32 fixed factual groups and the same seven factual conditions. Within each table replace the first line with either an accurate roster of all four factual words or the complementary four words from the eight-token roster. Cross both lists with four cyclic rotations of ascending token-ID order. Ask 'The label for the record in Zone X and Set A is' or its matched address counterpart. Match the literal query, factual lines, roster length and position rotation in each own-versus-other edit comparison. Verify token lengths and truth by parsing each text. Use a single physical forward pass whenever multiple factorial cells generate the same text. The 32 groups are reused across studies.",
+  "controls": "The factual negative control exchanges the pair of facts the question does not name. An equal-energy sham moves the gap with the word-only main-effect sign (+,+,-,-), orthogonal to F, and averages both orientations. The foil roster tests the same contrasts when none of the true labels appears in the header. Report uncontrolled vocabulary changes and forced-choice outcomes as well as literal top-1 accuracy.",
+  "prediction": "On the fresh instruction-tuned accurate-roster panel, deleting the full component should lower unrestricted literal accuracy by at least one percentage point when editing the queried facts. The loss for the queried edit minus the loss for the other edit should also reach one percentage point. Require both losses (queried loss and excess over the other edit) to keep their positive sign for both query pairs, both word families and at least 12 of 16 paired block omissions. A reversal meeting the same magnitudes and split rules supports the opposite direction. Otherwise the registered decision is unresolved. A tie is neither a strict correct answer nor a strict loss. Conservatively bound each net reduction allowing all top ties to resolve either way. Use the lower bounds for positive decisions and upper bounds for reversed decisions. Report all counts and fixed denominators. Foil roster and base are descriptive tests of generalization.",
+  "denominators": {
+    "groups": 32,
+    "assignments": 2,
+    "factual_conditions": 7,
+    "query_addresses": 4,
+    "header_rosters": 2,
+    "cyclic_rotations": 4,
+    "logical_inputs": 14336,
+    "expected_unique_inputs_per_checkpoint": 12288,
+    "comparisons_per_checkpoint": 16384,
+    "comparisons_per_header_and_edit_alignment": 4096,
+    "minimum_omissions": 12
+  },
+  "audit": "Recompute the factorial contrast as the error in the additive prediction for B, verify the literal correct-word pattern on every factual quartet, remeasure one in every 32 native inputs individually, and re-tokenize and independently project one different row per 128-input batch. Independently replay full and forced-choice counts using the native roster plus available outside top-two entries, with all ties reported. Capture only after freezing the input hashes and reference results. Each checkpoint and batch has the same immutable weights as Study 291.",
+  "sources": [
+    "https://aclanthology.org/2021.emnlp-main.565/",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://arxiv.org/abs/2502.02737",
+    "https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36069/GIPE-031928.pdf?isAllowed=y&sequence=3"
+  ]
+}

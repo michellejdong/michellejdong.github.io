@@ -1,0 +1,27 @@
+{
+  "study": 164,
+  "question": "When the budget buys six readings on average, can variation across the first four identify which eight-answer lists benefit from four more?",
+  "timing": "The new train/moon results in study 163 and older order-averaging results were known. The study 163 reserved captures were in progress. No adaptive allocations or four-versus-six-versus-eight outcomes for this protocol were scored before registration.",
+  "prior": {
+    "registration": "dfb5d5952526f44b05f49fc2e4edf3e9cce823be9ab7a65dd795dd29cfd7a0fd",
+    "pilot_commit": "27a093325831bbdd66ff84b7315967051bd4dafd",
+    "qwen_revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "opt_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6"
+  },
+  "panel": "Reuse only genuine texts and original candidate logits from the new study 163 pilot and its separate six-word-pair by three-context reserved panel. No neutral calibration or fitted model. In every word-pair/context cohort there are 42 incoming lists from seven rotations, three printed rules and two polarities. The routing rule receives only first-four observed query margins. Run each of the 70 four-offset subsets as a separate initial presentation policy common across cohorts; aggregate them equally. A deployment could specify any one of these designs uniformly without reading answers. All policies share the same genuine evaluations and use no printed key to rank which lists to read again.",
+  "policy": "After four orders, identify the four cells with the largest mean first-word minus second-word margins, using ascending cell ID to break sorting ties. For all sixteen pairs i in the selected set and j outside, compute d_b=m_b(i)-m_b(j). Let s^2 be the sample variance of the four observed d_b with denominator 3. Set urgency priority to the minimum over pairs of (mean(d)-0.002)/sqrt(s^2/8+0.002^2), choosing the 21 smallest values in each 42-list cohort for four additional orders. Also evaluate gap-only allocation by the smallest observed fourth-to-fifth gap, with the same cohort and quota. Use a prespecified NumPy PCG64(20261130) permutation of the 42 canonical case IDs as a secondary tie ordering for all policies and cohorts. Cases that receive no additional readings use their top-four assignment from four orders and upgraded cases use all eight. A middle gap at most 0.002 abstains and is incorrect against the key.",
+  "controls": "Each allocation costs 32 model prompts on each of 42 eight-question lists, then a further 32 on exactly 21. This averages 48 prompts per list. Matched controls are gap-only priority, a uniform allocation of 21 upgrades with exact expected correct count (correct-at-four + correct-at-eight)/2, and six readings on every case. For the last control average over the six equally likely ways to add two of the four remaining offsets to each initial set, scoring each choice separately. A diagnostic oracle maximizes correct lists subject to the same 21-upgrade quota and is never used to select an observed-data policy. Report every numerator, including the controls' weighted denominators and the numbers of genuine rescues and spoiled decisions.",
+  "unit": "Pilot has 42 distinct eight-order reference lists and 2,940 four-order starts across 70 designs. Reserved has 756 lists in 18 groups and 52,920 starts. Computational policies reuse the eight existing presentations. Report unique references and repeated starts separately.",
+  "predictions": {
+    "H1": "On Qwen's reserved panel, the variance-weighted allocation raises exact accuracy by at least three percentage points versus the uniform allocation and has strictly higher accuracy in at least twelve of eighteen groups. Report the same quantities for OPT and its oracle headroom.",
+    "H2": "On each checkpoint separately, variance-weighted allocation exceeds gap-only allocation by at least two percentage points. Report overlap in upgraded cases and the raw margins at the decision boundary.",
+    "H3": "On each checkpoint separately, adaptive allocation exceeds the fixed six-reading control by at least one percentage point at the same average query budget. Show both policy counts and all-eight accuracy even when the improvement cannot occur because exact performance is at floor."
+  },
+  "finite_population": "For the eight centered cell-margin vectors x_b, enumerate all subsets of size m=1,...,8. The mean squared distance of a uniformly chosen m-subset average from the full mean is (8-m)/(7m) times the population mean squared deviation of a single offset. Verify this per case for every m. The factor used in the four-sample standard error is (1-4/8)/4=1/8 when s^2 uses denominator 3. The minimum standardized gap is a routing heuristic after selecting cells; the finite-set identity is not a probability of correct retrieval.",
+  "verification": "Independently read printed keys, check full predictions against study 163, compare sorted-cell decoding to all 70 balanced assignments for every distinct order subset, verify the oracle with direct counts of upgrade benefits, and replay the four-order priorities at the individually measured first rotation. Use a perfect, an all-tie, and a synthetic set with known beneficial and harmful upgrades. A clean directory must reproduce the raw allocations and summaries.",
+  "sources": [
+    "https://aclanthology.org/2023.emnlp-main.761/",
+    "https://stat135.berkeley.edu/spring-2026/lectures/lecture-3.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/163"
+  ]
+}

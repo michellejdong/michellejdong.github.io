@@ -1,0 +1,125 @@
+{
+  "study": 163,
+  "question": "Does the difference between OPT and Qwen under neutral calibration replicate on new label words and record fields, and do two neutral readings suffice when 112 are available?",
+  "timing": "Registered after study 162. Its results informed the predictions. The new lookup labels and field vocabularies were checked for single-token encoding in both tokenizers. Neither model was evaluated on these new facts before registration.",
+  "parent": "0787f90927635eff23dd90c58e437d01bed90985",
+  "model_revisions": {
+    "opt-125m": "27dcfa74d334bc871f3234de431e71c6eeba5dd6",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987"
+  },
+  "splits": {
+    "pilot": {
+      "pairs": [
+        [
+          "train",
+          "moon"
+        ]
+      ],
+      "contexts": [
+        {
+          "colors": [
+            "brown",
+            "pink"
+          ],
+          "containers": [
+            "bag",
+            "cup"
+          ],
+          "places": [
+            "cave",
+            "field"
+          ]
+        }
+      ]
+    },
+    "reserved": {
+      "pairs": [
+        [
+          "bread",
+          "lamp"
+        ],
+        [
+          "clock",
+          "leaf"
+        ],
+        [
+          "horse",
+          "bell"
+        ],
+        [
+          "snow",
+          "drum"
+        ],
+        [
+          "chair",
+          "rope"
+        ],
+        [
+          "flame",
+          "pipe"
+        ]
+      ],
+      "contexts": [
+        {
+          "colors": [
+            "gray",
+            "purple"
+          ],
+          "containers": [
+            "pot",
+            "pan"
+          ],
+          "places": [
+            "tent",
+            "camp"
+          ]
+        },
+        {
+          "colors": [
+            "orange",
+            "yellow"
+          ],
+          "containers": [
+            "tin",
+            "can"
+          ],
+          "places": [
+            "farm",
+            "mill"
+          ]
+        },
+        {
+          "colors": [
+            "silver",
+            "copper"
+          ],
+          "containers": [
+            "cart",
+            "boat"
+          ],
+          "places": [
+            "port",
+            "dock"
+          ]
+        }
+      ]
+    }
+  },
+  "fillers": [
+    "stone",
+    "cloud"
+  ],
+  "method": "Keep the exact eight-fact template, bits, two-attribute parity rules, orientations and 56 source orders of study 159. Four cells carry each word. Average the eight offsets within each rotation. Decode by assigning the first word to the four highest cell margins, abstaining when the middle gap is at most 0.002 logits. Include all single readings and the uncalibrated eight-order reference. For each context average centered cell preferences from both neutral fillers over all 56 orders (112 reads per lookup), or both fillers at the single canonical order k=0,b=0 (two reads per lookup). Subtract each bias at fixed unit scale. The equal-budget controls assign the same compact neutral bias to lookup q XOR t for each of the seven nonzero t, then score seven separate decisions. No parameter is fitted and no layout is chosen using the answer.",
+  "sample_sizes": "Pilot has one new pair and context, 2,688 genuine prompts plus 896 neutral prompts, 42 eight-order reference lists. Reserved has six new word pairs crossed with three different contexts, 48,384 genuine prompts plus 2,688 neutral prompts and 756 reference lists per checkpoint. The same neutral forwards supply candidate logits for every word pair. The compact calibration reuses the sixteen canonical prompts per context in the full set of 896. Prompt count includes every real order and lookup once. Report group, rule and overall counts without treating them as independent draws.",
+  "predictions": {
+    "H1": "On the fresh reserved panel Qwen's full neutral calibration reduces exact-list recovery by at least five percentage points relative to eight original orders, and uncalibrated accuracy is at least as high in twelve or more of the eighteen groups. Test transferring the study 162 reversal without changing the coefficient.",
+    "H2": "OPT's full neutral calibration explains at least half the squared polarity-even cell preference across held-out groups, while its absolute exact-list gain over eight original orders is at most five percentage points. Report both components for both models, all denominators, and undefined explained energy for a zero-energy target.",
+    "H3": "Test each checkpoint separately. The compact calibration has exact accuracy within five points of the full calibration and exceeds the equal-cost wrong-cell controls by at least five points. Report the two conditions separately, including floor outcomes. Record opposite-word ordering and full/compact bias errors by group."
+  },
+  "verification": "Independently parse every printed record and lookup from the compact deterministic corpus. Verify both labels occur four times, reproduce the specified printed truth, and exclude all study 159-162 lookup vocabularies. Hash the corpus and pinned weights. Evaluate on CPU float32 with no random sampling or added prefix. Reread the first word pair on the first rotation of each context individually and reread both neutral fillers at the first and last order. Verify every balanced assignment with enumeration, a synthetic planted case and clean score replay. Archive prompt IDs and raw per-candidate outputs. The larger reserved run may resume completed blocks.",
+  "sources": [
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/162",
+    "https://arxiv.org/abs/2205.01068"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "study": 254,
+  "base_revision": "77d37f67a7fd3f3c2e7a3049e6c18590d3d54e3f",
+  "parent_protocol_sha256": "4d5fd3535cb580ad886c7867a1fd7bff62f49e4beb1c3b56d8cd692c6c24f5fb",
+  "question": "After the two original forecasts lost to a constant, is the remaining matching pattern predictable by shrinking the earlier role forecast or by estimating individual word-pair effects under a new mask assignment?",
+  "motivation": "Across two rotations of the words inserted into masked records, the replacement-role forecast had 5.04 times the flat forecast’s error and word identity had 6.22 times the error. The measured shift for the original scoring matching was +5.13 points forward and −25.44 backward.",
+  "replacement_matchings": {
+    "half_turn": [
+      2,
+      3,
+      0,
+      1
+    ]
+  },
+  "source_table_seed": 252021,
+  "source_mask_row_seed": 252022,
+  "planted_seed": 254021,
+  "minimum_pooled_gain": 0.75,
+  "minimum_control_advantage": 0.1,
+  "design": "In the same 32 tables as studies 252 and 253, replace each masked word with the opposite word in its four-word cycle. This previously unmeasured assignment is its own inverse. Both printed lists, both checkpoint bodies, all nonempty masks, all 14 header orders, row order, scored words and continuation IDs stay fixed. The parent protocol and pinned input hashes specify every original row and checkpoint.",
+  "calibration": "Enumerate all 24 reciprocal scoring matchings p in lexicographic order. Calibrate on 12 even permutations and test on all 12 odd permutations, then exchange the two halves. Each physical pair appears three times in each training half. These are withheld choices of how to score the same logits, with no claim that the underlying prompts are independent. Freeze design matrices before capturing new logits.",
+  "prediction": "The sum of individual pair effects fit directly to the natural tuning shift will reduce pooled held-out mean squared error by at least 75% relative to the training-half mean and beat the mean error of three equally parameterized incorrect reassignments by at least 10 percentage points of flat error. Require positive gain in each parity direction pooled and on each printed list averaged over directions. Report all failures and the sizes of the gains.",
+  "competing_explanation": "Each cell's target is paired with one alternative and the three remaining rivals form an unordered set. B, T and R therefore each sum contributions indexed by a single pair. Their quotient need not have this property. Reconstruct the three raw errors on the held-out half before taking ratios separately in each checkpoint. Predict numerical agreement to absolute and relative tolerance 2e-9. Agreement is an algebraic check. The size of the direct shift forecast's error is the empirical question.",
+  "decision": "Score losses separately in both directions and in the pooled and two printed-list groups, with each held-out matching used once. Combine by averaging MSE before dividing. Report the primary natural-denominator decision as unresolved for undefined leads, forecasts, or zero training-mean error in a direction/group. Otherwise apply the two numeric cutoffs and the direction requirements. The registered gain can fail even if the pair forecast improves on the mean.",
+  "control": "The constant forecast is the training-fold mean. For the equal-capacity control, relabel the four printed cloud-list indices by each of (01)(23), (02)(13) and (03)(12), fit to the same 12 shifts, and average their three held-out errors. Each relabeling preserves parity and changes every physical pair. Also fit a descriptive two-level forecast from literal shell–star membership (three included and nine excluded calibration matchings in each fold). Repeat every method using the original study-252 tuned identity B for each group as a fixed denominator. Fixed-denominator additive transfer must be numerically exact.",
+  "estimator": "If train and test have opposite parity, let k(p,q) be the number of shared printed/unlisted pairs. Forecast f(p) by summing (k(p,q)/4 − 1/6) f(q) over the 12 training matchings q. The six q sharing two pairs get weight 1/3 and the six sharing none get −1/6. This is least squares in the rank-ten additive assignment space. Apply the same weights separately to each checkpoint’s B, T and R for the reconstruct-before-division control.",
+  "verification": "Rebuild the masks from literal prompts and the token sequences shared by both checkpoint inputs. Compare fully restored scores with the pre-rotation panel and replay every 32nd prompt individually on all eight tokens at tolerance 0.003. Reconstruct native cell advantages by signed word-score sums. Derive parity independently from permutation determinants, fit the rank-ten incidence matrix by SVD least squares, verify with integer arithmetic that all 16 single-pair indicators transfer exactly and refit all three relabeling controls. Planted additive, ratio, flat and parity-offset cases test the limiting calculations.",
+  "denominators": {
+    "factual_tables": 32,
+    "physical_queries": 128,
+    "header_orders": 14,
+    "nonempty_masks": 15,
+    "checkpoints": 2,
+    "checkpoint_prompt_evaluations": 53760,
+    "eight_word_scores": 430080,
+    "fully_restored_prefixes_per_body": 1792,
+    "fully_restored_score_comparisons": 28672,
+    "single_prompt_replays": 1680,
+    "single_word_score_comparisons": 13440,
+    "calibration_matchings_per_direction": 12,
+    "held_out_matchings_per_direction": 12,
+    "appearances_per_pair_per_half": 3,
+    "wrong_reassignments": 3,
+    "active_cells_per_matching": 32
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/77d37f67a7fd3f3c2e7a3049e6c18590d3d54e3f/reports/rotating-the-words-used-in-masked-records/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/00f9e489c444ae20023f614dd3043702e692f208/reports/additive-assignment-transfer/README.md"
+  ],
+  "study_253": {
+    "protocol.json": "4d5fd3535cb580ad886c7867a1fd7bff62f49e4beb1c3b56d8cd692c6c24f5fb",
+    "predictions.npz": "0b66c76361d570cb304dbcde768243163371419a235f5d106e89c288d4adf945",
+    "observed.npz": "e29c8bdcd9173d9fa815685d54142419238c143cf34afc44b8367736f3973859",
+    "results.json": "1a60385e29ac35f0caba502f76aa1902937f45cb913021a8c992a3bbb56b74eb"
+  },
+  "minimum_portable_gain": 0.05,
+  "portable_forecast": "The earlier replacement-role predictions varied much more across matchings than the observed shifts. Before capturing the half-turn, fit one attenuation factor on the two study-253 pooled native vectors by centering within arm and minimizing their total squared error, constrained to [0,1]. Freeze this factor and the full and attenuated centered role vectors for the half-turn, both printed lists and both normalizations. The numeric forecasts use zero half-turn word scores. Predict at least a 5% reduction in pooled centered error against a zero centered forecast and strictly positive reductions on both printed lists on the native scale. Report the fixed-denominator result using the same factor. This external forecast and the within-panel parity comparison have different calibration information and baselines."
+}

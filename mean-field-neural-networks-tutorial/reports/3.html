@@ -1,0 +1,83 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When does a model start choosing the first color?">
+<title>Study 3 · When during training does the first-fact preference appear? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 3 · Retrieving facts from context · Completed</p><h1>When during training does the first-fact preference appear?</h1>
+<p class="lede">Across ten snapshots on identical prompts, the first-color count rose from 64/128 at initialization to 82/128 in Pythia-70M and 128/128 in Pythia-160M. The larger model already chose the first color on 128/128 at step 8,000. The smaller model got both answers correct on 34/64 pairs at step 64,000 and 14/64 at its final checkpoint.</p><p><a href="mean-field-results.html#study=3&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>By training step 8,000, Pythia-160M always picked the first-listed color on this set, including when the question explicitly asked about the second object. At the same step, Pythia-70M picked the first color only 20 times out of 128. The smaller model later reached 34/64 pairs with both questions correct, then fell to 14/64 at the final checkpoint. <a href="reports/3.html">Measurements and figure</a></p>
+<h2>Prediction before inference</h2>
+<p>Use the 256 periodic reference prompts from the edit-location study. Keep the inputs, tokenizer checks, scoring rule, and evaluation precision fixed while changing the pretrained weights. For both Pythia-70M and Pythia-160M, predict a larger fraction of first-listed colors chosen at step 143,000 than at initialization. The joint prediction fails if either checkpoint family has an equal or lower fraction. Report the fully held-out object/filler combination separately. <a href="reports/2.html">Edit-location design</a></p>
+<p>Sample steps 0, 512, 8,000, 64,000, and 143,000 at each size. As a descriptive marker, find the first sampled step in a run of at least two consecutive observed steps at or above 75% first-color preference. Report subsequent reversals below the threshold. These five snapshots can bracket a change between observed steps. They cannot identify an exact training step of onset.</p>
+<p>At each snapshot measure binary accuracy, the fraction choosing the first fact's color on 128 conflicting questions, both answers correct on the 64 reciprocal question pairs, and the mean final-state cosine gap between the two questions. Also measure same-color controls and full-vocabulary predictions. Compare the last historical snapshot with the independently evaluated final release. Record exact training revisions, weight-file hashes, the shared input hash, and ordinary model-head replays. <a href="https://arxiv.org/abs/2304.01373">Pythia study</a> · <a href="https://huggingface.co/EleutherAI/pythia-70m">Pythia checkpoint documentation</a></p>
+<h2>The same questions at five training steps</h2>
+<p>A <strong>checkpoint</strong> is a saved copy of the network's weights. Each Pythia training step processed 2,097,152 text tokens. Both sizes saw the same training data in the same order. The table uses the higher-scoring of the two candidate colors. For example, if a red cup comes first and a blue cup comes second, choosing red twice gets one question right but earns zero pairs with both correct. <a href="https://huggingface.co/EleutherAI/pythia-70m#training-procedure">Training details</a> · <a href="mean-field-results.html#study=3&amp;view=runs&amp;file=3d7b154780b99316e69bd6ba3cc872d570cd93ab">Machine-readable trajectory including unrestricted answers</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Training step</th>
+<th style="text-align:right">Tokens seen, billions</th>
+<th style="text-align:right">First color, 70M /128</th>
+<th style="text-align:right">First color, 160M /128</th>
+<th style="text-align:right">Both questions right, 70M /64</th>
+<th style="text-align:right">Both questions right, 160M /64</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">512</td>
+<td style="text-align:right">1.074</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">8,000</td>
+<td style="text-align:right">16.777</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">64,000</td>
+<td style="text-align:right">134.218</td>
+<td style="text-align:right">78</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">143,000</td>
+<td style="text-align:right">299.893</td>
+<td style="text-align:right">82</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Across five snapshots, first-color choice reaches 100 percent for Pythia-160M while its paired accuracy stays zero. Pythia-70M peaks in paired accuracy at 64,000 steps." loading="lazy" src="figures/2a14c6e0c26a4a6e7d7a58328fa32feab7f8faa4.webp"/><figcaption><a href="mean-field-results.html#study=3&amp;view=figures&amp;figure=0">Across five snapshots, first-color choice reaches 100 percent for Pythia-160M while its paired accuracy stays zero. Pythia-70M peaks in paired accuracy at 64,000 steps.</a></figcaption></figure></p>
+<p>The checkpoints are equally spaced on the figure so the earliest observations remain legible. The table gives the actual training intervals. The dotted line is the preregistered 75% threshold. The right panel measures the <strong>query cosine gap</strong>, one minus the cosine between the final hidden vectors for the two object questions. A value above zero means the model distinguishes the questions internally. Pythia-160M's mean gap was 0.00483 at step 8,000 and 0.000252 at the final step, while both checkpoints favored the first color on all 128 conflicts. A detectable internal change alone would have missed that binding failure.</p>
+<p>Both models passed our endpoint prediction. From initialization to the last step, Pythia-70M had 57 questions switch toward the first color and 39 away from it, a net increase of 18. Pythia-160M had 64 switch toward the first color and zero away. For 160M, step 8,000 was the first sampled point in a run of at least two above 75%, confirmed at 64,000 and still above at 143,000. The preceding sample was step 512. No pair of consecutive sampled steps met that threshold for 70M. Intermediate checkpoints could reveal earlier temporary crossings. <a href="mean-field-results.html#study=3&amp;view=runs&amp;file=b8ca125f0dc8d37d19a733b8a35e87dad803c698">Endpoint changes</a> · <a href="mean-field-results.html#study=3&amp;view=runs&amp;file=137409d864f3f500f8326bbde46310c17949561b">Threshold check</a></p>
+<h2>Does it transfer to new words?</h2>
+<p>On 32 conflicting questions that used <strong>both</strong> new objects and new filler, Pythia-160M chose the first color on 16, 16, 32, 32, and 32 questions across the five steps. Pythia-70M chose it on 16, 16, 10, 26, and 27. At step 64,000, the smaller model got both answers right on 6/16 of these held-out pairs, falling to 5/16 at the final step. A first-color preference can therefore strengthen while a model loses some ability to answer both object questions. These are exact counts for four short inventory templates and one training run per model size. The results leave open how other prompts, checkpoints, or training runs behave. <a href="mean-field-results.html#study=3&amp;view=runs&amp;file=9a0f5cfde84a58ce115992e2f88f7d1364892261">All four vocabulary groups</a></p>
+<h2>Reproduce the study</h2>
+<p>The release and final historical checkpoint agreed exactly on both candidate scores and unrestricted top tokens on all 256 inputs at each size. Every historical checkpoint passed a separate full-model readout on two prompts. A second counting program rebuilt the endpoint changes, both threshold histories, and all 40 vocabulary groups directly from the archived scores. The ten model revisions, their original weight-file checksums, and the shared input fingerprint accompany the results. <a href="mean-field-results.html#study=3&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Ftraining-history%2F">Pinned snapshots and raw scores</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/check_context_training_history.py">Independent recount (private repository)</a></p>
+<p>Run from the repository root. The last two commands can use the checked-in scores without downloading any weights. The first model command downloads and verifies one checkpoint at a time. The <code>--resume</code> option reuses completed scores after checking their fingerprints.</p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt -r requirements-language.txt
+python scripts/language/context_training_history.py --resume
+python scripts/language/context_training_report.py
+python scripts/language/check_context_training_history.py
+</code></pre>
+</article><footer><p>Archived at <code>c8c6336bda2b94ebf05f2f685ade43631ce68a69</code> · <code>reports/context-distance/training-history.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

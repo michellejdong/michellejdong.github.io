@@ -1,0 +1,64 @@
+{
+  "study": 185,
+  "question": "Does the sign of a score that identifies a record movement depend on whether that movement is its own inverse, or on how many records stay in place?",
+  "models": {
+    "qwen2.5-0.5b": {
+      "repository": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "model_type": "qwen2",
+      "width": 896,
+      "files": {
+        "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+        "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+      }
+    },
+    "lfm2-350m": {
+      "repository": "LiquidAI/LFM2-350M",
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "files": {
+        "chat_template.jinja": "5504d163d879bfb6fd4135b7fa3d56768b2e69dd718338f7b146750289f46ab0",
+        "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+        "generation_config.json": "0f678f07a00ae4bdeb2b2bd5f37988a4b33a87686d9103fefe08de7a46522373",
+        "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+        "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4",
+        "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+        "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835"
+      },
+      "model_type": "lfm2",
+      "width": 1024
+    }
+  },
+  "design": "Combine the original and opposite-parity twelve allocations for each four-word vocabulary, fact frame and query polarity. Each group now covers all 24 assignments. Each between-parity movement is either one transposition (two stationary records, self-inverse) or a four-cycle (zero stationary records, directional). Present the true family to the decoder. Rank all six candidates within it. This crosses the predictions from the earlier self-inverse double swaps, which have zero stationary records, and directed three-cycles, which have one stationary record.",
+  "counts": {
+    "pilot": {
+      "inputs_per_parity": 1152,
+      "groups": 1,
+      "one_swap": 216,
+      "four_cycle": 432,
+      "four_cycle_unordered": 216
+    },
+    "reserved": {
+      "inputs_per_parity": 6912,
+      "groups": 6,
+      "one_swap": 1296,
+      "four_cycle": 2592,
+      "four_cycle_unordered": 1296
+    }
+  },
+  "known": "Studies 182–184 measured double swaps and directed three-cycles within a single parity. Their outcomes and the Qwen pilot sign reversal motivated this experiment. The Qwen grid supplies existing logits but no between-parity odd-movement endpoints have been calculated. LFM2 has been scored on just the original parity before registration. Before registration of the odd-movement comparison, study 184's fresh Qwen held-out rotations were verified at 694/1,728 under lowest alignment versus 8/1,728 under highest alignment, with 310/324 paired swaps under highest alignment.",
+  "inputs": "For each model, compare original and new token packs row by row after substituting the first two candidate token IDs in that row's vocabulary. Require equality of every other token, every candidate ID, row length and input ordering. Qwen uses study 181 original captures and study 184 opposite-parity inputs. LFM2 uses study 177 original captures and new opposite-parity FP32 forward passes, with 96/576 individually replayed rows. Use the same four fact orders, two query orders, three polarities, vocabularies and templates. Recover each true movement from the printed labels. No training, sampling or parameter fitting.",
+  "scores": "Use double-centered unit-Frobenius target-by-word matrices R and C=R_A R_B^T. The positive rule chooses the highest sum of C[i,p(i)]; the negative rule chooses the lowest. For one swap of i,j derive the score from the trace and four affected entries. For each inverse pair of four-cycles p and p^-1, m=(-trace(C)-sum_i C[i,p^2(i)])/2 and d=sum_i(C[i,p(i)]-C[p(i),i])/2 give scores m+d and m-d. Cross-check explicit scores on planted inputs and against an independently parsed direct dot-product implementation. Use the study 184 validity floor 1e-7, one-percent margin of the six-score range, and five percent as sensitivity. Count ties as failures.",
+  "controls": "Apply all nine coordinate derangements to the destination words, using the same prompts and six-way decision for each sign. Count transpositions once per unordered pair, oriented from the original grid to its opposite; transpositions are their own inverses. Count oriented four-cycles both ways and disclose the unordered denominator. Swapping source and destination must preserve aligned scores after reversing candidate direction. The reverse control interchanges a derangement with its inverse.",
+  "primary": "Predict Qwen will favor highest alignment for single transpositions and lowest alignment for four-cycles. For each family, its specified sign must beat the uniform 1/6 success rate by at least ten percentage points, exceed both its own scrambled accuracy and the opposite aligned sign by at least ten percentage points, and beat all three in at least five of six vocabulary-by-frame groups. Both families must pass for the joint prediction. Score the opposite sign with identical criteria as a prespecified competing explanation. A four-cycle gain for highest alignment would instead agree with the earlier positive double-swap result on moves with no stationary records.",
+  "architecture": "Before scoring LFM2 on the new parity, predict Qwen's four-cycle gain from changing highest to lowest alignment exceeds LFM2's corresponding gain by at least ten percentage points and is larger in at least five of six groups. This is a paired comparison of two specific checkpoints. Also report both signs for each family at LFM2 using the same criteria.",
+  "verification": "For every literal movement, sign, word control and margin, independently enumerate the facts and the six candidate movements. Rebuild the dot products by summing over the four target records, then recover every count and between-model comparison. Save candidate orders, directed pair indices, scores, correctness counts and populations. All 12 candidate movements have planted exact-solution tests. Both wording groups within a vocabulary and the two orientations of one four-cycle pair share evidence.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://arxiv.org/abs/2511.23404",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/184"
+  ],
+  "source_revision": "d3dcd241388bcda4043b53a68711dea5c4dfcf7b"
+}

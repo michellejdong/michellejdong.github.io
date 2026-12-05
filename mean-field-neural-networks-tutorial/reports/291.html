@@ -1,0 +1,363 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What wins when the queried facts and the scored words disagree?">
+<title>Study 291 · When the questions name one pair of facts and the output gap scores the other pair’s words, which exchange has the larger interaction? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 291 · Headers, facts and literal answers · Completed</p><h1>When the questions name one pair of facts and the output gap scores the other pair’s words, which exchange has the larger interaction?</h1>
+<p class="lede">With Zone first, tuned conflict was +0.425 (queried facts under individual sign checks) and agreement was +0.947. Base gave +0.144 (unresolved under individual sign checks) and +0.910. Per checkpoint, 57,344 new inputs gave 128 matched tables per energy cell, 1,792 individual reruns, 448 projections and 192 independently reconstructed held-out errors.</p><p><a href="mean-field-results.html#study=291&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Study 290 used the same two output words even when a question asked about one of two other facts. The eight saved logits cover all four answer words. Here I calculate both possible word-pair gaps on the very same output. This lets me ask which edit matters more when the output words and the question point to different facts. <a href="reports/290.html">Study 290</a></p>
+<p>With Zone named first, the tuned conflict score was +0.425, compared with +0.309 with Set first. When the question and readout agreed, the corresponding scores were +0.947 and +0.944. <a href="reports/291.html">Results on the new wording</a></p>
+<p>On the first table, the original two facts say that B/Y has label <em>fox</em> and A/X has label <em>bean</em>. The other two say that A/Y has label <em>glass</em> and B/X has label <em>shell</em>. For the questions about fox and bean I score both the fox and bean pair and the glass and shell pair. I also score both pairs on the questions about glass and shell. Within either pair I subtract the lower-token-ID logit from the higher one. Both gaps use the same forward pass. The sign of either gap can be reversed without changing its squared mixed difference.</p>
+<h2>Two comparisons on the same inputs</h2>
+<p>Call the original pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> and the other pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>. For each factual intervention <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span>, query pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> and readout pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span>, I take the usual header response for each question and then the half-difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span> between the two questions. Within one intervention I assess the unedited table <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>, an exchange of the address clauses <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span>, an exchange of the label words <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span>, and exchange of both <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>. Both choices of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> share <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>.</p>
+<p>The mixed response is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>c</mi><mi>A</mi></msub><mo>−</mo><msub><mi>c</mi><mi>X</mi></msub><mo>−</mo><msub><mi>c</mi><mi>W</mi></msub><mo>+</mo><msub><mi>c</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>4</mn></mrow></math></span>. I calculate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mrow><mi>e</mi><mi>q</mi><mi>r</mi></mrow></msub><mo>=</mo><mi>⟨</mi><msup><mi>m</mi><mn>2</mn></msup><mi>⟩</mi></mrow></math></span> across tables before dividing. As a separate calculation, I predict the joint exchange from the other three conditions as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>c</mi><mi>X</mi></msub><mo>+</mo><msub><mi>c</mi><mi>W</mi></msub><mo>−</mo><msub><mi>c</mi><mi>A</mi></msub></mrow></math></span>. Its residual is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>m</mi></mrow></math></span>, so its mean squared error divided by 16 recovers each of the eight energies.</p>
+<p>For each question and readout I calculate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mrow><mi>q</mi><mi>r</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi>T</mi><mi>q</mi><mi>r</mi></mrow></msub><mo>−</mo><msub><mi>K</mi><mrow><mi>U</mi><mi>q</mi><mi>r</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi>T</mi><mi>q</mi><mi>r</mi></mrow></msub><mo>+</mo><msub><mi>K</mi><mrow><mi>U</mi><mi>q</mi><mi>r</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. A positive value means that the interaction is stronger when the original two facts are edited. Scaling either output gap by a nonzero constant cancels in the ratio.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>First direction</th>
+<th>Reciprocal direction</th>
+<th>Mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Question and readout point to different pairs</td>
+<td>Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mrow><mi>T</mi><mi>U</mi></mrow></msub></mrow></math></span>)</td>
+<td>Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><msub><mi>s</mi><mrow><mi>U</mi><mi>T</mi></mrow></msub></mrow></math></span>)</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mi>T</mi><mi>U</mi></mrow></msub><mo>−</mo><msub><mi>s</mi><mrow><mi>U</mi><mi>T</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Question and readout point to the same pair</td>
+<td>Query and score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mrow><mi>T</mi><mi>T</mi></mrow></msub></mrow></math></span>)</td>
+<td>Query and score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><msub><mi>s</mi><mrow><mi>U</mi><mi>U</mi></mrow></msub></mrow></math></span>)</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mi>T</mi><mi>T</mi></mrow></msub><mo>−</mo><msub><mi>s</mi><mrow><mi>U</mi><mi>U</mi></mrow></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>On the new questions I predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>≥</mo><mn>0.10</mn></mrow></math></span> with both conflict directions positive. A value at or below −0.10 with both negative favors editing the readout words. On the matched agreement control I predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>≥</mo><mn>0.10</mn></mrow></math></span> with both directions positive. For each directional decision I require the same sign in both physical header pairs, both word families, the 64 equal-spacing tables and at least 12 of 16 paired block omissions. Each omission retains 24 groups. The two decisions are evaluated independently. When <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> are the balanced advantages for editing the queried facts and editing the readout words, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Q</mi><mo>=</mo><mo stretchy="false">(</mo><mi>S</mi><mo>+</mo><mi>D</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><mo stretchy="false">(</mo><mi>S</mi><mo>−</mo><mi>D</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. A fixed edit advantage that is the same in every query/readout gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math></span>. <a href="protocols/291-protocol.json">Registered tests and controls</a></p>
+<p>The registered text also says “each direction must preserve its sign.” The frozen scoring code checks both reciprocal entries in the pooled cell and then checks their mean in each subset. I report that implementation and an additional literal check of each reciprocal entry in every required subset. For the latter, each entry must preserve its sign in at least 12 omissions. I also count how many omissions satisfy both simultaneously. On the Set-first base reference, the first conflict direction reverses in the first physical header pair (−0.161) and in the equal-spacing subset (−0.049). The pooled base advantage passes the mean rule and is unresolved under the individual-direction rule. Both readings pass on the original tuned checkpoint. I fixed this comparison before viewing either complete Zone-first endpoint.</p>
+<h2>Original questions</h2>
+<p>The Set-first panel is a reference using previously measured logits. Its original word-pair readout appeared in Study 290. I registered the reciprocal word-pair readout and the comparison between the two before calculating them. Each checkpoint supplies 57,344 distinct inputs across seven conditions, or 458,752 roster logits. Each of the eight energy cells averages 128 tables. On tuned, the already published direction for querying <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> and scoring <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> was +0.344 in favor of the queried facts. That fixed one half of the original conflict score and already excluded agreement of both directions in favor of the readout words on this reference. Both directions are measured anew in the Zone-first test. <a href="mean-field-results.html#study=291&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-either-pair-of-answer-words%2Fforecasts%2F">Measurements and independent replays</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span></th>
+<th style="text-align:right">Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span></th>
+<th style="text-align:right">Conflict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></th>
+<th style="text-align:right">Agreement <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span></th>
+<th>Conflict decision</th>
+<th>Agreement decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td style="text-align:right">+0.275</td>
+<td style="text-align:right">+0.344</td>
+<td style="text-align:right">+0.309</td>
+<td style="text-align:right">+0.944</td>
+<td>queried facts</td>
+<td>matching pair</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">+0.139</td>
+<td style="text-align:right">+0.257</td>
+<td style="text-align:right">+0.198</td>
+<td style="text-align:right">+0.915</td>
+<td>queried facts</td>
+<td>matching pair</td>
+</tr>
+</tbody>
+</table></div>
+<p>On this wording, editing the queried facts gave the larger interaction even when I scored the other two words. Both directions agreed on both checkpoints. The conflict advantage was positive in 16 of 16 tuned block omissions and 15 of 16 base omissions. Agreement between the query and the readout produced a larger advantage on both models.</p>
+<p>The recovered original T-readout coefficients differed from Study 290 by at most 0.00e+00 logits. Across both checkpoints the largest discrepancy between the 192 separate held-out errors per checkpoint and the corresponding <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>16</mn><mi>K</mi></mrow></math></span> values was 0.00e+00 squared logits.</p>
+<h2>New questions</h2>
+<p>On the same tables I change “For the record in Set A and Zone X, the listed label is” to “For the record in Zone X and Set A, the listed label is,” and make the corresponding change at the other three addresses. All 57,344 new inputs preserve their entire factual table, literal address, token count and token multiset. I checked all 14,336 four-question sets for their two correct word pairs and found zero new prompts in the scanned prompt archives. The new wording tests generalization across the order of the two clues within the same 32 factual groups. <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=180a6c90ae106c31a6fb1d5f34a4eefdc756eabd">Frozen inputs</a> · <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=61b168d6e8a8aa348d1cfa7e79cd7da5cf19bb15">Literal audit</a> · <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=17b266959d5e8d2020b8099b9727cb6639a018d1">Archive comparison</a></p>
+<h2>Results on the new wording</h2>
+<p>The tuned conflict comparison favored editing the queried facts under the individual-direction rule (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo>+</mo><mn>0.425</mn></mrow></math></span>). The base conflict comparison was unresolved under the individual-direction rule (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo>+</mo><mn>0.144</mn></mrow></math></span>). The measurements below use the same 32 factual groups and both output-word pairs. The omitted-block counts describe sensitivity to table composition.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span></th>
+<th style="text-align:right">Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span></th>
+<th style="text-align:right">Conflict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span></th>
+<th style="text-align:right">Agreement <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span></th>
+<th>Conflict decision</th>
+<th>Agreement decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct</td>
+<td style="text-align:right">+0.455</td>
+<td style="text-align:right">+0.395</td>
+<td style="text-align:right">+0.425</td>
+<td style="text-align:right">+0.947</td>
+<td>queried facts</td>
+<td>matching pair</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">+0.250</td>
+<td style="text-align:right">+0.037</td>
+<td style="text-align:right">+0.144</td>
+<td style="text-align:right">+0.910</td>
+<td>unresolved</td>
+<td>matching pair</td>
+</tr>
+</tbody>
+</table></div>
+<p>The decision columns above give the frozen scoring implementation. The table below checks each reciprocal sign in each prescribed subset, following the wording of the registration. It also gives the counts of omissions preserving the two signs individually and together. All counts are out of 16. These two readings are kept visible wherever they lead to different conclusions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Comparison</th>
+<th>Individual-direction decision</th>
+<th style="text-align:right">Positive first / second</th>
+<th style="text-align:right">Both positive</th>
+<th>Required subsets missing a positive sign</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct</td>
+<td>Conflict</td>
+<td>queried facts</td>
+<td style="text-align:right">16 / 16</td>
+<td style="text-align:right">16</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Agreement</td>
+<td>matching pair</td>
+<td style="text-align:right">16 / 16</td>
+<td style="text-align:right">16</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Conflict</td>
+<td>unresolved</td>
+<td style="text-align:right">16 / 11</td>
+<td style="text-align:right">11</td>
+<td>header 0, header 1, family 1, equal spacing</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Agreement</td>
+<td>matching pair</td>
+<td style="text-align:right">16 / 16</td>
+<td style="text-align:right">16</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Paired question directions and their average for both checkpoints and wordings" loading="lazy" src="figures/b5b78f56b9f38945ce94a3ad9c3549feeea5edaa.webp"/><figcaption><a href="mean-field-results.html#study=291&amp;view=figures&amp;figure=0">Paired question directions and their average for both checkpoints and wordings</a></figcaption></figure></p>
+<p>Each color marks one direction of the comparison. The diamond is their mean. Positive values favor editing the facts named by the questions. The shaded band spans −0.10 to +0.10, the registered pooled size threshold.</p>
+<p>The absolute responses below are mean squared mixed differences, measured in squared logits. They show the scale behind each normalized direction.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Query</th>
+<th>Readout</th>
+<th style="text-align:right">Mean squared response, queried edit</th>
+<th style="text-align:right">Mean squared response, other edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct</td>
+<td>T</td>
+<td>U</td>
+<td style="text-align:right">0.00030761</td>
+<td style="text-align:right">0.00011528</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>U</td>
+<td>T</td>
+<td style="text-align:right">0.00032005</td>
+<td style="text-align:right">0.00013866</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>T</td>
+<td>T</td>
+<td style="text-align:right">0.0013277</td>
+<td style="text-align:right">4.6126e-05</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>U</td>
+<td>U</td>
+<td style="text-align:right">0.0022271</td>
+<td style="text-align:right">4.4393e-05</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>T</td>
+<td>U</td>
+<td style="text-align:right">0.00010613</td>
+<td style="text-align:right">6.3617e-05</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>U</td>
+<td>T</td>
+<td style="text-align:right">0.00014983</td>
+<td style="text-align:right">0.00013901</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>T</td>
+<td>T</td>
+<td style="text-align:right">0.0010052</td>
+<td style="text-align:right">3.179e-05</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>U</td>
+<td>U</td>
+<td style="text-align:right">0.00048405</td>
+<td style="text-align:right">3.0473e-05</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Comparison</th>
+<th style="text-align:right">First / last header pair</th>
+<th style="text-align:right">Word families 1 / 2</th>
+<th style="text-align:right">Equal spacing</th>
+<th style="text-align:right">Positive omissions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct</td>
+<td>Conflict</td>
+<td style="text-align:right">+0.515 / +0.345</td>
+<td style="text-align:right">+0.335 / +0.475</td>
+<td style="text-align:right">+0.218</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Agreement</td>
+<td style="text-align:right">+0.908 / +0.952</td>
+<td style="text-align:right">+0.951 / +0.941</td>
+<td style="text-align:right">+0.924</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Conflict</td>
+<td style="text-align:right">+0.118 / +0.126</td>
+<td style="text-align:right">+0.290 / +0.027</td>
+<td style="text-align:right">-0.067</td>
+<td style="text-align:right">15/16</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Agreement</td>
+<td style="text-align:right">+0.913 / +0.905</td>
+<td style="text-align:right">+0.892 / +0.924</td>
+<td style="text-align:right">+0.778</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each pooled energy uses 128 tables. Each physical-header, word-family or equal-spacing subset has 64 tables. Each omission keeps 96. The two oriented conflict entries compare edited facts under identical prompts and scores within each readout.</p>
+<h2>How often does the queried edit win on an individual table?</h2>
+<p>Each entry counts matched tables where the queried edit has the larger squared response. All ties stay in the denominator. This gives each table one vote, while the primary statistic also reflects the size of its response.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Wording</th>
+<th style="text-align:right">Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span></th>
+<th style="text-align:right">Query <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>, score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span></th>
+<th style="text-align:right">Query and score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span></th>
+<th style="text-align:right">Query and score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruct</td>
+<td>Set first</td>
+<td style="text-align:right">58/128</td>
+<td style="text-align:right">74/128</td>
+<td style="text-align:right">102/128</td>
+<td style="text-align:right">100/128</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Zone first</td>
+<td style="text-align:right">77/128</td>
+<td style="text-align:right">62/128</td>
+<td style="text-align:right">97/128</td>
+<td style="text-align:right">97/128</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Set first</td>
+<td style="text-align:right">59/128</td>
+<td style="text-align:right">75/128</td>
+<td style="text-align:right">100/128</td>
+<td style="text-align:right">97/128</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Zone first</td>
+<td style="text-align:right">63/128</td>
+<td style="text-align:right">73/128</td>
+<td style="text-align:right">102/128</td>
+<td style="text-align:right">89/128</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the other pair of words scored, the queried edit won on 77/128 tuned tables when the question named <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> and 62/128 when it named <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>. The pooled <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> advantage reflects larger gains on those tables, even though 66 tables favored the other edit.</p>
+<p>On instruct, predicting the signed Zone-first response with its own Set-first table reduced mean squared error in 7/8 cells against within-block relinking and 4/8 against predicting zero. The same-table forecast beat zero in 4/4 cells when the queried facts were edited and 0/4 when the other facts were edited. All three relinkings use exactly the same distribution of original coefficients. Each of the eight cells has 128 paired tables. <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=8ad66e3e8ad94efe3cf40c07b1b7aa09c0dc4f16">Per-cell losses and table counts</a></p>
+<p>On base, predicting the signed Zone-first response with its own Set-first table reduced mean squared error in 8/8 cells against within-block relinking and 5/8 against predicting zero. The same-table forecast beat zero in 4/4 cells when the queried facts were edited and 1/4 when the other facts were edited. All three relinkings use exactly the same distribution of original coefficients. Each of the eight cells has 128 paired tables. <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=20cef5e18a5093344143f2aa800a5e6aa6bcc670">Per-cell losses and table counts</a></p>
+<p>The base checkpoint's pooled conflict score was positive. In the 64 equal-spacing tables both directions reversed (-0.065 and -0.068), and both were positive together in 11/16 omissions. Base therefore leaves the conflict comparison unresolved. Its agreement control passed.</p>
+<h2>Native and independent verification</h2>
+<ul>
+<li>Instruct used 57,344 distinct Zone-first inputs, 458,752 candidate logits, 1,792 individual reruns and 448 additional hidden-state projections. The largest discrepancy was 2.67e-05 logits. The unrestricted winning ID changed on 0 individual reruns and 0 projections. Literal header reconstruction reproduced 7,168 question effects. The maximum discrepancy between the 192 independently computed held-out errors and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>16</mn><mi>K</mi></mrow></math></span> was 0 squared logits. <a href="mean-field-results.html#study=291&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-either-pair-of-answer-words%2Fcaptures%2Finstruct%2F">Raw captures</a> · <a href="mean-field-results.html#study=291&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-either-pair-of-answer-words%2Foutcomes%2Finstruct%2F">Signed coefficients and squared effects</a> · <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=3e03b86d6db11991844e873f391bc35dacd56186">Direct projections</a></li>
+<li>Base used 57,344 distinct Zone-first inputs, 458,752 candidate logits, 1,792 individual reruns and 448 additional hidden-state projections. The largest discrepancy was 2.67e-05 logits. The unrestricted winning ID changed on 0 individual reruns and 0 projections. Literal header reconstruction reproduced 7,168 question effects. The maximum discrepancy between the 192 independently computed held-out errors and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>16</mn><mi>K</mi></mrow></math></span> was 0 squared logits. <a href="mean-field-results.html#study=291&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-either-pair-of-answer-words%2Fcaptures%2Fbase%2F">Raw captures</a> · <a href="mean-field-results.html#study=291&amp;view=runs&amp;prefix=data%2Flanguage%2Freading-either-pair-of-answer-words%2Foutcomes%2Fbase%2F">Signed coefficients and squared effects</a> · <a href="mean-field-results.html#study=291&amp;view=runs&amp;file=609ea1a8c26cbc2f1e978482e15046fe8e4aea37">Direct projections</a></li>
+</ul>
+<p>Study 292 measures how often subtracting this signed interaction from the two candidate scores changes the winning token across the full vocabulary. <a href="reports/292.html">Next experiment and original-wording counts</a></p>
+<p>Zhao and colleagues measured how prompt choices favor particular answers. Longpre and colleagues studied substitutions of factual entities in question answering. The present experiment holds the model weights fixed and changes which two saved answer scores enter the measurement. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al.</a> · <a href="https://aclanthology.org/2021.emnlp-main.565/">Longpre et al.</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 authors</a></p>
+<h2>Table-level checks</h2>
+<p>The energy comparison weights larger interactions more heavily. To see how widespread its sign is, I also count the 128 matched tables in each query/readout cell on which the queried edit has the larger squared response, keeping exact ties. As a second check I predict each signed Zone-first coefficient directly with its Set-first value. The control cycles the Set-first coefficients through the other three groups of the same four-group block, preserving the assignment, header pair, word family and marginal distribution. I predict lower mean squared error for exact table matches. I report each of the eight edit/query/readout cells against the relinked control and a zero prediction. These supplementary comparisons were specified while the new captures were in progress, after the one-group pilot and before either complete Zone-first endpoint. The registered conflict and agreement decisions retain their original criteria.</p>
+<h2>Reproduce the measurements</h2>
+<p>From the repository root, point <code>WEIGHTS_ROOT</code> to the two pinned checkpoints.</p>
+<pre><code class="language-sh">python scripts/language/read_either_pair_of_answer_words.py freeze --weights-root "$WEIGHTS_ROOT"
+python scripts/language/replay_both_answer_pairs.py literal --weights-root "$WEIGHTS_ROOT"
+python scripts/language/score_query_and_readout_preferences.py check
+python scripts/language/score_query_and_readout_preferences.py reference
+python scripts/language/replay_both_answer_pairs.py reference
+# First complete group
+python scripts/language/read_either_pair_of_answer_words.py capture --weights-root "$WEIGHTS_ROOT" --model instruct --through 1792
+python scripts/language/read_either_pair_of_answer_words.py project --weights-root "$WEIGHTS_ROOT" --model instruct --through 1792
+python scripts/language/replay_both_answer_pairs.py prefix --model instruct --through 1792
+
+# Full held-out panel
+python scripts/language/read_either_pair_of_answer_words.py capture --weights-root "$WEIGHTS_ROOT"
+python scripts/language/read_either_pair_of_answer_words.py project --weights-root "$WEIGHTS_ROOT"
+python scripts/language/score_query_and_readout_preferences.py fresh
+python scripts/language/replay_both_answer_pairs.py fresh
+python scripts/language/check_matched_question_tables.py
+python scripts/language/plot_query_and_readout_preferences.py
+</code></pre>
+</article><footer><p>Archived at <code>9074468d361dbc31144469ef2e52f444e60d3866</code> · <code>reports/reading-either-pair-of-answer-words/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

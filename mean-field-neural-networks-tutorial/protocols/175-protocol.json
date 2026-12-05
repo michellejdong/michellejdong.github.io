@@ -1,0 +1,59 @@
+{
+  "study": 175,
+  "question": "Does making the other member of a printed set the requested answer make a small language model follow the tag pairing?",
+  "source_registration": "48df95e44ee6a0155bb2dcb6e89e9ad8163e81370635df14fdb2ee8a708d512a",
+  "source_revision": "a459665023e6cd4214b1a1fe6e267f130a422050",
+  "source_corpus": {
+    "pilot": "e07b2f63630a87413569afc9565fc46fd6163714ad570c39083327e457f8c46a",
+    "reserved": "25802dc4f2c7722a411cd6aea3b00441891a9ffe0f311f2ed1b2f342fa96fc40"
+  },
+  "known_at_registration": "Both base-model pilot forecasts from study 174 were available. The four facts and the direct queries have been studied. No partner-query outcomes were measured before this registration.",
+  "models": {
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987"
+  },
+  "orders": [
+    [
+      0,
+      1,
+      3,
+      2
+    ],
+    [
+      1,
+      2,
+      0,
+      3
+    ],
+    [
+      2,
+      3,
+      1,
+      0
+    ],
+    [
+      3,
+      0,
+      2,
+      1
+    ]
+  ],
+  "wording": {
+    "direct": "The label on the {key} is",
+    "implicit": "Besides the {key}, the other record in its set has the label",
+    "explicit": "Besides the {key}, the other record in Set {tag} has the label"
+  },
+  "corpus": "Retain the four train/moon pilot exchanges and eighteen reserved exchanges from study 174 (six word pairs crossed with three contexts). Use four orders fixed by key identity. Each key occupies each position once and each ordered pair occurs once as consecutive facts. Cross three group matchings, both assignments of A/B, two printed word assignments, four anchors and all three questions. Every wording uses the same four fact lines. All models receive the same literal completion without chat wrapping. There are 2,304 pilot and 10,368 held-out distinct texts per checkpoint.",
+  "scoring": "At a fixed exchange, order, word assignment and anchor, take the first-word minus second-word next-token logit. Average the two A/B name reversals for each matching. Compare each matching whose correct partner bears the first word with each whose partner bears the second word. There are exactly two comparisons per anchor and 256 pilot or 1,152 held-out comparisons per model and wording. A hit has first-target minus second-target margin greater than 0.002; a tie has absolute difference at most 0.002. Ties remain in the denominator. A strict flip has first-target margin above +0.002 and second-target margin below -0.002. For a paired reference, look up the same two margins for direct questions about the respective true partner, under the same facts, tags and word assignment. The direct-anchor control instead repeats the original question about the same fixed anchor when the correct partner changes.",
+  "H1": "For each checkpoint, implicit partner wording has a held-out paired rank hit rate greater than 50%, at least 10 percentage points above the direct-anchor negative control, and more hits than this control in at least 12 of the 18 exchange groups. All three criteria must hold. Each group is one context/word-pair combination. A tie between wordings is not a win.",
+  "H2": "For each checkpoint, supplying the correct set name raises the paired rank hit rate by at least 5 percentage points above implicit wording and wins in at least 12 of the 18 groups. Report both comparisons for each checkpoint and the direct-partner reference. These checkpoints, shared language templates and crossed contexts are fixed conditions. No population significance or causal attribution to instruction training is planned.",
+  "verification": "Read partner labels directly from the four printed facts. Check target identities independently against the perfect matching table. Verify the position and directed-neighbor counts and all comparison denominators. Test perfect partner tracking and an invariant anchor on planted logits. Use published base direct scores only after matching text, token IDs, candidate IDs and checkpoint. Verify designated texts through independent full-sequence inference, batch size one, including all 144 questions on the first selected order of the first exchange per context (144 pilot and 432 reserved per model). Archive token IDs, candidate logits, source rows, release file hashes, software environment and grouped counts. The fixed design uses no sampling seed.",
+  "sources": [
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/174"
+  ]
+}

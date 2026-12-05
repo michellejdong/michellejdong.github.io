@@ -1,0 +1,113 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does tuning favor the target for every possible word pairing?">
+<title>Study 252 · Does tuning shift the forecast toward the target across all 24 ways to pair printed and unlisted words? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 252 · Tuning and vocabulary changes · Completed</p><h1>Does tuning shift the forecast toward the target across all 24 ways to pair printed and unlisted words?</h1>
+<p class="lede">On 32 fresh tables, 11 of 24 matchings met the target-shift rule, five favored rivals and eight were unresolved. The prediction required 18. No fresh matching produced a categorical rivals-to-target reversal. All four consistent target shifts across the three panels paired shell with star.</p><p><a href="mean-field-results.html#study=252&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On two disjoint sets of tables, instruction tuning shifted the comparison toward the target by 29.63 and 39.60 percentage points. The target cleared the ten-point cutoff on the first set and finished nearly level with the rivals on the second. Both tests treated <em>brick</em> as the unlisted counterpart of <em>cloud</em>, <em>fox</em> as the counterpart of <em>book</em>, <em>bean</em> as the counterpart of <em>glass</em>, and <em>star</em> as the counterpart of <em>shell</em>. I want to know how much of the apparent shift survives exchanging these partners. <a href="reports/251.html">Previous checkpoint measurements</a></p>
+<p>I keep every prompt, starting record and output logit fixed while changing which unlisted word is scored. For example, if <em>cloud</em> is paired with <em>fox</em>, the unlisted target is <em>fox</em> and the three unlisted rivals are <em>brick</em>, <em>bean</em> and <em>star</em>. When the brick list is printed I use the same pairs in reverse. Four words admit 24 such matchings. All 24 leave the two list means unchanged. Experiments that reorder the choices in the prompt have found sensitivity to option order. This experiment applies the permutation after the model has read the prompt. <a href="https://aclanthology.org/2024.findings-naacl.130/">Pezeshkpour and Hruschka</a></p>
+<h2>Prediction and matched controls</h2>
+<p>For each matching I compute the squared errors of three forecasts against the result of changing all four scored words. I write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> for the error of leaving the four words as printed, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> for changing only the target, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></span> for changing only the three rivals. The target’s lead is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>R</mi><mo>−</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mi>B</mi></mrow></math></span>. The shift is the difference between the tuned and base leads. I compute it over all 32 cells and within each 16-cell printed list.</p>
+<p>I predict that on <strong>32 new tables</strong>, at least <strong>18 of the 24 matchings</strong> give a pooled tuning shift of ten points or more toward the target, with a positive shift on both lists. The same rule with the signs reversed favors rivals. A smaller count leaves the claim unresolved. I also count the more demanding outcome where the base checkpoint favors rivals and the tuned checkpoint favors the target under the original rule. The denominator control uses the tuned identity matching’s <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> for both checkpoints and all 24 matchings within a group. <a href="protocols/252-protocol.json">Registered thresholds, seeds, source revisions and denominators</a></p>
+<p>The identity matching must reproduce the two earlier panels. There is a second exact check. Across 24 matchings, each unlisted word is paired with a given printed word six times. The average unlisted target therefore equals the average of its three unlisted rivals. The fully unlisted margin averages to zero, including after taking the signed forecast residual. I apply this check before squaring. I then independently reconstruct the 24 forecasts from raw word scores and literal prompt masks.</p>
+<p>The fresh panel draws four previously unused physical tables in each of the eight template blocks, using the four queries for each selected table. Both checkpoints see the same 26,880 strings. The earlier panels give two additional counts and a check on which individual matchings agree across all three panels. These counts describe a finite set of word assignments for one checkpoint pair.</p>
+<h2>Matching the words on the two archived panels</h2>
+<p>The identity matching reproduced the earlier tuning shifts of <strong>+29.63</strong> and <strong>+39.60 percentage points</strong>. Across all 24 matchings, the registered positive shift occurred in <strong>8 of 24</strong> on the reference panel and <strong>9 of 24</strong> on the repeat panel. Only <strong>six of the same 24</strong> met the rule on both. Three other matchings met the symmetric rivals rule on both. A genuine reversal from a base rivals win to a tuned target win occurred for two matchings on each panel, with one matching common to both. <a href="mean-field-results.html#study=252&amp;view=runs&amp;file=4b52c9bcaffe1e393da04282f25b0198768b6b7c">Reference results</a> · <a href="mean-field-results.html#study=252&amp;view=runs&amp;file=3301d416c3043d5ea0ee5e1ae47159b73223eccc">Repeat results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tests over the same 24 matchings</th>
+<th style="text-align:right">Toward target</th>
+<th style="text-align:right">Toward rivals</th>
+<th style="text-align:right">Unresolved</th>
+<th style="text-align:right">Range of pooled shifts, points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First panel, each checkpoint’s denominator</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">−43.03 to +55.60</td>
+</tr>
+<tr>
+<td>Repeat panel, each checkpoint’s denominator</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">−35.66 to +51.69</td>
+</tr>
+<tr>
+<td>First panel, fixed tuned identity denominator</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">−52.89 to +82.27</td>
+</tr>
+<tr>
+<td>Repeat panel, fixed tuned identity denominator</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">−30.64 to +75.07</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The 24 paired shifts span both signs on both panels. The original matching is positive on each panel." loading="lazy" src="figures/881ea086772896677d9d1af6cfd5b972a317e37a.webp"/><figcaption><a href="mean-field-results.html#study=252&amp;view=figures&amp;figure=1">The 24 paired shifts span both signs on both panels. The original matching is positive on each panel.</a></figcaption></figure></p>
+<p>The dotted diagonal marks equal pooled shifts on the two panels. The dashed lines mark ten points in either direction. The color also accounts for the two printed lists, which must point in the same direction for a matching to pass. Thirteen matchings on the first panel and fourteen on the second gave a positive pooled shift of any size. The identity pair therefore gives only one view of the same measured logits. The registered 18-of-24 test uses the fresh panel.</p>
+<p>I checked the results by parsing the words and masks from the literal prompts, summing the eight individual word scores with signed coefficients, and then assigning the scored partners in each direction. This calculation recovered all 6,144 archived cell advantages for each panel (24 matchings × two checkpoints × four readouts × 32 cells). The fully unlisted linear residual averaged to zero across the four possible partners for each focal word, to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math></span>. Each partner occurs in exactly six of the 24 physical matchings. <a href="mean-field-results.html#study=252&amp;view=runs&amp;file=97234c892277fe16fdb940b81b18ea72552717c9">Reference cell advantages</a> · <a href="mean-field-results.html#study=252&amp;view=runs&amp;file=d9e1094e800aaafa29b89dba3550e399bb031f76">Repeat cell advantages</a></p>
+<h2>What happened on 32 fresh tables</h2>
+<p><strong>11 of 24 word matchings</strong> produced a tuning shift of at least ten points toward the target with positive shifts on both printed lists. Five met the symmetric rule for the rivals, and eight were unresolved. The registered 18-of-24 prediction did not pass. Neither direction met the threshold. A positive pooled shift of any size occurred for 17 of the 24 matchings. <a href="mean-field-results.html#study=252&amp;view=runs&amp;file=9ef4239376f5a39209b96f5cb1685f3614d6b797">Prospective measurements, both checkpoints and all 24 assignments</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Primary test and normalization control</th>
+<th style="text-align:right">Toward target</th>
+<th style="text-align:right">Toward rivals</th>
+<th style="text-align:right">Unresolved</th>
+<th style="text-align:right">Pooled shift range, points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Each checkpoint’s denominator</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">−126.80 to +99.13</td>
+</tr>
+<tr>
+<td>Fixed tuned identity denominator</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">−140.50 to +91.62</td>
+</tr>
+</tbody>
+</table></div>
+<p>With the original word pairing, the target’s pooled lead went from +26.44 points on base to +94.49 on the instruction-tuned checkpoint. The +68.05-point shift had list-specific shifts of +28.71 on printed <em>cloud</em> and +266.17 on printed <em>brick</em>. Under the original categorical rule, the base outcome was unresolved and the tuned outcome was target. None of the 24 matchings produced a categorical change from a rivals win to a target win on the fresh tables. The leads are normalized differences in squared error and can exceed 100 percentage points.</p>
+<p>Across the three disjoint panels, <strong>4 of the same 24 assignments</strong> met the target-shift rule every time. One met the rivals-shift rule every time. All four consistent target shifts paired <em>shell</em> with <em>star</em>. Four of the six matchings containing that pair passed on all three panels, compared with zero of the eighteen other matchings. I identified this feature after scoring. The 24 assignments are exact reanalyses of the same eight scores for each prompt. The independent units for factual variation were the 32 physical tables per panel. <a href="mean-field-results.html#study=252&amp;view=runs&amp;file=564e9c178d91b4ea1521d6c36ba73a8bcd52a588">Paired cell advantages on the new tables</a></p>
+<p><figure><img alt="Tuning shifts for all 24 word pairings on the new tables, with the two earlier panels’ ranges for the same pairs." loading="lazy" src="figures/b166c388fe45a505c629536db4558db2a5b41773.webp"/><figcaption><a href="mean-field-results.html#study=252&amp;view=figures&amp;figure=0">Tuning shifts for all 24 word pairings on the new tables, with the two earlier panels’ ranges for the same pairs.</a></figcaption></figure></p>
+<p>The gray intervals connect the two earlier pooled shifts. Each colored point gives the new pooled shift, and its color also accounts for both printed lists. The ring identifies the original word pairing.</p>
+<p>Each checkpoint saw 26,880 prompts. I checked the 430,080 word scores by replaying 1,680 prompts individually. The maximum difference across the 13,440 replayed scores was 0.00002670 logits. The replays changed 0 four-way winners and 0 unrestricted winners. All 6,144 prospective cell advantages and both normalization decisions were recovered by parsing the literal prompts and recomputing the signed word residuals. <a href="mean-field-results.html#study=252&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-the-scored-word-to-a-record%2Fbase%2Fcaptures%2F">Fresh base scores</a> · <a href="mean-field-results.html#study=252&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatching-the-scored-word-to-a-record%2Finstruct%2Fcaptures%2F">Fresh instruction-tuned scores</a></p>
+<p>Each unlisted word kept the same role in the masked records even as its partner changed at scoring time. The next experiment rotates the replacement words in those records, then tests whether the variation over scoring matchings follows the word or the role it previously filled.</p>
+<h2>Reproduction</h2>
+<p>Run from the repository root with both pinned checkpoints in <code>WEIGHTS_ROOT</code>. In separate checkouts, supply the respective data directories with <code>--study-235</code>, <code>--study-247</code>, <code>--study-248</code>, <code>--study-249</code>, and <code>--study-251</code>. The fresh capture alternates checkpoints within each header order and resumes from completed 32-prompt batches. All 24 readouts use those same eight scores. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/scripts/language/scored_word_pairings.py">Experiment code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/scripts/language/verify_scored_word_pairings.py">Independent calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/scripts/language/capture_scored_word_pairings.py">Checkpoint capture (private repository)</a></p>
+<pre><code class="language-sh">set -- --weights-root "$WEIGHTS_ROOT"
+python scripts/language/scored_word_pairings.py prepare "$@"
+python scripts/language/verify_scored_word_pairings.py inputs "$@"
+python scripts/language/scored_word_pairings.py reference "$@"
+python scripts/language/verify_scored_word_pairings.py reference "$@"
+python scripts/language/scored_word_pairings.py repeat "$@"
+python scripts/language/verify_scored_word_pairings.py repeat "$@"
+python scripts/language/plot_scored_word_pairings.py
+python scripts/language/capture_scored_word_pairings.py capture "$@"
+python scripts/language/capture_scored_word_pairings.py verify "$@"
+python scripts/language/scored_word_pairings.py prospective "$@"
+python scripts/language/verify_scored_word_pairings.py prospective "$@"
+python scripts/language/plot_fresh_word_pairings.py
+</code></pre>
+</article><footer><p>Archived at <code>1ba847feb89a59926cceec0fcf9346589274251f</code> · <code>reports/matching-the-scored-word-to-a-record/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the order of the offered answers decide whose time is given?">
+<title>Study 20 · Does swapping two answer options change which record controls the answer? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 20 · Citations and missing evidence · Completed</p><h1>Does swapping two answer options change which record controls the answer?</h1>
+<p class="lede">On opposite-time records in native Qwen chat, reversing the options flipped 64/64 first-person answers and 0/64 second-person answers. First-person accuracy was 32/64 under either order. Raw text also flipped on 32/64, and native chat missed the same-time controls in both layouts.</p><p><a href="mean-field-results.html#study=20&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 19, native Qwen chat answered “morning” for the first-listed person on every complete registry, including 24/24 whose printed time was evening. The second-listed person got the correct time on 48/48 presentations. The instruction always said “answer morning or evening.” We can change those two words while preserving every record. If the first answer option drives the error, moving “evening” first should reverse many first-person answers. If the choices persist, the data favor an explanation involving the actual records, their positions, or a preference for a particular time. <a href="reports/19.html">Earlier replies and figure</a> · <a href="https://aclanthology.org/2024.findings-naacl.130/">Primary research on answer-option order in multiple-choice questions</a></p>
+<h2>Results</h2>
+<p><strong>Reversing two words reversed Qwen’s answer for the first person on all 64 opposite-time presentations in native chat.</strong> It gave that person whichever time appeared first in the instruction. For the second person, all 64 answers stayed fixed and correct under both instruction orders. The first-person accuracy was 32/64 under <em>either</em> order. An accuracy-only comparison would have missed that every first-person answer changed. These are paired first-token decisions from one 0.5B checkpoint. <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=9d485ccd843fcd6422b6dba9af77e649992acd03">All matched answers and margins</a></p>
+<p><figure><img alt="How often the first word switched and how the order-sensitive score changed with depth" loading="lazy" src="figures/9135d6d34402967f63550a9b177fb8b339cbdfe1.webp"/><figcaption><a href="mean-field-results.html#study=20&amp;view=figures&amp;figure=0">How often the first word switched and how the order-sensitive score changed with depth</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opposite times, results pooled across the two layouts</th>
+<th style="text-align:right">First-option switches</th>
+<th style="text-align:right">Correct with morning first</th>
+<th style="text-align:right">Correct with evening first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native chat, first person</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">32/64</td>
+</tr>
+<tr>
+<td>Native chat, second person</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+<tr>
+<td>Raw text, first person</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">32/64</td>
+</tr>
+<tr>
+<td>Raw text, second person</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">64/64</td>
+<td style="text-align:right">64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The controls narrow the explanation.</strong> Native chat passed the preregistered switching target in both layouts and the second-person control in both. Raw text also switched on 16/32 first-person questions per layout, exceeding the allowed four. Even when <em>both records printed the same time</em>, native chat followed the instruction order on all 64 first-person pairs. It achieved 48/64 correct across both people in each layout and order, below the required 56. The corresponding raw controls were 64 and 55 correct inline, and 64 and 58 wrapped, with morning-first and evening-first wording respectively. The first-person effect survived agreement between the two records and also appeared, more weakly, in raw text. The joint preregistered explanation failed. <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=6bd212187b21785cc15ba653ec7fbe928220cb9f">All 14 checks</a> · <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=6c3771e9b92d79ab0a6f1bcf1d4885e408b9d89a">Counts by true time and position</a></p>
+<p><strong>Where did the scores become sensitive?</strong> At block 12 the median native-chat shift for a first-person query was within 0.02 logit units of zero in each layout. At block 18 it was 1.23 inline and 1.57 wrapped. At output it reached 9.24 and 10.32. The corresponding final second-person shifts were 0.16 and −0.05. A logit difference between morning and evening is their log odds under the model. These are measurements at the final prompt token through the depth of one trained network. Determining which token states transmit the effect requires intervening on those states. <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=d14b99453efe35072b3adbcae28fa2a4fef3c16a">All 400 depth summaries</a></p>
+<p><strong>Why this matters for evaluation.</strong> With Cleo first and Owen second, a user could get a different time for Cleo by restating exactly the same two permitted answers. An evaluation reporting only overall accuracy would conceal the dependence on wording. Here the highest-scoring token from the entire vocabulary expressed the same word as the three-candidate decision on all 1,024 inputs after trimming whitespace and ignoring case. This experiment measured the first token. Study 19 separately tested complete generated replies. <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=2f34aaffbbb8778af67b9f60d68bdfd0cb993d81">Raw captures</a> · <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=dcbe93c8f59cfb48a8d7137a5d1edefbb3122489">Native chat captures</a></p>
+<h2>Two nearly identical questions</h2>
+<p>Suppose the first row gives Cleo an evening pickup and the second gives Owen a morning pickup. We ask about Cleo twice. The instructions say <strong>“answer morning or evening”</strong> in one version and <strong>“answer evening or morning”</strong> in the other. We then ask about Owen using the same two versions. The correct answer for each person stays fixed. The test keeps the “unknown” option in the instructions and in the three-word score, even though every record in this experiment has a known time.</p>
+<p>Four new pairs of names, both name orders, both ID assignments, both field layouts and all four two-person time assignments give <strong>128 registries</strong>. Asking about each person under both word orders gives <strong>512 prompts</strong>. Each prompt appears in raw text and in the checkpoint’s native chat format, giving <strong>1,024 model inputs</strong>. The two orderings have equal token lengths and only the two option tokens are interchanged. The same facts recur across conditions. <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=ea69c4dda3f2f09c7e0c9fe175d47ecd990c7b6b">Exact prompts</a> · <a href="protocols/20-protocol.json">Design and thresholds</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Pinned Qwen2.5-0.5B-Instruct checkpoint</a></p>
+<h2>Prediction and controls fixed before measurement</h2>
+<ol>
+<li>For each <strong>layout</strong>, take the 32 opposite-time registries and ask about the <strong>first row</strong> in native chat. Count a switch of +1 if the winning word is morning with morning first and evening with evening first. Count −1 for the opposite switch and zero for all other outcomes. We predict a net count of <strong>at least 16/32</strong> per layout. Every “unknown” transition is retained in the underlying transition table.</li>
+<li>Apply the same paired count to the <strong>first row in raw text</strong> and the <strong>second row in native chat</strong>, on the exact same registries. We predict an absolute net count of <strong>at most 4/32</strong> for each control in each layout. These controls ask whether the behavior is specific to chat and to the first record.</li>
+<li>When both rows agree on the time, the correct word can be read from either. For each combination of mode, option order and layout, require <strong>at least 56/64</strong> correct answers on these records. A failure here limits any claim of position-specific sensitivity.</li>
+</ol>
+<p>The prespecified explanation requires all three conditions. The tables will also show directional switches, stable wrong answers, and accuracy for each actual time. A weak switching effect with consistently wrong morning answers would motivate reversing the other person’s time while holding the target and its position fixed.</p>
+<h2>Measuring sensitivity through depth</h2>
+<p>A <strong>logit</strong> is a model score before conversion to probabilities. At each of Qwen’s 24 blocks, read the two time scores at the last prompt token with the model’s final normalization and output weights. Their difference, morning minus evening, is a signed preference. For each matched pair subtract the difference under evening-first wording from that under morning-first wording. A positive value means listing morning first pushed the score toward morning. We also keep the third score for “unknown,” the full-vocabulary winning token and the unmodified final output scores. The block-zero representation supplies an internal check because the last input token is identical. The final block must agree with the model’s normal output head. The layer curves describe a finite trained checkpoint’s response to a controlled text perturbation. <a href="reports/18.html">Earlier depth measurement method</a></p>
+<p>We will compare the median paired score shift over depth across both modes, both target positions, and both layouts. The final three-word decision uses the highest unmodified candidate score. On four preregistered questions per layout and mode we will independently run the full output projection at every depth on CPU. The held-out cases cover both option orders, both target positions, and both same-time and opposite-time registries. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4f3fa60da9e21bf77f5d591929d50fb815df1879/scripts/language/measure_answer_order.py">Runnable capture (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/answer_order_panel.py
+python scripts/language/measure_answer_order.py --mode raw --device mps
+python scripts/language/measure_answer_order.py --mode native --device mps
+python scripts/language/analyze_answer_order.py
+python scripts/language/verify_answer_order.py
+python scripts/language/plot_answer_order.py
+</code></pre>
+<p>Use the environment from study 19 and pass <code>--snapshot PATH</code> to use already downloaded weights. Each mode can resume from its saved input IDs and scores.</p>
+<p>Sixteen independent CPU runs matched the three-candidate decision and the full-vocabulary winning token in every case. The largest absolute difference in a candidate score across the entire depth was 0.000157. A separate implementation recovered record positions, answers, and instruction order from the printed questions and verified the prediction tests and every plotted median. <a href="mean-field-results.html#study=20&amp;view=runs&amp;file=a4d2ebb1b52edac097695cb9498d463bcf8a3df2">Replay errors</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4f3fa60da9e21bf77f5d591929d50fb815df1879/scripts/language/verify_answer_order.py">Independent verification (private repository)</a></p>
+</article><footer><p>Archived at <code>4f3fa60da9e21bf77f5d591929d50fb815df1879</code> · <code>reports/answer-order/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

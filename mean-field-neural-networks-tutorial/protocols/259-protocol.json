@@ -1,0 +1,140 @@
+{
+  "study": 259,
+  "base_revision": "d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb",
+  "question": "With both filler words present once, does exchanging their record assignments move their relative score toward the word on the queried record?",
+  "orders": [
+    12,
+    20,
+    3,
+    11
+  ],
+  "pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "fresh_pairs": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      2,
+      3
+    ]
+  ],
+  "archived_pairs": [
+    [
+      0,
+      2
+    ],
+    [
+      1,
+      3
+    ]
+  ],
+  "minimum_address_gain_logits": 0.1,
+  "minimum_advantage_over_other_queries_logits": 0.05,
+  "minimum_shape_gain": 0.15,
+  "minimum_positive_blocks": 6,
+  "replay_tolerance_logits": 0.003,
+  "source_revisions": {
+    "original_base": "73f85428f368a59c3bf0c644f3fa01d8f8157e05",
+    "original_instruct": "4a11fe2705ae55f8156f5fbdf8878cb5475048d9",
+    "manifest": "1ba847feb89a59926cceec0fcf9346589274251f",
+    "half_turn": "535ca258d4fb8174ab61c5dd700aefaaf4652704",
+    "quarter_turn_singles": "d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb"
+  },
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "row_seed": 248021,
+  "design": "Use the same 32 reference tables, eight template blocks, four balanced header orders, two checkpoints and four queries per table as study 258. For each pair j<k, unlist just their two records. In the original condition j holds its usual unlisted word a and k holds b. The exchanged condition has b on j and a on k. Both words occur once as record labels in either version and both input token multisets must be identical. All six unordered pairs are included. The original-to-half-turn archive already measures the two opposite pairs (0,2) and (1,3). The other four pairs require new forward passes. Use those four as the primary test, each listed word appearing in two of them. Use the opposite pairs as a separate archival comparison. No mixing in the prospective primary denominator.",
+  "observable": "For query q use L=logit(a)−logit(b), D(q)=L(original two fillers,q)−L(exchanged two fillers,q). J and K are the queries whose correct printed answers in the fully restored table are j and k. G=(D(J)−D(K))/2 is invariant to the arbitrary orientation of the pair and cancels any query-independent preference for where a filler sits. The matched wrong-query magnitude is W=abs(D(other 1)−D(other 2))/2 in the same table, header and pair. Average within table over pairs and headers, then give all 32 tables equal weight.",
+  "prediction": "On the four fresh pair types each checkpoint reaches mean G of at least 0.10 logit and exceeds mean W by at least 0.05 logit, with positive G on both printed lists and in at least six of eight template blocks. Both checkpoints must pass for the cross-checkpoint claim. Report individually changed queries, per-table values and leave-one-table means. Report the same tests separately on the two previously captured opposite pairs.",
+  "single_edit_forecast": "Before collecting adjacent swaps, freeze J(q) as the sum of two original-minus-edited changes in the SAME oriented output log odds L(a/b): change only record j from a to b with all other records listed, then change only k from b to a with all others listed. For every table, header and pair, center this vector over the four queries. The observed response is D similarly centered. Each single-record context contains one filler, and each double-edit context contains two. The proposed forecast assumes the query-dependent part transfers between these contexts.",
+  "shape_test": "The independent secondary question is whether the centered single-edit sum predicts the centered joint response. Require at least 15% reduction in MSE against the zero centered vector, lower MSE than the sign-reversed prediction and positive reduction on each printed list and in at least six blocks. Use equal weights over tables, headers, pairs and queries. A zero control MSE leaves the shape test unresolved. Report the address selection and additive forecast decisions separately, retaining either negative or mixed outcome.",
+  "controls": "Raw original logits and the two opposite swaps are already archived. Only the four fresh exchanged conditions need fresh captures. For each header include 32 fully restored probes, one per table with query ID equal to table ID modulo four, as runtime controls against the corresponding old scores. Independently decode and locate both changed lines and all queries, check the identical token multiset and the two directed one-record sources, reconstruct the outputs using a different order of subtraction, and replay individual prompts. Test a constant or position-only swap, an address-specific signal, a sign reversal and a null-energy limit.",
+  "denominators": {
+    "tables": 32,
+    "template_blocks": 8,
+    "queries": 4,
+    "headers": 4,
+    "checkpoints": 2,
+    "primary_pair_types": 4,
+    "archival_pair_types": 2,
+    "primary_quadruples_per_checkpoint": 512,
+    "primary_paired_queries_per_checkpoint": 2048,
+    "archived_quadruples_per_checkpoint": 256,
+    "archived_paired_queries_per_checkpoint": 1024,
+    "new_swapped_checkpoint_prompt_evaluations": 4096,
+    "new_control_probe_evaluations": 256,
+    "total_new_checkpoint_prompt_evaluations": 4352,
+    "new_eight_word_scores": 34816,
+    "restored_word_scores": 2048,
+    "individual_replay_prompts": 136,
+    "individual_replay_word_scores": 1088
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d4fcf77ad08f6e8844e12dd45a4c1fa6a271b1bb/reports/copying-a-filler-at-the-queried-record/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/535ca258d4fb8174ab61c5dd700aefaaf4652704/reports/mask-changes-across-factual-tables/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "motivation": "On 32 held-out factual tables, changing a filler shifted its log odds by 9.580 logits on base and 10.079 on the tuned checkpoint even when a different record was queried. Asking about the edited record added only 0.008 and 0.030 logits, below the registered 0.10.",
+  "study_248": {
+    "protocol.json": "234d49cb15e8c57a525ae4e612a0e0f82070febd2df3557c960e8a5290a2212b",
+    "inputs.json": "03b03d49ff4ce4a5b6d37fc91b67efaccc12b776bffb148817de029c4e55c24b",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54"
+  },
+  "study_249": {
+    "protocol.json": "72beffec374540866951de70fbef24778f8730914e64c3599f504e27c9f1f87a",
+    "inputs.json": "d267c04bc57cc8f54016a894e4e516c86cb384e60b157fc417d082bbb65aa6a8"
+  },
+  "study_252": {
+    "protocol.json": "7e2c6545722392831a9293b79f256a5923032ca634f6facec9c6a982ec47642b",
+    "reference.json": "20b1f4de95aa8dcef2d1c966c26245734073da3b470cef13232699faf4cca525"
+  },
+  "study_255": {
+    "protocol.json": "47bef7e5dd92fd663a93932ff8ec787d2b7f4a644eb7912dcbd56f4d8904b726",
+    "results.json": "a8ff20bf0e2cc915981b69a7f4e2e11d9c545ea0dd7597b662abaac8c7669c36"
+  },
+  "study_258": {
+    "protocol.json": "6b4fcf81fd106874456a2c70c7d5a6039622ac125654c07b9b3ace33bc7787f6",
+    "results.json": "648a620a4ceec2933a577ddc8f97b58558b998120461570c6e0a2c232d114561"
+  }
+}

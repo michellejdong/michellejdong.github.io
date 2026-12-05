@@ -1,0 +1,94 @@
+{
+  "study": 280,
+  "question": "Can responses to single-word header changes predict the answer margins after changing two words together?",
+  "motivation": "In Study 279 the tuned rotated panel gave an 8.203125-point advantage to an off-target-to-target substitution over the same lexical exchanges when both spellings were unused. The sum of the four single-word effects was +24.21875 points. Changing the whole header gave +13.671875, leaving a −10.546875-point residual in the joint-switch measure. In original record order the tuned linked-minus-unused contrast was exactly zero despite a +7.2265625-point full-header effect. On the base checkpoint in rotated order the role difference was −0.1953125 points and the full-header change +2.734375. A word can change a continuous answer margin without changing the winner. Interactions in the model's scores can also change the joint-switch count. The four-word endpoint was measured in the preceding study. All six two-word combinations are prospective outcomes.",
+  "prediction": "My prediction is that using the identities of the two constituent edits will lower mean squared error for a new two-word header's same-table corrected target margin by at least 15% relative to giving every pair on that exact prompt the same forecast. A count-only forecast could win if the four single-edit responses point in directions that fail to transfer to paired edits. Similar errors would leave the practical advantage unresolved.",
+  "primary_model": "instruct",
+  "primary_order": "rotated",
+  "orders": [
+    "rotated",
+    "original"
+  ],
+  "record_assignments": [
+    "original",
+    "exchanged"
+  ],
+  "row_seed": 248021,
+  "selection": "Start with the Study 279 groups. Keep a group when (floor(h/2)+j) modulo 2 is zero for zero-based printed-header order h and factual-pair index j. Retain both tables in a pair. This uses only input metadata. There are 128 groups per record order, eight for each of 16 factual pairs. The four combinations of question form and answer assignment occur 32 times each. The same groups enter every forecast comparison and all six double substitutions.",
+  "intervention": "For each factual assignment and each of the six unordered pairs of the four registered header roles, make both single-token substitutions on the same natural header. Keep the other two words, all four factual records, the printed positions, all question text and the token count fixed. Use all two target questions, the two off-target questions, and the generic cue after the neutral, focal and sham record edits.",
+  "matched_controls": "Within each checkpoint, order, factual assignment, group, record intervention and question, let d0 denote the natural header's logit of the higher-ID target word minus that of the lower-ID word. Let di be the gap with single slot i changed and dF the measured full-header gap. For a held-out pair (i,j) freeze Pij=di+dj−d0. Use the same two-word count in the identity-blind control C=d0+sum_i(di−d0)/2, the exact mean of the six Pij on that prompt. Secondary controls are the natural gap d0 and the midpoint (d0+dF)/2. Freeze both checkpoints' numerical predictions on the review branch before capturing two-word responses. Fit no coefficients to the held-out outcomes.",
+  "estimand": "For each target question subtract the arithmetic mean of the two same-table off-target gaps after the identical prompt edit. Apply this linear correction to each forecast and to the observed logits. Primary error is mean squared difference in these continuous margins. Give equal weight to each of 16 factual pairs, each of their eight groups, both factual assignments, all six header pairs, all three record interventions and both target questions. Each checkpoint and order has 9,216 margins per forecast, grouped in 128 matched factual groups. Record mean squared error on raw and generic-corrected target margins as sensitivity checks.",
+  "primary_decision": "Let A and C be pooled MSE for the identity-specific and count-only forecasts. Use R=(C−A)/max(A,C), with R=0 if both errors vanish. If R >= 0.15, both families favor the identity forecast and at least 12 of 16 matched block deletions favor it, call the identity forecast more accurate. If R <= −0.15 and the signs reverse under the same criteria, favor count alone. Otherwise the primary comparison is unresolved. A deletion omits one complete block in each family and leaves 48 groups per family. Also publish the errors in squared logit units so the relative difference has an absolute scale.",
+  "secondary": "Using each forecast and the observed paired logits, decode both targets under the uncorrected, generic, same-table, partner-table and joint rules. Report true focal and false sham counts. For each two-word edit, orient changes toward the brick vocabulary and separate the observed event gain in excess of the two single gains into (observed minus additive-logit event gain) and (additive-logit event gain minus the sum of the two single-event gains). The first term measures score departures that change these decisions, the second measures joint switches obtained by applying the nonlinear scoring rule to exactly additive logits. Publish signed and mean absolute components on the matched units. Inspect the original record order and base checkpoint as prespecified sensitivity panels.",
+  "four_word_check": "On the same 128 groups, also apply the registered event decomposition to the already measured full-header endpoint. Use d0+sum_i(di−d0) for all five question gaps and the same decoder and event rule as in Study 279. Record the measured four-word gain, single-word sum, both signed components, absolute per-assignment/group components, the continuous same-table MSE, both families and 16 omissions. This is a retrospective endpoint diagnostic with a newly fixed analysis. It is separate from the prospective two-word forecast comparison. The full 256-group residual motivated the selection of this question and the registered 128-group subset can yield a different residual.",
+  "verification": "Check literal records, all string and token differences against natural and fully changed endpoints, exact archive overlap and balanced group counts before capture. Rebuild the endpoint and single-word gaps from pinned Git measurements, including the native single-row audits. Reconstruct all five archived decoders at every retained natural, one-word and full endpoint. Verify the immutable forecast archives for both checkpoints before new capture. Repeat every 32nd new native input individually, re-tokenize row seven of each batch and compare a direct output projection. Independently recount MSE, joint switches and signs from literal prompts and the native logits. Check planted additive and count-only cases and the two-term decomposition.",
+  "denominators": {
+    "record_orders": 2,
+    "factual_assignments": 2,
+    "header_roles": 4,
+    "unordered_two_role_pairs": 6,
+    "groups_per_order": 128,
+    "groups_per_family": 64,
+    "groups_per_factual_pair": 8,
+    "factual_pairs": 16,
+    "template_blocks": 8,
+    "paired_block_deletions": 16,
+    "retained_groups_per_family_per_deletion": 48,
+    "unique_prompts_per_order_assignment_role_pair": 1920,
+    "unique_prompts_per_order": 23040,
+    "unique_new_prompts": 46080,
+    "new_checkpoint_prompt_evaluations": 92160,
+    "roster_word_logits": 737280,
+    "continuous_margins_per_order_checkpoint_per_forecast": 9216,
+    "archived_anchor_choices_to_verify_per_checkpoint": 92160
+  },
+  "scope": "These are paired predictions for four matched word pairs, eight fixed template blocks, two record orders and two related checkpoints. The MSE comparison tests the incremental predictive information in the constituent single-word responses. Both identity and count models can have nonzero approximation error. Signed event components can cancel across cases.",
+  "single_study": "bbfbc456a9c4cf47a3fadd5400c8f179896a9980",
+  "hybrid_study": "3e8c9d6d1602451ca128fc29be784a1a3bde4c85",
+  "crossed_study": "a85a605a4297b25a2777bfbfbeed822f080ffbc4",
+  "rotated_study": "59673fc66b4c1dd9492c8a720886cfd6741f0bcf",
+  "original_study": "efef067f75e30b7408161d460f0af17007fc1765",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "generic_calibration": "82a003ba038b9a11b21a1d3e67b0e72f39e2c9c0"
+  },
+  "word_pairs": [
+    [
+      "cloud",
+      "brick"
+    ],
+    [
+      "book",
+      "fox"
+    ],
+    [
+      "glass",
+      "bean"
+    ],
+    [
+      "shell",
+      "star"
+    ]
+  ],
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/bbfbc456a9c4cf47a3fadd5400c8f179896a9980/reports/changing-one-header-word-at-a-time/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3e8c9d6d1602451ca128fc29be784a1a3bde4c85/reports/separating-header-words-from-record-words/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/a85a605a4297b25a2777bfbfbeed822f080ffbc4/reports/crossing-word-lists-with-record-templates/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/59673fc66b4c1dd9492c8a720886cfd6741f0bcf/reports/asking-about-the-other-two-records/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/efef067f75e30b7408161d460f0af17007fc1765/reports/restoring-record-order-for-off-target-questions/README.md",
+    "https://aclanthology.org/2023.acl-long.783/"
+  ]
+}

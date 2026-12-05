@@ -1,0 +1,296 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How often does the interaction change the top word in the vocabulary?">
+<title>Study 292 · How often does the measured factual interaction change the winning next token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 292 · Headers, facts and literal answers · Completed</p><h1>How often does the measured factual interaction change the winning next token?</h1>
+<p class="lede">With Zone first, removing the component displaced the whole-vocabulary winner in 25/32,768 matched tuned comparisons and 24/32,768 on base (0 and 0 ambiguous). Near-margin singleton reruns found one additional tuned displacement. The two equal-energy sham counts on tuned were 32 and 28. All 131,072 deletions per wording and checkpoint were checked by an independent ranking, with 32 direct whole-vocabulary reruns each.</p><p><a href="mean-field-results.html#study=292&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>I removed the measured factual interaction from two answer-word scores and let all 49,152 tokens compete. On the prospective Zone-first wording, the winning token changed on 25 of 32,768 matched instruction-tuned comparisons (0.076%) and 24 of 32,768 base comparisons (0.073%).</p>
+<p>A question can favor editing its own facts on a squared logit measure while the model continues to produce the same word. Here I measure how often the isolated component crosses the actual winning margin. Each input is a four-record table with two factual edits, an exchange of address clauses and an exchange of label words. Their four combinations are the original table <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span>, the address exchange <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span>, the word exchange <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span> and the joint exchange <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span>. Each question names one of the original two facts (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>) or one of the other two (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span>). I can score the words belonging to either pair. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/291">Study 291 (private repository)</a></p>
+<h2>Removing the component</h2>
+<p>Within one assignment, physical header pair, factual group, edited pair, query pair and output pair, there are 128 raw output gaps <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span>. The factors are four factual conditions, four header orders, two header-edit sizes, two word roles in the physical pair and two questions. For each row, multiply the factual sign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mo>+</mo><mo>,</mo><mo>−</mo><mo>,</mo><mo>−</mo><mo>,</mo><mo>+</mo><mo stretchy="false">)</mo></mrow></math></span> by the sign of reversing the other header pair, the left-minus-right role sign, and the first-minus-second question sign. Call the resulting vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span>. It sums to zero and has squared length 128. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> is high-token-ID minus low-token-ID logit, its least-squares coefficient is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><msub><mi>y</mi><mi>i</mi></msub><mo>/</mo><mn>128</mn></mrow></math></span>. Direct expansion gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mn>4</mn><mi>b</mi></mrow></math></span> for the signed interaction in Study 291. The signed header response in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> minus its additive prediction from <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>,</mo><mi>X</mi><mo>,</mo><mi>W</mi></mrow></math></span> gives the same <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>b</mi></mrow></math></span> in this raw-gap normalization. The sign construction uses the classical orthogonal contrasts for a balanced factorial experiment. <a href="https://dspace.gipe.ac.in/xmlui/bitstream/handle/10973/36069/GIPE-031928.pdf?isAllowed=y&amp;sequence=3">Yates, 1937</a></p>
+<p>On row <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> I subtract <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>i</mi></msub><mi>b</mi><mo>/</mo><mn>2</mn></mrow></math></span> from the high-ID logit and add it to the low-ID logit. The adjusted gap is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>−</mo><msub><mi>v</mi><mi>i</mi></msub><mi>b</mi></mrow></math></span>. This change has minimum squared size among adjustments to the two logits with that gap change. It preserves their mean and makes the inner product of the adjusted gaps with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> zero. I apply each edit and readout separately. The matched sham multiplies the same adjustment by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> at one edit size and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> at the other. Its inner product with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> is zero and its squared size is identical. I include both sham orientations. The counterfactual acts on observable output scores, with the model weights fixed.</p>
+<h2>Winning tokens and margins</h2>
+<p>The native capture stores the top two vocabulary tokens plus all eight roster scores. If one of the native top two is outside the adjusted pair, the highest such entry is the best unchanged outsider. If both are inside and the native winner is unique, their mean is strictly greater than the second native score, which bounds all outsiders from above. The new best pair member reaches at least that mean. These cases determine whether the original winner is displaced. An original tie or a new tie involving the original winner is recorded separately. A tie between two challengers above the old winner still counts as displacement. A unique winner can change only if the native first-to-second margin is at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>b</mi><mo stretchy="false">|</mo></mrow></math></span>.</p>
+<p>I registered fewer than one displacement per 100 for the new tuned wording when both the edit and readout belong to the queried facts. The upper bound assigns every ambiguous comparison to displacement. It must stay below 1% overall, for each queried pair, for both word families and in at least 12 of 16 paired block omissions. The reverse decision uses the corresponding lower bounds. The same 32 groups underlie both wordings. <a href="protocols/292-protocol.json">Registered prediction and controls</a></p>
+<h2>Decision counts</h2>
+<p>Each row below contains 32,768 comparisons. Each wording and checkpoint uses 57,344 unique inputs. The two edit factorials reuse the same 8,192 unedited prompts, and both readouts use the same native forward pass. The 131,072 comparisons form a balanced finite panel. Sham entries give the mean displacement count over the two directions. “Eligible” counts native unrestricted margins within the largest possible reduction.</p>
+<p><figure><img alt="Whole-vocabulary winner changes and the native margin bound" loading="lazy" src="figures/d4d3590d6dc55baf83fff99d5bfbf6e2e77f11f2.webp"/><figcaption><a href="mean-field-results.html#study=292&amp;view=figures&amp;figure=0">Whole-vocabulary winner changes and the native margin bound</a></figcaption></figure></p>
+<p>Only 235 of 32,768 tuned Zone-first primary inputs (0.717%) had a small enough margin for either sign of this adjustment to displace the original winner. Deleting the actual component changed 25. The two shams changed 32 and 28. The counts describe the candidate-score projection on this panel.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question order</th>
+<th>Checkpoint</th>
+<th>Edited facts</th>
+<th>Words scored</th>
+<th style="text-align:right">Whole vocabulary changed</th>
+<th style="text-align:right">Ties</th>
+<th style="text-align:right">Two-word changes</th>
+<th style="text-align:right">Sham, whole vocabulary</th>
+<th style="text-align:right">Eligible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set first</td>
+<td>Instruction-tuned</td>
+<td>own</td>
+<td>own</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">229</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Instruction-tuned</td>
+<td>own</td>
+<td>other</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">14.5</td>
+<td style="text-align:right">106</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Instruction-tuned</td>
+<td>other</td>
+<td>own</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Instruction-tuned</td>
+<td>other</td>
+<td>other</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">10.5</td>
+<td style="text-align:right">109</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Base</td>
+<td>own</td>
+<td>own</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">21.5</td>
+<td style="text-align:right">135</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Base</td>
+<td>own</td>
+<td>other</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">87</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Base</td>
+<td>other</td>
+<td>own</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">45</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Base</td>
+<td>other</td>
+<td>other</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">10.5</td>
+<td style="text-align:right">66</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Instruction-tuned</td>
+<td>own</td>
+<td>own</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">235</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Instruction-tuned</td>
+<td>own</td>
+<td>other</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">108</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Instruction-tuned</td>
+<td>other</td>
+<td>own</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">5.5</td>
+<td style="text-align:right">62</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Instruction-tuned</td>
+<td>other</td>
+<td>other</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">111</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Base</td>
+<td>own</td>
+<td>own</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">21</td>
+<td style="text-align:right">22.5</td>
+<td style="text-align:right">163</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Base</td>
+<td>own</td>
+<td>other</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">7.5</td>
+<td style="text-align:right">90</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Base</td>
+<td>other</td>
+<td>own</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">26</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Base</td>
+<td>other</td>
+<td>other</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">7.5</td>
+<td style="text-align:right">64</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Literal answers and subgroup checks</h2>
+<p>The following rows use the question’s own factual edit and word pair. “Repair” is a strictly wrong-to-correct transition after deletion, and “loss” is the reverse. Accuracy requires the literal label to beat the entire vocabulary. Each query or family split has 16,384 comparisons. Each omission retains 24,576. The raw reports contain all accuracy ties, full and forced-choice ties for both sham directions, and the complete split counts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question order</th>
+<th>Checkpoint</th>
+<th style="text-align:right">Strict correct before → after</th>
+<th style="text-align:right">Repairs / losses</th>
+<th style="text-align:right">Query T / U changes</th>
+<th style="text-align:right">Family 1 / 2 changes</th>
+<th style="text-align:right">Omissions below 1%</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set first</td>
+<td>Instruction-tuned</td>
+<td style="text-align:right">7,687 → 7,688</td>
+<td style="text-align:right">12 / 11</td>
+<td style="text-align:right">11 / 18</td>
+<td style="text-align:right">19 / 10</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Set first</td>
+<td>Base</td>
+<td style="text-align:right">5,807 → 5,810</td>
+<td style="text-align:right">9 / 6</td>
+<td style="text-align:right">10 / 13</td>
+<td style="text-align:right">7 / 16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Instruction-tuned</td>
+<td style="text-align:right">7,394 → 7,392</td>
+<td style="text-align:right">7 / 9</td>
+<td style="text-align:right">17 / 8</td>
+<td style="text-align:right">10 / 15</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Zone first</td>
+<td>Base</td>
+<td style="text-align:right">5,885 → 5,881</td>
+<td style="text-align:right">6 / 10</td>
+<td style="text-align:right">14 / 10</td>
+<td style="text-align:right">10 / 14</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tuned met the registered rarity criterion on the prospective wording. Base met the registered rarity criterion as a descriptive replication. The isolated component alternates with factual edits, header order, word role and query. Measuring the complete address-by-word interaction at a fixed header tests how much of the literal answer depends on the factual exchange itself.</p>
+<h2>Independent checks and reproduction</h2>
+<p>I checked every signed coefficient against Study 291 and reconstructed every deletion and sham outcome with a second calculation that ranks the full roster and all available outside competitors. I also retokenized one preselected input from every group with seed 292 and projected all 49,152 logits directly from the pinned weights. A separate test compared the certificate with exhaustive argmax on 24,000 synthetic vectors, including exact ties and all three possible locations of the native top two.</p>
+<ul>
+<li>Set first, instruction-tuned. The maximum difference in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>b</mi></mrow></math></span> versus the published signed coefficient was 0. The maximum native replay discrepancy was 1.53e-05 logits. Across 210 sampled adjustments from 32 full-vocabulary reruns, 0 changed their archived classification and 0 differed between the direct and certified counts on the same rerun. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=60d9279dfd0c995fca6244997d86fe2e1642ffd3">Counts and source revisions</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=5149ef2e6ebb7248a6d2d67357add0bd3e5676cd">Row-level measurements</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=15418c7bad8090cf5b89a2d11fd7e7ab3370d242">Independent replay</a></li>
+<li>Set first, base. The maximum difference in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>b</mi></mrow></math></span> versus the published signed coefficient was 0. The maximum native replay discrepancy was 2e-05 logits. Across 210 sampled adjustments from 32 full-vocabulary reruns, 0 changed their archived classification and 0 differed between the direct and certified counts on the same rerun. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=41670056058611c31d15853c7822b28861333cf0">Counts and source revisions</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=9353be3cbb202f5bdc91c9c5378ab35fdf19ca0a">Row-level measurements</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=2d78ca57da48af37235464403a9c2be3de943daf">Independent replay</a></li>
+<li>Zone first, instruction-tuned. The maximum difference in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>b</mi></mrow></math></span> versus the published signed coefficient was 0. The maximum native replay discrepancy was 1.53e-05 logits. Across 210 sampled adjustments from 32 full-vocabulary reruns, 0 changed their archived classification and 0 differed between the direct and certified counts on the same rerun. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=8835334d130758dd4a5380cd1f70f8494cdad90e">Counts and source revisions</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=cb3e2af703096969bfdc3b6ab8159e74ac61b4cd">Row-level measurements</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=309721e69108027b794a7a5c691ea57f4ea811f2">Independent replay</a></li>
+<li>Zone first, base. The maximum difference in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>b</mi></mrow></math></span> versus the published signed coefficient was 0. The maximum native replay discrepancy was 1.72e-05 logits. Across 210 sampled adjustments from 32 full-vocabulary reruns, 0 changed their archived classification and 0 differed between the direct and certified counts on the same rerun. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=957b7c60e304efaddce1990f12c3716bfc3f4c8b">Counts and source revisions</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=ed75e58b6aa1e77721b06fa0acb3f8393a215026">Row-level measurements</a> · <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=ab088e04c37a2a71ab0e5c50005f977550bd3970">Independent replay</a></li>
+</ul>
+<p>The uniform sample could miss rare displacements. I also reran every primary input whose native margin was within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>b</mi><mo stretchy="false">|</mo><mo>+</mo><mn>0.006</mn></mrow></math></span> logits. The 0.006 buffer allows the existing 0.003-logit numerical tolerance at both ends of a margin. These reruns hold the original projection coefficient fixed. The rule includes every archived primary displacement and tie. It was recorded before the full Zone-first counts. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/d16b3942caa52c60c318b7613847074ffc349184/scripts/language/replay_near_interaction_winners.py">Supplemental verification rule (private repository)</a></p>
+<ul>
+<li>Set first, instruction-tuned. The buffer included 466 inputs, including all 29 archived displacements. There were 0 displacement-classification differences and 0 native top-ID differences on these rows. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=64fbae9efca5b0f405a1c5ee696de9eb525f2ab5">Direct near-margin replays</a></li>
+<li>Set first, base. The buffer included 332 inputs, including all 23 archived displacements. There were 0 displacement-classification differences and 0 native top-ID differences on these rows. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=2ba255aa43520a4c66a2b126715e6091026f080c">Direct near-margin replays</a></li>
+<li>Zone first, instruction-tuned. The buffer included 459 inputs, including all 25 archived displacements. There were 1 displacement-classification differences and 1 native top-ID differences on these rows. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=89adb99c265b527ceb863ced3b408435a3f53811">Direct near-margin replays</a></li>
+<li>Zone first, base. The buffer included 386 inputs, including all 24 archived displacements. There were 0 displacement-classification differences and 0 native top-ID differences on these rows. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=b9530ffd90ac145c589e1bc0ca9869f0a19266d2">Direct near-margin replays</a></li>
+</ul>
+<p>On tuned input 51,423, the archived native margin was 0.00001144 logits between 'dog' and 'brick'. The original mini-batch reproduced the archived two scores to 0 logits. The single-input hidden-state projection reversed the native preference. With the same frozen adjustment, the archive counted 25 displacements and the near-margin reruns found 26. This one threshold crossing leaves the registered below-1% decision intact. <a href="mean-field-results.html#study=292&amp;view=runs&amp;file=44a1fd57efb5548a1a26786078df67ec11e87d39">Original-batch and single-input comparison</a></p>
+<p>The source manifests identify every raw native batch via the immutable capture summaries. Source branches and the two pinned SmolLM2 checkpoint directories must be available when reproducing this analysis. From the repository root, set <code>WEIGHTS_ROOT</code> to the directory containing both checkpoints.</p>
+<pre><code class="language-sh">python scripts/language/replay_interaction_winners.py synthetic
+python scripts/language/count_interaction_winner_changes.py set --weights-root "$WEIGHTS_ROOT"
+python scripts/language/replay_interaction_winners.py set --weights-root "$WEIGHTS_ROOT"
+python scripts/language/replay_near_interaction_winners.py set --weights-root "$WEIGHTS_ROOT"
+python scripts/language/count_interaction_winner_changes.py zone --weights-root "$WEIGHTS_ROOT"
+python scripts/language/replay_interaction_winners.py zone --weights-root "$WEIGHTS_ROOT"
+python scripts/language/replay_near_interaction_winners.py zone --weights-root "$WEIGHTS_ROOT"
+python scripts/language/replay_close_vocabulary_margins.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/plot_winning_token_margins.py
+</code></pre>
+<p>Zhao and colleagues measured prompt-induced answer biases. Longpre and colleagues studied factual substitutions in question answering. The SmolLM2 authors describe the pretrained and instruction-tuned model family used here. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al.</a> · <a href="https://aclanthology.org/2021.emnlp-main.565/">Longpre et al.</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 authors</a></p>
+</article><footer><p>Archived at <code>b1344b03ded7ba44d8a9e280e9aad2cd87cc9ff4</code> · <code>reports/does-the-interaction-change-the-winning-token/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,54 @@
+{
+  "study": 234,
+  "question": "When a record moves with its label, does SmolLM2's preferred printed answer stay with the written slot or with the previously chosen record and word?",
+  "competing_explanations": "The measured position geometry on unprinted logits could also govern which of the four printed labels wins. Alternatively SmolLM2 could retain a word when its record moves. A cell-level habit of favoring one line or a particular label word can also produce stable choices. The same label stays on the same record in a pair, so word retention alone does not establish semantic retrieval. Measure the logically correct label separately.",
+  "design": "Use all eight registered blocks, 24 assignments, four query addresses and sixteen layouts from study 233, in the identical original and rotated order. Every record keeps its address and word; the new slots contain the old slots in order [1,2,3,0]. Use the same frozen SmolLM2-135M checkpoint whose target inputs were rotated in the preceding study. Parse the final Set/Zone query including the negated clause and resolve its unique matching record. Verify the four next-token candidates by encoding the actual prompt followed by a space plus each label and requiring the original input IDs as prefix. Retain exact original and rotated prompt identities, selected rows, model and tokenizer hashes. Score the four printed alternatives on every pair.",
+  "choices": "The primary choice is the largest raw next-token logit among the four printed labels, breaking exact ties by smaller tokenizer ID and reporting ties. For the paired choices, score same written slot, same record address/label, or other. Same slot and same chosen record are mutually exclusive under this rotation. Report raw counts and all 4-by-4 source-to-target slot transitions. Give accuracy on each order against the unique correct query address, the rate correct on both, unrestricted coverage and the fraction of choices assigned to each printed word and each line. Keep the eight blocks equally weighted.",
+  "prediction": "I predict that the fraction of pairs keeping the written slot exceeds the fraction keeping the chosen record by at least 0.10 pooled, with a positive difference on each printed table and a conditional one-sided slot-correspondence permutation p <= 0.01 for the slot match. A record-over-slot difference of at least 0.10 positive on each table in its own direction and p <= 0.01 for the corresponding address match favors record/word retention. Otherwise the raw comparison is unresolved. Separately I predict that at least 0.05 of the slot-over-record difference survives the wrong-assignment control, positive on both tables. A passing raw comparison and failure of the excess comparison would support a stable slot habit without the predicted assignment-specific transfer. Report opposing effects and all null outcomes.",
+  "matched_controls": "Within each fixed block, layout and query corner re-pair each original choice with each of the other 23 rotated assignments. Calculate both correspondence fractions from slots, and compare their difference with the true paired difference. Each cell exhausts all 24 assignments. Randomize the mapping of four original line slots to four rotated slots uniformly and independently in each of eight blocks, preserving all marginal choices and all target records. Draw 4096 vectors of eight lexicographically indexed permutations with NumPy PCG64 seed 234031. Report (1 + #null >= observed)/4097 for the identity and the actual address-preserving shift separately. These tests concern the fixed design.",
+  "lexical_control": "As a sensitivity measure, subtract each word's mean four-way logit across the 24 assignments in its own order, block, layout and query corner, then recompute the choices, accuracies and correspondence scores with the same controls. Also compare both accuracies with the mean of the three deliberately mismatched query-corner ground truths for the identical facts. These controls describe lexical preferences and answer selectivity; the raw four-way choices remain primary.",
+  "archived_pilot": "Before acquiring four-way logits, use cached unrestricted winners and runner-up logits for every prompt. A strict unrestricted winner among the four printed words certifies its restricted choice. Count original and rotated coverage and jointly certified pairs. Among jointly certified pairs score slot and record retention. Let m be their slot count minus record count, u the number of pairs with one or both choices uncertified, and n the full denominator; report the conservative interval [(m-u)/n,(m+u)/n] for the full-cohort raw difference. A coverage-conditioned rate is not a full-cohort estimate. Publish the bound even if wide.",
+  "checks": "Reconstruct both prompt orders and the answer from text. Compare tabulated labels with candidate-token continuations in both tokenizers' interfaces for the same checkpoint. Replay individual forward passes, compare the unrestricted top word with the previous archive, and compare four-way selection with every strict archived printed winner. Independently reproduce counts, wrong matches and the permutation control from pair-level choices. Retain any disagreements.",
+  "denominators": {
+    "blocks": 8,
+    "blocks_per_table": 4,
+    "layouts": 16,
+    "query_corners": 4,
+    "assignments": 24,
+    "paired_prompts": 12288,
+    "model_prompt_conditions": 24576,
+    "printed_choices": 4,
+    "randomizations": 4096
+  },
+  "rotation_blocks": [
+    0,
+    4,
+    9,
+    13,
+    18,
+    22,
+    27,
+    31
+  ],
+  "new_to_old_slots": [
+    1,
+    2,
+    3,
+    0
+  ],
+  "seed": 234031,
+  "model": "HuggingFaceTB/SmolLM2-135M",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "study_233": {
+    "protocol.json": "17c8afd2b81073355444ae5800d2c9672949749a991f19a6ce52d4eee70cf929",
+    "inputs.json": "d52ab603089c7edfe8438745a056c61e919afb7c1d135267fecfb54f194bdfec",
+    "indices.npz": "86c352bdae0dc089e8beedd172642cb0f87b0e0443bd2973e709a8fe651c0d43",
+    "results.json": "c63a2db5c8bef31dd3e863fe6ad0b1e2f3f2fde8be5df854a33b40f95dc803a2"
+  },
+  "base_revision": "3ed3a1daf94f2da9438263c6eb694a6e0f7a70f5",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3ed3a1daf94f2da9438263c6eb694a6e0f7a70f5/reports/geometry-under-record-line-rotation/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

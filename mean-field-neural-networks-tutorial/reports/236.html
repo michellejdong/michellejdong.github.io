@@ -1,0 +1,140 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the positions of all four words forecast a fixed word&#x27;s margin?">
+<title>Study 236 · When a candidate keeps its header position, can the placements of the other three words predict its margin on new word-to-record assignments? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 236 · Word identity and position · Completed</p><h1>When a candidate keeps its header position, can the placements of the other three words predict its margin on new word-to-record assignments?</h1>
+<p class="lede">On 18,432 fixed-position margins from new assignments, fitting all four word placements reduced squared error by 1.87%. The own-position competition control reduced it by 7.27%. The full model beat wrong swaps by 2.11 points and missed the registered thresholds. Transferring the observed change for the exact header from twelve other assignments reduced error by 24.05% overall and helped on both lists. All 576 single-prompt replays matched both winners.</p><p><a href="mean-field-results.html#study=236&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the complete header experiment, 47.63% of the variance in a word’s margin came from rearranging the other three words while that word stayed in place. A margin can change this way even if each word’s own logit responds only to its own position. I compare that competition explanation with a model in which all four header positions can contribute to each word’s raw logit. <a href="reports/235.html">Header experiment and variance decomposition</a></p>
+<p>I fit each model on twelve even permutations of the four header words and predict the twelve odd permutations. The primary comparison holds the focal word in its original slot. Exactly three odd header orders do that for each word, each swapping two of its three neighbors in the list. I also compare the prediction to those for the two other swaps at the same focal position. The earlier report summarized all 24 header orders. The new prospective test uses 1,536 different word-to-record assignments whose changed headers were excluded from the fit. <a href="protocols/236-protocol.json">Predictions, controls and thresholds</a></p>
+<h2>Why twelve orders suffice to fit the additive forecast</h2>
+<p>Suppose the logit for one candidate is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>μ</mi><mo>+</mo><msub><mo>∑</mo><mi>u</mi></msub><msub><mi>A</mi><mrow><mi>u</mi><mo>,</mo><mi>p</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></msub></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo></mrow></math></span> is the header position of input word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. I choose a representation in which the rows and columns of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> each sum to zero. Among the even orders a given word occupies each position three times. Once its position is fixed, every other word occupies each of the other three positions once. Its conditional mean contribution therefore averages to minus one third of its coefficient in the occupied column. Summing over the other words gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mrow><mi>u</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>/</mo><mn>3</mn></mrow></math></span> when word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> occupies position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>. The full conditional mean minus <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>μ</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><msub><mi>A</mi><mrow><mi>u</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>/</mo><mn>3</mn></mrow></math></span>. I can recover the additive prediction by summing these conditional deviations with coefficient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mo>/</mo><mn>4</mn></mrow></math></span>.</p>
+<p>For the competition control I instead estimate each output word’s raw logit from its own position alone. I then form the predicted margin from all four predicted logits, so moving a competitor can still change the focal word’s margin. Both models predict changes from the exact original-header scores for each body. In the prospective test I average the learned changes across the twelve donor assignments in the same block, layout, record order and query. <a href="https://aclanthology.org/2024.findings-naacl.130/">Primary experiments on option order</a> · <a href="https://proceedings.mlr.press/v139/zhao21c.html">Answer-label preferences</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Frozen checkpoint</a></p>
+<h2>What happened on the original 1,536 bodies</h2>
+<p>When the candidate word stayed in the same slot, the all-placement forecast increased squared error by 23.09% relative to predicting zero change. Allowing each competitor’s logit to depend on its own position reduced the focal word’s squared margin error by 18.98%. Here I use margin to mean the candidate’s raw next-token logit minus the mean of the other three logits. The gain in the table is one minus the forecast’s sum of squared errors divided by that of zero change. <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=41335cbd8a017b8ea72770ad60b5afc80b1ea908">All errors, denominators and four-way decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparison on held header orders</th>
+<th style="text-align:right">Candidate margins</th>
+<th style="text-align:right">All four placements</th>
+<th style="text-align:right">Each competitor’s own position</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fixed candidate position, both lists</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">−23.09%</td>
+<td style="text-align:right">+18.98%</td>
+</tr>
+<tr>
+<td>Fixed candidate position, list containing <code>cloud</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">−44.53%</td>
+<td style="text-align:right">+19.11%</td>
+</tr>
+<tr>
+<td>Fixed candidate position, list containing <code>brick</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">+8.32%</td>
+<td style="text-align:right">+18.78%</td>
+</tr>
+<tr>
+<td>All candidate positions, both lists</td>
+<td style="text-align:right">73,728</td>
+<td style="text-align:right">+46.63%</td>
+<td style="text-align:right">+59.69%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The prediction required a 25% reduction in fixed-position error and at least five percentage points of improvement over each control. The all-placement fit fell 42.07 points below the own-position control. Giving it the wrong swap between the three other words also improved its pooled score by 15.75 points, averaged over 36,864 wrong-swap comparisons. Across 18,432 prompts the own-position control identified the four-way winner 12,720 times, the all-placement fit 11,180 times and the original-header winner 9,615 times. The reduced error across all candidate positions includes words that moved. For the question about a word that stayed put, the simpler model predicted better on both lists. Substantial variation still remains unexplained.</p>
+<p>I checked the conditional-mean calculation by solving least squares on the even headers and rebuilding the error for each individual swap. The two methods agreed on the fitted changes, the matched controls and all 128 groups used for transfer. Synthetic additive and own-position signals were recovered to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> with seed 236043. A signal depending purely on permutation parity is invisible to the fitted change. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fb8b6818198663d85e13e2c0a56dd255da67517b/scripts/language/verify_header_placement_forecasts.py">Independent calculation (private repository)</a> · <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=1e27b5323cb1d04ae00f88cd7ba7d243dab2d36a">Frozen per-body predictions and donor means</a></p>
+<h2>Test on new word-to-record assignments</h2>
+<p>The prospective panel has 1,536 complementary factual assignments. Each has twelve changed headers, along with its original-header scores from study 234. I fixed the predictions across all 18,432 changed prompts before scoring them. For a check on the limits of the linear fit, I also froze a lookup that transfers the actual mean response to each odd header from the twelve old assignments in the same group. This extra forecast has already seen that header on the old assignments.</p>
+<p>For the primary prospective prediction, I require a 10% reduction in fixed-position squared error over zero change and five points of improvement over each matched control, with gains positive on each list. I independently reconstructed all 1,536 complementary bodies and verified the tokenization of 79,872 word continuations across 19,968 prompts, including the originals. <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=43804c283cb1ff9bee43a66ae34d4e2f4d36b0a5">Original-header scores</a> · <a href="mean-field-results.html#study=236&amp;view=runs&amp;prefix=data%2Flanguage%2Fheader-scores-from-word-placements%2Finputs%2F">Prompts and tokens</a> · <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=e0f62b660559e9e1cd0e44e00b97d273a1e497b7">Input hashes</a></p>
+<p>The four-position forecast, own-position control and donor lookup were published before the first new model call. The first completed header swaps the first two words. It has 1,536 new prompts and 6,144 candidate logits. All 48 single-prompt replays recovered both the four-way winner and the unrestricted next token. The largest discrepancy among the 192 replayed candidate logits was 0.00001717. The transfer decision below uses all twelve changed orders. <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=1e27b5323cb1d04ae00f88cd7ba7d243dab2d36a">Frozen forecast revision</a> · <a href="mean-field-results.html#study=236&amp;view=runs&amp;prefix=data%2Flanguage%2Fheader-scores-from-word-placements%2Fcaptures%2F06%2F">First held measurements and replays</a></p>
+<h2>What transferred to the new assignments</h2>
+<p>On the 18,432 comparisons where a word kept its original slot, the four-placement forecast reduced squared error by <strong>1.87%</strong>, compared with <strong>7.27%</strong> from letting each candidate respond to its own position. The four-placement fit missed the registered 10% reduction. It finished 5.40 percentage points behind the own-position control and 2.11 points ahead of the wrong-swap control. Both comparisons required a five-point advantage. Each wrong-swap error had the same word, body and focal position as its correct comparison. <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=5bdff617830b36a9d3e50460c3861cc55a317fe0">All held-out errors and decision rules</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>New assignment group</th>
+<th style="text-align:right">Fixed-position margins</th>
+<th style="text-align:right">All four placements</th>
+<th style="text-align:right">Each word’s own position</th>
+<th style="text-align:right">Measured change for the same header</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both lists</td>
+<td style="text-align:right">18,432</td>
+<td style="text-align:right">1.87%</td>
+<td style="text-align:right">7.27%</td>
+<td style="text-align:right">24.05%</td>
+</tr>
+<tr>
+<td>List containing <code>cloud</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">0.24%</td>
+<td style="text-align:right">10.91%</td>
+<td style="text-align:right">29.96%</td>
+</tr>
+<tr>
+<td>List containing <code>brick</code></td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">4.29%</td>
+<td style="text-align:right">1.86%</td>
+<td style="text-align:right">15.28%</td>
+</tr>
+<tr>
+<td>Set negated first</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">0.28%</td>
+<td style="text-align:right">7.17%</td>
+<td style="text-align:right">20.61%</td>
+</tr>
+<tr>
+<td>Zone negated first</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">4.21%</td>
+<td style="text-align:right">7.42%</td>
+<td style="text-align:right">29.12%</td>
+</tr>
+<tr>
+<td>Original record order</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">1.71%</td>
+<td style="text-align:right">6.71%</td>
+<td style="text-align:right">22.78%</td>
+</tr>
+<tr>
+<td>Rotated record order</td>
+<td style="text-align:right">9,216</td>
+<td style="text-align:right">2.05%</td>
+<td style="text-align:right">7.89%</td>
+<td style="text-align:right">25.45%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The exact header carried information that transferred across assignments. Averaging the observed logit changes for that header over twelve genuine donor assignments reduced error by <strong>24.05%</strong> overall and gave the largest gain on both lists. This lookup had already seen each test header on the donor bodies. Its result measures transfer to a new assignment. Predicting an unseen header order from the individual word placements was harder. Both donors and targets repeated every header word in a factual record. Changing those four repetitions provides a direct test of how much of the transferable response depends on that overlap.</p>
+<p><figure><img alt="Squared-error reduction for three header forecasts on original and new assignments, with both vocabulary lists shown" loading="lazy" src="figures/0cd6ec7d36dff04f1e1864667c64d0273b59f9cd.webp"/><figcaption><a href="mean-field-results.html#study=236&amp;view=figures&amp;figure=0">Squared-error reduction for three header forecasts on original and new assignments, with both vocabulary lists shown</a></figcaption></figure></p>
+<p>Across all 73,728 candidate margins, including words that moved, the four-placement and own-position forecasts reduced error by 45.13% and 44.80%. In 18,432 four-way decisions, they predicted the observed winner 11,919 and 12,114 times, respectively. Keeping the original-header winner gave 9,600 matches. These counts describe agreement with the model’s choice. <a href="mean-field-results.html#study=236&amp;view=runs&amp;file=5bdff617830b36a9d3e50460c3861cc55a317fe0">Per-group candidate and winner counts</a></p>
+<p>I collected 18,432 new prompts at the pinned checkpoint. Every 32nd prompt was also run alone. All 576 replays matched both the four-way and unrestricted winners. The largest discrepancy among 2,304 replayed candidate logits was 0.00002861. An independent calculation read the frozen donor forecasts, rebuilt every held error from the archived scores and recovered the registered decisions. <a href="mean-field-results.html#study=236&amp;view=runs&amp;prefix=data%2Flanguage%2Fheader-scores-from-word-placements%2Fcaptures%2F">Twelve raw captures and single-prompt replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/fb8b6818198663d85e13e2c0a56dd255da67517b/scripts/language/verify_header_placement_forecasts.py">Independent reconstruction (private repository)</a></p>
+<h2>Reproduction</h2>
+<p><code>STUDY235</code> and <code>STUDY234</code> are the data directories from the two parent studies. <code>WEIGHTS_ROOT</code> contains the pinned SmolLM2 checkpoint and tokenizer. The capture reuses completed batches and replays every 32nd prompt individually. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/97f9b95d46120db4453af11dbafb9b3cba02da9e/data/language/position-of-the-first-listed-word">Study 235 data (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/78f5b185a9b2ed3d66b9f990ed59da0526de6958/data/language/printed-choice-under-record-rotation">Study 234 data (private repository)</a></p>
+<pre><code class="language-sh">set -- --study-235 "$STUDY235" --study-234 "$STUDY234" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/header_placement_forecasts.py synthetic "$@"
+python scripts/language/header_placement_forecasts.py forecast "$@"
+python scripts/language/verify_header_placement_forecasts.py forecast "$@"
+python scripts/language/header_placement_forecasts.py prepare "$@"
+python scripts/language/verify_header_placement_forecasts.py inputs "$@"
+python scripts/language/capture_held_header_placements.py capture "$@"
+python scripts/language/capture_held_header_placements.py verify "$@"
+python scripts/language/header_placement_forecasts.py evaluate "$@"
+python scripts/language/verify_header_placement_forecasts.py transfer "$@"
+python scripts/language/plot_header_placement_forecasts.py
+</code></pre>
+</article><footer><p>Archived at <code>fb8b6818198663d85e13e2c0a56dd255da67517b</code> · <code>reports/header-scores-from-word-placements/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

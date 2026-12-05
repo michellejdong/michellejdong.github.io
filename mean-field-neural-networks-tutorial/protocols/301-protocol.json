@@ -1,0 +1,52 @@
+{
+  "study": 301,
+  "question": "When I subtract the native block-15 interaction immediately before final RMSNorm, how much of the actual block-15 deletion effect can be explained by passing the perturbation directly through the residual stream?",
+  "prediction": "On the tuned other-edit arm I predict that both the direct effect and the actual deletion effect have RMS size below 10% of the native edited-word readout. A substantial direct loss followed by a much smaller actual loss would favor compensation by the remaining blocks. A large actual effect with weak direct carry would instead favor a contribution from changed downstream updates.",
+  "design": "Use the same 512 rectangles and 7,040 distinct source sequences per checkpoint as Study 300, with its fixed positive scalar averaged over the 16 native inputs. Use the learned final gain and physical queried and other word differences. Compare actual deletion at block 15 with the identical raw vector subtracted immediately before final normalization on an otherwise native forward. On each rectangle retain opposite equal-length final shams, with reciprocal-even signs, and delete the entire native final signed residual as a positive control.",
+  "geometry": "Let U be the native signed word readout divided by the length of the word-weight difference and V the same readout after the actual block-15 deletion. Let m be the native midpoint signed contrast, s the layout/fact/question signs, g the final gain, a the rectangle's native average inverse RMS and w the word-weight difference. Subtracting s_i*m at the final residual gives U-D with D = a*(g*m)·w/||w||. T=U-V is the total loss and B=D-T is the change contributed by the intervening blocks under this decomposition. Archive signed U,V,D,T,B, both final sham scores and the final-deletion control for every case and both word readouts.",
+  "statistics": "Use A_D=sqrt(sum(D²)/sum(U²)) and A_T=sqrt(sum(T²)/sum(U²)) so cancellation of signs across cases cannot hide a large effect. Also report A_B, signed slopes against U, and C=sum(D*B)/sum(D²), the fraction of the direct case pattern offset by later updates. Zero denominators are undefined. This decomposition uses the fixed final linear readout and compares matched interventions on the same prompts.",
+  "rule": "Primary is tuned, other edit, edited words. Call direct and total effects small when pooled A_D and A_T are both below 0.10, both below 0.20 in the eight query/family/header/fact halves and both below 0.15 in at least 12 of 16 paired block omissions. Call compensation when pooled A_D is at least 0.20, A_T at most 0.5*A_D and C at least 0.50, with A_D at least 0.10 and A_T<A_D in all eight halves and at least 12 omissions. Call downstream amplification when pooled A_T is at least 0.20 and A_D at most 0.5*A_T, with A_T at least 0.10 and A_T>A_D in the same split and omission checks. Otherwise unresolved. Both edit arms, both word directions and base are reported.",
+  "verification": "Reconstruct the native, midpoint-deleted, direct-carry, final sham and complete final-deletion word gaps a second way by taking a held-out fourth-corner contrast of individual word logits. Seed 301 selects one new matched tuple per source block, two per vocabulary panel, with prompt rows disjoint from Study 300's direct validation cases and this study's pilot. Retokenize all sixteen rows in both edit arms. Measure native midpoint and final signed residuals afresh from single-prompt forwards and rerun five intervention lanes with the true final RMSNorm hook and full vocabulary output. Recompute the native mean scale, check native and intervention word gaps, verify both shams preserve and final deletion erases the signed readout. Require direct model gap agreement within 0.0008 logits, and RMS discrepancies for the held-out direct and total effects below 1% of the native edited-word RMS on each arm. Report relative errors as well as absolute errors.",
+  "denominators": {
+    "cases_per_arm": 256,
+    "matched_rectangles": 512,
+    "models": 2,
+    "word_roles": 2,
+    "conditions": [
+      "native",
+      "midpoint_delete",
+      "final_carry",
+      "final_sham_plus",
+      "final_sham_minus",
+      "final_self_delete"
+    ],
+    "held_out_rectangles": 16,
+    "held_out_cases_per_panel": 2,
+    "full_direct_forward_sequences_per_checkpoint": 1536,
+    "full_direct_singleton_calls": 256,
+    "full_direct_five_lane_calls": 256,
+    "pilot_cases_per_arm": 16,
+    "pilot_direct_forward_sequences": 192
+  },
+  "seed": 301,
+  "magnitude_threshold": 0.1,
+  "relative_replay_tolerance": 0.01,
+  "numerical_tolerance_logits": 0.0008,
+  "scope": "The comparison follows one signed last-token component using the fixed final readout. A small direct path does not bound all nonlinear uses of that component, the amount of factual information at earlier positions, or changes elsewhere in the network.",
+  "sources": [
+    "https://transformer-circuits.pub/2021/framework/index.html",
+    "https://arxiv.org/abs/2202.05262",
+    "https://arxiv.org/abs/1910.07467",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "0346912b4e2707fa5b1ba26f7579054f35d9cef6",
+  "source_panel": "data/language/removing-the-edited-word-interaction-at-mid-depth",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

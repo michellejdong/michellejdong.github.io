@@ -1,0 +1,63 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does moving the same edit nearer make it stronger?">
+<title>Study 2 · How far can an order change still affect the answer? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 2 · Retrieving facts from context · Completed</p><h1>How far can an order change still affect the answer?</h1>
+<p class="lede">With one common reference per question and all token-window counts through length 17 matched, moving the edit closer produced no consistent rise in reversals. Pythia-70M switched on 3, 1, and 3 of 128 questions from far to near. Pythia-160M switched on none. Its first-color count stayed at 128/128.</p><p><a href="mean-field-results.html#study=2&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Moving the same edit closer to the question produced <strong>zero Mamba-130M color reversals on 128 questions</strong>, compared with two at the farthest position. We had predicted the opposite. The nearby edit still moved Mamba's scores about as much as the distant edit. Across all three checkpoints, the position of the edit alone gave no consistent ordering of the reversal counts. <a href="reports/2.html">Results and figure</a></p>
+<h2>Prediction before inference</h2>
+<p>We move the same six-block rearrangement toward or away from the question while keeping the entire reference prompt, both fact positions, the question position, and the total length fixed. For Mamba-130M we predict <strong>more strict red-versus-blue reversals with 16 filler tokens after the edited window than with 144</strong>. A tie or a lower near count counts against this prediction. We separately predict at least one near reversal on the fully held-out combination of new objects and new filler. We will report either outcome.</p>
+<p>The reference filler is <code>AABBAABBAABBAABB</code>. Replace one occurrence of <code>ABBAAB</code> with <code>AABABB</code> starting at block 1, 5, or 9 (zero-based). That leaves 144, 80, or 16 filler tokens after the six-block window. All blocks contain 16 tokens. The same two internal blocks change at each position. We chose this edit because it moved choices in the preceding study. New positions, object names, and filler words test how far that finding transfers. <a href="reports/1.html">Previous middle-order study</a></p>
+<p>Cross the original boxes and doors with new east/west gates and small/large cups, both directions of fact order, both queries, and all red/blue assignments. Cross the original room/hall filler pair with a new boat/train pair, using both assignments to A and B. Evaluate 256 reference prompts and the same 256 prompts at each of three window positions per checkpoint. Half have conflicting colors. On each of the 128 conflicting references the starting score for red minus blue (the <strong>reference margin</strong>) is identical across the three comparisons.</p>
+<p>Primary counts use all conflicting questions and report near-only, far-only, both, and neither reversal. Secondary outcomes include absolute margin movement, the probability of getting both reciprocal questions right on this enumerated set, and the cosine gap between their final representations. Report exact counts by object/filler vocabulary and by absolute baseline margin at most 0.1, greater than 0.1 through 1, and greater than 1. Apply the same protocol to Pythia-70M and Pythia-160M. Compare candidate color scores and unrestricted top tokens separately.</p>
+<h2>What happened</h2>
+<p>Imagine two inventory entries saying that the east gate is red and the west gate is blue. The question asks about one gate. The same boat and train sentences appear between the entries and the question in each version. A <strong>reversal</strong> occurs when rearranging those sentences moves the score for red minus blue across zero. A positive score favors red and a negative score favors blue. A change of either size or sign can happen even when the highest-scoring token in the entire vocabulary is a different word.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Far, 144 tokens</th>
+<th style="text-align:right">Middle, 80 tokens</th>
+<th style="text-align:right">Near, 16 tokens</th>
+<th style="text-align:right">Near reversals with both new objects and new filler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">3/128</td>
+<td style="text-align:right">1/128</td>
+<td style="text-align:right">3/128</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Pythia-160M</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">2/128</td>
+<td style="text-align:right">2/128</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/32</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Reversals drop from two to zero for Mamba as the edit approaches. Its median score movement is similar at the two endpoints." loading="lazy" src="figures/9b3ec94c5904d382ef74c9e59a24267cae868f09.webp"/><figcaption><a href="mean-field-results.html#study=2&amp;view=figures&amp;figure=0">Reversals drop from two to zero for Mamba as the edit approaches. Its median score movement is similar at the two endpoints.</a></figcaption></figure></p>
+<p>The same 128 starting questions underlie all three columns. For Mamba, two switched only at the far position, none switched only at the near position, and 126 switched at neither endpoint. Its median absolute score change was 0.0681 far, 0.0539 in the middle, and 0.0670 near. Both preregistered Mamba predictions failed on this set. Pythia-70M had identical endpoint totals, but only one question switched at both endpoints. All of its reversals came from the five questions with an initial score difference of at most 0.1 in magnitude. The rows exhaust this particular panel of prompts and share facts, wordings, and checkpoints. <a href="mean-field-results.html#study=2&amp;view=runs&amp;file=452a779ad57986a58e166d743a5d9f126bab3711">Matched endpoint counts</a> · <a href="mean-field-results.html#study=2&amp;view=runs&amp;file=c827f91d331fd7db106fea08cb77273636d4f403">Results by starting score</a> · <a href="mean-field-results.html#study=2&amp;view=runs&amp;file=919fb85b8dea5f647ea0e3216779c58a437e7050">Vocabulary breakdown</a></p>
+<p>Each pair of questions asks first about one object and then about the other, while everything else stays fixed. At the near position Pythia-70M got both answers right in 13/64 pairs, Pythia-160M in 0/64, and Mamba in 5/64. Pythia-160M chose the first-listed color on all 128 conflicting questions at every position, even though its output scores moved. For safety evaluations this gives us a concrete failure to test for. A stable answer can reflect a model repeating the first record even when the user asks about the second one. These three positions do not establish a memory length or a critical exponent. <a href="mean-field-results.html#study=2&amp;view=runs&amp;file=96b128efd5097c47241741b91a842cd5e2dd62cf">All exact counts and representation gaps</a></p>
+<h2>Data and reproduction</h2>
+<p>The next study repeated the identical reference questions throughout Pythia training. <a href="reports/3.html">First-fact preference across training checkpoints</a></p>
+<p>The independent check reconstructs all 1,024 strings from the inventory entries and re-encodes each checkpoint's inputs. Each edit preserves the counts of every contiguous token sequence of lengths 1 through 17. On two held-out prompts per model a separate full forward pass reproduced the top token, each candidate score within 0.00020, and the angular gap between the two edit conditions within 0.000000025. Comparing the 128 prompts per model shared with the preceding experiment reproduced all unrestricted top tokens and both color scores within 0.00023. <a href="mean-field-results.html#study=2&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fedit-location%2F">Prompt construction and scores</a> · <a href="mean-field-results.html#study=2&amp;view=runs&amp;file=dda24e90af71759332b34876e5b55c0ffb7d7f63">Independent checks</a> · <a href="mean-field-results.html#study=2&amp;view=runs&amp;file=9bdf532513f644e99f3f9f8e088bc4f05eaea0e7">Cross-study replay</a></p>
+<p>From the repository root, the report command rebuilds the tables and figure from the archived predictions. The inference and verification commands also accept <code>--snapshots /path/to/checkpoints</code> for local copies of the three pinned models.</p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt -r requirements-language.txt
+python scripts/language/context_location.py
+python scripts/language/context_location_report.py
+python scripts/language/check_context_location.py
+</code></pre>
+</article><footer><p>Archived at <code>c8c6336bda2b94ebf05f2f685ade43631ce68a69</code> · <code>reports/context-distance/edit-location.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What changes when only the top forty tokens can be sampled?">
+<title>Study 42 · Do many rare choices drive the crossover, or do the top 40 token choices suffice? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 42 · Sampling and reproducibility · Completed</p><h1>Do many rare choices drive the crossover, or do the top 40 token choices suffice?</h1>
+<p class="lede">At temperature 1.4, restricting Ministral to its top 40 reduced visible first tokens on bare chat from 351/512 to 161/512. It shifted the median crossover from 1.274 to 1.771. All four registered predictions passed. One unexpectedly high unrestricted plain-bold count fell inside the prediction range on a separate fresh-seed repeat (460/1,024).</p><p><a href="mean-field-results.html#study=42&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>At temperature 1.4, visible next tokens together outweighed the end token on all 64 bare chat answers in Study 41. Is that because a handful of words are strong alternatives, or because there are thousands of individually weak ways to continue? We use the same score vectors and change which pieces the sampler can choose. <a href="reports/41.html">Study 41 phase diagram</a></p>
+<h2>What the model actually sampled</h2>
+<p>With a correctly completed bare answer in chat, keeping the top 40 reduced visible first tokens from <strong>351/512 (68.6%)</strong> to <strong>161/512 (31.4%)</strong> at temperature 1.4. That is a <strong>37.1 percentage-point decrease</strong> across exactly the same prompts and seeds. In 192 pairs only the unrestricted draw was visible. In two pairs only the top-40 draw was visible. The end token remained the highest-ranked individual choice throughout. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=03fe625458b628f208a728f9e985c63a0699ef61">Paired draws, seeds and token IDs</a></p>
+<p><figure><img alt="A heat map shows the bare chat crossover moving to lower temperatures as the token list grows. A second panel compares observed visible-token rates with predicted ranges for eight conditions." loading="lazy" src="figures/dcbc2b49b9f05bc6d3f0f52228ffb059eaa22e62.webp"/><figcaption><a href="mean-field-results.html#study=42&amp;view=figures&amp;figure=0">A heat map shows the bare chat crossover moving to lower temperatures as the token list grows. A second panel compares observed visible-token rates with predicted ranges for eight conditions.</a></figcaption></figure></p>
+<p>On the left, orange means visible choices together outweigh the end token on all 64 records. Blue means the end token outweighs them on all 64. White dots mark median crossings. The dotted vertical line is the temperature used for the draws. On the right, each open circle is the observed rate. The vertical ticks mark the predicted rates and the horizontal bars cover the central 95% of counts expected under independent draws within that policy. Each format uses the same 64 pickup records with eight seeds per record. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=1f87ef2ffb58d7c8ea422f4a724a5fc17d2dd9e1">Full rank sweep</a> · <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=fad1bdc91e7f404a0299912a91ddd06525a72d8f">Expected and observed counts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Supplied answer</th>
+<th style="text-align:right">Median crossing, full vocabulary</th>
+<th style="text-align:right">Median crossing, top 40</th>
+<th style="text-align:right">Visible draws, full</th>
+<th style="text-align:right">Visible draws, top 40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain text, bare</td>
+<td style="text-align:right">1.433</td>
+<td style="text-align:right">1.998</td>
+<td style="text-align:right">229/512</td>
+<td style="text-align:right">100/512</td>
+</tr>
+<tr>
+<td>Plain text, bold</td>
+<td style="text-align:right">1.406</td>
+<td style="text-align:right">2.039</td>
+<td style="text-align:right">277/512</td>
+<td style="text-align:right">108/512</td>
+</tr>
+<tr>
+<td>Chat, bare</td>
+<td style="text-align:right">1.274</td>
+<td style="text-align:right">1.771</td>
+<td style="text-align:right">351/512</td>
+<td style="text-align:right">161/512</td>
+</tr>
+<tr>
+<td>Chat, bold</td>
+<td style="text-align:right">1.467</td>
+<td style="text-align:right">2.499</td>
+<td style="text-align:right">178/512</td>
+<td style="text-align:right">40/512</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Why the crossing moves</h2>
+<p><strong>Top-k sampling</strong> keeps the <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> highest-scoring tokens, discards the others and divides by the total weight that remains. Here the main comparison is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>=</mo><mn>40</mn></mrow></math></span> versus the entire vocabulary. The <strong>end token</strong> tells the generator to stop. A <strong>visible token</strong> immediately decodes to a piece containing a letter, number, punctuation mark, or symbol. <strong>Retained visible share</strong> is the fraction of visible weight that the first 40 options account for at each record’s full-vocabulary crossing. <a href="https://aclanthology.org/P18-1082/">Hierarchical Neural Story Generation, Fan et al.</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral 3 8B model card</a></p>
+<p>At the bare chat crossing, the top 40 accounted for a median <strong>32.0% of visible weight</strong>. Even the first 2,048 options retained just 46.9% at the median. Many individually rare alternatives therefore contribute to the result. At temperature 1.4, the visible class outweighed the end token on 0/64 bare chat records with the top 40, 11/64 with the top 2,048, and 64/64 with the entire vocabulary. For an evaluation that requires a single short answer, the decoding policy can change how often the grader sees extra text even with identical weights and input. This experiment measures only the first token after the supplied correct answer. A finite-vocabulary crossover supplies no estimate of a critical exponent. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=c7dcf78c3cecad5330fe22f98eca81a3122a2040">Results for each list size and prompt format</a></p>
+<p>For a visible set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi></mrow></math></span>, end token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span>, unit-temperature probabilities <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math></span>, and retained list <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span>, the new ratio is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>R</mi><mi>K</mi></msub><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>V</mi><mo>∩</mo><mi>K</mi></mrow></munder><mo stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>/</mo><msub><mi>p</mi><mi>e</mi></msub><msup><mo stretchy="false">)</mo><mrow><mn>1</mn><mo>/</mo><mi>T</mi></mrow></msup><mo>.</mo></mrow></math>
+</div>
+<p>Dropping positive terms can only move the crossing to the same or a higher temperature. If just one visible token survives, it stays less probable than the end token at every finite temperature. As a check, consider four tokens of weights <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow></math></span>, with the first the end token and two of the others visible. With all four options, the two visible weights equal the end weight at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow></math></span>. If we keep only the end and one visible option, a finite crossing disappears.</p>
+<h2>Four predictions fixed before measurement</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement on bare chat</th>
+<th>Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visible weight retained at each record’s full-vocabulary crossing</td>
+<td>Median at or below 75%</td>
+</tr>
+<tr>
+<td>Delay in the crossover after imposing top 40</td>
+<td>At least 0.15 temperature units on at least 48/64 records</td>
+</tr>
+<tr>
+<td>Cases favoring visible tokens in aggregate at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1.4</mn></mrow></math></span> with top 40</td>
+<td>At most 32/64</td>
+</tr>
+<tr>
+<td>Visible first-token rate in the sampler</td>
+<td>At least 10 percentage points lower with top 40 across 512 draws per policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last test runs the actual sampler at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mn>1.4</mn></mrow></math></span>. Each policy receives eight seeds in each of 256 record-and-format conditions, for 4,096 first-token draws. Every draw pair uses the same seed and prompt. The analysis uses the first token ID so the scoring rule stays fixed. The full design also checks the measured counts against the class probabilities and reuses the independent four-record score replay. <a href="protocols/42-protocol.json">Frozen protocol</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3dac6eaac0473ff9dc0a7219fa90655b3410fa44/scripts/language/measure_ministral_topk.py">Matched sampling code (private repository)</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp sampling options</a></p>
+<p>All four predictions passed. Each of the 64 bare chat crossings moved by at least 0.15 temperature units under top 40. An independent calculation found the retained IDs by locating the cutoff score and solved for equal probabilities after direct normalization. The three score-based decisions held when we substituted all 16 uncached spectra from Study 41. All 2,048 sampled top-40 IDs were in the independently saved top-40 lists. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=bc45f48b82358591227f45a872113a38b5b69b3e">Registered decisions and replay results</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3dac6eaac0473ff9dc0a7219fa90655b3410fa44/scripts/language/verify_ministral_topk.py">Independent verification (private repository)</a></p>
+<h2>The plain-text control</h2>
+<p>Seven of eight observed visible counts fell inside their individual 95% prediction ranges. In the unrestricted bold plain-text condition, the model gave 277/512 visible pieces against an expected 245.34 and a range of 223–267. After seeing that discrepancy, we registered a fresh-seed repeat of both plain-bold policies with 1,024 new draws each. A second unrestricted count above 522 would reproduce the directional discrepancy. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=033633a111dad7bafc61cb715fa4a03ce185aa8e">Fresh-seed prediction, seed convention and matched control</a></p>
+<p>The unrestricted repeat produced <strong>460/1,024</strong>, near the low end of its predicted <strong>459–522</strong> range. The top-40 control produced <strong>180/1,024</strong>, within its predicted <strong>163–211</strong> range. The original excess therefore did not recur with the new seeds. Across the two batches, unrestricted sampling landed on opposite sides of its expected count. The four prospective results above use only the original 4,096 draws. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=b74842bb30a4483960a41e2b294dd1dccfb425d5">Fresh draws and seeds</a> · <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=04a8ce508e7c9bfa420752283e784ddc22372842">Repeat results</a></p>
+<h2>Reproduction</h2>
+<p>Run the same pinned quantized model server as in Study 41 and start or resume the capture from the repository root.</p>
+<pre><code class="language-sh">python scripts/language/measure_ministral_topk.py --api http://127.0.0.1:8080 \
+  --weights /path/to/ministral-3-8b.gguf --device metal
+python scripts/language/analyze_ministral_topk.py
+python scripts/language/verify_ministral_topk.py
+python scripts/language/plot_ministral_topk.py
+python scripts/language/check_ministral_topk_repeat.py
+</code></pre>
+<p>The last four commands work offline with the archived arrays and draws. Add <code>--replicate-plain-bold</code> to the capture command for the fresh-seed control. <a href="mean-field-results.html#study=42&amp;view=runs&amp;file=023aabb968a209aa666c8e19d0ac5ffe83a4dedd">Checkpoint and serving settings</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3dac6eaac0473ff9dc0a7219fa90655b3410fa44/scripts/language/plot_ministral_topk.py">Figure source (private repository)</a></p>
+</article><footer><p>Archived at <code>3dac6eaac0473ff9dc0a7219fa90655b3410fa44</code> · <code>reports/ministral-topk-crossover/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

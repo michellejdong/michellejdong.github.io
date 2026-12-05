@@ -1,0 +1,184 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the feed-forward layer generate most of the interaction?">
+<title>Study 136 · Does the feed-forward step create a two-word interaction from the two individual word shifts, or mostly transform an interaction already present after attention? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 136 · Tracing word interactions · Completed</p><h1>Does the feed-forward step create a two-word interaction from the two individual word shifts, or mostly transform an interaction already present after attention?</h1>
+<p class="lede">On five held-out word combinations, the feed-forward layer generated at least half of the interaction in 16/160 opening-quote cases for Qwen and 71/160 for LFM2. Both missed the prediction of 120/160. Moving the intervention to the opposite corner preserved 152/160 and 160/160 decisions, respectively. LFM2 ranged from 0/32 to 32/32 depending on the words.</p><p><a href="mean-field-results.html#study=136&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word combinations, we removed the interaction attention had already delivered and gave the feed-forward layer the sum of the two separate word changes. At an opening quote, the median share generated from those changes was <strong>35.8% in Qwen2.5-0.5B Instruct</strong> and <strong>47.2% in LFM2-350M</strong>. The share reached half in <strong>16/160 Qwen cases</strong> and <strong>71/160 LFM2 cases</strong>. The prediction called for at least 120 cases per checkpoint. <a href="protocols/136-protocol.json">Prediction recorded before measurement</a></p>
+<p><figure><img alt="Completing the parallelogram removes the incoming interaction. On the five held-out combinations, median generated shares are below one-half for Qwen and LFM2." loading="lazy" src="figures/12c6adff044674b390bd11505767c2c80570929a.webp"/><figcaption><a href="mean-field-results.html#study=136&amp;view=figures&amp;figure=1">Completing the parallelogram removes the incoming interaction. On the five held-out combinations, median generated shares are below one-half for Qwen and LFM2.</a></figcaption></figure></p>
+<h2>How to remove one interaction</h2>
+<p>The previous experiment followed two changed words to the answer marker and measured the first block where both words could interact. Within that block, the feed-forward step supplied most of the outgoing interaction in the tested prompts. That leaves a question. Did this step enlarge a two-word effect already present in its input, or does it also create a two-word effect when the two shifts arrive separately? <a href="reports/135.html">Previous layer-by-layer measurement</a></p>
+<p>Consider a prompt that changes <strong>shore</strong> to <strong>yard</strong> and <strong>clip</strong> to <strong>rust</strong>. Immediately after attention, record four <strong>marker states</strong>, the vectors of numbers at the punctuation where an answer would begin. Call the original state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>, the two single-edit states <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>, and the actual two-edit state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span>. If the two word shifts add independently, we can predict the last state by starting at the original and adding the two single-word shifts.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>z</mi><mrow><mn>11</mn></mrow><mo>*</mo></msubsup><mo>=</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>That synthetic state completes the parallelogram in the figure. Its difference from the actual two-edit state is exactly the incoming two-word interaction. Our treatment replaces just this one marker state. As a matched check, we repeat the construction at the opposite corner, replacing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>z</mi><mrow><mn>00</mn></mrow><mo>*</mo></msubsup><mo>=</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span>. Each construction subtracts the same incoming interaction vector at a different corner. <a href="mean-field-results.html#study=136&amp;view=runs&amp;file=a2828852322f829b93af6af8f9366285eef7a550">Native prompts and edited positions</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> be the model’s own feed-forward calculation, including the normalization immediately before it. The <strong>native interaction</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span> is what remains of the two-edit effect after subtracting the two single-edit effects. Apply the same subtraction with the synthetic corner to obtain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span>, the interaction the layer generates from additive word shifts. The remainder <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> measures the effect of restoring the actual two-edit input.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi>H</mi><mi>&amp;</mi><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>11</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>,</mo><mspace linebreak="newline"></mspace><mi>N</mi><mi>&amp;</mi><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msubsup><mi>z</mi><mrow><mn>11</mn></mrow><mo>*</mo></msubsup><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>,</mo><mspace linebreak="newline"></mspace><mi>C</mi><mi>&amp;</mi><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mrow><mn>11</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msubsup><mi>z</mi><mrow><mn>11</mn></mrow><mo>*</mo></msubsup><mo stretchy="false">)</mo><mo>,</mo><mspace width="2em"></mspace><mi>H</mi><mo>=</mo><mi>N</mi><mo>+</mo><mi>C</mi><mo>.</mo></mrow></mrow></math>
+</div>
+<p>For a linear transformation plus a constant, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow></math></span> because the two input shifts simply add. For a concrete nonlinear example, squaring the four additive scalar states <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow></math></span> gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>9</mn></mrow></math></span>. The interaction is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>9</mn><mo>−</mo><mn>1</mn><mo>−</mo><mn>4</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>4</mn></mrow></math></span>, all generated by squaring. The script checks these two cases independently. The <strong>signed generated share</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>⟨</mi><mi>N</mi><mo>,</mo><mi>H</mi><mi>⟩</mi><mo>/</mo><mo>‖</mo><mi>H</mi><msup><mo>‖</mo><mn>2</mn></msup></mrow></math></span> measures how much <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>N</mi></mrow></math></span> contributes along the direction of the original interaction. A leftover component in another direction is visible in the separate vector lengths archived with the results. The normalization and the trained feed-forward weights are tested together. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/374f561a55a863639014ae7f4e71bf223aaa896f/scripts/language/additive_feed_forward_control.py">Calculation and analytic checks (private repository)</a> · <a href="https://www.jmlr.org/papers/v22/20-1223.html">Related work on measuring feature interactions</a></p>
+<h2>Five held-out word combinations</h2>
+<p>We predicted that the layer could generate at least half of its native interaction from additive inputs in 75% of the opening-quote cases. That required <strong>120/160</strong> qualifying cases per checkpoint. A second prediction required agreement in at least 90% of cases when we removed the incoming interaction at the opposite corner. Each model met the agreement prediction and missed the generated-majority prediction. All 160 cases per marker and checkpoint qualified. <a href="mean-field-results.html#study=136&amp;view=runs&amp;file=19136fd516208037efa6b97b76817a9082bb02d8">Qwen held-out measurements</a> · <a href="mean-field-results.html#study=136&amp;view=runs&amp;file=e77f1f63cbcef2cfc75594a959d2ca6fbf605547">LFM2 held-out measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and answer marker</th>
+<th style="text-align:right">Median generated share, two-edit corner</th>
+<th style="text-align:right">Generated at least half</th>
+<th style="text-align:right">Median generated share, original corner</th>
+<th style="text-align:right">Both corners agreed on majority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B Instruct, quote</td>
+<td style="text-align:right"><strong>35.84%</strong></td>
+<td style="text-align:right">16 / 160</td>
+<td style="text-align:right">33.20%</td>
+<td style="text-align:right">152 / 160</td>
+</tr>
+<tr>
+<td>LFM2-350M, quote</td>
+<td style="text-align:right"><strong>47.22%</strong></td>
+<td style="text-align:right">71 / 160</td>
+<td style="text-align:right">48.28%</td>
+<td style="text-align:right">160 / 160</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">32.56%</td>
+<td style="text-align:right">16 / 160</td>
+<td style="text-align:right">30.34%</td>
+<td style="text-align:right">152 / 160</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">58.30%</td>
+<td style="text-align:right">118 / 160</td>
+<td style="text-align:right">58.05%</td>
+<td style="text-align:right">160 / 160</td>
+</tr>
+</tbody>
+</table></div>
+<p>The choice of words mattered. All 16 Qwen quote cases with a generated majority came from replacing <strong>yard, rust</strong> with <strong>van, wash</strong>. In LFM2, all 32 cases for <strong>fur, loop → shore, clip</strong> reached a majority, while two other combinations had none. Each row below uses 16 physical templates and two questions about a color absent from the prompt. The same four pairs of label words recur across combinations.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed labels before → after</th>
+<th style="text-align:right">Qwen cases with a generated majority</th>
+<th style="text-align:right">LFM2 cases with a generated majority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur, loop → shore, clip</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">32 / 32</td>
+</tr>
+<tr>
+<td>van, wash → fur, loop</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">31 / 32</td>
+</tr>
+<tr>
+<td>yard, rust → van, wash</td>
+<td style="text-align:right">16 / 32</td>
+<td style="text-align:right">8 / 32</td>
+</tr>
+<tr>
+<td>fur, loop → yard, rust</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">0 / 32</td>
+</tr>
+<tr>
+<td>van, wash → shore, clip</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">0 / 32</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the quote, the median <strong>length</strong> of the entire native feed-forward interaction was 0.215% of the original outgoing marker vector length in Qwen and 0.110% in LFM2. The percentages in the first table give each component’s share <strong>along that interaction’s direction</strong>. A separate intervention at the block output can test whether this internal component actually changes either candidate word’s final score.</p>
+<h2>Pilot results</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">Median generated share, two-edit corner</th>
+<th style="text-align:right">At least half</th>
+<th style="text-align:right">Median generated share, original corner</th>
+<th style="text-align:right">Two choices agreed on majority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen, quote</td>
+<td style="text-align:right"><strong>17.04%</strong></td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">16.40%</td>
+<td style="text-align:right">32 / 32</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right"><strong>52.08%</strong></td>
+<td style="text-align:right">21 / 32</td>
+<td style="text-align:right">52.12%</td>
+<td style="text-align:right">31 / 32</td>
+</tr>
+<tr>
+<td>Qwen, parenthesis</td>
+<td style="text-align:right">12.04%</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">12.00%</td>
+<td style="text-align:right">32 / 32</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">35.13%</td>
+<td style="text-align:right">0 / 32</td>
+<td style="text-align:right">35.23%</td>
+<td style="text-align:right">32 / 32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each denominator covers 16 physical prompt templates crossed with two questions about colors absent from the prompt. All 32 cases per marker and model passed the original duplicate and signal checks. The median native feed-forward interaction at the quote was 0.101% of the original outgoing marker vector length in Qwen and 0.0569% in LFM2. Restoring the actual two-edit input accounted for a median 83.0% of that feed-forward interaction along its measured direction in Qwen and 47.9% in LFM2. In LFM2, generating an interaction from the separate shifts accounted for about half at a quote. Changing the marker to a parenthesis brought its median down to 35%. These are finite interventions on two fixed checkpoints, with one word combination in the pilot. <a href="mean-field-results.html#study=136&amp;view=runs&amp;file=7ffbc98117d3b082ea2c511d31e41d08a3d70d56">Qwen pilot measurements</a> · <a href="mean-field-results.html#study=136&amp;view=runs&amp;file=abad3bc1a69a45c033348cb9a093fc29ce27b183">LFM2 pilot measurements</a></p>
+<p>The pilot used one separate combination. <a href="mean-field-results.html#study=136&amp;view=figures&amp;figure=0">Pilot figure</a> <a href="mean-field-results.html#study=136&amp;view=runs&amp;file=7e3a9783af5edd0084531710af92650f2e1b822e">Design, eligibility and primary sources</a></p>
+<h2>Controls, directory and reproduction</h2>
+<p>The five held-out combinations added <strong>3,200 native batch sequences</strong>, <strong>1,280 synthetic marker states</strong> and <strong>140 independent full-model replay sequences</strong>. Across the pilot and held-out sets these counts were 3,840, 1,536 and 168, respectively. An unchanged-state intervention reproduced the original feed-forward output exactly in both models. The largest discrepancy between a locally evaluated feed-forward output and its full-model replay was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.8</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></span> of the original output vector’s length. Independent model replays changed none of the 48 checked majority decisions. All 1,280 held-out majority decisions also matched a check based on vector lengths alone. For <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi><mo>=</mo><mi>N</mi><mo>+</mo><mi>C</mi></mrow></math></span>, the generated part supplies at least half along <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span> exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>‖</mo><mi>N</mi><mo>‖</mo><mo>≥</mo><mo>‖</mo><mi>C</mi><mo>‖</mo></mrow></math></span>. The raw and squared-distance share calculations agreed within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. All trained weights were fixed. <a href="mean-field-results.html#study=136&amp;view=runs&amp;prefix=data%2Flanguage%2Fadditive-feed-forward-control%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Qwen raw vectors and replays</a> · <a href="mean-field-results.html#study=136&amp;view=runs&amp;prefix=data%2Flanguage%2Fadditive-feed-forward-control%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw vectors and replays</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=136&amp;view=runs&amp;file=7e3a9783af5edd0084531710af92650f2e1b822e">Protocol</a></td>
+<td>Frozen predictions, matched controls and checkpoint revisions</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=136&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2F">Parent case records</a> and <a href="mean-field-results.html#study=136&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-block-interaction-components%2F">native feed-forward controls</a></td>
+<td>Case order, input provenance and independent native measurements</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=136&amp;view=runs&amp;prefix=data%2Flanguage%2Fadditive-feed-forward-control%2Fpilot%2F">Pilot analysis</a> and <a href="mean-field-results.html#study=136&amp;view=runs&amp;prefix=data%2Flanguage%2Fadditive-feed-forward-control%2Freserved%2F">held-out analysis</a></td>
+<td>Denominators, signed shares, component lengths, corner agreement and numerical checks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/374f561a55a863639014ae7f4e71bf223aaa896f/scripts/language/additive_feed_forward_control.py">Capture and analysis (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/374f561a55a863639014ae7f4e71bf223aaa896f/scripts/language/plot_additive_feed_forward_control.py">figure (private repository)</a></td>
+<td>Deterministic reproduction</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, point <code>WEIGHTS_DIR</code> at the directory containing the two pinned checkpoint folders. The check and figure also run directly on the archived arrays. Run both registered splits as follows.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/additive_feed_forward_control.py capture --split "$split" --weights-dir "$WEIGHTS_DIR"
+  python scripts/language/additive_feed_forward_control.py check --split "$split"
+  python scripts/language/plot_additive_feed_forward_control.py --split "$split"
+done
+</code></pre>
+</article><footer><p>Archived at <code>374f561a55a863639014ae7f4e71bf223aaa896f</code> · <code>reports/additive-feed-forward-control/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

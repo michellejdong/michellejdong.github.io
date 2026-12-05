@@ -1,0 +1,67 @@
+{
+  "question": "Is the visible/EOS crossover driven by the 40 highest-ranked token options, or by many choices outside them?",
+  "parent_commit": "656ba983e757a8ba1d8e358d99ee7153bd69da2e",
+  "model": "ministral-3:8b-instruct-2512-q4_K_M",
+  "upstream_revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "server_build": "b1-f5e6915c2",
+  "previous_crossings_sha256": "0a726fb7068fbe3936107179573c55188c47e10aadb83a7af7fa92482cb0c0a4",
+  "classes_sha256": "0ece979696196ff261d6c071ea0b37ead4cc02288b08d1358af9f342462443b6",
+  "sources": 64,
+  "formats": [
+    "raw",
+    "native"
+  ],
+  "styles": [
+    "bare",
+    "bold"
+  ],
+  "cases": 256,
+  "eos_id": 2,
+  "truncation_k": 40,
+  "comparison_policy": "full vocabulary",
+  "descriptive_k": [
+    10,
+    40,
+    128,
+    2048,
+    131072
+  ],
+  "draw_temperature": 1.4,
+  "draws_per_condition_and_policy": 8,
+  "total_draws": 4096,
+  "seed": 1499,
+  "samplers": [
+    "top_k",
+    "temperature"
+  ],
+  "controls": "Same archived spectra, record order and supplied words as Study 41. Reuse a seed across the two policies in each draw pair. Seeds are distinct across the 2,048 pairs. Top-k is the only change within a pair. The unrestricted policy uses the serving library's top_k=0 setting. Sample exactly the first token; all other truncation and repetition penalties are disabled.",
+  "known_before_registration": "The full-vocabulary table, crossings and temperature grid in Study 41 were already known. At T=1.4 visible probability exceeded EOS on 64/64 bare chat inputs and 0/64 bold chat inputs. Study 40 recorded the top 128 scores at T=1. No restricted temperature curves, retained visible fractions or draw counts at T=1.4 were calculated before registration.",
+  "predictions": [
+    {
+      "metric": "median_fraction_of_visible_weight_kept_by_top40_at_unrestricted_crossover_in_bare_chat",
+      "relation": "at_most",
+      "threshold": 0.75
+    },
+    {
+      "metric": "count_bare_chat_top40_crossover_at_least_0.15_later_than_full",
+      "relation": "at_least",
+      "threshold": 48,
+      "denominator": 64
+    },
+    {
+      "metric": "count_bare_chat_visible_outweighs_eos_under_top40_at_1.4",
+      "relation": "at_most",
+      "threshold": 32,
+      "denominator": 64
+    },
+    {
+      "metric": "sampled_bare_chat_visible_rate_full_minus_top40_at_1.4",
+      "relation": "at_least",
+      "threshold": 0.1,
+      "denominator_per_policy": 512
+    }
+  ],
+  "analysis": "Sort raw scores descending, breaking exact ties by ascending token ID, and flag cutoff ties. Compute the retained share of visible weight within the untruncated visible class at each case's published crossing. Recompute the visible/EOS crossing on retained options; with fewer than two visible options there is no finite crossing and it counts as later. For frequency checks count the first token ID in the frozen visible class. No adjudication based on the decoded answer. Use per-source pairings and equal weights.",
+  "verification": "Repeat the first three decisions after replacing the frozen four-record quartet with its independent spectra from Study 41. Check the top-k theory by directly normalizing the surviving token scores. Compare the observed per-policy counts with sums of exact case-level probabilities for all policies and formats. The two policies use paired seeds; report within-policy count uncertainty separately."
+}

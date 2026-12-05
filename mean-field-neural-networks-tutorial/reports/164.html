@@ -1,0 +1,92 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which lists should receive extra readings?">
+<title>Study 164 · At the cost of six readings per list, can the first four observations identify which lists deserve four more? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 164 · Reading order and exchanges · Completed</p><h1>At the cost of six readings per list, can the first four observations identify which lists deserve four more?</h1>
+<p class="lede">Across all 70 starts on 756 held-out lists, Qwen recovered 35.94% with variation-based selection, 35.27% with uniform upgrades and 29.88% with six readings on every list. Selecting by uncertainty beat uniform upgrades in 12/18 groups but missed the registered three-point gain. An answer-key oracle reached 51.03%. OPT stayed below 0.2% across policies.</p><p><a href="mean-field-results.html#study=164&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the new train/moon pilot, Qwen recovered 32 of 42 complete lists after averaging eight orders. OPT recovered none. Reading all eight orders may help some lists, waste compute on others, or spoil an answer that four orders got right. We test whether the first four observations can identify the cases worth another four. The budget buys six readings per list on average. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/163">Source experiment (private repository)</a> · <a href="protocols/164-protocol.json">Registered thresholds and protocol</a></p>
+<p>Take a fixed cohort of 42 lists. Read each in four orders, allocate four more readings to exactly 21 lists, and stop on the rest. The proposed rule gives priority to a small separation between selected and unselected cells relative to the variation in their four observations. Controls use the raw fourth-to-fifth gap, uniform allocation of the same 21 upgrades, or six readings for every list. All use 48 model prompts per list on average. The routing rule sees the observed margins across the cohort. Only the evaluation uses the printed answer key. Adaptive sampling has also been studied for repeated reasoning generations. Here each observation is a deterministic presentation of the same records. <a href="https://aclanthology.org/2023.emnlp-main.761/">Aggarwal et al., EMNLP 2023</a></p>
+<h2>Held-out results at the same average inference cost</h2>
+<p>On Qwen, giving eight readings to a random half of the lists and four to the rest beat giving six readings to every list by 5.39 percentage points. Choosing the half by its measured uncertainty added another 0.67 points.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Policy</th>
+<th style="text-align:right">Mean readings per list</th>
+<th style="text-align:right">Qwen2.5-0.5B</th>
+<th style="text-align:right">OPT-125M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Always read four</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">7,440/52,920 (14.06%)</td>
+<td style="text-align:right">43/52,920 (0.08%)</td>
+</tr>
+<tr>
+<td>Always read six</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">94,875/317,520 (29.88%)</td>
+<td style="text-align:right">240/317,520 (0.08%)</td>
+</tr>
+<tr>
+<td>Upgrade half uniformly</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">37,330/105,840 (35.27%)</td>
+<td style="text-align:right">113/105,840 (0.11%)</td>
+</tr>
+<tr>
+<td>Upgrade the smallest raw gaps</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">18,540/52,920 (35.03%)</td>
+<td style="text-align:right">56/52,920 (0.11%)</td>
+</tr>
+<tr>
+<td>Upgrade using variation across orders</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">19,018/52,920 (35.94%)</td>
+<td style="text-align:right">52/52,920 (0.10%)</td>
+</tr>
+<tr>
+<td>Use the answer key to allocate upgrades</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">27,006/52,920 (51.03%)</td>
+<td style="text-align:right">86/52,920 (0.16%)</td>
+</tr>
+<tr>
+<td>Always read eight</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">29,890/52,920 (56.48%)</td>
+<td style="text-align:right">70/52,920 (0.13%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each checkpoint has 756 distinct lists in eighteen groups, 42 per group. Each list appears under all 70 four-order starts, giving 52,920 starts. Uniform allocation is an exact expected accuracy. Each list is equally likely to stop at four or continue to eight. Fixed six averages the six equally weighted continuations of each four-order start. Those multiplicities explain the different table denominators. One reading costs eight model prompts, one per queried cell. <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=c68ce4791434e58860c81c9f233ea83acbf84daa">Qwen counts and group breakdown</a> · <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=79f609300389244c3b83cc23004a679eefa18353">OPT counts and group breakdown</a></p>
+<p><strong>Qwen2.5-0.5B.</strong> Variation-based routing differed from uniform upgrades by +0.67 percentage points, from raw-gap routing by +0.90 points, and from always reading six times by +6.06 points. It beat uniform upgrades in 12/18 groups. It rescued 12,132 wrong four-reading starts and spoiled 554 correct starts. Raw-gap routing rescued 11,682 and spoiled 582. The two policies chose the same 22,451 of 26,460 upgrades.</p>
+<p><strong>OPT-125M.</strong> Variation-based routing differed from uniform upgrades by -0.01 percentage points, from raw-gap routing by -0.01 points, and from always reading six times by +0.02 points. It beat uniform upgrades in 0/18 groups. It rescued 22 wrong four-reading starts and spoiled 13 correct starts. Raw-gap routing rescued 24 and spoiled 11. The two policies chose the same 20,892 of 26,460 upgrades.</p>
+<p>On Qwen, the predicted three-point improvement over uniform allocation with wins in twelve groups fell short. The two-point advantage over raw-gap routing fell short, and the one-point advantage over always reading six times held. OPT missed both of its registered routing thresholds. The answer-key oracle measures how much a perfect choice of upgrades could buy on these fixed outcomes. The observed Qwen distance from variation-based routing to that upper bound was 15.09 percentage points.</p>
+<p><figure><img alt="Pooled and per-group accuracy of fixed-budget routing policies for two checkpoints" loading="lazy" src="figures/6a7225b2f9d0fb80f51e366928c023c3189f854d.webp"/><figcaption><a href="mean-field-results.html#study=164&amp;view=figures&amp;figure=0">Pooled and per-group accuracy of fixed-budget routing policies for two checkpoints</a></figcaption></figure></p>
+<h2>Verification and replay</h2>
+<p>Qwen2.5-0.5B agreed with the finite-set variance calculation to an absolute error of 4.4e-15 and with independent word-assignment enumeration to 2.4e-14 logits across 13,494,600 assignment scores. Individually repeated prompts changed 0/4,590 checked assignments. Substituting the independently repeated case priorities into their source cohorts changed 0/52,920 variation-based routing decisions and 0/52,920 raw-gap decisions.</p>
+<p>OPT-125M agreed with the finite-set variance calculation to an absolute error of 5.6e-17 and with independent word-assignment enumeration to 3.1e-15 logits across 13,494,600 assignment scores. Individually repeated prompts changed 0/4,590 checked assignments. Substituting the independently repeated case priorities into their source cohorts changed 0/52,920 variation-based routing decisions and 0/52,920 raw-gap decisions.</p>
+<p>The all-eight assignments matched study 163 for every held-out list. Each model's measured allocations and JSON summary reproduced byte for byte in a clean directory. The archived arrays include all subset predictions, abstention gaps and routing decisions. <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=9d1ab2bb2a01803bbfa13994327f9b7618e30f16">Qwen allocations</a> · <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=26ac418f1385f13bb13bdf920eef44bcc97da44b">OPT allocations</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/85d1ad6021dffcaa116ebf4674b191aca29fd7a9/scripts/language/plot_adaptive_order_budget.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">for model in opt-125m qwen2.5-0.5b; do
+  python scripts/language/measure_adaptive_order_budget.py --split reserved --model "$model"
+done
+python scripts/language/plot_adaptive_order_budget.py
+</code></pre>
+<h2>The finite-order calculation</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mi>b</mi></msub></mrow></math></span> be the eight-cell margin vector in order <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span>, centered over queried cells, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mi>b</mi></msub><mo>=</mo><msub><mi>x</mi><mi>b</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover></mrow></math></span>. Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>b</mi></msub><msub><mi>y</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn></mrow></math></span>. A uniformly chosen <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span>-element subset includes each single index with probability <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>/</mo><mn>8</mn></mrow></math></span> and each pair of distinct indices with probability <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>·</mi><mn>7</mn><mo stretchy="false">)</mo></mrow></math></span>. Since <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></msub><mi>⟨</mi><msub><mi>y</mi><mi>i</mi></msub><mo>,</mo><msub><mi>y</mi><mi>j</mi></msub><mi>⟩</mi><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mi>i</mi></msub><mo fence="false" stretchy="false">‖</mo><msub><mi>y</mi><mi>i</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>, expanding the square gives
+$<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="double-struck">E</mi><mo fence="false" stretchy="false">‖</mo><msub><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><mi>S</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>=</mo><mfrac><mrow><mn>8</mn><mo>−</mo><mi>m</mi></mrow><mrow><mn>7</mn><mi>m</mi></mrow></mfrac><mspace width="0.167em"></mspace><mfrac><mn>1</mn><mn>8</mn></mfrac><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></msubsup><mo fence="false" stretchy="false">‖</mo><msub><mi>x</mi><mi>b</mi></msub><mo>−</mo><mover><mi>x</mi><mo stretchy="true">¯</mo></mover><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>.</mo></mrow></math></span><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mi>o</mi><mi>r</mi><mi>f</mi><mi>o</mi><mi>u</mi><mi>r</mi><mi>o</mi><mi>b</mi><mi>s</mi><mi>e</mi><mi>r</mi><mi>v</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mi>s</mi><mi>t</mi><mi>h</mi><mi>e</mi><mi>e</mi><mi>s</mi><mi>t</mi><mi>i</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>v</mi><mi>a</mi><mi>r</mi><mi>i</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi><mi>o</mi><mi>f</mi><mi>a</mi><mi>s</mi><mi>a</mi><mi>m</mi><mi>p</mi><mi>l</mi><mi>e</mi><mo>−</mo><mi>m</mi><mi>e</mi><mi>a</mi><mi>n</mi><mi>c</mi><mi>e</mi><mi>l</mi><mi>l</mi><mi>d</mi><mi>i</mi><mi>f</mi><mi>f</mi><mi>e</mi><mi>r</mi><mi>e</mi><mi>n</mi><mi>c</mi><mi>e</mi><mi>i</mi><mi>s</mi></mrow></math></span>s^2/8<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>,</mo><mi>w</mi><mi>i</mi><mi>t</mi><mi>h</mi></mrow></math></span>s^2$ computed using denominator three. We use that scale to prioritize borderline answers and test the resulting ranking against the matched controls. The formula describes eight fixed orders. Whether reading more helps recover the printed labels is measured separately. <a href="https://stat135.berkeley.edu/spring-2026/lectures/lecture-3.html">Sampling without replacement</a></p>
+<h2>Pilot on train and moon</h2>
+<p>Qwen got 1,423/2,940 starts right when deciding which lists to reread from their variation across orders (48.40%). Uniform allocation gave 48.08%, prioritizing the smallest raw gap gave 49.46%, and a fixed six readings gave 41.58%. An oracle allowed to see the answer key achieved 67.65% under the same budget. All five policies scored zero on OPT. The pilot contains 42 different lists with 70 ways to choose the first four readings of each. The repeated starts describe the cost of different schedules on these particular lists. <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=4f29e97a3aff5acb3fa8832c6cc7f4200f073908">Qwen pilot</a> · <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=a44f38ce035794d6eca17d5146c438cd985af8e3">OPT pilot</a></p>
+<p>Variation-based and raw-gap routing chose the same 1,234 of 1,470 available upgrades for Qwen. Relative to stopping at four readings, the former rescued 851 incorrect starts and spoiled 15 correct ones. The raw gap rescued 883 and spoiled 16. That difference shows why suppressing a few spoiled decisions does little when a rule misses many opportunities to rescue answers.</p>
+<p>The score files contain the 255 nonempty order subsets for every list. An independent calculation scored each of 70 balanced answer assignments directly from the two word scores. It reproduced the selected answers across 749,700 assignment scores per checkpoint in the pilot. Individually repeated prompts also reproduced every checked routing decision. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/85d1ad6021dffcaa116ebf4674b191aca29fd7a9/scripts/language/measure_adaptive_order_budget.py">Scorer and synthetic controls (private repository)</a> · <a href="mean-field-results.html#study=164&amp;view=runs&amp;file=c60bc922f0cff7056fadf5ef192544a76b5c8cab">Qwen allocations</a></p>
+<p>From the repository root, the following commands reproduce the planted controls and one pilot. Use <code>--split reserved</code> for the held-out panel and <code>--model opt-125m</code> for OPT.</p>
+<pre><code class="language-sh">python scripts/language/measure_adaptive_order_budget.py --check-fixtures
+python scripts/language/measure_adaptive_order_budget.py --split pilot --model qwen2.5-0.5b
+</code></pre>
+</article><footer><p>Archived at <code>85d1ad6021dffcaa116ebf4674b191aca29fd7a9</code> · <code>reports/adaptive-order-budget/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

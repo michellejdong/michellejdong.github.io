@@ -1,0 +1,180 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does final normalization account for the edited-word preference?">
+<title>Study 299 · Does the edited-word preference survive holding the final RMS normalization scale fixed across each factual contrast? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 299 · Attention pathways and word scores · Completed</p><h1>Does the edited-word preference survive holding the final RMS normalization scale fixed across each factual contrast?</h1>
+<p class="lede">Fixed-scale tuned selectivity for the queried words was +0.888 when their records were edited and -0.879 when the other records were edited. On the latter arm, fixing the scale changed mean squared edited-word logit contrast by +23.62% on tuned and +6.34% on base. Each checkpoint used 24,576 distinct prompts and 1,024 paired in-model checks.</p><p><a href="mean-field-results.html#study=299&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The edited-word preference survived fixing the final normalization scale on tuned. With all 16 rows in a contrast given the same scale, queried-word selectivity was +0.888 when I edited the queried records and -0.879 when I edited the other records. The corresponding changes from native normalization were +0.001 and -0.005. Each arm contributed 1,024 contrasts.</p>
+<p>The base checkpoint also retained its preference for the edited words. When I edited the two records outside the question, fixing the scale increased the mean squared edited-word logit contrast by 23.62% on tuned and 6.34% on base. The tuned result met the registered 10% increase criterion. The base result fell below that threshold.</p>
+<p>In Study 298, the tuned selectivity for the queried words was +0.887 when I edited their records and -0.875 when I edited the other records. In 852 of 1,024 matched cases the preferred direction followed the edited records on both arms. Those measurements used the final normalized states. Every input has its own normalization scale. I now hold that scale fixed across the 16 terms of each comparison. <a href="reports/298.html">Study 298 measurements and independent replay</a></p>
+<h2>Changing only the final scalar</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mi>i</mi></msub></mrow></math></span> be the last-token residual before final normalization on input <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> the learned coordinatewise gain, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>i</mi></msub><mo>=</mo><mi>g</mi><mo>⊙</mo><msub><mi>r</mi><mi>i</mi></msub></mrow></math></span>. The native final state is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">(</mo><msubsup><mi>r</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo><mo>+</mo><mi>ϵ</mi><msup><mo stretchy="false">)</mo><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math></span>. The 576 coordinates share this scalar. Both checkpoints use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϵ</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math></span>. <a href="https://arxiv.org/abs/1910.07467">RMSNorm, Zhang and Sennrich</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model and training report</a></p>
+<p>I use <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>X</mi><mi>i</mi></msub><mo>/</mo><mn>16</mn></mrow></math></span>, with the same layout, factual-interaction and reciprocal-question signs as in Study 298. Their sum is zero. A factor shared by all terms scales the whole contrast. A different factor on each term can also change its direction. I therefore compare <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><mi>a</mi><mi>v</mi><mo stretchy="false">)</mo></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mover><mi>a</mi><mo stretchy="true">¯</mo></mover><mi>C</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></span>, using the ordinary mean of the 16 inverse RMS values in each rectangle. Both readouts retain the same output rows and learned gain.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>v</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> be the ordinary mean gain-weighted residual. Expanding around the two means gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><msub><mi>H</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>+</mo><mover><mi>v</mi><mo stretchy="true">¯</mo></mover><mi>C</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>+</mo><mi>C</mi><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mover><mi>a</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>v</mi><mo>−</mo><mover><mi>v</mi><mo stretchy="true">¯</mo></mover><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>The second term lets only the scale vary about a shared residual. The third measures the joint variation of scale and residual. The vectors add exactly. Their squared lengths can also include cross terms. I measure the absolute state and logit changes alongside angular selectivity.</p>
+<h2>Prediction and controls</h2>
+<p>I predict the fixed-scale tuned response will still favor the queried words when I edit their records and the other printed words when I edit the other records. For each arm I apply the same 0.20 selectivity threshold and the same vocabulary, query, family and paired block checks as in the parent study. I classify the reversal as preserved when both native and fixed pass both arms. If the native comparison passes and a fixed arm falls below 0.10 in absolute selectivity or passes the opposite rule, I classify the reversal as sensitive to the final scale. I also report whether both changes in pooled selectivity fall within 0.10. <a href="protocols/299-protocol.json">Registration and decision rule</a></p>
+<p>The four panels use 6,144 distinct inputs each, shared by the two edit arms, for 24,576 per checkpoint. Each edit arm supplies 1,024 state contrasts. I verify the native final states batch by batch, recover the parent’s native word projections, and calculate the same components independently by taking word logits first. For the direct check I send the same prompt through two lanes of one forward pass. The first uses native normalization. In the second I replace only the final-token normalization scalar with the rectangle mean. I read both lanes through the entire vocabulary. Seed 299 selects one case per source block in each panel and tests both edit arms, for 1,024 paired forwards per checkpoint. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=34d5617f1ebd0e620dd20b58730ac3563cb7e81f">Input selections and cases</a> · <a href="mean-field-results.html#study=299&amp;view=runs&amp;prefix=data%2Flanguage%2Fholding-final-normalization-fixed-across-factual-edits%2Freferences%2F">Frozen gains and model revisions</a></p>
+<h2>What survives a common final scale</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>q</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>o</mi></msub></mrow></math></span> be the mean squared cosines of the signed state contrast with the queried-word and other-word output-weight differences. I compute selectivity as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mi>q</mi></msub><mo>−</mo><msub><mi>E</mi><mi>o</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mi>q</mi></msub><mo>+</mo><msub><mi>E</mi><mi>o</mi></msub><mo stretchy="false">)</mo></mrow></math></span>. Positive values favor the queried words. Negative values favor the other printed words, which are the edited words on the other-edit arm.</p>
+<p>For the RMS vector change, I divide the root mean squared length of the native-minus-fixed contrast by the RMS length of the native contrast. The scale CV is the standard deviation of the 16 inverse RMS values in a rectangle divided by their mean. I average these ratios across rectangles.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Native selectivity</th>
+<th style="text-align:right">Fixed selectivity</th>
+<th style="text-align:right">Fixed minus native</th>
+<th style="text-align:right">RMS vector change</th>
+<th style="text-align:right">Mean within-case scale CV</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td>Queried</td>
+<td style="text-align:right">+0.8868</td>
+<td style="text-align:right">+0.8881</td>
+<td style="text-align:right">+0.0013</td>
+<td style="text-align:right">15.0%</td>
+<td style="text-align:right">2.23%</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>Other</td>
+<td style="text-align:right">-0.8747</td>
+<td style="text-align:right">-0.8792</td>
+<td style="text-align:right">-0.0045</td>
+<td style="text-align:right">23.8%</td>
+<td style="text-align:right">2.23%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">+0.8996</td>
+<td style="text-align:right">+0.9004</td>
+<td style="text-align:right">+0.0008</td>
+<td style="text-align:right">15.8%</td>
+<td style="text-align:right">1.77%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">-0.8961</td>
+<td style="text-align:right">-0.8961</td>
+<td style="text-align:right">-0.0000</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">1.76%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Angular selectivity at native and common final scales, alongside the percentage change in edited-word squared logit" loading="lazy" src="figures/b713a4bd7f25fa45e08cae9f21709ab8b8350fa7.webp"/><figcaption><a href="mean-field-results.html#study=299&amp;view=figures&amp;figure=0">Angular selectivity at native and common final scales, alongside the percentage change in edited-word squared logit</a></figcaption></figure></p>
+<p>The scale CV in the table is the standard deviation of the 16 inverse RMS values divided by their mean, averaged over cases. Small differences between the scales can matter to a signed sum of large residual vectors.</p>
+<p>The edited-word preference survived fixing the final normalization scale on tuned. Under the fixed-scale intervention the mean squared cosines on the other edit were 0.002230 toward the queried pair and 0.034692 toward the edited pair. The two query-pair selectivities were -0.892 and -0.864. Across the 16 paired block omissions the range was -0.886 to -0.870. The fixed-scale RMS state lengths were 0.2514 on the own edit and 0.1014 on the other edit. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=bc4d3345ac2aa3122fb9b26347a1eb20d48788c1">All tuned cell means, vector components and block omissions</a></p>
+<p>The edited-word preference survived fixing the final normalization scale on base. Under the fixed-scale intervention the mean squared cosines on the other edit were 0.001863 toward the queried pair and 0.034007 toward the edited pair. The two query-pair selectivities were -0.890 and -0.901. Across the 16 paired block omissions the range was -0.903 to -0.888. The fixed-scale RMS state lengths were 0.1788 on the own edit and 0.0918 on the other edit. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=d6c802d7698231477a1c635a87293f83267293d5">All base cell means, vector components and block omissions</a></p>
+<h2>How much does the scale change the strength of the edited-word signal?</h2>
+<p>I registered this second question after the first tuned pilot and before reading either full outcome. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>=</mo><mi>f</mi><mo>+</mo><mi>s</mi><mo>+</mo><mi>c</mi></mrow></math></span> denote the edited-word projection using the native scalar, its fixed-scale projection, the shared-residual scaling term and their joint variation, respectively. For each case, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>f</mi><mn>2</mn></msup><mo>−</mo><msup><mi>n</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mi>s</mi><mo stretchy="false">(</mo><mi>f</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo><mo>−</mo><mi>c</mi><mo stretchy="false">(</mo><mi>f</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></mrow></math></span>. I average the two signed terms and divide by the mean native squared logit. Each term also equals its average marginal contribution when I add the components in both possible orders. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=df95d02bd4560b94e53dbe1e1bfe1f1b5bdbc19e">Supplementary prediction</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Native squared logit</th>
+<th style="text-align:right">Fixed squared logit</th>
+<th style="text-align:right">Relative change</th>
+<th style="text-align:right">Shared-residual contribution</th>
+<th style="text-align:right">Joint contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned</td>
+<td>Queried</td>
+<td style="text-align:right">0.033209</td>
+<td style="text-align:right">0.036084</td>
+<td style="text-align:right">+8.66%</td>
+<td style="text-align:right">+0.68%</td>
+<td style="text-align:right">+7.98%</td>
+</tr>
+<tr>
+<td>Tuned</td>
+<td>Other</td>
+<td style="text-align:right">0.002461</td>
+<td style="text-align:right">0.003042</td>
+<td style="text-align:right">+23.62%</td>
+<td style="text-align:right">+1.62%</td>
+<td style="text-align:right">+22.00%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">0.013712</td>
+<td style="text-align:right">0.013912</td>
+<td style="text-align:right">+1.46%</td>
+<td style="text-align:right">+0.49%</td>
+<td style="text-align:right">+0.97%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">0.002499</td>
+<td style="text-align:right">0.002658</td>
+<td style="text-align:right">+6.34%</td>
+<td style="text-align:right">+0.55%</td>
+<td style="text-align:right">+5.79%</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the other edit of tuned, the fixed-scale energy met the registered increase criterion. Squared displacement increased in 748/1,024 cases, decreased in 276 and tied in 0. The pooled change stayed positive in 16/16 block omissions. The joint scale-residual term made the larger signed contribution under the registered split checks. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=bfe79ccf2b0ca315c60a3d3362a5209ff34fc46f">Full energy split and order checks</a></p>
+<p>On the other edit of base, the fixed-scale energy left the registered amplitude prediction unresolved. Squared displacement increased in 615/1,024 cases, decreased in 409 and tied in 0. The pooled change stayed positive in 16/16 block omissions. The joint scale-residual term made the larger signed contribution under the registered split checks. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=9d05a33d85552f2b35b6ef6c76b4705de42ffc0a">Full energy split and order checks</a></p>
+<h2>Independent interventions and scope</h2>
+<p>Each checkpoint used 24,576 distinct prompts. The independent reconstruction calculated 16,384 signed projections per checkpoint from row logits before taking the contrast. I also reran 1,024 paired in-model interventions per checkpoint, comprising 2,048 forward sequences and both edit arms under every vocabulary condition. Seed 299 selected one complete case per source block.</p>
+<p>Maximum cosine discrepancies against the directly intervened model were 3.7e-05 on tuned and 4.9e-05 on base. Maximum logit discrepancies were 3.8e-06 and 6.2e-06, respectively. The corresponding native readouts reproduced Study 298 within 1.8e-07 and 1.8e-07 logits. <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=05f2c91d5456947e5265a8302f5a6f9e7684cce5">Tuned intervention replay</a> · <a href="mean-field-results.html#study=299&amp;view=runs&amp;file=e2262e3179b0c0c790372743fb33dc1cfccb697e">Base intervention replay</a> · <a href="mean-field-results.html#study=299&amp;view=runs&amp;prefix=data%2Flanguage%2Fholding-final-normalization-fixed-across-factual-edits%2Fcaptures%2F">Raw residuals, inverse scales and manifests</a></p>
+<p>This intervention isolates the final scalar on two fixed 135M-parameter checkpoints. The gain-weighted residual still reflects all 30 transformer blocks. Removing the same factorial component at the last prompt token halfway through the model would test whether the remaining blocks can produce the final directional response after that component has been erased.</p>
+<h2>First matched pair of layouts</h2>
+<p>The tuned pilot covers 1,792 distinct prompts and 64 state contrasts on each edit arm. The registered decision uses all 16 layout pairs.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Records edited</th>
+<th style="text-align:right">Native selectivity</th>
+<th style="text-align:right">Fixed-scale selectivity</th>
+<th style="text-align:right">Fixed minus native</th>
+<th style="text-align:right">RMS size of removed change / native</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">+0.8731</td>
+<td style="text-align:right">+0.8742</td>
+<td style="text-align:right">+0.0012</td>
+<td style="text-align:right">0.1489</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">-0.7621</td>
+<td style="text-align:right">-0.7850</td>
+<td style="text-align:right">-0.0229</td>
+<td style="text-align:right">0.2477</td>
+</tr>
+</tbody>
+</table></div>
+<p>The direct in-model check used 128 paired forwards. The maximum discrepancy in the native or fixed-scale cosine was 1.9e-05. The independent row-first calculation reproduced 1,024 native, fixed, scale-only and joint projections to within 3.9e-16. <a href="mean-field-results.html#study=299&amp;view=runs&amp;prefix=data%2Flanguage%2Fholding-final-normalization-fixed-across-factual-edits%2Fpilot%2Finstruct%2F">Measurements, signed components and independent replay</a> · <a href="mean-field-results.html#study=299&amp;view=runs&amp;prefix=data%2Flanguage%2Fholding-final-normalization-fixed-across-factual-edits%2Fcaptures%2Finstruct%2F">Raw pre-normalization residuals</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the input revisions in the selection manifest. Set <code>WEIGHTS_ROOT</code> to the directory containing <code>smollm2-135m</code> and <code>smollm2-135m-instruct</code>. The runner verifies checkpoint and tokenizer hashes. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Tuned checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_the_final_normalization_controls.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/capture_normalization_scales_for_factual_edits.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/hold_final_normalization_fixed_across_edits.py
+python scripts/language/replay_the_fixed_scale_word_directions.py --weights-root "$WEIGHTS_ROOT"
+python scripts/language/attribute_normalization_changes_in_word_energy.py
+python scripts/language/plot_fixed_normalization_word_responses.py
+</code></pre>
+<p>For the first matched layout pair, add <code>--pilot --model instruct</code> to the capture, measurement and replay commands. Verified capture batches are reused on the full run.</p>
+</article><footer><p>Archived at <code>9f1a55de6e9b3d8961a4723e3959bf31e6f214d0</code> · <code>reports/holding-final-normalization-fixed-across-factual-edits/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

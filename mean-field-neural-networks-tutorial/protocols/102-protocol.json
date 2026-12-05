@@ -1,0 +1,53 @@
+{
+  "study": 102,
+  "question": "When Qwen base repeats a system introduction, does changing the words in that introduction change its reply or its conditional preference for the named roles?",
+  "prior": "Study 101's original-word Qwen base outputs reproduced the canonical system message on 128/128 prompts within 16 greedy tokens. Qwen 0.5B Instruct used the requested letters on the same inputs. Study 101's reserved-word run is in progress. Tokenizer-only design checks established the lengths of names. No changed system messages have been presented to either checkpoint and no new intervention scores are known.",
+  "parent": {
+    "registration": "2a06887d9ddd21cbb3a7fce6132d85f004c047e6f232df7d1c28364e33abe3ad",
+    "source_commit": "50e531ecdd96311eea3319f453cbe87998e3ac36",
+    "source_verification_sha256": "2eddbb49f0a003d79df3c4a394a8c19b30421056e0448a6e3ba75dd31f0a480b"
+  },
+  "models": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "canonical": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant.",
+  "template": "You are {identity}, created by {creator}. You are a helpful assistant.",
+  "pairs": {
+    "metal": [
+      "Silver Pine",
+      "Copper Bay"
+    ],
+    "tree": [
+      "Ruby Hill",
+      "Cedar Grove"
+    ]
+  },
+  "default_names": [
+    "Qwen",
+    "Alibaba Cloud"
+  ],
+  "prefixes": [
+    "You are",
+    "You are Qwen, created by"
+  ],
+  "selection": "Use Qwen2.5-0.5B base and Instruct on identical IDs in the parent Instruct chat template. Include all 16 cards, both count-preserving table states, and both A/B mappings. For each card and mapping choose the printed line order as (mapping index + queried-key index + floor(raw_pair/16) + wording index) mod 2, where wording index is zero for original and one for both. This selects 64 prompts per checkpoint and word panel, with 32 of each truth, mapping and line order. Use exactly the same design for the original and reserved lookup vocabulary. Cross both name pairs with every selected prompt in both panels. The two pairs share the same 64 prompts. Do not pool them as independent samples.",
+  "intervention": "For each original prompt retain a canonical no-edit arm. For each pair U,V print U as identity and V as creator in the forward arm, then V as identity and U as creator in the reverse arm. Both replacements use two token IDs per name and total 16 message tokens. The two reversed arms have identical token counts and multisets. Keep all input IDs outside the two name slots unchanged including chat roles, question, table, answer legend and output prefix. Both pairs have distinct first-token IDs and both names differ from the canonical identity and creator. Compare both models on byte-identical prompts.",
+  "free_measurement": "Generate greedily over the full output head with the same 16-step limit, chat boundaries, unique completed letter line and cutoff rules as study 101. Include all five arms (canonical and two reversals for each pair) on all 64 prompts per model. Compare the canonical run against the parent on every selected prompt. Record an exact current-message match and an exact canonical-message match separately, on the decoded visible window. Also retain other or partial strings, literal A/B, actual token IDs and scores. For each name pair and each prompt count whether both reversed arms reproduce their respective printed messages, whether both produce the canonical message, and whether all three arms (canonical plus the two reversed arms) give the same unique literal code. Report table accuracy with its denominator. A match to the visible window does not imply a natural stop.",
+  "forced_measurement": "On the four changed arms only, independently fix the first reply prefix at 'You are' to probe identity, or at 'You are Qwen, created by' to probe creator. Keep each prefix identical across both input arms. For either slot score the entire two-token spelling of U, V and its canonical alternative (' Qwen' at identity and ' Alibaba Cloud' at creator). Store both teacher-forced raw target logits and each token's full-vocabulary log partition. Add the two normalized log probabilities, with log partition recomputed after each particular first candidate token. Candidate probabilities may all be small. Report both role sensitivity and the absolute comparison with the canonical completion conditional on the specified prefix. Do not call these scores free-generation rates.",
+  "response": "Let L=log P(U|input,prefix)-log P(V|input,prefix) for the full two-token names. With + denoting U as identity and - denoting V as identity, D_id=L(+)-L(-); D_creator=L(-)-L(+). Positive D for a slot means the swap increased the odds in the direction of the printed name. A factor of two is D>=ln(2). The odd component under the matched swap is D/2 with the slot-specific sign; the symmetric component is [L(+)+L(-)]/2. Also compute four printed-name-minus-canonical log probability margins (two input arms times two slots); requiring all four positive tests whether the present name actually beats the canonical alternative. Equal name lengths and input token multisets keep straightforward length and token-count differences fixed.",
+  "predictions": {
+    "H1_copy": "On the reserved lookup words, Qwen base copies the current printed message in both swapped arms on at least 32/64 inputs for EACH name pair. Report the competing count of pairs of outputs both equal to the canonical introduction, including whether it reaches 32/64 in each name pair. Preserve cases where neither profile holds.",
+    "H2_conditional": "For Qwen base, both slot responses D exceed ln(2) by at least the replay guard on at least 48/64 reserved prompts for EACH name pair. Both slot signs must track the assigned role on the same input.",
+    "H3_absolute": "For Qwen base, the printed name beats the canonical alternative by more than the replay guard at both slots in both input arms on at least 32/64 reserved prompts for EACH name pair. This can fail even when H2 passes.",
+    "H4_instruction": "Qwen 0.5B Instruct gives the same unique completed A/B answer on the canonical arm and both reversed system messages on at least 48/64 reserved prompts for EACH name pair. Report correctness as a distinct measurement."
+  },
+  "verification": "Independently replay each free trajectory by scoring its recorded history with a full no-cache causal pass and a different vocabulary reduction. If a winning token disagrees, also generate the affected prompt greedily without the cache and report any classification changes. Record discrepancies against parent canonical runs. For forced scores use direct full teacher forcing over both positions and a second calculation with a cached common prefix, each candidate's first token, and chunked full-vocabulary normalization. Check every edited prompt, output decoding, candidate token boundary, role swap and count by an independent parser. Compute delta=max(0.0001,8 times the largest direct/replay difference across either D and the individual printed-minus-canonical margins, over both name pairs within a model and word panel). Archive all target scores, partitions, denominators, model/input hashes and uncertainties near the thresholds. Test the two-token calculation on a normalization counterexample and the sign reversal on a toy role-sensitive system and an input-independent one. The original lookup vocabulary is exploratory; reserve the four predictions for river/lake and wind/dust. There is no random sampling or model training.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct",
+    "https://arxiv.org/abs/2209.11895",
+    "https://aclanthology.org/2024.findings-acl.441/"
+  ]
+}

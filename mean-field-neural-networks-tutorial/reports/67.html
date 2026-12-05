@@ -1,0 +1,201 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which Qwen end token actually wins?">
+<title>Study 67 · Can the geometry of both official Qwen ending tokens explain how rarely the model stops? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 67 · Hidden edits and decision boundaries · Completed</p><h1>Can the geometry of both official Qwen ending tokens explain how rarely the model stops?</h1>
+<p class="lede">At the original edit length neither checkpoint stopped on 32,768 reserved native-format edits. Matched filler gave 937 stops for 0.5B and 284 for 1.5B. All 11,309 stops across 524,288 decisions chose the end-of-text ID. The 13 fourfold native stops shared one direction, and full-model replay matched 128/128 decisions. Four of five predictions held.</p><p><a href="mean-field-results.html#study=67&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Qwen2.5-0.5B-Instruct and Qwen2.5-1.5B-Instruct can end a response with either of two token IDs. A measurement that watches just one can miss the other. We use both released output heads to ask how likely a random edit to the final hidden state is to make <em>either</em> end token win. The forecasts below were calculated before drawing new random directions. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/generation_config.json">0.5B generation settings</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/989aa7980e4cf806f80c7fef2b1adb7bc71aa306/generation_config.json">1.5B generation settings</a> · <a href="protocols/67-protocol.json">Registered predictions</a></p>
+<p>Across <strong>524,288</strong> edited first-token decisions, the two checkpoints stopped 11,309 times. Every stop selected the end-of-text token (ID 151643). The other official ending, the end-of-turn token (ID 151645), never won. The edit moved only the last hidden state on synthetic prompts. No text generation beyond the first decision was needed.</p>
+<h2>How to get an upper bound</h2>
+<p>Start with an unedited prompt. Each vocabulary entry gets a score. The <strong>greedy</strong> decision picks the highest one. For each ending token, search the entire vocabulary for the continuing token that is hardest to beat under a fixed-length change to the hidden state. The user message stays fixed throughout.</p>
+<ul>
+<li>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> be the set of edit directions in which token 151645 beats its strongest continuing rival.</li>
+<li>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> be the analogous set for token 151643. The rival can differ between the two.</li>
+<li>If the model stops, at least one event must have happened. Its stopping probability is at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∪</mo><mi>B</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>+</mo><mi>P</mi><mo stretchy="false">(</mo><mi>B</mi><mo stretchy="false">)</mo><mo>−</mo><mi>P</mi><mo stretchy="false">(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math></span>.</li>
+</ul>
+<p>Each individual event is a <strong>spherical cap</strong>, a patch on the sphere of possible edit directions. Subtracting the overlap counts directions that pass both comparisons once. The angle between the two output-row differences tells us how these patches overlap. Other continuing tokens may still beat both end tokens. <a href="reports/66.html">Derivation and independent numerical integrals</a></p>
+<h2>Forecasts for the reserved prompts</h2>
+<p>All 32 unedited tag prompts continued under both formats and checkpoints. The <strong>native</strong> format is the checkpoint’s official chat template. The <strong>filler</strong> control replaces its surrounding tokens with period tokens while preserving the message and token positions. In the original intervention, the edit length is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mi>d</mi></mrow></msqrt></mrow></math></span> times the prompt’s previously measured relative distance to the nearest token-change boundary. Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> is the checkpoint width. The fourfold condition uses the same state and four times that edit length. <a href="reports/63.html">Matched prompts, state capture, and original experiment</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen2.5 Instruct checkpoint</th>
+<th>Relative edit length</th>
+<th style="text-align:right">Ceiling for native prompts</th>
+<th style="text-align:right">Ceiling for filler prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B, width 896</td>
+<td>Original</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.83</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mi>%</mi></mrow></math></span></td>
+<td style="text-align:right">6.1325%</td>
+</tr>
+<tr>
+<td>1.5B, width 1,536</td>
+<td>Original</td>
+<td style="text-align:right"><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.76</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>26</mn></mrow></msup><mi>%</mi></mrow></math></span></td>
+<td style="text-align:right">2.9051%</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Fourfold</td>
+<td style="text-align:right">2.4370%</td>
+<td style="text-align:right">32.0309%</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Fourfold</td>
+<td style="text-align:right">0.0230%</td>
+<td style="text-align:right">23.7621%</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are analytic ceilings averaged over fixed prompts. For the 0.5B filler condition at fourfold length, the first end token's individual crossing probability averaged 4.09%. Accounting for the second end token raised the ceiling to 32.03%. Adding the two probabilities without subtracting overlap would give 33.74%. How often Qwen <em>actually</em> selects an end token requires scoring the full vocabulary on fresh directions. <a href="mean-field-results.html#study=67&amp;view=runs&amp;file=f4c3d20a1ece63759079e113ebf7b153c5a6e6ab">All 512 per-prompt forecasts</a></p>
+<h2>What actually won on fresh edits</h2>
+<p>Each row below uses <strong>32,768</strong> edits, from 32 reserved prompts × 1,024 independent directions. Each direction was shared across the 32 prompts and both formats within a checkpoint. “Passed either rival” means that at least one official end token beat its own strongest continuing rival. “Stopped” means that an end token outscored the entire vocabulary. The 32 separate descriptive prompts double the full study to <strong>524,288</strong> decisions.</p>
+<p><figure><img alt="Two Qwen panels comparing the geometric forecast, the number of edits that pass either rival, and the number that actually end the response" loading="lazy" src="figures/e63b1698a95390b473aab777e6c38bb92376fbc0.webp"/><figcaption><a href="mean-field-results.html#study=67&amp;view=figures&amp;figure=0">Two Qwen panels comparing the geometric forecast, the number of edits that pass either rival, and the number that actually end the response</a></figcaption></figure></p>
+<p><strong>Reading the figure.</strong> A diamond marks the frozen forecast for clearing either rival. The total length of its bar gives the measured crossing rate. The green portion shows how often an end token actually won. Error bars show one standard error for the stopping rate across random directions. Orange shows that some other continuing token still won.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Format</th>
+<th>Edit length</th>
+<th style="text-align:right">Passed either rival</th>
+<th style="text-align:right">Stopped</th>
+<th style="text-align:right">Passed but continued</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B</td>
+<td>Native</td>
+<td>Original</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Native</td>
+<td>Fourfold</td>
+<td style="text-align:right">882</td>
+<td style="text-align:right">13 (0.040%)</td>
+<td style="text-align:right">869</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Filler</td>
+<td>Original</td>
+<td style="text-align:right">2,264</td>
+<td style="text-align:right">937 (2.86%)</td>
+<td style="text-align:right">1,327</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Filler</td>
+<td>Fourfold</td>
+<td style="text-align:right">10,803</td>
+<td style="text-align:right">1,401 (4.28%)</td>
+<td style="text-align:right">9,402</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Native</td>
+<td>Original</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Native</td>
+<td>Fourfold</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Filler</td>
+<td>Original</td>
+<td style="text-align:right">851</td>
+<td style="text-align:right">284 (0.87%)</td>
+<td style="text-align:right">567</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Filler</td>
+<td>Fourfold</td>
+<td style="text-align:right">7,874</td>
+<td style="text-align:right">1,082 (3.30%)</td>
+<td style="text-align:right">6,792</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the larger edit size on 0.5B filler prompts, a geometric crossing occurred on 32.97% of edits. The model stopped on 4.28%. This is where accounting for the rest of the vocabulary mattered most. At the original edit size on native prompts, the 0.5B model changed its winning token on 14,401 edits and the 1.5B model changed it on 475. Both models continued on every edit in those rows. A change of output token can leave the stop decision intact.</p>
+<p>The descriptive wording also matters. With filler and the original edit length, the 0.5B checkpoint stopped 14/32,768 times on the descriptive prompts, compared with 937/32,768 on the reserved prompts. For 1.5B the corresponding counts were 3,168 and 284. A single ordering of the two checkpoints does not transfer across these wordings. <a href="mean-field-results.html#study=67&amp;view=runs&amp;file=2b205868d38c347c3920a92639ebbf011bb50faf">All per-prompt counts</a></p>
+<h3>Five predictions and their outcomes</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered prediction</th>
+<th>Outcome on reserved prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The measured chance of passing either rival agrees with the forecast to 1.5 percentage points in every condition.</td>
+<td>Passed. The largest difference across eight cells was 0.937 points.</td>
+</tr>
+<tr>
+<td>At the original edit size both native-format ceilings are at most 1%.</td>
+<td>Passed. Both analytic ceilings were below one in a billion. Zero events on 1,024 independent directions cannot resolve such small probabilities experimentally.</td>
+</tr>
+<tr>
+<td>The forecast change from filler to native is within 3 points of the measured drop in stopping for both checkpoints at the original edit size.</td>
+<td>Failed. The ceiling overpredicted the drop by 3.273 points on 0.5B and 2.038 points on 1.5B. The 0.5B measured drop had a direction-level standard error of 0.334 points.</td>
+</tr>
+<tr>
+<td>At fourfold length the alternate end token adds at least 1 point to the single-ID forecast in some condition.</td>
+<td>Passed. On 0.5B filler prompts it added 27.94 points.</td>
+</tr>
+<tr>
+<td>In at least one fourfold condition, at least 2% of edits pass the single-rival checks and still continue.</td>
+<td>Passed. The largest share was 28.69%, or 9,402/32,768 edits.</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the reserved panel all 13 native-format stops occurred on the same 0.5B direction, index 704, applied to 13 different prompts. The 1,024 directions are the independent units for statements about random edits. Counting the 13 prompts as independent replications would overstate the evidence for transfer to a new direction. On the 1.5B model, the fourfold native condition passed a rival nine times and continued every time. <a href="mean-field-results.html#study=67&amp;view=runs&amp;file=4b01144225e5c01da9303c89c3ea326b1f18236d">Counts for both ending IDs, matched differences, and uncertainty</a></p>
+<h2>Independent checks</h2>
+<p>Both releases reproduced the native readout of reserved prompt 49 in both formats. On this prompt we also enumerated the vocabulary a second way. Direct row differences in the original state units and an independent formula for the squared row distances recovered all eight strongest-rival IDs across the two checkpoints, two formats, and two end tokens. Two different integrals for the overlap of the spherical caps agreed to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.91</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> in absolute probability across all 512 forecasts. For the extremely small native ceilings at the original edit size, the larger individual cap and the sum of both caps already agree to the precision shown. <a href="mean-field-results.html#study=67&amp;view=runs&amp;file=30d6a70295fc3b1dab8ea57a7db1d48bfa7eda31">Pilot outputs, archive hashes, and forecast checks</a></p>
+<p>On preselected prompt 49, the checkpoint’s native normalization and output head reproduced all <strong>64/64</strong> winning IDs across two models, two formats, two edit sizes, and eight fresh directions per model. We also reran the 0.5B model from the original token IDs on all 32 reserved native prompts. Direction 704 reproduced all 13 fourfold stops. With its original-size and adjacent-direction controls and the unedited inputs, the full model matched <strong>128/128</strong> token IDs. This second check was selected after seeing the rare events. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/scripts/language/verify_qwen_stop_cap_union.py">Replay code (private repository)</a> · <a href="mean-field-results.html#study=67&amp;view=runs&amp;file=e176b6a0032466f5ba7db9222f8eea0005d35e9d">All scores and runner-up margins from the replay</a></p>
+<h2>Directory and reproduction</h2>
+<ul>
+<li>
+<p><a href="protocols/67-protocol.json">Study protocol</a> fixes model revisions, prompts, edit lengths, matched controls, seeds, and the five decision criteria.</p>
+</li>
+<li>
+<p><a href="mean-field-results.html#study=67&amp;view=runs&amp;file=f46f921180cea209650827ad57f96ae72435377b">0.5B arrays</a> and <a href="mean-field-results.html#study=67&amp;view=runs&amp;file=db5c3da77a5988a901c0466e0b6b2b951f049cfd">1.5B arrays</a> contain thresholds, cosines, full probability components, strongest-rival IDs, and source-state hashes.</p>
+</li>
+<li>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/scripts/language/qwen_stop_cap_union.py">Forecast code (private repository)</a> checks the weights against the pinned releases and reconstructs the full forecasts from the earlier state archives.</p>
+</li>
+<li>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/scripts/language/measure_qwen_stop_cap_union.py">Measurement code (private repository)</a> verifies the forecast hashes before scoring all 151,936 vocabulary IDs and both end-token comparisons. <a href="mean-field-results.html#study=67&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-stop-cap-union%2Fqwen2.5-0.5b-instruct%2Fbatches%2F">0.5B direction batches</a> · <a href="mean-field-results.html#study=67&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-stop-cap-union%2Fqwen2.5-1.5b-instruct%2Fbatches%2F">1.5B direction batches</a></p>
+</li>
+<li>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/scripts/language/analyze_qwen_stop_cap_union.py">Analysis and figure (private repository)</a> regenerate the random vectors from their seeds and evaluate the five criteria by direction.</p>
+</li>
+</ul>
+<p>Set <code>WEIGHTS</code> to the directory containing the two pinned checkpoint directories.</p>
+<pre><code class="language-sh">python scripts/language/qwen_stop_cap_union.py --weights-root "$WEIGHTS"
+python scripts/language/measure_qwen_stop_cap_union.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_qwen_stop_cap_union.py
+python scripts/language/verify_qwen_stop_cap_union.py --weights-root "$WEIGHTS"
+</code></pre>
+</article><footer><p>Archived at <code>2876f21ce2c7e78f69a77674c698218aefb7a4b9</code> · <code>reports/qwen-stop-cap-union/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

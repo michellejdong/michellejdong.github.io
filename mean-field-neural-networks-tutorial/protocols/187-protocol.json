@@ -1,0 +1,42 @@
+{
+  "study": 187,
+  "question": "When both Set and Zone predicates are negated, which address does base Qwen read, and which fixed correction best recovers a three-record rotation?",
+  "model": "qwen2.5-0.5b",
+  "release": {
+    "repository": "Qwen/Qwen2.5-0.5B",
+    "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "model_type": "qwen2",
+    "width": 896,
+    "files": {
+      "config.json": "479dcf0c5286339e41ad3992cd08ae88a467c4187587936248e2b7c96283484b",
+      "model.safetensors": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+      "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    }
+  },
+  "known": "The three original query polarities in study 186 gave matched Qwen pilot masks u(++)=2, u(+-)=1 and u(-+)=2 (XOR masks, ordered Set then Zone). The matched single-negation masks flip exactly the negated axis. The fourth polarity, with both query predicates negated, has never been presented in this sequence of studies. No double-negative model outputs have been scored.",
+  "rivals": "If Qwen reads the printed Set and Zone tags as affirmative, the double-negative query should use mask 3 (flip both). If the two observed changes relative to Qwen's both-affirmative baseline add by XOR, the new mask is 2 XOR 1 XOR 2 = 1 (flip Zone only). The rival masks are fixed before inference. Also report masks 0 and 2. The earlier LFM2 and Pythia both-affirmative fits were identity, so these hypotheses coincide there; Qwen distinguishes them.",
+  "design": "Use the existing opposite-parity fresh panel and its both-affirmative queries only. For each displayed clause, replace 'in Set A' by 'not in Set B' or its complementary equivalent, and replace Zone X analogously. Preserve clause order, facts, assignments, true target, candidate words and word order. Parse both questions to prove the same record answers them. Check no new prompt overlaps any earlier positive or singly negated prompt on either parity. Use the published both-affirmative Qwen logits as a semantic control at every exact matched row. Original query order/fact order, vocabulary and model revision are unchanged. Pilot one group, held-out six vocabulary-by-frame groups, 12 allocations each, four fact orders, two clause orders and four targets. No fitted parameters on either new split.",
+  "counts": {
+    "pilot": {
+      "inputs": 384,
+      "individual_replays": 32,
+      "three_cycles": 96,
+      "double_swaps": 18
+    },
+    "reserved": {
+      "inputs": 2304,
+      "individual_replays": 192,
+      "three_cycles": 576,
+      "double_swaps": 108
+    }
+  },
+  "primary": "Predict mask 3 beats mask 1 on the new eight-way three-cycle test. Require at least 25% correct, a ten-percentage-point advantage over both mask 1 and its own average over nine word-coordinate derangements, and wins over both and chance in five of six held-out groups. Score the rival mask 1 with the same criteria as a prespecified alternative. Use high aligned scores of the conjugated movement, the 1% full-range margin, a 1e-7 floor and 5% sensitivity. A tie or abstention stays in the denominator. The paired-swap alignment scores are invariant under all four masks and serve as a control.",
+  "secondary": "Compare the mask-3 minus mask-1 accuracy gain between the new semantically equivalent double-negative and both-affirmative queries. Predict a difference of at least ten points favoring double negation with positive differences in five of six groups. Also score the absolute assignment evidence for all four masks directly and predict the mean evidence for 3 exceeds 1 overall and in five groups. Compare total positive versus double-negative counts on identical true moves, using 288 unordered held-out cycle pairs in both directions. These outcomes address this finite grid and wording.",
+  "verification": "Independently parse facts and both query polarities to match the true target. Recreate the twelve four-word tables per group from literal texts, average over fact and clause orders, physically reindex the endpoint rows, and sum dot products for each candidate move and all nine word scrambles. Reproduce criteria for both rival masks, the matched positive contrast and the absolute evidence. Rebuild the positive mask-2 and mask-0 controls against the both-affirmative subset of study 186. Record per-row tokens, raw logits, 32/192 single-input vs batch replays, movement arrays, group denominators and exact model revision.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/186",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://arxiv.org/abs/2412.15115"
+  ],
+  "source_revision": "2f614128a3e783b0feadf06e32a20eaa28d859b2"
+}

@@ -1,0 +1,172 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does SmolLM2 show the same change across depth?">
+<title>Study 124 · Does the depth dependence of the quote response transfer to SmolLM2 when the prompt text and answer words match Qwen exactly? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 124 · Punctuation and word retrieval · Completed</p><h1>Does the depth dependence of the quote response transfer to SmolLM2 when the prompt text and answer words match Qwen exactly?</h1>
+<p class="lede">On all seven held-out pairs and 112 configurations per checkpoint, SmolLM2-135M base and Instruct had shared-only errors of 2.7% and 7.1% at block 15, rising to 107.5% and 109.0% at block 22. Both met all three registered predictions. After a quote, both labels were correct in 26/112 and 30/112 configurations, compared with 84/112, 79/112 and 112/112 for the three Qwen references on identical texts. All 112 uncached SmolLM2 replays agreed.</p><p><a href="mean-field-results.html#study=124&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Both SmolLM2 checkpoints showed the same change with depth as Qwen on 112 held-out configurations.</strong> Giving SmolLM2 only the part of the quote signal shared by the two questions reproduced the natural quote response within 2.7% error for base and 7.1% for Instruct at block 15 of 30. At block 22 the errors rose to 107.5% and 109.0%. Nevertheless, the two SmolLM2 models preferred both correct labels after a quote in only 26/112 and 30/112 configurations. The Qwen checkpoints reached 79–112/112 on the identical texts. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=6f51f425c9f1baa266fc26bde758702c118c85c2">Held-out results</a></p>
+<p><figure><img alt="On 112 held-out configurations, SmolLM2 and Qwen show a comparable rise in error at the late intervention, while their rates of retrieving both correct labels differ." loading="lazy" src="figures/7b5dd7fc96aa64d924530de62718e63a7a63a42b.webp"/><figcaption><a href="mean-field-results.html#study=124&amp;view=figures&amp;figure=1">On 112 held-out configurations, SmolLM2 and Qwen show a comparable rise in error at the late intervention, while their rates of retrieving both correct labels differ.</a></figcaption></figure></p>
+<h2>What changed in the model?</h2>
+<p>Tell the model that the red bin is labeled <em>table</em> and the blue bin is labeled <em>stone</em>. Ask about each bin in turn. Append either a space and an opening quote or a space and an opening parenthesis. A <strong>logit</strong> is the model’s score for a possible next token. Subtract the score of <em>stone</em> from the score of <em>table</em>, then measure how much that margin changes when the question changes bins. This gives a <strong>selective response</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span>. A positive change in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> after the quote means the model’s scores follow the requested bin more closely. Getting both answers right additionally requires the right word to win on each question. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=206fb3cd2919d42ecec0052fef7fbfd529ac2186">Exact pilot prompts</a></p>
+<p>At each chosen block, measure the change in the punctuation token’s internal vector when the parenthesis becomes a quote. Average that change over the two questions in this configuration. Insert this <strong>shared displacement</strong> into each original parenthesis run and let the remaining layers compute the answer. The <strong>shared-only error</strong> divides the total absolute difference from the natural quote response by the total absolute native punctuation effect. Zero means exact recovery. One is the error from simply keeping the natural parenthesis. A partially matched edit can yield an error above one. The full-quote control installs the original quote vector. The swapped control gives each question the other question’s displacement, preserving their total squared edit size. <a href="reports/123.html">Parent study with the derivation and controls</a></p>
+<p>SmolLM2-135M base and its instruction-tuned checkpoint each have 30 transformer blocks and 576 coordinates per token. We intervene at blocks 0, 7, 15, 22 and 30. The three Qwen references have 24 or 28 blocks and were tested at exact quarters of depth. The late comparison is therefore 73.3% of the stack in SmolLM2 and 75% in Qwen. The two families also differ in size and training. This comparison tests transfer of the observed pattern across those differences. <a href="https://arxiv.org/abs/2502.02737">SmolLM2 paper</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Pinned base model</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Pinned Instruct model</a></p>
+<h2>Pilot on two familiar word pairs</h2>
+<p>On a two-word-pair pilot, SmolLM2 showed the same broad depth pattern as Qwen. At block 15 of 30, its remaining layers reproduced most of the quote response from the punctuation change shared by two questions. At block 22, the shared change alone left 110% error in SmolLM2 base and 161% in Instruct. Both SmolLM2 checkpoints favored both correct words in only 6 of 16 configurations after a quote. A model can show a similar internal response while retrieving fewer correct answers. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=b3021e0cac7153c70214fd34169e9c97bcf00e1c">Pilot measurements</a></p>
+<p><figure><img alt="On 16 matched pilot configurations, the shared-only error rises sharply for SmolLM2 and Qwen between the halfway and late sites. The two SmolLM2 models prefer both correct words in 6 of 16 configurations after a quote." loading="lazy" src="figures/063a577c63c14d2344b8b8267893a578098d42ea.webp"/><figcaption><a href="mean-field-results.html#study=124&amp;view=figures&amp;figure=0">On 16 matched pilot configurations, the shared-only error rises sharply for SmolLM2 and Qwen between the halfway and late sites. The two SmolLM2 models prefer both correct words in 6 of 16 configurations after a quote.</a></figcaption></figure></p>
+<p>The pilot crosses <em>table/stone</em> and <em>boat/clock</em> with red/blue bins and red/black crates, both assignments of words to colors and both orders of the printed facts. That gives 16 configurations, with two questions per configuration. We matched the full text of every question to its original Qwen outputs. Each label is a single token in both families’ tokenizers. A positive signed effect in the final column measures a helpful change in the two-word margin, in logits.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Shared-only error halfway</th>
+<th style="text-align:right">Shared-only error at the late site</th>
+<th style="text-align:right">Both answers correct after parenthesis</th>
+<th style="text-align:right">Both correct after quote</th>
+<th style="text-align:right">Mean signed quote effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0.026</td>
+<td style="text-align:right">1.098</td>
+<td style="text-align:right">2/16</td>
+<td style="text-align:right">6/16</td>
+<td style="text-align:right">+1.19</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0.095</td>
+<td style="text-align:right">1.612</td>
+<td style="text-align:right">4/16</td>
+<td style="text-align:right">6/16</td>
+<td style="text-align:right">+0.51</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">0.032</td>
+<td style="text-align:right">1.129</td>
+<td style="text-align:right">4/16</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">+2.72</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">0.028</td>
+<td style="text-align:right">1.124</td>
+<td style="text-align:right">4/16</td>
+<td style="text-align:right">12/16</td>
+<td style="text-align:right">+3.17</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">0.021</td>
+<td style="text-align:right">0.960</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">+2.36</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both SmolLM2 checkpoints had a stronger selective response with the full quote than with the swapped displacement under both fact assignments in 8/8 matched comparisons at block 22. The full-quote substitution reproduced the native margins at every site. Independent output-row projections checked all 1,408 native and edited outputs. Rerunning 112 endpoints from the entire prompt without caching agreed on every preferred word. The maximum margin discrepancy was 0.000016 logits. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=759ce592fffb74b83fe9e516ff6ffffbed13cd77">Independent verification</a> · <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=b3021e0cac7153c70214fd34169e9c97bcf00e1c">Per-pair data, control counts and all three Qwen comparisons</a></p>
+<h2>Held-out comparison on seven word pairs</h2>
+<p>The seven word pairs are <em>snow/fan</em>, <em>tube/plate</em>, <em>sock/radio</em>, <em>mouse/iron</em>, <em>seed/wire</em>, <em>post/shell</em> and <em>path/wall</em>. Five of the original twelve Qwen pairs split a word into multiple SmolLM2 tokens. We recorded all five exclusions before measuring SmolLM2. On the seven eligible pairs, crossing both nouns with both color palettes, assignments and fact orders gives <strong>112 configurations per checkpoint</strong>. The two pilot pairs are separate. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=0ab87248bcd2028c11302c57d13e893e0492e8b1">Tokenization audit for both checkpoints</a> · <a href="protocols/124-protocol.json">Registration before the model runs</a></p>
+<p>Three predictions were scored separately for each SmolLM2 checkpoint. The halfway error had to be at most 0.25. The block-22 error had to be at least 0.75 and increase by at least 0.50 from halfway. A quote also had to increase the mean signed response by at least 0.25 logits. We required a mean absolute native effect of at least 0.05 logits to interpret the error ratios. Every prediction passed in both checkpoints, including after leaving out each word pair in turn. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=6cf3080f1f68841384cecc9d420dc190f102d5a7">Registered predictions</a> · <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=6f51f425c9f1baa266fc26bde758702c118c85c2">Leave-one-word-pair-out results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Halfway error</th>
+<th style="text-align:right">Late error</th>
+<th style="text-align:right">Both correct after parenthesis</th>
+<th style="text-align:right">Both correct after quote</th>
+<th style="text-align:right">Mean absolute quote effect</th>
+<th style="text-align:right">Mean signed quote effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0.027</td>
+<td style="text-align:right">1.075</td>
+<td style="text-align:right">6/112</td>
+<td style="text-align:right">26/112</td>
+<td style="text-align:right">0.970</td>
+<td style="text-align:right">+0.957</td>
+</tr>
+<tr>
+<td>SmolLM2-135M Instruct</td>
+<td style="text-align:right">0.071</td>
+<td style="text-align:right">1.090</td>
+<td style="text-align:right">17/112</td>
+<td style="text-align:right">30/112</td>
+<td style="text-align:right">0.649</td>
+<td style="text-align:right">+0.454</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">0.031</td>
+<td style="text-align:right">1.066</td>
+<td style="text-align:right">31/112</td>
+<td style="text-align:right">84/112</td>
+<td style="text-align:right">2.920</td>
+<td style="text-align:right">+2.920</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">0.028</td>
+<td style="text-align:right">1.137</td>
+<td style="text-align:right">42/112</td>
+<td style="text-align:right">79/112</td>
+<td style="text-align:right">3.467</td>
+<td style="text-align:right">+3.467</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B Instruct</td>
+<td style="text-align:right">0.027</td>
+<td style="text-align:right">1.131</td>
+<td style="text-align:right">106/112</td>
+<td style="text-align:right">112/112</td>
+<td style="text-align:right">3.203</td>
+<td style="text-align:right">+2.979</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last two columns are in logits. Taking absolute values counts every change, including changes that hurt retrieval. Keeping the sign measures the average helpful change. The full quote strengthened the response over the swapped displacement at block 22 under both assignments in 56/56 matched groups for base and 47/56 for Instruct. Qwen’s higher paired success on the same strings leaves a concrete question. Does SmolLM2 already distinguish the two questions while favoring one answer word so strongly that it still picks it twice? <a href="mean-field-results.html#study=124&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm-quote-depth%2Freserved%2F">Native and patched responses</a></p>
+<p>Independent projection checked all 9,856 newly captured SmolLM2 outputs. All 112 uncached endpoint replays agreed on the preferred word. The maximum two-word margin discrepancy was below 0.000017 logits, and the complete quote substitution reproduced native margins at every site. The three Qwen columns use archived states matched to the exact prompt texts, with independent recomputation from per-question margins. These finite-checkpoint measurements describe recovery of a particular label preference. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=f4df7c71d90f8f172009adda7611bacc905e0bfc">Numerical verification</a></p>
+<h2>Directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=124&amp;view=runs&amp;file=6cf3080f1f68841384cecc9d420dc190f102d5a7">Protocol</a> · <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=0ab87248bcd2028c11302c57d13e893e0492e8b1">Tokenizer audit</a></td>
+<td>Fixed prediction thresholds, weight and tokenizer hashes, retained and excluded words.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=124&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm-quote-depth%2Freserved%2F">Held-out archive</a></td>
+<td>Seven word pairs, two SmolLM2 checkpoints, three Qwen references linked by exact texts and an independent numerical check.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=124&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm-quote-depth%2Fpilot%2F">Pilot archive</a></td>
+<td>Exact prompts and token IDs, word-pair shards with native and intervened states, output rows, matched Qwen indices, scores and replay records.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ee5113d3df54605831022fdc8b7beecd0393c442/scripts/language/smollm_quote_depth.py">Study runner (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ee5113d3df54605831022fdc8b7beecd0393c442/scripts/language/plot_smollm_quote_depth.py">Plot (private repository)</a></td>
+<td>Capture, recompute the summaries and reproduce the figure. The runner uses the same vector substitutions and independent replay as the Qwen study.</td>
+</tr>
+</tbody>
+</table></div>
+<p>For capture, place the two pinned checkpoints under <code>WEIGHTS_DIR</code> in folders named <code>smollm2-135m</code> and <code>smollm2-135m-instruct</code>. The capture has no random seed. It uses deterministic inputs, CPU float32, three Torch threads and float64 scoring. The last two commands reproduce the published scores and plot from the archive. <a href="mean-field-results.html#study=124&amp;view=runs&amp;file=4a0bae5824b46296909bcf410d2a5210509b9f1c">Software versions and checkpoint hashes</a></p>
+<pre><code class="language-sh">SPLIT=reserved
+python scripts/language/smollm_quote_depth.py capture --split "$SPLIT" --weights-dir "$WEIGHTS_DIR"
+python scripts/language/smollm_quote_depth.py analyze --split "$SPLIT"
+python scripts/language/plot_smollm_quote_depth.py --split "$SPLIT"
+</code></pre>
+</article><footer><p>Archived at <code>ee5113d3df54605831022fdc8b7beecd0393c442</code> · <code>reports/smollm-quote-depth/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

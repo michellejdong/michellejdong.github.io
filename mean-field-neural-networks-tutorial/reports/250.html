@@ -1,0 +1,119 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Where does the tuning reversal come from inside the model?">
+<title>Study 250 · Do the final normalized states or the eight output rows better reproduce the reversal between target and rivals? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 250 · Tuning and vocabulary changes · Completed</p><h1>Do the final normalized states or the eight output rows better reproduce the reversal between target and rivals?</h1>
+<p class="lede">On the same 26,880 prompts, exchanging states alone reduced mean squared error against the tuned 32-cell pattern by 98.16%. Exchanging rows alone reduced it by 26.46%. All 32 table omissions favored states. Tuned states with base rows gave the target an 8.47-point lead, below the ten-point threshold. The fully tuned checkpoint reached 12.97 points.</p><p><a href="mean-field-results.html#study=250&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the same 32 comparison cells, the base model favored changing only the three rival words by 16.66 percentage points of baseline prediction error. Its instruction-tuned counterpart favored changing only the target by 12.97 points. The rivals were closer in 17 cells on each checkpoint, so the size of the errors matters to that reversal. The base and instruction-tuned models saw exactly the same token sequences, so either the state reaching the output layer or the word vectors used to score that state could explain the difference. I can change them separately because the two checkpoints use the same 576-dimensional representation. <a href="reports/249.html">Matched checkpoint results</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/blob/93efa2f097d58c2a74874c7e644dbc9b0cee75a2/config.json">Base configuration</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/config.json">Instruction-tuned configuration</a></p>
+<p>For a word with output row <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> and final normalized state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span>, its logit is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>w</mi><mo>⊤</mo></msup><mi>h</mi></mrow></math></span>. I score the eight words four ways. I pair each checkpoint's state with its own output rows, then exchange just the output rows. In each case the input embeddings, transformer blocks and final RMS normalization come from the checkpoint that supplies the state. In a separate word-edit experiment, changing the body had the larger average effect for most prompts, although the 75% categorical retention criterion failed for SmolLM2. That earlier intervention grouped the final normalization gain with the readout. Here the eight output rows are the only exchanged weights. The earlier result motivates my prediction that the states will better recover the instruction-tuned result here. <a href="reports/145.html">Earlier crossed-checkpoint intervention</a></p>
+<h2>What the two hybrids must predict</h2>
+<p>Each printed word list has 16 header-swap and candidate combinations where the two starting records differ. For each of the 32 cells, I write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> for the improvement in squared forecast error when I start at the paired record instead of the record chosen by the frozen position rule. I compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> with the original words, with only the target changed, with only its three rivals changed, and with all four changed.</p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mn>0</mn></msub></mrow></math></span> be the mean of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>−</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi></mrow></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></math></span> over the 32 cells in the checkpoint combination under test. The contribution of cell <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> to the lead for changing the rivals is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>i</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mo>,</mo><mi mathvariant="normal">i</mi></mrow></msub><mo>−</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mo>,</mo><mi mathvariant="normal">i</mi></mrow></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mo stretchy="false">(</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">v</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">s</mi><mo>,</mo><mi mathvariant="normal">i</mi></mrow></msub><mo>−</mo><msub><mi>K</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">l</mi><mo>,</mo><mi mathvariant="normal">i</mi></mrow></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mrow><msub><mi>L</mi><mn>0</mn></msub></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>A positive value means that changing the rivals better approximates the fully switched result in that cell. The mean of the 32 values is the pooled rivals lead used in the previous study. Multiplying all logits by a constant scales each <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>K</mi></mrow></math></span> by the constant squared. Both the numerator and the denominator of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>i</mi></msub></mrow></math></span> pick up the same fourth power.</p>
+<p>I predict that the instruction-tuned states with base output rows will come closer to the 32 instruction-tuned <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>i</mi></msub></mrow></math></span> values than base states with instruction-tuned rows. To pass, the winning hybrid must improve on carrying over the base result, lead by ten percentage points of that baseline mean squared error overall, and win on both printed lists. A split or a zero denominator leaves the decision unresolved. I also test whether either hybrid actually favors the target under the original ten-point and two-list decision rule. A hybrid can be closer to the 32 instruction-tuned values and still miss that categorical reversal. I report the fully unlisted starting-record advantage for all four combinations and repeat the primary decision after dropping each physical table. <a href="protocols/250-protocol.json">Registered predictions, model revisions, controls and denominators</a></p>
+<h2>What changed when I exchanged states and rows</h2>
+<p>The <strong>instruction-tuned final states with base output rows</strong> recovered the 32-cell pattern more closely on both printed lists. Exchanging just the states reduced the mean squared distance from the fully tuned pattern by <strong>98.16%</strong> relative to carrying over the base pattern. Exchanging just the rows reduced it by <strong>26.46%</strong>. The state advantage was 71.71 percentage points of the pooled baseline error. All 32 leave-one-table-out comparisons met the registered rule for states. Their pooled leads ranged from 64.00 to 84.13 points. <a href="mean-field-results.html#study=250&amp;view=runs&amp;file=87e95be7e6f9676677147441163665432a705a60">Cell contributions, individual losses and table omissions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Cells</th>
+<th style="text-align:right">Carry over base</th>
+<th style="text-align:right">Exchange states only</th>
+<th style="text-align:right">Exchange rows only</th>
+<th style="text-align:right">State lead (% of group baseline error)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both lists</td>
+<td style="text-align:right">2.06058</td>
+<td style="text-align:right">0.03787</td>
+<td style="text-align:right">1.51543</td>
+<td style="text-align:right">+71.71</td>
+</tr>
+<tr>
+<td>Printed <em>cloud</em></td>
+<td style="text-align:right">3.84350</td>
+<td style="text-align:right">0.06523</td>
+<td style="text-align:right">2.83920</td>
+<td style="text-align:right">+72.17</td>
+</tr>
+<tr>
+<td>Printed <em>brick</em></td>
+<td style="text-align:right">0.27766</td>
+<td style="text-align:right">0.01051</td>
+<td style="text-align:right">0.19166</td>
+<td style="text-align:right">+65.24</td>
+</tr>
+</tbody>
+</table></div>
+<p>The categorical comparison asks whether changing only the target or changing its three rivals better approximates changing all four words. With tuned states and base rows, the target led by <strong>8.47 points</strong>, positive on both lists but below the registered ten-point cutoff. Adding the tuned rows to those same states brought the pooled lead to <strong>12.97 points</strong>. The printed <em>brick</em> lead rose from 4.19 to 31.42 points in that step. With base states, tuning the rows alone still left the rivals ahead by 13.89 points overall. Of the four measured combinations, only the fully tuned checkpoint met the target-win rule.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>State and output-row sources</th>
+<th style="text-align:right">Target lead overall</th>
+<th style="text-align:right">Printed <em>cloud</em></th>
+<th style="text-align:right">Printed <em>brick</em></th>
+<th>Registered outcome</th>
+<th style="text-align:right">Paired-record gain, all four words switched</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base states, base rows</td>
+<td style="text-align:right">-16.66</td>
+<td style="text-align:right">-13.17</td>
+<td style="text-align:right">-34.95</td>
+<td>rivals</td>
+<td style="text-align:right">28.14%</td>
+</tr>
+<tr>
+<td>Tuned states, base rows</td>
+<td style="text-align:right">+8.47</td>
+<td style="text-align:right">+8.71</td>
+<td style="text-align:right">+4.19</td>
+<td>unresolved</td>
+<td style="text-align:right">13.65%</td>
+</tr>
+<tr>
+<td>Base states, tuned rows</td>
+<td style="text-align:right">-13.89</td>
+<td style="text-align:right">-12.36</td>
+<td style="text-align:right">-20.84</td>
+<td>rivals</td>
+<td style="text-align:right">27.51%</td>
+</tr>
+<tr>
+<td>Tuned states, tuned rows</td>
+<td style="text-align:right">+12.97</td>
+<td style="text-align:right">+11.99</td>
+<td style="text-align:right">+31.42</td>
+<td>target</td>
+<td style="text-align:right">12.93%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three lead columns use percentage points of the corresponding listed-readout baseline error. The last column uses the uniform-start squared error as its denominator over 6,144 margins. The paired-record starting rule retained a positive advantage on both printed lists in every combination. These results apply to the eight scored words and this checkpoint pair. The state intervention includes input embeddings, all transformer blocks and the final normalization. The contributions of those components remain open.</p>
+<p><figure><img alt="Left, tuned states leave 1.84% of the base pattern error and tuned rows leave 73.54%. Right, only the fully tuned checkpoint clears the pooled ten-point target threshold." loading="lazy" src="figures/a3fc67f7b89a7519e7d3489492f535ab21fdde8c.webp"/><figcaption><a href="mean-field-results.html#study=250&amp;view=figures&amp;figure=0">Left, tuned states leave 1.84% of the base pattern error and tuned rows leave 73.54%. Right, only the fully tuned checkpoint clears the pooled ten-point target threshold.</a></figcaption></figure></p>
+<p>I measured 26,880 identical prompts with each checkpoint body. The resulting 860,160 logits comprise 430,080 native scores and 430,080 scores from exchanged rows. Every native score and all reconstructed native forecast residuals matched the prior archive exactly. Replaying 1,680 prompts one at a time checked 26,880 projected scores, with maximum absolute discrepancy 0.00002289 logits. A separate float64 dot product on the saved states and output rows differed by at most 0.00000856 logits. Independent signed sums over the masks recovered both hybrid arrays, all 32 cell contributions, and all table omissions. <a href="mean-field-results.html#study=250&amp;view=runs&amp;prefix=data%2Flanguage%2Fcrossing-final-states-and-word-rows%2Fcaptures%2F">Raw logits and saved states</a> · <a href="mean-field-results.html#study=250&amp;view=runs&amp;file=f558f0043330648ab8d6e1005d383c0b07f30d32">Hybrid forecast residuals</a></p>
+<p>The next question is whether this checkpoint change mainly shifts all four words in a list together or changes the words’ scores relative to one another. Splitting the eight logits into their two list means and eight within-list deviations lets me test both explanations, including the last step from 8.47 to 12.97 points with tuned states held fixed.</p>
+<h2>Native controls and reproduction</h2>
+<p>Rebuilding the native contributions from the archived residuals gave a mean squared distance of <strong>2.06058</strong> between the two native 32-cell patterns. Carrying over the base pattern gives errors of 3.84350 on printed <em>cloud</em> and 0.27766 on printed <em>brick</em>. These dimensionless quantities supply the no-change control. The two eight-row matrices were extracted from the pinned weight files and independently checked against each full tied embedding tensor. <a href="mean-field-results.html#study=250&amp;view=runs&amp;file=fe20642aa61e283c8cd86c8d220d2c3b2dccd384">Native cell contributions</a> · <a href="mean-field-results.html#study=250&amp;view=runs&amp;file=8dba1edd62c12457c68e69775bb9431f8dfa3b61">Frozen rows and input hashes</a></p>
+<p>Run these commands from the repository root, with <code>WEIGHTS_ROOT</code> containing the two pinned model folders. A full checkout of this review branch includes the required source data. To use separate checkouts, pass <code>--study-235</code>, <code>--study-248</code>, and <code>--study-249</code> with the corresponding data directories. The native base captures are in study 248 and the native instruction-tuned captures are in study 249. The crossed captures alternate checkpoint bodies within each header order and resume from completed 32-prompt batches. Each body supplies two sets of eight logits for every prompt and a normalized state for each individual replay. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ce4b56ac39f437eb25e751eee3d4a5fe46baad5e/scripts/language/capture_crossed_word_rows.py">Capture code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ce4b56ac39f437eb25e751eee3d4a5fe46baad5e/scripts/language/verify_crossed_word_rows.py">Independent checks (private repository)</a></p>
+<pre><code class="language-sh">set -- --weights-root "$WEIGHTS_ROOT"
+python scripts/language/cross_final_states_and_word_rows.py prepare "$@"
+python scripts/language/verify_crossed_word_rows.py inputs "$@"
+python scripts/language/verify_crossed_word_rows.py limits "$@"
+python scripts/language/capture_crossed_word_rows.py capture "$@"
+python scripts/language/capture_crossed_word_rows.py verify "$@"
+python scripts/language/cross_final_states_and_word_rows.py score "$@"
+python scripts/language/verify_crossed_word_rows.py results "$@"
+python scripts/language/plot_crossed_word_rows.py
+</code></pre>
+</article><footer><p>Archived at <code>ce4b56ac39f437eb25e751eee3d4a5fe46baad5e</code> · <code>reports/crossing-final-states-and-word-rows/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

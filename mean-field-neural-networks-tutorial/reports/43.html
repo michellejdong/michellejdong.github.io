@@ -1,0 +1,135 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does Qwen share Ministral&#x27;s top-forty reversal?">
+<title>Study 43 · Does the same top-40 reversal occur in Qwen3-8B? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 43 · Sampling and reproducibility · Completed</p><h1>Does the same top-40 reversal occur in Qwen3-8B?</h1>
+<p class="lede">At temperature 1.4, top 40 reversed the preference from visible text to stopping on 1/64 bare Qwen chat answers and all 64 matched Ministral answers. Qwen’s visible probability fell from 28.96% to 26.71%, with 68/256 and 71/256 visible tokens sampled. A stop ranked first on all 64 records. Two of four predictions held, including after 16 uncached replays.</p><p><a href="mean-field-results.html#study=43&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>The top-40 cutoff reversed the preference from visible text to stopping on 1 of 64 Qwen3-8B bare chat answers. Ministral reversed on all 64 of the same records.</strong> Both models ranked a stop token first in every case. What differed was how much probability the remaining tokens carried together. The two quantized deployments answered this comparison differently even at the same temperature, 1.4. <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=7ec2adba81f988f5448c26390434ccdc017a5664">Matched records and probabilities</a></p>
+<p><figure><img alt="Matched probability differences for Ministral and Qwen, alongside Qwen’s visible, stop, whitespace and other first-token probabilities" loading="lazy" src="figures/dd5898f49e48a0b9d9e4b69ec4e0f73f61ebe999.webp"/><figcaption><a href="mean-field-results.html#study=43&amp;view=figures&amp;figure=0">Matched probability differences for Ministral and Qwen, alongside Qwen’s visible, stop, whitespace and other first-token probabilities</a></figcaption></figure></p>
+<p>Each point on the left is one completed answer scored by one model. The horizontal axis uses all tokens. The vertical axis keeps the highest 40 scores. A point in the shaded region favors visible text before the cutoff and stopping afterward. On the right, a bar shows where Qwen puts the probability for the very next token. Whitespace was the largest category on <strong>64/64 plain-text bold answers</strong> under both policies. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9127ed6775c0b097d7df097bbf80948ac8012733/scripts/language/plot_qwen_topk_transfer.py">Figure code (private repository)</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=4c330aaeae3c8a3eabb8af36b0d5d2b7c40d09cf">All four token classes and stop contributions</a></p>
+<h2>What changed on the same 64 bare chat answers?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement at temperature 1.4</th>
+<th style="text-align:right">Qwen3-8B</th>
+<th style="text-align:right">Ministral 3 8B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Records favoring visible text over stopping, full → top 40</td>
+<td style="text-align:right">1 → 0 of 64</td>
+<td style="text-align:right">64 → 0 of 64</td>
+</tr>
+<tr>
+<td>Mean probability of a visible token, full → top 40</td>
+<td style="text-align:right">28.96% → 26.71%</td>
+<td style="text-align:right">65.91% → 31.66%</td>
+</tr>
+<tr>
+<td>Mean probability of a stop, full → top 40</td>
+<td style="text-align:right">58.36% → 60.34%</td>
+<td style="text-align:right">28.93% → 67.42%</td>
+</tr>
+<tr>
+<td>Visible tokens actually sampled, full → top 40</td>
+<td style="text-align:right">68/256 → 71/256</td>
+<td style="text-align:right">351/512 → 161/512</td>
+</tr>
+</tbody>
+</table></div>
+<p>The probabilities use every model score. The counts come from four Qwen seeds or eight Ministral seeds per record per policy. Qwen’s small predicted decrease of 2.25 percentage points did not show up as a decrease in this batch. Of its 256 seed pairs, 68 produced visible text only under unrestricted sampling, 71 only under top 40, and 117 under neither. Every sampled top-40 ID belonged to the archived top 40. <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=679b96ee0e122d17096e8c1edbce8b4974ec3325">Qwen counts and prediction ranges</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=8503c1696419dbca3f558bba9aef4959530c9615">Same-seed pairs</a> · <a href="reports/42.html">Ministral sampling results</a></p>
+<h2>Which predictions held up?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Preregistered measurement for Qwen at 1.4</th>
+<th style="text-align:right">Required</th>
+<th style="text-align:right">Measured</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full-to-top-40 reversal on bare chat</td>
+<td style="text-align:right">≥48/64</td>
+<td style="text-align:right">1/64</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>Mean visible-probability decrease on bare chat</td>
+<td style="text-align:right">≥20 percentage points</td>
+<td style="text-align:right">2.25 percentage points</td>
+<td>Missed</td>
+</tr>
+<tr>
+<td>Records with at least 10 percentage points more visible probability for bare than bold chat, unrestricted</td>
+<td style="text-align:right">≥48/64</td>
+<td style="text-align:right">64/64</td>
+<td>Met</td>
+</tr>
+<tr>
+<td>Records with a unique highest-scoring stop token on bare chat</td>
+<td style="text-align:right">≥48/64</td>
+<td style="text-align:right">64/64</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen’s one reversal occurred on record <strong>660f3a7e969b6e8c</strong>. Visible text led stopping by just 0.53 percentage points with the full vocabulary. Stopping led by 3.00 points after truncation. On the other 63 bare chat answers, stopping already led before truncation. The chat-end token held rank one throughout bare chat. The second stop token, the end-of-text marker, carried less than 0.00004% probability on average there. Top 40 removed that second stop in every chat case. Neither stop survived top 40 in plain text, and no primary spectrum had a tie at the cutoff. <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=5c8bab2e354196b8e58fcde763245973d2ef12af">Per-record probabilities, ranks and ties at both temperatures</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=805465d2f28daae29053d3d44149c6521f948670">Registered results</a></p>
+<h2>Why the most likely single token can give the wrong intuition</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> be the model score for token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> the sampling temperature and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> the allowed token IDs. The <strong>weight</strong> of token <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>e</mi><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>/</mo><mi>T</mi></mrow></msup></mrow></math></span>. Add the weights of the visible IDs in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> to get <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Z</mi><mi>V</mi></msub></mrow></math></span>. Add those of the stop IDs to get <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Z</mi><mi>E</mi></msub></mrow></math></span>. Both probabilities use the same denominator, the sum of the weights of <strong>all</strong> allowed IDs. Thus visible text wins this comparison exactly when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Z</mi><mi>V</mi></msub><mo>&gt;</mo><msub><mi>Z</mi><mi>E</mi></msub></mrow></math></span>. A large collection of individually unlikely pieces can outweigh a single leading stop. Top 40 can remove much of that collection while retaining the stop. The figure shows how strongly this happened in Ministral and how little the same cutoff moved Qwen at this temperature.</p>
+<p>For an AI safety evaluation that relies on a model ending a short answer, recording only the highest-scoring token would give the same result on both deployments. Recording the probability of stopping and the sampled output reveals a sizable difference. These data cover the first token after a supplied correct answer. They leave open how often freely generated answers are correct or eventually stop. The temperature crossover concerns a finite sum over token choices. An inference about critical exponents would require a scaling experiment.</p>
+<h2>How the calculations were checked</h2>
+<p>An independent calculation picked the 40 tokens by a score threshold, normalized in token-ID order, and recomputed both models from their original arrays. Its largest probability discrepancy was below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span>. Replacing 16 primary Qwen spectra with uncached replays reproduced all four decisions. The largest class probability movement in those replays was 0.074 percentage points. Of 32 class counts, 31 landed in their individual 95% prediction ranges. The exception was whitespace in top-40 bold chat, with 21/256 observed against 31.53 expected and a range of 22–42. The ranges concern one count at a time. <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=0ca933b343e20340d736c7f1b6424512ccd8b6f2">Uncached replay probabilities</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9127ed6775c0b097d7df097bbf80948ac8012733/scripts/language/verify_qwen_topk_transfer.py">Independent checks (private repository)</a></p>
+<h2>Original question and matched controls</h2>
+<p>At a sampling temperature of 1.4, Ministral’s unrestricted next token favored visible text over stopping on 64/64 bare chat answers. Keeping only its top 40 options reversed that comparison on every record. We now supply Qwen3-8B with the same pickup records and correct answers. If the effect transfers, the same two decoding settings should reverse its preference on most records. One competing explanation is that Ministral learned to put unusually high weight on ending a short answer after its period. Qwen might favor a word or a newline there under both policies. <a href="reports/42.html">Ministral experiment</a> · <a href="https://arxiv.org/abs/2505.09388">Qwen3 technical report</a></p>
+<h2>What stays matched across models?</h2>
+<p>Every one of the 64 records appears in four conditions. The prompt is either plain text or the model’s native chat format, and the supplied gold answer is either bare or Markdown bold. For example, both models receive the same wording through <code>Beth's pickup window is evening.</code> in the bare condition. In chat, Qwen’s published template renders one user message with thinking disabled, then we supply the completed assistant answer. We archive the exact text and token IDs and check them against the serving tokenizer. The model families differ in their weights, tokenization and native chat conventions. A successful comparison would establish transfer across these two deployments. <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=909e8ec1256f33c0f01e04fe20f5922e132f317e">Matched inputs</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9127ed6775c0b097d7df097bbf80948ac8012733/scripts/language/qwen_topk_panel.py">Template and tokenization code (private repository)</a> · <a href="https://huggingface.co/Qwen/Qwen3-8B">Qwen3-8B model card</a></p>
+<p>A <strong>visible token</strong> is an ordinary piece that immediately decodes to a letter, numeral, punctuation mark, or symbol somewhere in its text. A <strong>stop token</strong> is either of the two end IDs in Qwen’s published generation configuration, 151645 and 151643. We keep whitespace and other tokens separate. The quantized model outputs 151,936 scores. Of those, 267 padded output IDs have no entry in the published tokenizer and count toward “other.” We normalize over every output ID. A newline can therefore carry more probability than either visible text or stopping, and the analysis reports that case explicitly. <a href="https://huggingface.co/Qwen/Qwen3-8B/blob/b968826d9c46dd6066d109eabc6255188de91218/generation_config.json">Published generation configuration</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=20a8a9156fc8c3f25295ca067f61fdf120d517c5">Archived configuration</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=c4ccfde5477ce013a4cd292fc18762ce0903754e">Class of every token ID</a></p>
+<h2>What counts as a reversal?</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mi>P</mi><mo stretchy="false">(</mo><mtext>visible first token</mtext><mo stretchy="false">)</mo><mo>−</mo><mi>P</mi><mo stretchy="false">(</mo><mtext>stop token</mtext><mo stretchy="false">)</mo></mrow></math></span>. Positive <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> favors a visible next token in this two-class comparison. The <strong>full</strong> policy can choose any vocabulary token. The <strong>top-40</strong> policy keeps the highest 40 scores and renormalizes. A reversal requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>&gt;</mo><mn>0</mn></mrow></math></span> with full sampling and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>&lt;</mo><mn>0</mn></mrow></math></span> with top 40 on the same prompt. An exact tie or a prompt where both policies favor the same outcome stays in the denominator.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction registered before measuring Qwen</th>
+<th>Threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bare chat changes from favoring visible text to favoring a stop under top 40</td>
+<td>At least 48/64 records</td>
+</tr>
+<tr>
+<td>Mean chance of visible text in bare chat drops under top 40</td>
+<td>At least 20 percentage points</td>
+</tr>
+<tr>
+<td>Unrestricted bare chat has at least 10 percentage points more visible probability than unrestricted bold chat</td>
+<td>At least 48/64 records</td>
+</tr>
+<tr>
+<td>A stop token has the unique highest individual score after a bare chat answer</td>
+<td>At least 48/64 records</td>
+</tr>
+</tbody>
+</table></div>
+<p>All four tests use temperature 1.4 where relevant. We also record temperature-one probabilities and the two stop-token contributions separately. Every condition receives four paired first-token draws under each policy, giving 2,048 outputs to compare with the measured probabilities. Sixteen conditions from a prespecified four-record group are scored a second time, without prompt reuse. The test concerns the token after a correct answer that is already supplied. <a href="protocols/43-protocol.json">Frozen comparisons and thresholds</a></p>
+<h2>Reproduction</h2>
+<p>The primary manifest lists 128 prompt pairs, one bare and one bold answer per file. The replay manifest lists eight pairs scored again without reusing the prompt cache. Each array contains 151,936 scores in token-ID order. Each of 1,024 seeds produced one unrestricted draw and one top-40 draw. The sampling file records the token ID, decoded text, and stop reason for all 2,048 draws. <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=6f638e43b065b7f561266e54bda0f645c0add52c">Primary scores and file hashes</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=dea7283a0fefe39011c36ea7e03d403d2ddca116">Uncached replays</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=428d198a18296a121e892dd4eb584ffbe0eedab4">Paired first-token draws</a> · <a href="mean-field-results.html#study=43&amp;view=runs&amp;file=fa18ca17785800f4912f6eacc04ce1d0b62db96e">Model and sampler settings</a></p>
+<p>The study uses Qwen3-8B at the pinned upstream revision and the local Q4_K_M model whose SHA-256 digest is in the protocol. The full-vocabulary arrays are indexed by token ID. Each pair of answer styles can resume independently after an interruption. The first command rebuilds the inputs and token classes using the pinned tokenizer files. The second captures the raw scores and paired draws with the same llama.cpp build as the Ministral comparison. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9127ed6775c0b097d7df097bbf80948ac8012733/scripts/language/measure_qwen_topk_transfer.py">Capture code (private repository)</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp server options</a></p>
+<pre><code class="language-sh">python scripts/language/qwen_topk_panel.py --tokenizer /path/to/tokenizer.json \
+  --tokenizer-config /path/to/tokenizer_config.json
+python scripts/language/measure_qwen_topk_transfer.py --api http://127.0.0.1:8080 \
+  --weights /path/to/qwen3-8b.gguf --device metal
+</code></pre>
+<p>The following commands reproduce the published tables, independent checks, and figure from the archived scores and draws. They require Python with NumPy, SciPy and Matplotlib.</p>
+<pre><code class="language-sh">python scripts/language/analyze_qwen_topk_transfer.py
+python scripts/language/verify_qwen_topk_transfer.py
+python scripts/language/plot_qwen_topk_transfer.py
+</code></pre>
+</article><footer><p>Archived at <code>9127ed6775c0b097d7df097bbf80948ac8012733</code> · <code>reports/qwen-topk-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

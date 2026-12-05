@@ -1,0 +1,202 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Will a blank version of the same card improve calibration?">
+<title>Study 92 · Can scoring a card with “blank” in its two relevant table entries bring more rule pairs within range of a single yes/no cutoff? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 92 · Rules, tags and calibration · Completed</p><h1>Can scoring a card with “blank” in its two relevant table entries bring more rule pairs within range of a single yes/no cutoff?</h1>
+<p class="lede">On the reserved star/heart and oak/pine cards, SmolLM2 recovered 8/256 pairs with raw scores, 30 with the matched blank card, and 16 with the other-partner control. LFM2 recovered 8, 7, and 15. Only SmolLM2 met the predicted gain at the frozen cutoffs and reduction in center variance. Neither model reached the target of 26 additional pairs at the best possible cutoff.</p><p><a href="mean-field-results.html#study=92&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On the previous study's reserved vocabulary, SmolLM2 gave the yes-correct card a higher score in 130 pairs. Yet only 17 of those pairs could be answered correctly using the same yes/no cutoff. LFM2 showed a similar gap, with a shared cutoff for at most 23 of 149 correctly ordered pairs. One explanation is that each card already favors yes or no before the rule supplies any information. We can measure that preference with a second pass through the model. <a href="reports/91.html">Previous four-checkpoint experiment</a></p>
+<h2>Three ways to score the same rule pair</h2>
+<p>Imagine that the card asks whether the key pairs <strong>circle</strong> with <strong>cat</strong>. One printed table says “circle means cat,” and its twin says “circle means dog.” We replace the answer word in each of the two relevant rows with <strong>blank</strong>. Both twins now have the same table. The card still asks about circle and cat.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scoring rule</th>
+<th>What we subtract from each intact yes/no score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw</td>
+<td>Zero</td>
+</tr>
+<tr>
+<td>Matched blank card</td>
+<td>The score for the blank table asking about circle and cat</td>
+</tr>
+<tr>
+<td>Other partner</td>
+<td>The score for the same blank table asking about circle and dog</td>
+</tr>
+</tbody>
+</table></div>
+<p>The third rule uses exactly the same collection of blank-card scores as the second, each once. It changes which card receives which score. For a given comparison the two blank cards differ by a single token. Changing the two table values to “blank” may also change the model's general tendency to say no. Comparing the matched and other-partner versions helps distinguish that possibility from a benefit specific to matching the proposed word. Earlier work on contextual calibration used content-free prompts to estimate answer bias. Here the reference keeps each card’s wording, token count and table structure. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., ICML 2021</a></p>
+<h2>What can this correction change?</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> be the model’s log odds of yes for the yes-correct and no-correct twins. The <strong>center</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> describes their common tendency to answer yes. The <strong>half-difference</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>n</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> describes how the score moves when the correct answer changes. Subtracting the same blank-card score from both twins moves the center and preserves the half-difference. Consequently, it can bring correctly ordered pairs into range of one cutoff. It cannot reverse an incorrect ordering.</p>
+<p>We fit the three cutoffs on circle/square and cat/dog, then keep them fixed on star/heart and oak/pine. Each vocabulary has 256 pairs per checkpoint. We predict that the matched correction will deliver a gain of at least 26 pairs in the best possible shared cutoff, at least 13 more pairs at the frozen cutoff than either comparison, and at least 25% less variance in the pair centers than with the other-partner reference. <a href="protocols/92-protocol.json">Protocol and exact definitions</a></p>
+<h2>What happened on the original words?</h2>
+<p>SmolLM2 answered both versions of 30 pairs correctly with the matched blank card, up from 13 using the raw scores. It still got 262 of the 512 individual answers right. The correction helped bring correct answers together on the same pair. LFM2 answered both versions of 22 pairs correctly with either method. For both models, changing just the proposed word on the blank card gave a lower paired score than matching it.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Scoring rule</th>
+<th style="text-align:right">Correct pairs / 256</th>
+<th style="text-align:right">Correct individual answers / 512</th>
+<th style="text-align:right">Variance of pair centers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Raw</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">0.01010</td>
+</tr>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Matched blank card</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">262</td>
+<td style="text-align:right">0.00150</td>
+</tr>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Other partner</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">263</td>
+<td style="text-align:right">0.00459</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Raw</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">269</td>
+<td style="text-align:right">0.04578</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Matched blank card</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">267</td>
+<td style="text-align:right">0.06671</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Other partner</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">270</td>
+<td style="text-align:right">0.07866</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The left panel shows 13, 30, and 19 correct pairs for SmolLM2 and 22, 22, and 19 for LFM2. The right panel shows that blanking reduces the variance of pair centers for SmolLM2 and increases it for LFM2." loading="lazy" src="figures/86c25f568673469084e20733e452fdff500438e8.webp"/><figcaption><a href="mean-field-results.html#study=92&amp;view=figures&amp;figure=1">The left panel shows 13, 30, and 19 correct pairs for SmolLM2 and 22, 22, and 19 for LFM2. The right panel shows that blanking reduces the variance of pair centers for SmolLM2 and increases it for LFM2.</a></figcaption></figure></p>
+<p>We fitted a separate cutoff for each scoring rule and checkpoint on these original cards. Each paired count in the table is therefore the most that scoring rule could recover with a single cutoff on this vocabulary. Subtracting the blank score preserved the ordering of all twins. SmolLM2 still put the yes-correct card above its twin in 123 of 256 pairs. LFM2 did so in 148. The gap between those counts and the table shows how often ordered pairs still require incompatible cutoffs. <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=102811cc9358c532d9718216e50426b4e69bc0f7">SmolLM2 counts by wording</a> · <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=70320331f39db0344ac29b40c8144bbb1875296a">LFM2 counts by wording</a></p>
+<p><strong>How to read the spread.</strong> Variance measures how far the pair centers spread around their mean, in squared log-odds units. A pair is fully correct when the cutoff falls between its no-correct and yes-correct scores in that order. Bringing centers closer together can help, but interval widths and ordering also matter. In SmolLM2, matching the proposed word left 32.7% of the other-partner variance. LFM2 retained 84.8%, and both blank-card methods spread its centers farther apart than raw scoring did.</p>
+<p>There is an exact check on this comparison. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> for the intact center, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> for the matched blank-card score, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>b</mi><mi>′</mi></msup></mrow></math></span> for the other-partner score. Both methods use the same set of blank scores. Expanding the variances cancels their equal contributions and gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>Var</mo><mo stretchy="false">(</mo><mi>C</mi><mo>−</mo><msup><mi>b</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo>−</mo><mo>Var</mo><mo stretchy="false">(</mo><mi>C</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo maxsize="1.2em" minsize="1.2em">[</mo><mo>Cov</mo><mo stretchy="false">(</mo><mi>C</mi><mo>,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>−</mo><mo>Cov</mo><mo stretchy="false">(</mo><mi>C</mi><mo>,</mo><msup><mi>b</mi><mi>′</mi></msup><mo stretchy="false">)</mo><mo maxsize="1.2em" minsize="1.2em">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>Covariance measures whether two quantities rise and fall together across cards. The matched reference produces a tighter spread whenever it tracks each card’s center more closely than the swapped reference does. We checked this identity separately on each wording and on all 256 pairs.</p>
+<p><strong>Transfer test.</strong> We froze all six cutoffs before measuring any blank-card scores for star/heart and oak/pine. The three predictions above apply to that reserved vocabulary. Study 91 had already measured the intact cards there. This new prediction concerns what the additional blank-card measurement contributes. <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=86a466ff1e6c978ee9d2c28c6a69d00bd232aa36">Full-precision frozen cutoffs</a></p>
+<h2>Did the correction transfer to star/heart and oak/pine?</h2>
+<p><strong>SmolLM2 recovered 30 of 256 rule pairs with the matched blank card.</strong> The raw scores recovered 8, and changing just the proposed word on the blank card recovered 16. Matching the word helped on this vocabulary. LFM2 gave the opposite ordering of the two blank-card methods. Its raw scores recovered 8 pairs, the matched reference recovered 7, and the other-partner reference recovered 15.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Scoring rule</th>
+<th style="text-align:right">Correct pairs at frozen cutoff / 256</th>
+<th style="text-align:right">Best possible with one cutoff / 256</th>
+<th style="text-align:right">Correct individual answers / 512</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Raw</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">251</td>
+</tr>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Matched blank card</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">254</td>
+</tr>
+<tr>
+<td>SmolLM2 135M</td>
+<td>Other partner</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">262</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Raw</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">264</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Matched blank card</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">258</td>
+</tr>
+<tr>
+<td>LFM2 350M</td>
+<td>Other partner</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">263</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="On the reserved words, raw, matched, and other-partner scoring recover 8, 30, and 16 pairs in SmolLM2, and 8, 7, and 15 in LFM2. The matched reference reduces center variance in SmolLM2." loading="lazy" src="figures/0012c80f5d6eed391689191d35f56ee4389378da.webp"/><figcaption><a href="mean-field-results.html#study=92&amp;view=figures&amp;figure=0">On the reserved words, raw, matched, and other-partner scoring recover 8, 30, and 16 pairs in SmolLM2, and 8, 7, and 15 in LFM2. The matched reference reduces center variance in SmolLM2.</a></figcaption></figure></p>
+<p>The <em>frozen cutoff</em> column answers the practical question of whether a decision rule learned on the original words transfers. The <em>best possible</em> column uses the reserved answers to find the ceiling of each scoring rule. Take LFM2. The other-partner method can recover at most 20 pairs, compared with 23 for the matched method, yet its original cutoff recovered more pairs here. The placement of the cutoff matters independently of the ceiling.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction made before scoring the reserved blank cards</th>
+<th>SmolLM2 135M</th>
+<th>LFM2 350M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Matching adds at least 26 pairs to the raw ceiling</td>
+<td>+21, fell short</td>
+<td>0, fell short</td>
+</tr>
+<tr>
+<td>Matching adds at least 13 frozen-cutoff pairs over both raw and other-partner scoring</td>
+<td>+22 and +14, met</td>
+<td>−1 and −8, fell short</td>
+</tr>
+<tr>
+<td>The variance of matched centers is at most 75% of the other-partner variance</td>
+<td>22.4%, met</td>
+<td>98.1%, fell short</td>
+</tr>
+</tbody>
+</table></div>
+<p>In SmolLM2, 130 pairs had the correct ordering before and after correction. Even using the reserved labels to place one cutoff, only 38 of those pairs could be recovered after matching. For LFM2 the corresponding counts were 149 and 23. A shared shift leaves the within-pair difference intact. That limits how much this kind of correction can do. One further question is whether using a real word such as “blank” to neutralize the table introduces a new bias. The two existing table words offer a second reference if we average their input vectors. <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=27ab110a9364486e849ea2fc99374c2ca87f56d6">SmolLM2 reserved results by wording</a> · <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=93f75c6c2652d32e4a0822c47fa7a5bc5be10597">LFM2 reserved results by wording</a></p>
+<p>Across the two vocabularies and both models, we scored 1,024 blank cards and reused 2,048 intact prompts. An independent prefix run recomputed 512 of the 8,192 new token scores. All agreed within 0.000054. The archived checks also reconstruct every threshold count and compare the variances against an independent calculation. These are results on closed-set, first-token choices for synthetic lookup cards. The models’ unrestricted written answers and behavior on other tasks require separate measurements. <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=b4ff30740aef742a60df9f0d664477584f6381ec">Joint verification</a> · <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=27631068689a5ff90838bb4e7b1e7c2996652fe9">Reserved-vocabulary checks</a></p>
+<h2>Data and reproduction</h2>
+<p>There are 256 new blank cards per checkpoint and 512 across the two models on the original vocabulary. For each blank card we saved its text, token IDs and eight next-token scores, comprising four spellings each of yes and no. We computed the log of the ratio of their summed probabilities, using natural logarithms. A separate run recomputed 256 of the 4,096 new token scores using a saved prefix. The largest absolute difference was below 0.000037. An independent calculation reconstructed all paired outcomes, the partner assignments, and the cutoff maxima from the archived scores. The experiment uses every card in the registered design and has no sampling seed. <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=4d1a0ae81adfdddd201076be9032cfacc7a4cc03">Independent checks</a> · <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=39376a9dce062439dffc50ed6b49ad31897d03f7">SmolLM2 pair records</a> · <a href="mean-field-results.html#study=92&amp;view=runs&amp;file=506ee04b9a18d94a884695a2ff20df134a1731b4">LFM2 pair records</a></p>
+<p>The model inference used PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3, Safetensors 0.8.0 and NumPy 1.26.4. The figure used Matplotlib 3.9.2. Put the two snapshots under a common directory using the names <code>smollm2-135m-instruct</code> and <code>lfm2-350m</code>. Set <code>WEIGHTS_DIR</code> to that directory and run the following from the repository root. The analysis, independent check, and figure can also run directly on the archived scores. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">LFM2 checkpoint</a></p>
+<pre><code class="language-sh">python scripts/language/capture_rule_masked_baseline.py --phase source --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_masked_baseline.py --phase source
+python scripts/language/plot_rule_masked_baseline.py --phase source
+python scripts/language/capture_rule_masked_baseline.py --phase fresh --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_masked_baseline.py --phase fresh
+python scripts/language/check_rule_masked_baseline.py
+python scripts/language/plot_rule_masked_baseline.py --phase fresh
+</code></pre>
+</article><footer><p>Archived at <code>7ad9db2f74d88269147caba784d5496d8fabc4aa</code> · <code>reports/rule-masked-baseline/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

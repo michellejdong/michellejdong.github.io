@@ -1,0 +1,153 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="If four different words are scored, does the placement advantage travel?">
+<title>Study 223 · Does the placement advantage follow the words printed in the records or the words whose logits are scored? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 223 · Notes, wording and score transfer · Completed</p><h1>Does the placement advantage follow the words printed in the records or the words whose logits are scored?</h1>
+<p class="lede">Across 18,432 distinct readouts, scoring the four unprinted words gave placement advantages of −0.07 to +0.36 percentage points on the displayed-word error scale. Neither the printed-roster nor the scored-roster rule passed in either noun panel. All 79,872 prior logits matched exactly and all 1,536 single-prompt replays retained their winners.</p><p><a href="mean-field-results.html#study=223&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Scoring the same prompts on the four words absent from the table reduced the placement effect to between −0.07 and +0.36 percentage points of displayed-word prediction error across both noun panels. All four unprinted-word comparisons fell below the registered one-point threshold on that scale. The two proposed rules leave the displayed-word difference unresolved. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=121740cfbbdad36e858a90d136ef5ae98e82798c">Crossed comparisons and replay totals</a></p>
+<p><figure><img alt="Placement advantage for each printed and scored vocabulary, with both error normalizations." loading="lazy" src="figures/82fe0b38eeaf41ea729b69a572ff91c85ef4c61f.webp"/><figcaption><a href="mean-field-results.html#study=223&amp;view=figures&amp;figure=0">Placement advantage for each printed and scored vocabulary, with both error normalizations.</a></figcaption></figure></p>
+<p>With the dog/cat notes, fitting individual word placements improved on the other-donor mean by 4.05 percentage points for the brick table and lost 3.48 points for cloud. In that comparison each table was scored on the very words it displayed. The prompt could change how strongly the model represents the placements, or the output words could differ in how strongly their logits express those changes. <a href="reports/222.html">Held comparison motivating this test</a></p>
+<h2>Cross the two vocabularies</h2>
+<p>I replay exactly the same prompts and read eight logits together. Four correspond to <em>cloud, book, glass, shell</em>, and four to <em>brick, fox, bean, star</em>. Every forward pass contributes both the displayed set and the other set. The code keeps the full-vocabulary winner, ranks and normalizer so the old displayed-word scores can be checked. The comparison concerns changes in log odds among four words. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Checkpoint</a> · <a href="https://aclanthology.org/2022.emnlp-main.3/">Geva et al. on reading model predictions in vocabulary space</a></p>
+<p>For each printed and scored set, I predict the two-note interaction when the Set and Zone clauses exchange order. I use the same sign contrast between negating Set and negating Zone, the same frozen −0.18992 multiplier and the same 23 alternative assignments as study 222. Each of the four cells contains 384 matched questions and six word-pair margins per question. Scoring the other vocabulary changes no tokens in the prompt. The new readouts use 18,432 distinct existing inputs and call for 1,536 independent single-prompt replays across the two noun panels. <a href="protocols/223-protocol.json">Registered protocol, denominators and controls</a></p>
+<h2>Prediction and interpretation</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow></math></span> be the error of the other-donor mean minus the error of the omitted-assignment placement fit, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> the printed roster and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> the scored roster. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>B</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow></math></span> be the squared error of the zero forecast. I report <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mn>100</mn><msub><mi>D</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>/</mo><msub><mi>B</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>=</mo><mn>100</mn><msub><mi>D</mi><mrow><mi>x</mi><mi>y</mi></mrow></msub><mo>/</mo><msub><mi>B</mi><mrow><mi>x</mi><mi>x</mi></mrow></msub></mrow></math></span>. The second scale gives both output sets the same denominator for a given input. This matters if the unprinted words have very little signal. Both losses average the two prediction directions.</p>
+<p>I predict that the placement advantage follows the printed roster. Both brick-input cells must favor placements by at least one percentage point, and both cloud-input cells must favor the donor mean by at least one point, under both normalizations. If the signs instead group by the scored roster at these thresholds, that supports the competing explanation. Mixed signs and small differences leave the alternatives unresolved. I use the same rules for dog/cat and dog/coin. Only the displayed-word dog/cat outcomes motivated this prediction.</p>
+<p>The difference between the displayed-word diagonal cells splits exactly into a printed-roster effect and a scored-roster effect. I average each row difference over the two scored rosters for the first effect, and each column difference over the two printed rosters for the second. Their sum equals <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>A</mi><mrow><mi>C</mi><mi>C</mi></mrow></msub></mrow></math></span>. Their difference equals <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mrow><mi>B</mi><mi>C</mi></mrow></msub><mo>−</mo><msub><mi>A</mi><mrow><mi>C</mi><mi>B</mi></mrow></msub></mrow></math></span>. These identities expose how the two unmeasured cells distinguish explanations that give the same diagonal contrast. <a href="reports/221.html">Source readouts and fixed coefficient</a></p>
+<h2>First measurements on identical prompts</h2>
+<p>I replayed the two neutral Set-first layouts, one for each negated coordinate. Together they cover 1,536 prompts and 6,144 previously unarchived output logits for words absent from the prompt. For each layout I checked all 768 batched rows and 64 independent single-prompt replays against the old run. All <strong>6,656 displayed-word logits matched exactly</strong> across the two layouts. The displayed-word ranks and unrestricted winners also matched. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=ebb797ad9728b2deb479229bd7c985edb8cbd38b">Set-negated audit</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=ea53dc6f3d69a8cbed076ac6ef67f0e25bce1247">Zone-negated audit</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;prefix=data%2Flanguage%2Fcrossed-vocabulary-readouts%2Fshared%2F">Raw readouts and single-prompt replays</a></p>
+<p>None of the unprinted words won the unrestricted next-token comparison on these 1,536 neutral prompts. Their logits still varied across words. For example, on the 384 cloud-input questions that negated Set, the mean squared difference across six word pairs was 13.89 for the unprinted brick words and 38.13 for the displayed cloud words. These are neutral-prompt measurements. The registered comparison uses the change across all four note conditions and both clause orders.</p>
+<p>I also ran a control through the full forecast and scoring code. In a temporary copy I gave each question’s other four output words the displayed-word logits in reversed order. This construction preserves the six-margin errors under a relabeling and forces any table difference to follow the printed roster. The independent 23-row least-squares calculation recovered that outcome in all four cells for both noun panels. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a901b3a319a10f8599f515d21fd2ba5c13b0c7c7/scripts/language/verify_crossed_vocabulary.py">Control and direct calculation (private repository)</a></p>
+<h2>Frozen dog/cat forecasts</h2>
+<p>The eight Set-first layouts supply 6,144 crossed-vocabulary readouts. I froze the forecasts for both scored vocabularies on all 768 questions before collecting the new Zone-first two-note readouts. Directly refitting the 23 donor assignments reproduced every predicted six-margin contrast for both output sets, including all 24 shuffled designs. Each printed/scored combination has 384 matched forecasts. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=bc5e1d4c46da984b76f9f9bc7780cc4490e720c2">Frozen forecast and raw source hashes</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=22f79cdd92b8116721563846d862ac4d81be74f5">Prediction arrays</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed words</th>
+<th style="text-align:right">Displayed-word contrast energy</th>
+<th style="text-align:right">Unprinted-word contrast energy</th>
+<th style="text-align:right">Unprinted / displayed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud table</td>
+<td style="text-align:right">4.279</td>
+<td style="text-align:right">0.722</td>
+<td style="text-align:right">16.9%</td>
+</tr>
+<tr>
+<td>Brick table</td>
+<td style="text-align:right">5.995</td>
+<td style="text-align:right">0.909</td>
+<td style="text-align:right">15.2%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Here energy is the mean squared Set-first interaction contrast across six word-pair margins. The registered comparison of placement fits with the donor mean also uses Zone-first outcomes. Scoring both output vocabularies on the same input keeps the model state fixed within each row of the table. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=8c66c8d76cacc96cf6a6d9934eadb64ffd15987c">Source energies, counts and forecast checksum</a></p>
+<h2>Dog/cat result</h2>
+<p>On the displayed words, the original difference returned. Placements lost 3.48 points to the other-donor mean on cloud inputs and gained 4.05 points on brick inputs. When I scored the four unprinted words on exactly the same prompts, both differences were positive. On the common displayed-energy scale they were only 0.07 and 0.22 points. Neither the printed-roster rule nor the scored-roster rule passed. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=4d86b195a6a9427928cf8862bc83a79425ece2a7">Four cells and source checksums</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=e24974d1ab63d8b61743a8ccb5525400b7be41d0">Per-question paired losses</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed set</th>
+<th>Scored set</th>
+<th style="text-align:right">Advantage on scored energy</th>
+<th style="text-align:right">Advantage on displayed energy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud</td>
+<td>Cloud</td>
+<td style="text-align:right">−3.48 pp</td>
+<td style="text-align:right">−3.48 pp</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>Brick</td>
+<td style="text-align:right">+0.32 pp</td>
+<td style="text-align:right">+0.07 pp</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td>Cloud</td>
+<td style="text-align:right">+1.44 pp</td>
+<td style="text-align:right">+0.22 pp</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td>Brick</td>
+<td style="text-align:right">+4.05 pp</td>
+<td style="text-align:right">+4.05 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>A direct fit on the 23 donors recovered the four losses by subtracting named token logits in all 16 layouts. Each cell has 384 matched questions with six margins each, evaluated in both clause-order directions. These counts include the same questions scored twice across vocabularies.</p>
+<h2>Frozen dog/coin forecasts</h2>
+<p>Changing the second note from cat to coin required four new Set-first layouts. The four neutral and early-dog layouts are shared with the first panel. Unprinted-word contrast energy was 17.47% of displayed-word energy for cloud inputs and 10.66% for brick. The 768 forecasts were frozen before collecting the corresponding new Zone-first readouts. All 23-donor refits agreed with the saved predictions on the six named margins. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=05f74fa0346c37de3cf9af645fb95fc7ed276937">Dog/coin forecast and raw source hashes</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=fd4fada9ed7a5d7622eafd201f4dea17cfeb37db">Set-first energies</a></p>
+<h2>Dog/coin result and replication</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Printed set</th>
+<th>Scored set</th>
+<th style="text-align:right">Advantage on scored energy</th>
+<th style="text-align:right">Advantage on displayed energy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cloud</td>
+<td>Cloud</td>
+<td style="text-align:right">−6.19 pp</td>
+<td style="text-align:right">−6.19 pp</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td>Brick</td>
+<td style="text-align:right">−0.38 pp</td>
+<td style="text-align:right">−0.07 pp</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td>Cloud</td>
+<td style="text-align:right">+2.75 pp</td>
+<td style="text-align:right">+0.36 pp</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td>Brick</td>
+<td style="text-align:right">+3.19 pp</td>
+<td style="text-align:right">+3.19 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>For dog/coin the signs grouped by the printed words. On the unprinted outputs, the common-scale advantages were too small to satisfy the registered rule. The cloud-input, brick-output estimate also changed sign across noun panels. The repeated positive brick-input, cloud-output estimate reached +1.44 and +2.75 points on those output words’ own energy, but only +0.22 and +0.36 points on the displayed energy. Reading the eight logits from the same hidden state makes the choice of word set and denominator visible. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=6f0c646be5edfece6f34ea97fac9d0f57c4643e3">Dog/coin results</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=aac090b6b068f2f7d5df3d97d5227872c5625064">Per-question losses</a></p>
+<p>On the cell-specific scale, the printed-roster and scored-roster effects were +4.33 and +3.20 points for dog/cat, and +6.25 and +3.12 for dog/coin. Their sums reproduce the displayed diagonals’ 7.53- and 9.38-point differences before rounding. Both axes contribute to these descriptive differences. The two noun panels share eight of their layouts, and all measurements use one finite LFM2-350M checkpoint.</p>
+<h2>Replay checks</h2>
+<p>Across 24 unique layouts I collected 18,432 prompt readouts and 1,536 separate single-prompt replays. All 79,872 previously recorded displayed-word logits matched bit for bit, as did their ranks and the unrestricted winners. Comparing the new batched readouts with the new single-prompt replays, all 1,536 winners agreed. Eleven of 12,288 candidate ranks differed within the tolerance allowed by the independently sorted logits. The largest single-versus-batch word-pair margin difference was 0.0000315. An independent least-squares fit on each 23-assignment donor set reproduced both normalizations and all registered decisions. <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=121740cfbbdad36e858a90d136ef5ae98e82798c">Per-layout checks, denominators and checkpoint revision</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Set <code>HELD_REPO</code> and <code>ADDITIVE_REPO</code> to checkouts containing the completed measurements from studies 221 and 222. Set <code>WEIGHTS_ROOT</code> to the directory containing the pinned <code>lfm2-350m</code> folder. The manifests identify the original prompts, exact token packs, prior readouts and single-prompt replays by hash. The runner scores each shared prompt once, freezes Set-first forecasts before the new Zone-first two-note measurements, and resumes completed batches when restarted. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/e0d81768af3c6381c16780b94c77634bb653dd52/data/language/assignment-matched-clause-transfer">Study 221 source (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/373877ad7a234967c69d4add55a3470c22a641d1/data/language/additive-assignment-transfer">Study 222 source (private repository)</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=6059e61704d17113216d281bafabcf9770b26fe3">Dog/cat input manifest</a> · <a href="mean-field-results.html#study=223&amp;view=runs&amp;file=bff3c1469f7e20c78b04e90c51360656f218fbde">Dog/coin input manifest</a></p>
+<pre><code class="language-sh">set -e
+panel=scripts/language/crossed_vocabulary_readouts.py
+check=scripts/language/verify_crossed_vocabulary.py
+set -- --held-repo "$HELD_REPO" --additive-repo "$ADDITIVE_REPO"
+python "$check" planted
+for nouns in dog_cat dog_coin
+do
+  python "$panel" prepare --panel "$nouns" "$@"
+  python "$check" replay --panel "$nouns" "$@"
+done
+python scripts/language/run_crossed_vocabulary.py "$@" --weights-root "$WEIGHTS_ROOT"
+python "$check" audit --panel dog_cat --arm ff_set_first_set_negated "$@"
+python "$check" energy --panel dog_cat "$@"
+python "$check" energy --panel dog_coin "$@"
+python "$check" results --panel dog_cat "$@"
+python "$check" results --panel dog_coin "$@"
+python scripts/language/summarize_crossed_vocabulary.py "$@"
+</code></pre>
+<p><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a901b3a319a10f8599f515d21fd2ba5c13b0c7c7/scripts/language/crossed_vocabulary_readouts.py">Readout capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a901b3a319a10f8599f515d21fd2ba5c13b0c7c7/scripts/language/crossed_vocabulary_scores.py">Omitted-assignment forecasts and crossed comparisons (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/a901b3a319a10f8599f515d21fd2ba5c13b0c7c7/scripts/language/run_crossed_vocabulary.py">Resumable runner (private repository)</a></p>
+</article><footer><p>Archived at <code>a901b3a319a10f8599f515d21fd2ba5c13b0c7c7</code> · <code>reports/crossed-vocabulary-readouts/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

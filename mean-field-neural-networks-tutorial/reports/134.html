@@ -1,0 +1,123 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When do two word edits first have a joint effect at the quote?">
+<title>Study 134 · At what depth can two distant printed words jointly change the state at the answer marker? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 134 · Tracing word interactions · Completed</p><h1>At what depth can two distant printed words jointly change the state at the answer marker?</h1>
+<p class="lede">All 160 held-out opening-quote cases per model crossed the registered threshold at the first full-attention block, block 1 in Qwen2.5 Instruct and block 3 in LFM2. The joint effect was exactly zero in all 640 quote case-depth observations where either word was out of reach. Independent inner-product reconstructions and single-sequence replays agreed on every threshold decision.</p><p><a href="mean-field-results.html#study=134&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In all <strong>160 held-out opening-quote cases per model</strong>, changing two earlier printed words produced a detectable joint effect at <strong>block 1 in Qwen2.5-0.5B Instruct</strong> and <strong>block 3 in LFM2-350M</strong>. In LFM2 the effect was exactly zero before that block. In both models the first measurable interaction arrived at the first block capable of bringing both words to the answer marker. The median joint change there was <strong>0.215%</strong> of the original marker vector’s length in Qwen and <strong>0.107%</strong> in LFM2. <a href="mean-field-results.html#study=134&amp;view=runs&amp;file=105cda24eb62799e56eb396cd8eebf644b20aedd">Qwen results</a> · <a href="mean-field-results.html#study=134&amp;view=runs&amp;file=b138e0baab812bbaacb12e61fe0660978b47f020">LFM2 results</a></p>
+<p><figure><img alt="Relative size of the joint word effect from the input to the third block in Qwen and LFM2. Zeros sit on the bottom row." loading="lazy" src="figures/1f6c0b0d389744b3099a4fe37bd1e4c9af47f831.webp"/><figcaption><a href="mean-field-results.html#study=134&amp;view=figures&amp;figure=1">Relative size of the joint word effect from the input to the third block in Qwen and LFM2. Zeros sit on the bottom row.</a></figcaption></figure></p>
+<h2>The measurement in one example</h2>
+<p>A prompt labels a red box <strong>shore</strong> and a blue box <strong>clip</strong>, then asks about a green box. After the last word we append an opening quote, where the model is about to supply an answer. Change <strong>shore</strong> to <strong>yard</strong>, <strong>clip</strong> to <strong>rust</strong>, or both. A model processes the four prompts and builds a <strong>hidden state</strong>, a vector of numbers at each token position and processing depth. We read the vector at the final quote before the model converts it into a prediction. An opening parenthesis provides a second answer marker. <a href="mean-field-results.html#study=134&amp;view=runs&amp;file=a2828852322f829b93af6af8f9366285eef7a550">Actual prompts and token IDs</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Input at the two printed positions</th>
+<th>Hidden state at the marker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shore, clip</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>yard, clip</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>shore, rust</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>yard, rust</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>The change from <strong>clip</strong> to <strong>rust</strong> has effect <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> with <strong>shore</strong> present and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span> with <strong>yard</strong> present. Subtract the first change from the second to get the <strong>joint effect</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>h</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></span>. If each edit just adds its own contribution, the common changes cancel. The reported number is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mo>‖</mo><mi>V</mi><msub><mo>‖</mo><mn>2</mn></msub><mo>/</mo><mo>‖</mo><msub><mi>h</mi><mrow><mn>00</mn></mrow></msub><msub><mo>‖</mo><mn>2</mn></msub></mrow></math></span>, the length of this joint change divided by the original vector length. For example, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mn>0.001</mn></mrow></math></span> means the joint change is one-thousandth the length of the original marker state. This measurement says how much the internal state changes. It does not determine which word the model will predict. <a href="protocols/134-protocol.json">Registered measures and threshold</a></p>
+<h2>Why the architecture makes a prediction</h2>
+<p>A <strong>block</strong> is one processing step through the network. At depth 0, each position has just its own word embedding. In LFM2, each of the first two blocks uses a <strong>causal convolution</strong> of width three. Each position can combine itself with at most its two immediate predecessors. After two such blocks the most distant possible influence is four tokens back. Pointwise gates, normalizations and feed-forward layers transform the vector at a given position. The residual connection adds its incoming vector. Those operations preserve the same distance limit. In these prompts even the nearer edited word is eight or more tokens before the marker. <a href="https://huggingface.co/LiquidAI/LFM2-350M/blob/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e/config.json">LFM2 configuration</a> · <a href="https://huggingface.co/docs/transformers/model_doc/lfm2">LFM2 architecture and implementation</a></p>
+<p><strong>Full causal attention</strong> allows a position to use any earlier token. Qwen has full attention in its first block. LFM2 first uses it in its third block. This gives the first depth where both words <em>can</em> affect the marker. Their effects could still add independently, or the interaction could be too small to detect. Before the experiment we predicted that the joint effect would exceed <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math></span> at that first global block in at least 75% of qualified opening-quote cases for each model. We also predicted <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>≤</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span> at every layer where either word was out of reach. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json">Qwen checkpoint configuration</a> · <a href="mean-field-results.html#study=134&amp;view=runs&amp;file=4b0834f9d23446e3b146265a6a750386f5cb04eb">Frozen predictions</a></p>
+<h2>Results on the held-out word combinations</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and marker</th>
+<th style="text-align:right">First full-attention block</th>
+<th style="text-align:right">Above threshold / qualified cases</th>
+<th style="text-align:right">Median relative change at that block</th>
+<th style="text-align:right">Range</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen Instruct, quote</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0.002148</td>
+<td style="text-align:right">0.001027–0.006194</td>
+</tr>
+<tr>
+<td>LFM2, quote</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0.001072</td>
+<td style="text-align:right">0.000584–0.001629</td>
+</tr>
+<tr>
+<td>Qwen Instruct, parenthesis</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0.002184</td>
+<td style="text-align:right">0.001063–0.007151</td>
+</tr>
+<tr>
+<td>LFM2, parenthesis</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">160 / 160</td>
+<td style="text-align:right">0.001256</td>
+<td style="text-align:right">0.000659–0.001915</td>
+</tr>
+</tbody>
+</table></div>
+<p>At the quote, every physically unreachable comparison was exactly zero, across <strong>160 case-depth observations in Qwen</strong> and <strong>480 in LFM2</strong>. Qwen’s count covers the embedding lookup. LFM2’s count covers that lookup plus two local blocks. Both checkpoints passed the single-word detection control on 160/160 quote cases. All 160 qualified for the first-attention comparison in each model. The result identifies where these inputs first interact at one position. It leaves open how much of the interaction comes from the attention calculation itself or from the feed-forward step that follows inside the same block.</p>
+<p>All results above use native token IDs for ordinary words. There are 16 physical templates and two neutral questions per word combination, giving 32 measurements per answer marker and checkpoint. Each template is read with both markers. Counts describe these related prompt variants. The separate pilot covered one word combination. Its 32 quote cases in each checkpoint crossed the threshold at the first attention block, with median relative magnitudes <strong>0.001014 in Qwen</strong> and <strong>0.000587 in LFM2</strong>. <a href="mean-field-results.html#study=134&amp;view=figures&amp;figure=0">Pilot figure</a> · <a href="mean-field-results.html#study=134&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2Fpilot%2F">Pilot measurements</a></p>
+<h2>Independent checks and directory</h2>
+<p>The <strong>duplicate control</strong> repeats the identical unedited sequence in the same batch. A case qualifies for the first-attention test when this duplicate agrees within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span> in relative norm at that block. A second control checks that changing the first word is detectable at its own input position. We also traced the reach of each edit through every position and checked the result against the distance formula. We independently rebuilt the joint magnitude from the inner products of three donor-referenced differences. For two prespecified records per word combination, a second calculation ran each of the four sequences on its own and read the full backbone’s hidden-state outputs. Across the pilot and held-out sets, these checks rebuilt <strong>3,072 relative magnitudes</strong> from inner products, processed <strong>3,840 batched sequences</strong> including duplicates, and ran <strong>96 independent single-sequence replays</strong>. No replay changed a threshold decision. The largest held-out batch-versus-single discrepancy in the relative joint magnitude was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.11</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span>. Identical Qwen inputs had relative differences as large as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.88</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span> at later blocks, while the first-block duplicate difference stayed below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5.4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math></span>. LFM2 duplicates matched exactly. <a href="mean-field-results.html#study=134&amp;view=runs&amp;file=d7918281e6c950a846b450d55a5bd6815f152493">Qwen verification</a> · <a href="mean-field-results.html#study=134&amp;view=runs&amp;file=4abd7572ee88033469589325fd23fb27fe914c82">LFM2 verification</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/134-protocol.json">Preregistered protocol</a></td>
+<td>Competing outcomes, checkpoints, controls, held-out split and thresholds</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=134&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2Fqwen2.5-0.5b-instruct%2F">Qwen captures</a> and <a href="mean-field-results.html#study=134&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2Flfm2-350m%2F">LFM2 captures</a></td>
+<td>Distances, case IDs, raw inner products, norms, reachability flags, full vector examples and replayed vectors</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=134&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2Fpilot%2F">Pilot</a> and <a href="mean-field-results.html#study=134&amp;view=runs&amp;prefix=data%2Flanguage%2Ffirst-joint-label-signal%2Freserved%2F">held-out summaries</a></td>
+<td>Numerators, denominators, single-word controls, per-layer distributions and independent verification</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/803421d509df19260812218a91da486f508f5122/scripts/language/capture_first_joint_label_signal.py">Capture script (private repository)</a>, <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/803421d509df19260812218a91da486f508f5122/scripts/language/first_joint_label_signal.py">verification and analysis (private repository)</a> and <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/803421d509df19260812218a91da486f508f5122/scripts/language/plot_first_joint_label_signal.py">figure script (private repository)</a></td>
+<td>Reproduction from native inputs or archived arrays</td>
+</tr>
+</tbody>
+</table></div>
+<p>From the repository root, point <code>WEIGHTS_DIR</code> at the directory containing the pinned Qwen and LFM2 checkpoint folders. Verification and plotting can use the archived captures directly.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/capture_first_joint_label_signal.py --weights-dir "$WEIGHTS_DIR" --split "$split"
+  python scripts/language/first_joint_label_signal.py --split "$split"
+  python scripts/language/plot_first_joint_label_signal.py --split "$split"
+done
+</code></pre>
+</article><footer><p>Archived at <code>803421d509df19260812218a91da486f508f5122</code> · <code>reports/first-joint-label-signal/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

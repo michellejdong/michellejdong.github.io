@@ -1,0 +1,91 @@
+{
+  "study": 247,
+  "question": "On identical prompts, does the preference for a starting word follow the words being scored or the words printed in the header?",
+  "base_revision": "1af86536c7a107c5441f8506c1361075c1fcb9a4",
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "study_246": {
+    "protocol.json": "53915154f10cb974237f792ea4da9988a1c4619144e75341933319f1f8627867",
+    "inputs.json": "c22ce0bc4adb81089d8bc92071a52aa4dabc3a23139cbf98029c92c2b92498f5",
+    "questions.npz": "188df3db68da04784f106d0e0433523f430c2c531d3906e2debd8b1e3befcc7c",
+    "design.npz": "1d790e0daad6019122f3a1547807797ea83c2686a2ff7dddbc6eccac61efb2dd",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "errors.npz": "431d04752f0ae9f7b8acaa27781c0df528be8501d03682ee7934180b7d453ecb",
+    "results.json": "663969415f0e9db74e2984d2fc9c84e9a35911879e808f91ef9d699f6d95a300"
+  },
+  "vocabularies": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "canonical_token_ids": [
+    [
+      6249,
+      1863,
+      4433,
+      6528
+    ],
+    [
+      14127,
+      16438,
+      20597,
+      4870
+    ]
+  ],
+  "reference_orders": [
+    9,
+    10,
+    13,
+    17,
+    18,
+    22
+  ],
+  "changed_orders": [
+    3,
+    4,
+    8,
+    11,
+    12,
+    15,
+    19,
+    20
+  ],
+  "row_seed": 246021,
+  "design": "Reuse every frozen study 246 input token, row, physical table, semantic address, restoration mask, swap and canonical output index. Change only the four token columns used to calculate the margin. At each identical forward pass retain all eight logits. Map cloud to brick, book to fox, glass to bean and shell to star by canonical index. Unlisted means absent from the four-word header. Some partial factual records contain those words.",
+  "policies": "Rule P chooses by the printed list. It uses the frozen position anchor on a printed cloud list and the paired candidate's index on a printed brick list. Rule O assigns the same two anchors by the other list, so it uses the paired candidate index on printed cloud and the position anchor on printed brick. On the new readout, O assigns by the scored vocabulary. Use the fixed cloud position lookup for both rules on every question. The candidate index refers to the same factual record in both readouts. Restoring that index replaces its unlisted word with its listed partner.",
+  "prediction": "Hypothesis: the scored words determine the direction on these inputs. Define D = (SSE_O − SSE_P) / uniform SSE, using the four separately squared single-anchor errors of that readout to define uniform SSE. Predict D <= −0.05 pooled on the unlisted readout and D < 0 in each printed-list group. D >= 0.05 pooled and D > 0 on each printed-list group favors persistence of the prompt-based preference. Otherwise return unresolved. Report all three values in any case.",
+  "controls": "The registered primary contrast uses the same cloud position lookup in both rules, identical seven-observation forecasts and the output's within-roster margin (its logit minus the mean of the other three). The printed readout on the same forwards must reproduce study 246. Retrospectively, the same fixed cloud lookup gives D = +0.0883066 pooled on the printed readout, +0.102781 on printed cloud and +0.0700498 on printed brick. Always-position, always-paired-candidate and uniform anchors are matched controls. With unchanged words, differences in readout do not identify any change in the model's hidden state.",
+  "sensitivity": "Repeat the contrast holding the brick position lookup fixed for both policies. Separately calculate each output word's logit minus the mean of the other seven retained outputs, equivalently 8/7 times its deviation from the shared eight-word mean. Apply this second definition to both readouts. Archive both lookup choices with both definitions. The registered decision uses only the fixed cloud lookup and the four-word margin on the newly scored unlisted list.",
+  "checks": "Compare each printed candidate logit and unrestricted top-two output to its archived counterpart on the same input. Archive 840 single-prompt replays of the whole eight-word bank. Independently gather the word IDs from literal header strings, reconstruct the seven-term forecast residuals by signed mask sums and verify all policy sums on pooled, by-list, disagreement and by-reference groups. Report 32 physical-table omissions separately; the margins are dependent within physical tables.",
+  "denominators": {
+    "new_prompt_strings": 0,
+    "existing_prompts": 26880,
+    "physical_tables": 32,
+    "queries": 128,
+    "restoration_masks": 15,
+    "headers": 14,
+    "swaps": 24,
+    "edge_candidate_pairs": 48,
+    "margins_per_readout": 6144,
+    "margins_per_printed_list": 3072,
+    "anchor_errors_per_readout_and_margin_definition": 24576,
+    "new_unlisted_logit_measurements": 107520,
+    "printed_logit_controls": 107520,
+    "total_batched_candidate_logits": 215040,
+    "unique_single_replays": 840,
+    "replayed_candidate_logits": 6720
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1af86536c7a107c5441f8506c1361075c1fcb9a4/reports/exchanging-the-two-word-lists/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/eb86a65388d2ded41c633c0365bff65459b7ba08/reports/unprinted-vocabulary-order-shifts/README.md"
+  ]
+}

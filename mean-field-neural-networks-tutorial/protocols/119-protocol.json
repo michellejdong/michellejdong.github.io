@@ -1,0 +1,43 @@
+{
+  "study": 119,
+  "question": "Can the measured magnitudes of individual readout contributions predict how much they cancel in a block of four, and does retaining the number of positive signs in each block improve that prediction?",
+  "parent": {
+    "revision": "e63d0795a89923eb8ff3c76f0860376723250b00",
+    "study": "rule-provider-product-field",
+    "protocol_sha256": "3399917088067bd5f97671f09a287acdcb10e756cca37d40b4f3daa79f89a978",
+    "certificates": {
+      "source/pilot": "ba94f64b5f6ed61c74198c93fbec53c4a9d365def641650a22b5a16396456abb",
+      "source/panel": "6f50dd06c153776a25e4ff2e9b028a0c51841a63b36e60b77e81a4c3ae0c6025",
+      "fresh/panel": "824d2642029cd9955ecb7349c8f8555ef4646642522230abcc23ad54e8cc4ff5"
+    }
+  },
+  "population": "Reuse exactly the four pinned checkpoints, 16 disjoint single-token contrasts, two messages and two lookup panels from study 118. That study's costs on other coordinate groupings are known. The present sign observables and three independent coordinate orders have never been measured. The pilot uses two original lookups. Only the 64 reserved lookups, 128 states per checkpoint, score the registered predictions. Word pairs vote separately in each checkpoint. These are held-out groupings on familiar prompts and words.",
+  "block_size": 4,
+  "orders": {
+    "seed": 119041,
+    "replicates": [
+      1,
+      2,
+      3
+    ],
+    "algorithm": "Use numpy.random.Generator(PCG64(SeedSequence([119041, D, r]))).permutation(D) for each replicate. Use identical groups for all competing predictions, and store the three permutations."
+  },
+  "observables": {
+    "B": "B1/B4 is the ratio of the true median-centered capacities for singleton coordinates and blocks of four, calculated using actual trained signs.",
+    "U": "Q=U1/U4=sum_j |a_j| / sum_b |sum_{j in b} a_j| uses raw trained contribution signs and removes only the sample median correction.",
+    "fair": "Q_fair=sum_j |a_j| / sum_b E|sum_{j in b} epsilon_j |a_j||, with independent equiprobable signs. Exact average over all 16 sign vectors for each four-coordinate block. This is a ratio using an expected denominator. It does not average random ratios.",
+    "count": "Q_count has the same numerator. In each block, uniformly permute the observed number of positive signs among the nonzero magnitudes in that block. Average the resulting absolute sum exactly. Zero coordinates contribute zero. This conditional control preserves all magnitudes and local positive and negative counts and discards their assignment to particular magnitudes."
+  },
+  "predictions": {
+    "H1": "For at least 12/16 word pairs per checkpoint, the typical absolute log error between Q_fair and B1/B4 is at most log(1.05).",
+    "H2": "For at least 10/16 word pairs per checkpoint, the typical paired improvement |log(Q_fair/Q)| - |log(Q_count/Q)| is strictly positive. This compares both sign models to native uncentered cancellation, apart from the sample median correction.",
+    "H3": "For at least 12/16 pairs per checkpoint, the typical absolute log error between Q and B1/B4 is at most log(1.02)."
+  },
+  "aggregation": "Calculate the three errors or paired improvements separately within each state and order, take the median over valid orders within that state, then the median across eligible states per word pair. Require at least two finite orders per state and at least half the assigned states per word pair for each metric separately. Count nonfinite rather than silently replacing them. Use the full 16 as denominator per model; zero assessable pairs makes that joint criterion undefined. Panels match the parent source hashes. Also report signed and absolute error values per pair, a list of failures, and all raw numerators and denominators.",
+  "verification": "Directly enumerate subsets of the four active indices with Python combinations, including zero cases. For the fair signs, independently use the identity E|sum e_i a_i|=E max(a_max,|sum_{i!=max}e_i a_i|) and the L2/sqrt(2) and L2 bounds. Check both literal balanced capacity and all sign averages for actual rows. Verify limiting examples of one dominant coordinate and four equal coordinates before interpreting the pilot.",
+  "interpretation": "Accurate fair-sign predictions support a magnitude-based description of this particular intervention. Improvement under the count-matched control localizes additional information to block sign composition. Missed predictions and casewise reversals stay in the archive. These observables concern readout score contrasts under synthetic edits.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/118",
+    "https://www.impan.pl/en/publishing-house/journals-and-series/studia-mathematica/all/70/3/103223/the-best-constants-in-the-khintchine-inequality"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "study": 116,
+  "question": "When grouping hidden coordinates raises the first-token boundary, how much comes from the geometry of one competing token and how much comes from a different token taking its place?",
+  "prior": "The registered study 115 pilot increased the exact first-loss gain with block size. At size four, the median paired shuffled-to-singleton gain was 1.545 in SmolLM2 and 1.652 in LFM2. Either an uneven coordinate profile for a fixed competitor or a change of the closest competitor could account for the departure from the diffuse square-root benchmark. This protocol was set before inspecting fixed-competitor measurements.",
+  "parents": {
+    "block_protocol_sha256": "8305f576ba2d67ef6c3477c4f76dff54ca7f36eecbe293b648abf1e8cf7f52a1",
+    "block_pilot_revision": "1fe702efa5d008b3438b703bc19839adffe086fb",
+    "block_pilot_verification_sha256": "cbea6908157472d0bebda9f54c842eb760e6904c9c6231883e23fba035b288ce"
+  },
+  "models": {
+    "smollm2-135m-instruct": {
+      "width": 576,
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+    },
+    "lfm2-350m": {
+      "width": 1024,
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+    }
+  },
+  "cohort": "Use both wording variants, both printed providers, the two original pilot lookups, 64 original lookups and 64 separate reserved lookups from study 115. Each model contributes two states per eligible lookup. Both messages must meet study 115 eligibility. Score the two predictions only on reserved words. Singleton competitors are chosen separately for each state using study 114's tie rule. Preserve the assigned and eligible denominators.",
+  "block_sizes": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "controls": "Reuse the parent's stored order and all three fixed shuffled orders for every scale. Compare the same state, reference token, singleton competitor, coordinate membership, copying radius and guarded logit margin. The exact unrestricted gain at each block size comes from the complete vocabulary scan in study 115. A separate diffuse control replaces the centered coordinate contribution profile by a uniform direction in the D-1 dimensional zero-sum subspace with the same centered norm and mean. Since common offsets and positive scales cancel in capacity ratios, unit centered norm and zero mean are sufficient for all profiles. The control concerns contribution directions, not reparameterizations of a trained model.",
+  "identity": "For singleton winner v and reference u let a=(w_v-w_u)*(h_Q-h_S), B(k) the maximal balanced relative slope at block size k, F(k)=(z_u-z_v+guard)/B(k), and G(k) the minimum across all competitors. Check F(1)=G(1), F(k)>=G(k) and G(k)/G(1)=[B(1)/B(k)]*[G(k)/F(k)] wherever finite. The first factor measures grouping at fixed token, the second measures the benefit of allowing the token to change.",
+  "isotropic_reference": "Let C_n=E[(sum of the top half of n independent N(0,1) variables minus the bottom half)/2]. For n=2h, C_n=n times E[phi(Phi^-1(U))] under U~Beta(h,h). The benchmark D,k ratio is C_D/(sqrt(k)*C_(D/k)), the ratio of expected capacities under an isotropic direction. Preserve the distinction between this ratio and the expectation of the per-draw ratio. Numerically integrate the exact expression and verify C_2=1/sqrt(pi).",
+  "simulation": {
+    "generator": "NumPy PCG64 with SeedSequence([116071,width])",
+    "draws_per_model": 8192,
+    "benchmark_check": "Center each standard-normal draw, normalize it to fixed unit Euclidean norm and use the same direction at all scales. Report the ratio of mean singleton to mean grouped capacity, its paired Monte Carlo standard error, and the distribution of single-draw ratios. Verify the ratio of means agrees with the exact ratio to within 1% at every scale."
+  },
+  "predictions": {
+    "H1_competition": "At least 75% of eligible reserved prompt states in each model have a median across the three shuffled orders of F(4)/G(4) at most 1.05. Each state counts once. A finite G with infinite F gives infinity. Omit an order if F and G are both infinite. Require at least two comparable shuffles for a state, count exclusions, and report the joint test as undefined if either model has no comparable states.",
+    "H2_geometry": "In each model the median across eligible reserved states of median_shuffle[F(4)/G(1)] divided by the finite-width isotropic benchmark at four is at most 0.90. Include states with positive finite G(1). Keep infinite fixed gains as infinity and report their count. If either model has no comparable states the joint test is undefined."
+  },
+  "verification": "Recover each positive slope independently by sorting block sums and by direct projection on a balanced binary choice, check the factorization, and include toy cases with an unchanged and a replaced minimizing token. For the mathematical control use independent Gaussian sampling, the n=2 analytic answer, and separate numerical quadrature.",
+  "scope": "These are final-layer decision boundaries in two finite checkpoints and a mathematical control on normalized directions. Aggregate relationships describe these synthetic creator prompts. They cannot identify a critical exponent or establish generation behavior on natural prompts.",
+  "sources": [
+    "https://data140.org/textbook/content/chapter-17/beta-densities-with-integer-parameters/",
+    "https://users.jyu.fi/~mvihola/stochsim/notes-2020.pdf",
+    "https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/115",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

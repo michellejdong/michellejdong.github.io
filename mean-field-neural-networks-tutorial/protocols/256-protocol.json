@@ -1,0 +1,106 @@
+{
+  "study": 256,
+  "base_revision": "535ca258d4fb8174ab61c5dd700aefaaf4652704",
+  "question": "Can fractional changes in target and rival errors learned on two disjoint factual panels predict a new mask condition on a third panel better than transferring changes in the tuning shift directly?",
+  "motivation": "The two-panel word-pair forecast had 5.39 times the pooled squared error of the donor mean. It beat all three scrambled pairings, and the multiplier fitted retrospectively on the second panel was 0.261. Holding the denominator fixed still yielded 2.45 times mean-control error.",
+  "minimum_gain": 0.15,
+  "minimum_level_advantage": 0.1,
+  "minimum_wrong_advantage": 0.1,
+  "planted_seed": 256021,
+  "replacement_matchings": {
+    "half_turn": [
+      2,
+      3,
+      0,
+      1
+    ]
+  },
+  "panels": {
+    "donor_1": "Study 252 prospective, half-turn in study 254",
+    "donor_2": "Study 252 reference, half-turn in study 255",
+    "target": "Study 252 repeat, original captures in studies 247 and 251",
+    "original_mask_row_seeds": [
+      252022,
+      248021,
+      246021
+    ]
+  },
+  "design": "Three disjoint sets of 32 literal tables with the same eight template blocks, four tables per block, and four questions per table. Use the same 14 header orders, all 15 nonempty masks, four words per printed list, 24 reciprocal readout matchings and two pinned SmolLM2-135M checkpoints. The target original mask and both masks on each donor are known. Only the half-turn on the third panel is new.",
+  "observable": "For each checkpoint, scoring matching and group independently, let u=(T/B,R/B) denote the target-only and rivals-only squared errors divided by the listed-word squared error, with the fully switched readout as the reference. Y is the tuned-minus-base difference of u_R−u_T. Forecast the held target half-turn Y. The observed effect relative to the known original mask gives identical forecast errors.",
+  "prediction": "Take the mean of log(u_after/u_before) over the two donor panels. Fit the four-word additive model on the opposite 12 scoring matchings, then exponentiate each predicted component and multiply by the known third-panel original component. Take the signed difference only after transporting all four positive components. Predict a reduction of at least 15% in pooled squared error against an intercept-only version of the same four log factors. Require at least ten percentage points of that control MSE advantage over direct level changes and over the mean of three equally fitted wrong labelings, lower pooled error than no edit, and gains over the intercept in both parity directions and on each printed list. Require an advantage of at least five percentage points of the mean-log-factor control MSE over scalar-rescaled direct transfer.",
+  "controls": "Freeze eight endpoints per matching and group before collecting the new half-turn. No edit retains the target’s original shift. The log-factor mean uses the same donor rows and four original target components. The level-change fit uses the same incidence design, component channels and observations but adds the projected donor changes in u; by linearity its endpoint equals direct transport of signed shifts. The wrong fits permute the four cloud-label indices with one of the three nonidentity double transpositions in both donors, leaving the third-panel original mapping fixed. Fit pooled, printed-cloud and printed-brick groups separately. An eighth forecast contracts each direct pair edit toward its donor training mean. Center scalar tuning-shift changes within each donor’s training half. For vectors a and b of centered changes, take lambda=clip(4 sum(a*b)/sum((a+b)^2),0,1), with zero when the denominator is zero. Estimate it separately for the two folds and three readout groups. It estimates shared covariance divided by the variance of a two-donor mean. All slopes use only the donor training half.",
+  "competing_explanation": "A transferable absolute change in Y, or a generic rescaling shared by all matchings, can explain success without specific fractional changes. A third physical table panel tests whether the baseline component sizes support forecast gains at the held matchings. If the mean-factor control or level forecast wins, retain the corresponding null. Smaller amplitudes alone may explain apparent gains from transporting the components. The scalar-rescaled direct control addresses that explanation before the third-panel outcome is observed.",
+  "decision": "Native denominators are primary. Average squared errors over the 12 held even and 12 held odd matchings with equal weight, then compare. If a required donor ratio is nonpositive, a required denominator is nonpositive, an endpoint is nonfinite, or a reference fold MSE is zero, the affected primary test is unresolved. Use no pseudocount, trimming, refitting on the held half-turn or extrapolation to untested model families.",
+  "verification": "Independently compute all squared errors from the earlier cell banks, solve each opposite-parity fit by SVD and reconstruct the eight forecasts. Verify factor, reversed, flat, zero-denominator and rescaling controls. Parse 96 distinct literal tables and replay restored and single-prompt scores. Independently reconstruct the target cells and registered comparisons from the raw word scores. Check that identical centered donor signals give a scalar of one and opposite signals give zero.",
+  "denominators": {
+    "donor_tables_each": 32,
+    "target_tables": 32,
+    "total_distinct_tables": 96,
+    "templates": 8,
+    "queries_per_target_table": 4,
+    "target_queries": 128,
+    "header_orders": 14,
+    "nonempty_masks": 15,
+    "checkpoint_prompt_evaluations": 53760,
+    "eight_word_scores": 430080,
+    "individual_replay_prompts": 1680,
+    "individual_word_scores": 13440,
+    "fully_restored_scores": 28672,
+    "reciprocal_matchings": 24,
+    "opposite_donor_matchings_per_panel": 12,
+    "held_target_matchings_per_fold": 12,
+    "error_components_per_group": 4,
+    "wrong_reassignments": 3
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/535ca258d4fb8174ab61c5dd700aefaaf4652704/reports/mask-changes-across-factual-tables/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/8b7a04d44c43fe859637e405a0419b191c5d110a/reports/predicting-held-out-word-matchings/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://www2.stat.duke.edu/~sschmid/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ],
+  "minimum_rescaled_advantage": 0.05,
+  "study_235": {
+    "inputs.json": "85c7fa8ff1f033982af288adf54bcad536a089616c85eb4754a977502a178450",
+    "design.npz": "1587357f08a44eec2d76ca417f055a660fe0c8e98687fac5463d87ff23be842c"
+  },
+  "study_247": {
+    "protocol.json": "b96ca4cd8d90edfc55e76986d404b235e23195be79e15647e3695bd9064032cc",
+    "inputs.json": "a05d0afb95bcaedcdb7d437172f5286a1e3f807bc917fc5ee33ba4b75d840f59",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "8ea0ae43aaf3895f96c84e5fe61f6ec1f792a29a34788af0150931004eff793c",
+    "questions.npz": "10dad5fc227930ea315dba88e3d4ae984ce8ba5c76140ed983446611094cbfde"
+  },
+  "study_248": {
+    "inputs.json": "03b03d49ff4ce4a5b6d37fc91b67efaccc12b776bffb148817de029c4e55c24b",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506"
+  },
+  "study_251": {
+    "protocol.json": "932c78a107866cbe9266232472dc508a5ab3dbb6c6f9cbf9e01c91a72c6e16bc",
+    "inputs.json": "f2e09aa307ee090dcf6ab53cb6a517d839930f8a0c14b423f0170d6742be5a6e",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "8ea0ae43aaf3895f96c84e5fe61f6ec1f792a29a34788af0150931004eff793c",
+    "questions.npz": "10dad5fc227930ea315dba88e3d4ae984ce8ba5c76140ed983446611094cbfde"
+  },
+  "study_252": {
+    "protocol.json": "7e2c6545722392831a9293b79f256a5923032ca634f6facec9c6a982ec47642b",
+    "repeat.json": "d1a7e04266e48a4f92e6a8e95581ef0f4fe0879a29c43d1370d6c62b0e898e76",
+    "repeat-cells.npz": "eba6ab8fe022ef6796a7d61fad98c3862a75dee3a6ed98e988125bca6503f5a5",
+    "reference-cells.npz": "679d875c782d406eed9b1e7a1e2a6cd05f3876c4b2a2ef541de6959514fac9af",
+    "prospective-cells.npz": "7d9750d8a7dcf021ed6730226bf9ab7544df63a0d3802826d0b9b9530bff8e11",
+    "base/inputs.json": "328559beb32e980c6bd90b9eb255551cea6fe04e62cfb1f1d2737078a326474f",
+    "base/questions.npz": "4ec9fa5d64e087cffdffd7b867106335d1b61d02e669867a6f8aea79c0210007"
+  },
+  "study_254": {
+    "protocol.json": "d44b788ab60561c9c6b0236e7189dd2108c2de4decfd6e339aecd6db1bd5622b",
+    "forecast-design.npz": "d83dfbe3a98770f2fe15fddf462a4735b4f76176e670b5c00ef5fcbb20b48f9e",
+    "held-out.npz": "e5d26928b14c803a8be180c6ae929dabe3ef311f7594c13e359e8a830623bfca",
+    "results.json": "282741bda87543798d044af336533849db471bf3c5b0890b6a5b1a998871e08f"
+  },
+  "study_255": {
+    "protocol.json": "47bef7e5dd92fd663a93932ff8ec787d2b7f4a644eb7912dcbd56f4d8904b726",
+    "results.json": "a8ff20bf0e2cc915981b69a7f4e2e11d9c545ea0dd7597b662abaac8c7669c36",
+    "table-transfer.npz": "cd068ce49872f31f27e00d6052f4990739fc0c774c2ae253271dcc2c7abd2c02"
+  }
+}

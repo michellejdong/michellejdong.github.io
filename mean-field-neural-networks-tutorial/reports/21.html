@@ -1,0 +1,114 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="At which layer does the option-order effect reach the last token?">
+<title>Study 21 · Which token states transmit the instruction-order effect through Qwen’s final blocks? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 21 · Citations and missing evidence · Completed</p><h1>Which token states transmit the instruction-order effect through Qwen’s final blocks?</h1>
+<p class="lede">In native chat, exchanging only the last token after block 20 transferred 17.8% of the first-person order effect inline and 19.5% wrapped. After block 21 it transferred 84.8% and 84.9%. The donor’s word won on 5/64 directed swaps after block 20 and 60/64 after block 21. All 14 registered checks passed, and 32 independent CPU injections agreed on the winning word.</p><p><a href="mean-field-results.html#study=21&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Study 20 found that exchanging “morning” and “evening” in the instruction flipped Qwen’s answer on every native-chat question about the first person on opposite-time registries. The median score shift increased sharply around block 21. Two mechanisms could produce that curve. By that point the model may have placed the order information in the final prompt token, where it computes the answer. Alternatively, later blocks may still need access to earlier tokens. Copying the internal state of selected tokens between two otherwise matched runs tests which states can transmit the output difference. This is commonly called <strong>activation patching</strong>. <a href="reports/20.html">Observed depth curves</a> · <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/06a52a54c8ee03cd86771136bc91eb1f-Abstract-Conference.html">Zhang and Nanda on activation patching</a></p>
+<h2>What happened when we exchanged the states?</h2>
+<p><strong>Between blocks 20 and 21, the final prompt token gained the ability to carry most of the instruction-order effect on its own.</strong> For the first-listed person in native chat, exchanging just that token transferred 17.8% of the original score change after block 20 and 84.8% after block 21 on inline records. On wrapped records the corresponding fractions were 19.5% and 84.9%. In each layout, the unmodified model had followed the first option on every one of 16 first-person pairs. It answered the second person correctly under both word orders on all 16 pairs. <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=c49cd1d35f6dcc196fcfaa1972a07a8119d302f9">Original decisions and denominators</a> · <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=725b9a7fac69d9b71aee9860ed59234df4e2c270">Transferred fractions and score differences</a></p>
+<p><figure><img alt="Fraction of the instruction-order effect carried by the final token and counts of swaps that changed the answer" loading="lazy" src="figures/7583f64558731e10f8fc253286c7c0059adc3538.webp"/><figcaption><a href="mean-field-results.html#study=21&amp;view=figures&amp;figure=0">Fraction of the instruction-order effect carried by the final token and counts of swaps that changed the answer</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Native chat, asking about the first person</th>
+<th style="text-align:right">Inline fields</th>
+<th style="text-align:right">Wrapped fields</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original mean order effect, in logit units</td>
+<td style="text-align:right">8.66</td>
+<td style="text-align:right">9.54</td>
+</tr>
+<tr>
+<td>Fraction transferred by the final token after block 18</td>
+<td style="text-align:right">11.9%</td>
+<td style="text-align:right">13.3%</td>
+</tr>
+<tr>
+<td>Fraction transferred by all earlier tokens after block 18</td>
+<td style="text-align:right">88.1%</td>
+<td style="text-align:right">86.7%</td>
+</tr>
+<tr>
+<td>Fraction transferred by the final token after block 20</td>
+<td style="text-align:right">17.8%</td>
+<td style="text-align:right">19.5%</td>
+</tr>
+<tr>
+<td>Fraction transferred by the final token after block 21</td>
+<td style="text-align:right">84.8%</td>
+<td style="text-align:right">84.9%</td>
+</tr>
+<tr>
+<td>Fraction transferred by all earlier tokens after block 21</td>
+<td style="text-align:right">15.2%</td>
+<td style="text-align:right">15.1%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What would this change in an answer?</strong> Asha’s record said “morning.” When the instruction listed morning first, Qwen chose morning. The matched run with evening first chose evening. We copied the final token from the evening-first run into the morning-first run. After block 20 that intervention still produced “morning.” After block 21 the same intervention produced “evening,” even though Asha’s record had stayed fixed. Across the two layouts, the final-token swap produced the donor’s word on <strong>5/64 directed swaps after block 20 and 60/64 after block 21</strong>. On those same cases, exchanging the earlier tokens produced the donor’s word on <strong>59/64 and 4/64</strong>, respectively. Each pair contributes both directions. <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=fda63d35a2f334688384215657b6af25ed54d6ad">Asha’s pair and all directed outcomes</a></p>
+<p>All 14 preregistered native-chat checks passed. On the second-person control the original mean shift was −0.55 inline and −0.40 wrapped, so we report those shifts in logit units. In the raw-text comparison the first-person shift was smaller, at 3.08 and 2.63 units. The final-token fractions after block 21 were 80.2% inline and 76.6% wrapped. After block 18 the corresponding fractions were −9.9% and −18.2% because swapping the last state alone moved the score slightly against the donor’s wording. These observations locate a change at one block boundary for a specific input perturbation and checkpoint. <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=b44eb97d8f4e36214fe935914847892fb6c05417">Prediction checks</a> · <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=1e5419e61cd60856f0c3953cfbc7f699562be79e">Native chat captures</a> · <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=50f2c87ca2ba4c9027c6b3aa496dd2d1694340b4">Raw-text captures</a></p>
+<h2>Why do the two fractions add to one?</h2>
+<p>There are four distinct combinations of states. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span> for the final morning-minus-evening score, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> identifies the last state and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> identifies the earlier states. Use 0 for evening-first and 1 for morning-first. The original shift is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><msub><mi>f</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span>. Averaging the two directions gives these two contributions.</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>f</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>f</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>01</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>,</mo><mspace width="2em"></mspace><mi>P</mi><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">[</mo><mo stretchy="false">(</mo><msub><mi>f</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>00</mn></mrow></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>f</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>10</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>.</mo></mrow></math>
+</div>
+<p>Adding the expressions gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>+</mo><mi>P</mi><mo>=</mo><mi>T</mi></mrow></math></span> for <strong>any</strong> four scores. A nonlinear interaction can still be present within a single direction. We measure it with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mrow><mn>11</mn></mrow></msub><mo>+</mo><msub><mi>f</mi><mrow><mn>00</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>f</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>. At block 20 its mean absolute magnitude was 0.54 logit units inline and 0.85 wrapped for first-person native chat. Recording both directions lets us see that interaction even though their signed average cancels. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9d7b39897958fb95d88a2cdf1f04195bfa427557/scripts/language/verify_answer_order_transport.py">Independent four-combination calculation (private repository)</a></p>
+<h2>What gets exchanged?</h2>
+<p>We use fresh two-person registries with one morning and one evening pickup. Names, reference IDs, record order, question target, and layout are balanced. For the same question we run the instruction in both orders. Each run serves in turn as the <strong>donor</strong> of a state and the <strong>recipient</strong> of the state from the other order. The two inputs differ only at the two option tokens. We measure 32 registries, 64 matched order pairs per presentation mode, and both directions of exchange. The primary test uses native chat. Matched raw text is a secondary comparison. <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=db65e2f2f06421c88df110926cc7a72b969b7a52">Exact inputs</a> · <a href="protocols/21-protocol.json">Frozen protocol</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Pinned model</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Swap after the chosen block</th>
+<th>What the recipient keeps</th>
+<th>What the donor supplies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Self</td>
+<td>All its token states</td>
+<td>Its own states</td>
+</tr>
+<tr>
+<td>Last</td>
+<td>All earlier token states</td>
+<td>The final prompt token’s state</td>
+</tr>
+<tr>
+<td>Prefix</td>
+<td>The final prompt token’s state</td>
+<td>All earlier token states</td>
+</tr>
+<tr>
+<td>All</td>
+<td>The recipient’s token positions and causal mask</td>
+<td>All token states</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cell uses one exchange. All later blocks then run normally from that boundary. We test the input embedding and the ends of blocks 12, 18, 20, 21, 22, and 24. The last input token is the same colon in both runs. At the embedding a last-token swap must have zero effect. After the last block, swapping just the final position must reproduce the donor output. The ending boundary checks the measurement implementation.</p>
+<h2>Predicted transfer</h2>
+<p>The <strong>margin</strong> is the morning score minus the evening score. For each exchange, record how far the output margin moves from the recipient’s original margin toward the donor’s instruction order. Multiply the change by +1 for a morning-first donor and −1 for an evening-first donor. For each layout and target position, sum these signed changes and divide by the sum of the corresponding original donor-to-recipient differences with the same sign convention. We call this the <strong>transferred fraction</strong>. Zero means no net transfer and one means the donor’s total shift was recovered. Partial swaps can overshoot or oppose that shift. We will report the two component effects, their residual interaction, and the denominators. For second-position controls, report unnormalized shifts in logit units because their original order effect can be small.</p>
+<ol>
+<li><strong>Check the baseline on fresh names.</strong> In each native layout the first-position answer should follow the option swap on at least 12/16 pairs, and the second-position answer should do so on at most 2/16. The first-position mean signed baseline shift must reach 2 logit units in each layout to interpret the ratio.</li>
+<li><strong>Before the jump.</strong> In each native layout, swapping the last state after block 18 should recover at most 50% of the baseline first-position shift. Swapping the earlier states should recover at least 50%.</li>
+<li><strong>After the jump.</strong> In each native layout, the last state after block 21 should recover at least 65%. Its fraction should rise by at least 25 percentage points between blocks 18 and 21. If those thresholds fail, the readout jump alone offers insufficient evidence that this handoff occurred during those three blocks.</li>
+<li><strong>Matched numerical controls.</strong> Compare self with the recipient and all with the donor at every depth. The largest discrepancy among the three native output scores must be below 0.005. At blocks 0 and 24 apply the same tolerance to the last and prefix boundary identities. Run selected swaps one direction at a time on CPU, injecting the stored donor state into the next block’s input, and compare with the batched GPU implementation.</li>
+</ol>
+<p>The experiment tests how much a state exchange can change the final preference on this registry task. It can leave open how individual attention heads or feed-forward neurons computed the information. The published outputs will retain the original and patched three-word scores and the full-vocabulary top token. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9d7b39897958fb95d88a2cdf1f04195bfa427557/scripts/language/measure_answer_order_transport.py">Measurement code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/answer_order_transport_panel.py
+python scripts/language/measure_answer_order_transport.py --mode native --device mps
+python scripts/language/measure_answer_order_transport.py --mode raw --device mps
+python scripts/language/analyze_answer_order_transport.py
+python scripts/language/verify_answer_order_transport.py
+python scripts/language/plot_answer_order_transport.py
+</code></pre>
+<p>Use the study 19 environment. Pass <code>--snapshot PATH</code> for an existing pinned checkpoint. Each mode saves complete order pairs as it runs and resumes from its last verified pair.</p>
+<p>The self, full-state, and endpoint controls matched their reference logits exactly at the stored precision. All 32 independent CPU injections agreed on the winning candidate and the full-vocabulary winning token. The largest candidate-score discrepancy was 0.000139. An independent reconstruction from the four state combinations recovered all 56 aggregate measurements and all 14 prediction checks. <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=9cad28bb2c3e209a62c83d20e862ae8b4651d99f">Numerical controls</a> · <a href="mean-field-results.html#study=21&amp;view=runs&amp;file=a8ea18c016c185f5af42e54989531c8e728db9a5">Independent CPU injections</a></p>
+</article><footer><p>Archived at <code>9d7b39897958fb95d88a2cdf1f04195bfa427557</code> · <code>reports/answer-order-transport/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

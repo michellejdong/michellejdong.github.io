@@ -1,0 +1,59 @@
+{
+  "study": 56,
+  "question": "Can adding the same small amount to every feature of the last prompt token change a trained language model's next-token probabilities?",
+  "parent_study": "https://github.com/michellejdong/mean-field-neural-networks/pull/55",
+  "prior": "The random decoder study found a tokenwise scale reparameterization. Translation of every feature is a different symmetry with a stronger observable prediction for a centered, pre-normalized residual stream and a learned terminal LayerNorm.",
+  "competing_explanation": "A weak or insensitive learned readout could hide all small perturbations. Compare translations with random zero-mean shifts of the same Euclidean length on the very same token, prompt, checkpoint and forward batch. RMSNorm lacks exact translation invariance, but learned weights could still largely ignore this direction.",
+  "models": {
+    "pythia70": {
+      "repo": "EleutherAI/pythia-70m",
+      "revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "normalizer": "LayerNorm",
+      "blocks": 6,
+      "width": 512,
+      "weight_sha256": "ebfa4e2f18696ebd83716a0d39fe2c025f2ff8483f72a83ca59c475692fc9d15"
+    },
+    "qwen2.5-0.5b": {
+      "repo": "Qwen/Qwen2.5-0.5B",
+      "revision": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+      "normalizer": "RMSNorm",
+      "blocks": 24,
+      "width": 896,
+      "weight_sha256": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342"
+    }
+  },
+  "cards": "Use all 32 original cards in cards.py, plain prompts, native tokenizer with add_special_tokens=False. The next token follows the final colon. Layouts 2 and 3 (cards 16 through 31) are reserved for threshold decisions, layouts 0 and 1 are descriptive. Preserve token IDs.",
+  "intervention": "Keep all earlier token embeddings fixed. At the final token x use x ± 0.1*||x||*u. The common direction is u=ones/sqrt(width). For each of the two control directions, draw independent standard normal coordinates with NumPy PCG64 using its own seed, subtract the channel mean and normalize to unit Euclidean length. Use the same directions across cards of each model. Form the intended offsets in float64 and run the model in float32. We measure edited continuous embeddings at inference.",
+  "direction_seeds": [
+    7841,
+    7843
+  ],
+  "relative_size": 0.1,
+  "arms": [
+    "clean",
+    "repeat",
+    "common_minus",
+    "common_plus",
+    "random1_minus",
+    "random1_plus",
+    "random2_minus",
+    "random2_plus"
+  ],
+  "observables": "Archive the affected token's input and every raw residual block output, terminal normalized state, full-vocabulary greedy choice, yes-minus-no score margin for the single tokens ' yes' and ' no', and total variation from clean across the whole softmax vocabulary. The mean over two signs and 16 reserved cards gives 32 common-shift comparisons per model. Mean matched random response weights four arms equally. The two signs and perturbation directions are repeated measurements on the same cards.",
+  "tests": {
+    "pythia_max_common_tv": 0.00001,
+    "pythia_max_carried_offset_error": 0.0001,
+    "pythia_max_common_over_random_mean_tv": 0.01,
+    "qwen_min_common_mean_tv": 0.002,
+    "qwen_min_common_over_random_mean_tv": 0.15
+  },
+  "thresholds": "Take extrema on reserved cards only. The residual offset error is ||edited layer state - clean layer state - intended signed input offset|| / ||clean layer state|| at the answer position, maximized across signed translations, cards and block outputs. The two ratios use pooled means. Treat the greedy ID change count, restricted yes/no changes, accuracy and descriptive halves as secondary, including zero counts. A failed Qwen prediction is evidence that a missing mathematical symmetry alone cannot guarantee a material readout response.",
+  "checks": "Require intended lengths to match. Duplicate the clean run inside each card batch as a numerical floor. Use an ordinary token-ID forward for reserved card 17 on each checkpoint. Compare its output with the embedding-based clean output. Archive full logits for all eight arms of this card on both models. Independently reproject final states through the original learned head and recompute output metrics on a reserved case. Retain local SHA-256 hashes and model provenance.",
+  "scope": "Two fixed trained base checkpoints, one synthetic instruction task, one edited token and one perturbation magnitude. Architecture, parameter count, tokenizer and training also differ between families, so the cross-model contrast cannot isolate the training or causal impact of replacing a norm. This test measures a symmetry and a learned output response. It does not measure a phase transition, critical exponent or overall model safety.",
+  "sources": [
+    "https://arxiv.org/abs/1607.06450",
+    "https://arxiv.org/abs/1910.07467",
+    "https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987"
+  ]
+}

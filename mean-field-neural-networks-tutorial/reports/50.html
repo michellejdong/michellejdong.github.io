@@ -1,0 +1,97 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can cache reuse change a token at a fixed seed?">
+<title>Study 50 · Do prompt reuse and concurrent serving contribute separately to exact-token variation? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 50 · Sampling and reproducibility · Completed</p><h1>Do prompt reuse and concurrent serving contribute separately to exact-token variation?</h1>
+<p class="lede">In 1,024 Ministral calls, cleared repeats matched on 128/128 seeds under each schedule. Reuse changed 79/128 serial and 62/128 concurrent tokens. Only 2/512 within-condition pairs changed their stop decision. Four of five predictions passed.</p><p><a href="mean-field-results.html#study=50&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>With an empty prompt cache on both passes, <strong>Ministral 3 8B repeated the exact token on all 128 seeds</strong>, both when requests ran one at a time and when four clients sent them together. Reusing the prefix on the second pass changed the token on <strong>79/128</strong> seeds in serial serving and <strong>62/128</strong> under concurrency. Only two of the 512 paired decisions changed between stopping and continuing. <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=065ba4570e94627fd488f94ee4354de11f32a1d1">Raw paired results</a> · <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=58b7a4c69a0bc750009f189bcad46438c46b9cde">All five registered tests</a></p>
+<p><figure><img alt="Repeat disagreement for the same 128 seeds across four serving conditions, with counts for all 16 prompts" loading="lazy" src="figures/2a34cf96d72514bd1c40ad76d87fcf7bb09e09f7.webp"/><figcaption><a href="mean-field-results.html#study=50&amp;view=figures&amp;figure=0">Repeat disagreement for the same 128 seeds across four serving conditions, with counts for all 16 prompts</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>How requests were sent</th>
+<th>Second pass</th>
+<th style="text-align:right">Different token</th>
+<th style="text-align:right">Different stop decision</th>
+<th style="text-align:right">Different token when both continued</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One at a time</td>
+<td>Cleared</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/82</td>
+</tr>
+<tr>
+<td>One at a time</td>
+<td>Reused</td>
+<td style="text-align:right">79/128 (61.7%)</td>
+<td style="text-align:right">2/128</td>
+<td style="text-align:right">77/80</td>
+</tr>
+<tr>
+<td>Four together</td>
+<td>Cleared</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">0/82</td>
+</tr>
+<tr>
+<td>Four together</td>
+<td>Reused</td>
+<td style="text-align:right">62/128 (48.4%)</td>
+<td style="text-align:right">0/128</td>
+<td style="text-align:right">62/82</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 512 first passes reused zero prompt tokens. All 256 cleared second passes also reused zero. All 256 reused second passes kept exactly 639 of 640 tokens. All four client requests were outstanding simultaneously in every concurrent wave (128/128). No two requests overlapped in any serial wave (0/128). These timestamps establish overlap from the client’s perspective. The numerical operations the server grouped internally remain unmeasured. <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=8eeb18cd8d233a539d6db691584d86b1cdc6e59b">Request timings</a> · <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=58b7a4c69a0bc750009f189bcad46438c46b9cde">Per-condition totals</a></p>
+<p><strong>Four of five predictions passed.</strong> Clearing the slots twice gave the predicted low baseline. Reuse by itself and reuse with concurrency each exceeded its predicted increase over baseline. Stopping disagreement stayed below 5% in every condition. The prediction that concurrency alone would raise repeat disagreement by at least five percentage points failed. Its measured increase with cleared slots was <strong>zero</strong>. Averaged across schedules, reuse raised disagreement by 55.08 percentage points. Averaged across cache settings, concurrent serving lowered it by 6.64 points. The <strong>interaction</strong> was −13.28 points. That means reuse had a smaller effect with concurrent requests than with serial requests. <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=58b7a4c69a0bc750009f189bcad46438c46b9cde">Contrasts and thresholds</a></p>
+<p>The 62 seeds that changed tokens under concurrent reuse also changed under serial reuse. Another 17 changed only with serial reuse. An exploratory comparison asked a different question. Did serial and concurrent serving return the same token on the same individual pass? The two schedules agreed on every cleared pass. On the reused second pass the schedules returned different IDs on <strong>75/128</strong> seeds, including two changes in stopping. Two conditions can change the same seed away from its original token and still land on different tokens. <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=d91f5fba843cc95719aa3a793bfa2bd4c4cb1de0">Overlapping seed sets</a> · <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=e82c63dd776217bbf7fd2003552ccd95793ad574">Direct schedule comparison</a></p>
+<p>For safety evaluation, this distinguishes two reproducibility targets. A check that records only whether generation stopped would have missed 139 of the 141 exact-token changes across the two reuse conditions. The experiment covers one quantized checkpoint, 16 completed pickup answers and the first generated token. Longer answers, task accuracy, and scaling toward a critical point each need their own measurement. <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=5f51a0a357015e91129f456872777b0877180585">Counts by prompt</a></p>
+<h2>How the experiment works</h2>
+<p>In the preceding experiment, repeated plain Ministral requests returned different token IDs on 38/96 seeds. This follow-up varies two features of the server that could explain the difference. <strong>Prompt reuse</strong> lets a request use previously computed internal states for the same prefix. <strong>Request concurrency</strong> means several prompts can be in progress at once. <a href="reports/49.html">Previous results and controls</a></p>
+<p>For each of 128 previously unused seeds we sample one token twice in each of four conditions. The first pass always starts with cleared prompt slots. The second pass either starts from cleared slots again or reuses the same slot after the first pass. Every prompt keeps its own assigned slot within a trial. We record the number of cached tokens to check what the server actually reused. In parallel conditions, four clients release requests together. Their measured time intervals show whether the requests were outstanding together. The server chooses how to batch its numerical operations.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Requests in each pass</th>
+<th>Clear the slots again before the second pass</th>
+<th>Reuse the same slots on the second pass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One at a time</td>
+<td>Baseline for exact-token repeatability</td>
+<td>Effect of prompt reuse in serial serving</td>
+</tr>
+<tr>
+<td>Four at a time</td>
+<td>Effect of concurrent requests with cleared slots</td>
+<td>Joint effect of reuse and concurrency</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each condition has the same 16 source records and eight seeds per record. There are <strong>512 pairs and 1,024 model calls</strong>. We rotate the four conditions through the schedule, finish a whole wave before starting the next, and clear all four slots at the beginning of each condition. For a given source and seed, every setting requests one token with the same prompt, decoding options, checkpoint and build. The measured outcome is whether the two <strong>returned</strong> token IDs differ. <a href="protocols/50-protocol.json">Preregistered contrasts and thresholds</a> · <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=f337eacb6fa324c0758817f0667618ca48824aa7">Complete schedule</a></p>
+<p>We expect at most 2% disagreement in the serial cleared baseline. Relative to that baseline, we predict at least 5 percentage points more disagreement when only the prompt is reused, at least 5 more when only requests overlap, and at least 10 more with both changes. We expect stop-decision disagreement to stay at or below 5% in every condition. If a manipulation changes client overlap or cached-token counts while leaving token IDs stable, the corresponding increase in disagreement would fail its prediction.</p>
+<h2>Reproduce the capture</h2>
+<p>Use a dedicated four-slot llama.cpp server. The capture clears its prompt slots as part of each comparison. Start the pinned build and weights from the protocol with Metal, a 4,096-token total context, logical batch size 512, physical batch size 256 and the shared RAM cache disabled. The slot endpoint must be enabled. The script saves both passes of each completed group atomically and checks earlier groups before resuming. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b9e12d4f27c936f3b17fa1016da7ba362437913b/scripts/language/ministral_serving_grid.py">Code and request fields (private repository)</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md">Pinned server documentation</a></p>
+<p>The capture used the following server options. Set the model path to the registered GGUF and launch the capture from another shell.</p>
+<pre><code class="language-sh">llama-server --model /path/to/ministral-3-8b.gguf --host 127.0.0.1 --port 8080 \
+  --offline --no-webui --no-mmproj --no-warmup --no-repack --load-mode mmap \
+  -ngl 99 -np 4 -c 4096 -b 512 -ub 256 -t 4 -tb 4 --cache-ram 0 \
+  --no-context-shift --slots --slot-save-path /path/to/empty/slot-directory
+</code></pre>
+<pre><code class="language-sh">python scripts/language/ministral_serving_grid.py prepare
+python scripts/language/ministral_serving_grid.py capture \
+  --api http://127.0.0.1:8080 --weights /path/to/ministral-3-8b.gguf --device metal
+python scripts/language/analyze_ministral_serving_grid.py
+python scripts/language/plot_ministral_serving_grid.py
+</code></pre>
+<p>The local server connection dropped after 76 of the 128 groups had finished. We checked those saved groups against the frozen plan and resumed with the same settings. Each new group began with all four slots cleared. The final analysis independently paired all 1,024 responses by source, seed and returned slot and recovered the same 512 token and stop comparisons. <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=01c53c94e9b6f854d2c3a6ba38b42d376959a110">Restart record</a> · <a href="mean-field-results.html#study=50&amp;view=runs&amp;file=9c67e34e0215e2129ece0d01fad9bbab70b0d315">Raw wave file hashes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b9e12d4f27c936f3b17fa1016da7ba362437913b/scripts/language/analyze_ministral_serving_grid.py">Analysis code (private repository)</a></p>
+</article><footer><p>Archived at <code>b9e12d4f27c936f3b17fa1016da7ba362437913b</code> · <code>reports/ministral-serving-grid/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

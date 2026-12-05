@@ -1,0 +1,61 @@
+{
+  "study": 79,
+  "question": "Does the final token carry a direction that distinguishes matching from mismatching symbols in layouts left out of training, even when SmolLM2 gives the same answer to both?",
+  "parent": "527e072d4beed36031bf8bedad5cb8f452060aa7",
+  "known_before_measurement": "On clean native chat inputs, the Instruct first-word rule answered both sides of 1/16 single-symbol changes correctly with original wording and 0/16 with the alternate wording. The generated replies, first winners and ending-marker ranks from study 78 are known. Tokenizer-only inspection identified four matched one-token spellings per answer. Neither the 31 hidden-state levels nor the pooled yes/no score margins on these clean inputs have been examined here.",
+  "models": {
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "source_sha256": {
+    "original": {
+      "smollm2-135m": "f2a70e3ee6980d550fccba9116226f7d2bc678f4d19fb54fe4b5cceff20942a2",
+      "smollm2-135m-instruct": "36cbc66a6e075bd302188c836a45197d225272b57ae9939f536d348d20f21d27"
+    },
+    "held_out": {
+      "smollm2-135m": "98c0e30ac0a2768688c4df91299a992f5f42e34ec92b0d2791ee6da758de2779",
+      "smollm2-135m-instruct": "82a21d11e3b11dc2fa81f0c66ac8382d701a48fe66f317619c2a1e227cb7a5c3"
+    }
+  },
+  "vocabulary": 49152,
+  "width": 576,
+  "layers": 30,
+  "positions": "At the final input token of the clean native chat prompt, archive the input embedding (level 0) and raw residual state after every one of the 30 blocks, before final RMS normalization. Use the exact input IDs already archived for cards 32–63. Capture each prompt in float32 eager CPU inference. Perform geometry in float64. Use both releases and both registered wordings. No random sampling.",
+  "physical_model": "For each of eight backgrounds g (four printed field orders times two ink colors), let a and b be +1 for triangle and −1 for star in the first and second tag fields. The four assignments make an exact vector expansion h(a,b)=m+a f+b s+ab e. Compute m,f,s,e by averaging h weighted by 1,a,b,ab. The e vector isolates the part of the final-token state that depends jointly on both symbols. The energy share is the sum over backgrounds of squared norms of e divided by the pooled squared norms of f,s,e. A zero denominator is undefined.",
+  "decoder": "For each held-out field order and depth average the six e vectors from the other three orders and both colors, using original wording only. Normalize once to obtain a direction. Score each of the four equal/unequal pairs in the held-out order by its projection of h(equal)−h(unequal). Pool all four nonoverlapping folds: 16 pairs per model, level and wording. A strictly positive projection orders the pair correctly, a negative one reverses it. Count ties separately and as unsuccessful for thresholds. Treat a training vector norm ≤1e−10 or a projected change with magnitude ≤1e−10 max(1,||h1−h2||) as tied. No fit intercept, per-fold tuning, label gathering from a held-out order, or depth selection for registered tests.",
+  "lexical_readout": {
+    "yes": [
+      "yes",
+      "Yes",
+      " yes",
+      " Yes"
+    ],
+    "no": [
+      "no",
+      "No",
+      " no",
+      " No"
+    ],
+    "measure": "Verify that all eight spellings are distinct, single tokens in both vocabularies. The native yes/no score is logsumexp(logits of the four yes tokens) minus logsumexp(logits of the four no tokens) at the same last position. Count pairs where this score is larger on the equal example than the unequal example; ties within 1e−10 count as unsuccessful. This compares the model's sensitivity to a changed fact with the matched geometric projection. It only covers the declared first-token spellings."
+  },
+  "controls": [
+    "Learn a direction for second-symbol identity from s with the same training folds. At each depth compare triangle against star while holding the first symbol and background fixed, giving 16 pairs.",
+    "Subtract ab e from each test state and evaluate it using the same trained equality direction. For a purely additive representation, the two equality comparisons within each four-assignment background then have opposite projected changes. At most eight of 16 can be strictly correct. This check deliberately uses the full four-assignment test group to evaluate the algebraic control; it is separate from fitting the original probe.",
+    "At the final depth, enumerate all 256 ways to flip the equality label independently in each of the eight backgrounds. For each labeling refit the training orientations inside each fold and test using the corresponding test labels. Report the distribution of correctly ordered pairs and the fraction at least as high as the observed count. This is a finite reference under label reversals; the eight related backgrounds are not a random population sample."
+  ],
+  "predictions": [
+    "At block 30 the layout-held-out equality direction orders at least 12/16 original-wording pairs correctly in SmolLM2-Instruct.",
+    "After freezing the original directions, the same four block-30 directions order at least 12/16 alternate-wording pairs correctly in SmolLM2-Instruct without refitting.",
+    "At block 30 the Instruct equality probe orders at least four more original pairs and at least two more alternate-wording pairs correctly than the model's own pooled yes/no score. Report both criteria separately.",
+    "On original wording the Instruct second-symbol control orders at least 12/16 pairs correctly after block 5, while equality ordering improves by at least four pairs from block 5 to block 30.",
+    "On original wording the Instruct equality interaction accounts for less than 10% of the pooled two-symbol variation at the final block. Report a zero denominator as an undefined estimate and a failed prediction."
+  ],
+  "frozen_order": "Publish the original-wording raw residuals, native lexical scores, four fold directions at all depths, full counts and control checks before obtaining the alternate wording's hidden states or lexical scores. Freeze the model-specific directions for the second phase; evaluate every layout on its corresponding unchanged direction. Preserve null results.",
+  "verification": "Check the exact four-cell reconstruction and the squared-norm identity for all groups and levels. Independently compute terminal target logits using the actual normalization gain and tied output rows. Confirm each prompt's full-vocabulary winning ID against the earlier generation archive. Check the held-out folds via an independent difference-of-differences calculation. Archive checkpoint hashes, token IDs, layer and sample denominators, and unrounded per-pair projections.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/527e072d4beed36031bf8bedad5cb8f452060aa7/reports/smollm2-filler-stopping/README.md",
+    "https://www.cs.cmu.edu/~odonnell/boolean-analysis/",
+    "https://aclanthology.org/D19-1275/",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

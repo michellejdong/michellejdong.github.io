@@ -1,0 +1,73 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can the header tell us which starting word to use?">
+<title>Study 242 · Can the header and focal candidate select a single equally distant starting word that improves forecast accuracy on different factual assignments? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 242 · Word identity and position · Completed</p><h1>Can the header and focal candidate select a single equally distant starting word that improves forecast accuracy on different factual assignments?</h1>
+<p class="lede">On 1,536 margins from 32 independent tables, the frozen choices reduced squared error by 55.47% against uniform selection. They beat the best constant word by 14.88 percentage points and a matched different header by 15.88 points. The latter advantage was 2.23 points on the cloud list and 29.53 on the brick list. Both registered predictions passed. All 520 single-prompt replays agreed.</p><p><a href="mean-field-results.html#study=242&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>When I predicted the full-vocabulary response from one restored word, the four possible starting words gave squared errors of 779.42, 436.39, 431.47 and 363.04 on the second panel of record tables. They were equally far from the target. A particular word might usually be the best starting point. Another possibility is that the best word changes with the header permutation and the candidate whose margin I want to predict. <a href="reports/241.html">Earlier measurements and interpolation rule</a></p>
+<p>I learn a rule on the two completed panels and test it on a third set of factual assignments. For each vocabulary, each changed header and each candidate retained in its original position, I take the starting word with the smallest pooled squared error. A tie goes to the first canonical word. The rule makes 24 choices from 128 calibration margins per choice. The matched comparisons use a uniformly chosen word, a single best training word per vocabulary, and the choice learned for either of the other two headers that keep the same candidate fixed. I score each alternative forecast separately.</p>
+<p>For a starting word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>, the prediction at the fully restored target is
+$<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Q</mi><mi>j</mi></msub><mo>=</mo><mi>F</mi><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mi>j</mi><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo>−</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></msub><mi>F</mi><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo>+</mo><msub><mo>∑</mo><mrow><mstyle scriptlevel="1"><mtable><mtr><mtd><mi>i</mi><mo>&lt;</mo><mi>k</mi></mtd></mtr><mtr><mtd><mi>i</mi><mo>,</mo><mi>k</mi><mo>≠</mo><mi>j</mi></mtd></mtr></mtable></mstyle></mrow></msub><mi>F</mi><mo stretchy="false">(</mo><mo stretchy="false">{</mo><mi>j</mi><mo>,</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo>.</mo></mrow></math></span>$
+Every rule selects one seven-term forecast. The held-out test asks whether the chosen word cuts squared error by at least 20% relative to a uniform choice and improves it on each vocabulary. I separately predict a gain of at least five percentage points over both the best constant word and the mismatched-header control, measured on the uniform error denominator. A benefit over uniform alone leaves open whether header-specific choices add anything. <a href="protocols/242-protocol.json">Registered thresholds, denominators and controls</a></p>
+<p>The independent panel keeps the same two word lists, questions, layouts, record orders and checkpoint, and uses the next balanced assignment in each block. Its 32 physical tables are disjoint from the 64 training tables. Their full-vocabulary and singleton outcomes were measured previously. The 16,640 new pair and triple prompts supply the remaining measurements for the four possible forecasts. The correct anchor at test time is never used to select the rule. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Pinned SmolLM2 checkpoint</a></p>
+<h2>Calibration across the first two table panels</h2>
+<p>As a descriptive check, I learned the choices on the first 32 tables and applied them to the second 32. The selected anchor reduced squared error by <strong>52.07%</strong> relative to choosing one of the four equally distant anchors uniformly. It beat the best training word per vocabulary by 13.97 percentage points and the mismatched-header choices by 10.68 points on the uniform error denominator. The correct and mismatched headers were much closer on the list containing <em>cloud</em> (1.95 points) than on the list containing <em>brick</em> (18.64 points). The full outcome for this calibration check had already been analyzed in study 241. <a href="mean-field-results.html#study=242&amp;view=runs&amp;file=23f213e0b50dc6570d540de7ab3d6d56a670060d">All calibration error sums, group counts and controls</a></p>
+<p>I then froze the 24 choices using both panels. The best constant starting words were <em>shell</em> on the first list and <em>fox</em> on the second. The adaptive rule chose at least three distinct starting words within each list. An independent calculation recovered all choices directly from the seven-term formula and verified that the third panel uses 32 distinct physical tables absent from both calibration panels. All 66,560 candidate continuations and 16,640 new prompt strings were checked before collection. <a href="mean-field-results.html#study=242&amp;view=runs&amp;file=8a8f489def78655f7b20022fa2b2fe25acf75849">Frozen choices and training error by cell</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8c304ec6f80ff4ef903fd58636c78727ed74deeb/scripts/language/verify_restoration_anchor_choice.py">Independent verifier (private repository)</a></p>
+<h2>Independent test on the third panel</h2>
+<p>The frozen choices cut squared error by <strong>55.47%</strong> relative to choosing one of the four starting words uniformly. All 24 header, candidate and vocabulary combinations improved on that baseline. When the rule knew which other two words in the header had traded places, it improved on the best constant word by <strong>14.88 percentage points</strong> and on a mismatched header by <strong>15.88 points</strong>, both on the uniform error denominator. Both registered predictions passed. The selected and constant rules picked the same word for 704 of the 1,536 margins. <a href="mean-field-results.html#study=242&amp;view=runs&amp;file=bda3866129fcf551595f5d1f785e128caf8412d2">Cell counts, error sums and frozen decisions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out measurements</th>
+<th style="text-align:right">Margins</th>
+<th style="text-align:right">Uniform SSE</th>
+<th style="text-align:right">Constant-word SSE</th>
+<th style="text-align:right">Mismatched-header SSE</th>
+<th style="text-align:right">Selected-word SSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both lists</td>
+<td style="text-align:right">1,536</td>
+<td style="text-align:right">495.23</td>
+<td style="text-align:right">294.24</td>
+<td style="text-align:right">299.20</td>
+<td style="text-align:right">220.54</td>
+</tr>
+<tr>
+<td>List containing <em>cloud</em></td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">247.48</td>
+<td style="text-align:right">142.18</td>
+<td style="text-align:right">114.26</td>
+<td style="text-align:right">108.75</td>
+</tr>
+<tr>
+<td>List containing <em>brick</em></td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">247.75</td>
+<td style="text-align:right">152.06</td>
+<td style="text-align:right">184.94</td>
+<td style="text-align:right">111.79</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Error reduction for three frozen rules on the two lists. The mismatched-header rule nearly matches the selected rule on the cloud list and falls well short on the brick list." loading="lazy" src="figures/cc8ca892fd132f0ff91231a676994ecc1133ee5d.webp"/><figcaption><a href="mean-field-results.html#study=242&amp;view=figures&amp;figure=0">Error reduction for three frozen rules on the two lists. The mismatched-header rule nearly matches the selected rule on the cloud list and falls well short on the brick list.</a></figcaption></figure></p>
+<p>Both lists benefited from learning a starting word. The extra benefit of the correct header over the other two headers that keep the candidate fixed was only <strong>2.23 points</strong> on the <em>cloud</em> list and <strong>29.53 points</strong> on the <em>brick</em> list. Each of the 32 physical tables supplied four queries, each with twelve header and focal-candidate comparisons. These observations share tables and the same checkpoint. Word identity and original position were linked in every reference header. Moving each word to a different slot provides a direct way to distinguish those explanations.</p>
+<p>The thirteen orders supplied 16,640 new pair and triple prompts and 66,560 candidate logits. All 520 single-prompt replays agreed with the batched winner among the listed words and with the unrestricted top token. The largest discrepancy across 2,080 replayed candidate logits was 0.000023. An independent calculation rebuilt all sixteen restoration patterns from raw scores, reconstructed all four seven-term forecasts and checked every comparison. <a href="mean-field-results.html#study=242&amp;view=runs&amp;prefix=data%2Flanguage%2Fwhich-word-to-restore-first%2Fcaptures%2F">Raw captures</a> · <a href="mean-field-results.html#study=242&amp;view=runs&amp;file=1072cff36e1fa05c4a1442c6a969bd023ec25927">Saved margins and forecasts</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8c304ec6f80ff4ef903fd58636c78727ed74deeb/scripts/language/verify_restoration_anchor_choice.py">Independent verifier (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>The seven parent data directories and the pinned checkpoint are the inputs. Capture restarts from validated batches.</p>
+<pre><code class="language-sh">set -- --study-235 "$STUDY235" --study-236 "$STUDY236" --study-237 "$STUDY237" --study-238 "$STUDY238" --study-239 "$STUDY239" --study-240 "$STUDY240" --study-241 "$STUDY241" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/restoration_anchor_choice.py prepare "$@"
+python scripts/language/restoration_anchor_choice.py calibrate "$@"
+python scripts/language/verify_restoration_anchor_choice.py calibration "$@"
+python scripts/language/capture_restoration_anchor_choice.py capture "$@"
+python scripts/language/capture_restoration_anchor_choice.py verify "$@"
+python scripts/language/restoration_anchor_choice.py evaluate "$@"
+python scripts/language/verify_restoration_anchor_choice.py results "$@"
+python scripts/language/plot_restoration_anchor_choice.py
+</code></pre>
+</article><footer><p>Archived at <code>8c304ec6f80ff4ef903fd58636c78727ed74deeb</code> · <code>reports/which-word-to-restore-first/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

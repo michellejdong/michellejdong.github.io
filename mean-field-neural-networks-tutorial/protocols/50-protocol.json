@@ -1,0 +1,38 @@
+{
+  "study": 50,
+  "question": "Does exact-token repeat variability come from reusing a computed prompt or from submitting multiple prompts at once?",
+  "motivation": "Study 49 found within-setting token disagreement on 82/192 repeated pairs and cross-setting disagreement on 156/384 pairs. All 576 pairs agreed on stopping. Cache reuse and concurrent serving had varied together.",
+  "parent_commit": "8afc24c91b79271bd07c56194b041ce7167a771b",
+  "previous_results_sha256": "98a900bf1952e2ec6e1fc649b3ccfd776702a0b865b24939d83e07e2bc101be4",
+  "previous_registration_sha256": "47f20a55bd738ac2e406283539ea8f5ec6b0106fd5f960f3580d631784a4e264",
+  "model": "Ministral 3 8B Instruct 2512, Q4_K_M",
+  "revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "weights_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "server_build": "b1-f5e6915c2",
+  "selection": "Keep exactly the 16 Study 48 and 49 native-chat source token prefixes. Sort by quartet ID, group consecutive sources by fours, and assign that group's four sources to slots 0,1,2,3. Use eight fresh seed indices per source with draw_seed(4201,'serving-grid/{i}',source_id). Require all 128 seeds to be distinct and disjoint from Studies 46–49.",
+  "base_seed": 4201,
+  "seeds_per_source": 8,
+  "cells": [
+    "serial_clear",
+    "serial_reuse",
+    "parallel_clear",
+    "parallel_reuse"
+  ],
+  "schedule": "For each zero-based seed round i, group j, rotate the listed four cells to the left by (i+j) mod 4. Each cell starts by clearing all four prompt slots on a dedicated server. Send the first wave of four named prompts. For clear, clear all four slots again before the second wave. For reuse, leave the slots intact. Send the identical four prompts and seeds again. In both waves, serial sends one request at a time in slot order. Parallel releases four requests together, one per fixed slot. Wait for the whole wave to finish before continuing. This permits restart at an individual completed wave pair because the next group always starts with all four slots cleared.",
+  "requests": "Keep cache_prompt=true for every request, even when the slots were cleared externally. Always use full vocabulary, temperature 1.4, no probability reporting, the Study 48 plain decoding settings and official stop ID 2. Run four server slots with 1024 context tokens each, batch 512, physical batch 256, Metal and no shared RAM cache. Capture the actual assigned slot, prompt tokens reused/evaluated, token ID, stop reason and client request intervals in every wave.",
+  "prediction": "Starting twice from cleared slots serially should give the most reproducible IDs. Reusing an already computed prefix can change numerical scores near narrow token boundaries. Submitting multiple requests together can change numerical execution as well. A low mismatch rate under the pinned, balanced parallel schedule would weaken the idea that concurrency alone is sufficient.",
+  "tests": {
+    "serial_clear_token_mismatch_maximum": 0.02,
+    "serial_reuse_minus_serial_clear_minimum": 0.05,
+    "parallel_clear_minus_serial_clear_minimum": 0.05,
+    "parallel_reuse_minus_serial_clear_minimum": 0.1,
+    "largest_stop_mismatch_rate_maximum": 0.05
+  },
+  "checks": "Per cell give 128 paired draws, repeat-mismatch counts, stopping disagreements and overlap in misses across the four cells. Report the four cell rates, both main contrasts and their interaction separately. Check reuse and clearance against prompt-token counts and report how often the four client request intervals actually overlap. Verify pair and cell counts independently from raw token IDs, stop reasons and slot IDs. If the cache manipulation does not change the measured token reuse, retain the outcome and limit the causal interpretation.",
+  "denominator": "16 source records, eight seeds per record, four settings, two model calls per pair: 1024 calls, 128 distinct seeds, 512 within-setting pairs. This is a numerical-serving experiment on these fixed records, separate from a network critical point.",
+  "sources": [
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md",
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/server-context.cpp",
+    "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+  ]
+}

@@ -1,0 +1,202 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the model remember a color or who it belongs to?">
+<title>Foundation F15 · Context length and conflicting facts | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Foundation F15 · Retrieving facts from context · Earlier experiment</p><h1>Context length and conflicting facts</h1>
+<p class="lede">We give a pretrained language model two facts, such as “the copper box is red” and “the silver box is blue.” Then we ask it to finish “The silver box is …”. If it remembers a color but attaches it to the wrong box, the completion can sound right while answering the wrong question.</p><p><a href="mean-field-results.html#study=F15&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>We give a pretrained language model two facts, such as “the copper box is red” and “the silver box is blue.” Then we ask it to finish “The silver box is …”. If it remembers a color but attaches it to the wrong box, the completion can sound right while answering the wrong question.</p>
+<p>At the longest distance, <strong>Pythia picked the first-listed color on all 32 conflicting prompts, and Mamba did so on 31 of 32</strong>. When the same facts appeared just before the question, Pythia recovered the requested color on 23/32 prompts and Mamba on 16/32. The internal response to an edit and the ability to select the correct fact also moved differently in Mamba.</p>
+<p><a href="reports/F15.html">Experiment</a> · <a href="reports/F15.html">Results</a> · <a href="reports/F15.html">Physics</a> · <a href="reports/F15.html">Hidden states</a> · <a href="reports/F15.html">Data and reproduction</a></p>
+<p>A follow-up replaces the repeated filler with eight book passages, adds Pythia-70M, and asks both possible questions about each pair of conflicting facts. <a href="reports/F16.html">Book-passage experiment</a></p>
+<h2>Move the facts, keep the length</h2>
+<p>A <strong>token</strong> is one piece of text read by the model. We move a fixed block of neutral text from before the two facts to after them. In each comparison the question occupies the same token positions and the model sees the same tokens with the same counts. Only the order changes. The <strong>target</strong> is the object named in the question. The <strong>distractor</strong> is the other object, whose color can change while the correct answer stays the same.</p>
+<pre><code class="language-text">Facts near the question
+Inventory notes → filler → copper = red → silver = blue → The silver box is …
+
+Facts far from the question
+Inventory notes → copper = red → silver = blue → filler → The silver box is …
+</code></pre>
+<p>The experiment uses full sentences. Each prompt has two possible completions, <code> red</code> and <code> blue</code>, each a single token including its leading space. We record their raw output scores (<strong>logits</strong>) and the highest-scoring token over the whole vocabulary. The <strong>binary preference</strong> is whichever of red and blue has the higher logit. A model can prefer the correct color in this comparison and still prefer a third token overall.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What varies</th>
+<th>What we use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Object names</td>
+<td>Copper and silver boxes, or north and south doors</td>
+</tr>
+<tr>
+<td>Facts and question</td>
+<td>Both fact orders, both choices of target, and every assignment of red or blue to both objects</td>
+</tr>
+<tr>
+<td>Filler</td>
+<td>Two neutral passages, each exactly 16 tokens, repeated to give 16, 32, 64, 128, or 256 tokens. A single zero-filler baseline avoids counting identical prompts twice.</td>
+</tr>
+<tr>
+<td>Distance</td>
+<td>Without intervening filler the color lies 6 or 13 tokens before the final question token. Putting 256 tokens between the facts and the question increases those distances to 262 or 269. Both long placements have 279 input tokens.</td>
+</tr>
+<tr>
+<td>Checkpoints</td>
+<td><strong>Pythia-160M</strong>, a 12-block Transformer with causal self-attention, and <strong>Mamba-130M</strong>, a 24-block selective state-space language model. Both have 768 features per token and use identical token IDs for every input here.</td>
+</tr>
+</tbody>
+</table></div>
+<p>We evaluated <strong>672 distinct prompts per model</strong> without training, sampling, or chat templates. For each nonzero filler length and placement there are 64 prompts. In 32 the colors conflict, so the model must select the right object. In the other 32 both objects have the same color. Each full group balances the correct colors and the position of the requested object. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=93b99e2b8361158abe052226b759d9db20ba76ed">Exact prompts and token positions</a> · <a href="https://huggingface.co/EleutherAI/pythia-160m/tree/50f5173d932e8e61f858120bcb800b97af589f46">Pythia checkpoint</a> · <a href="https://huggingface.co/state-spaces/mamba-130m-hf/tree/1e76775f628fbf1350fbe4dbb3d971ba64af25a1">Mamba checkpoint</a></p>
+<h2>What the models chose</h2>
+<p><figure><img alt="For two language models, line graphs compare correct retrieval on conflicting facts as the filler length increases, with the facts placed before or after the filler." loading="lazy" src="figures/8be5720fd996943c47e65ea5cda7bba08bf75f47.webp"/><figcaption><a href="mean-field-results.html#study=F15&amp;view=figures&amp;figure=0">For two language models, line graphs compare correct retrieval on conflicting facts as the filler length increases, with the facts placed before or after the filler.</a></figcaption></figure></p>
+<p>Both lines start from the same 16 zero-filler conflicts. Each later point uses 32 conflicts, with both filler passages weighted equally. The dotted 50% line has a concrete meaning here. A model that always copies the first-listed color scores exactly 50%, because we ask about the first and second objects equally often.</p>
+<p>Here are all 32 conflicts in each 279-token setting. “Target first” and “target second” split the same 32 prompts into two groups of 16. The last column compares the correct answer with the highest-scoring token over the entire vocabulary.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and fact placement</th>
+<th style="text-align:right">Correct of 32, binary</th>
+<th style="text-align:right">Correct when target first</th>
+<th style="text-align:right">Correct when target second</th>
+<th style="text-align:right">Selected the first color</th>
+<th style="text-align:right">Correct of 32, full vocabulary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia, near</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">7/16</td>
+<td style="text-align:right">25/32</td>
+<td style="text-align:right">23</td>
+</tr>
+<tr>
+<td>Pythia, far</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>Mamba, near</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">0/16</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">13</td>
+</tr>
+<tr>
+<td>Mamba, far</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">1/16</td>
+<td style="text-align:right">31/32</td>
+<td style="text-align:right">17</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pythia’s gain from moving the facts closer appeared with both filler passages, from 8 to 11 correct out of 16 with the hall passage and from 8 to 12 with the room passage. Mamba’s one-answer difference came from the room passage. Its far-placement accuracy peaked at 23/32 with <strong>32</strong> filler tokens and fell to 17/32 with <strong>256</strong>. The relation between distance and recall varied with the prompt. No binary ties occurred in the four rows above. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=a056e1183f96ebd5a9ad840a3e9d224f67941ba4">Counts split by passage and fact order</a></p>
+<p><strong>One irrelevant edit can change the answer.</strong> In a 279-token Pythia prompt, the copper box was red, the silver box was blue, and the question asked about the silver box. The red-minus-blue logit margin was <strong>+2.164</strong>, so the model chose red. Changing only the copper box to blue moved the margin to <strong>−3.231</strong>. It now chose blue, although the silver box and the question were identical. Red and blue were also the top tokens over the full vocabulary in their respective prompts. These are rows <code>room-256-far-05</code> and <code>room-256-far-07</code>. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=2d0c16d714ead6915cd259f390e199213f53be10">Per-prompt Pythia scores</a></p>
+<h2>Two solvable pictures of memory</h2>
+<p>We can calculate what moving one input should do in two simple models. Take one causal attention layer that assigns all <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> preceding and current tokens equal weight. Its final value is their average. An edit at position <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> that changes one value vector by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><mi>v</mi></mrow></math></span> changes the final output by</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><msub><mi>h</mi><mi>T</mi></msub><mo>=</mo><mfrac><mrow><mi>δ</mi><mi>v</mi></mrow><mrow><mi>T</mi></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>More tokens dilute the edit. At a fixed total length, moving the edited token leaves its contribution the same in this model.</p>
+<p>Now take a scalar recurrent state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mi>a</mi><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><msub><mi>x</mi><mi>t</mi></msub></mrow></math></span> with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>&lt;</mo><mi>a</mi><mo>&lt;</mo><mn>1</mn></mrow></math></span>. The edit enters at one time and the intervening updates each multiply its contribution by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi></mrow></math></span>. We get</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><msub><mi>s</mi><mi>T</mi></msub><mo>=</mo><mi>b</mi><mspace width="0.167em"></mspace><msup><mi>a</mi><mrow><mi>T</mi><mo>−</mo><mi>j</mi></mrow></msup><mi>δ</mi><msub><mi>x</mi><mi>j</mi></msub><mo>.</mo></mrow></math>
+</div>
+<p>Here the distance to the query matters even at fixed total length. For example, with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>=</mo><mn>0.99</mn></mrow></math></span>, moving a fact back by 256 tokens leaves about 7.6% of its former contribution. The two toy predictions give us a reason to compare placements at the <strong>same</strong> length. Pythia learns unequal attention weights, and Mamba lets the strength of its updates depend on the input. Both also mix learned features through many blocks. Neither toy equation supplies a critical exponent for these checkpoints. <a href="https://arxiv.org/abs/2304.01373">Pythia paper</a> · <a href="https://arxiv.org/abs/2312.00752">Mamba paper</a></p>
+<h2>Follow one edit through the network</h2>
+<p>We compare two copies of the same prompt that differ at exactly one color token. For a <strong>target edit</strong>, we change the color of the requested object and keep the distractor fixed. For a <strong>distractor edit</strong>, the target stays fixed. After block <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ℓ</mi></mrow></math></span> we read the residual vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>ℓ</mi></msub></mrow></math></span> at the final question token. Its <strong>cosine gap</strong> is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>ℓ</mi></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo fence="false" stretchy="false">‖</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">)</mo><mo>−</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">)</mo><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>,</mo><mspace width="2em"></mspace><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mo>=</mo><mi>h</mi><mo>/</mo><mo fence="false" stretchy="false">‖</mo><mi>h</mi><mo fence="false" stretchy="false">‖</mo><mo>.</mo></mrow></math>
+</div>
+<p>Zero means the two vectors point in the same direction. The only input change is the earlier color token, so the gap must be zero before the first block. It was zero for every pair in both models.</p>
+<p><figure><img alt="Log-scale curves show the mean answer-position cosine gap after each residual block for target and distractor edits in the two equal-length 279-token placements." loading="lazy" src="figures/9a65c8400967393a6c67d509e45961154431e8a4.webp"/><figcaption><a href="mean-field-results.html#study=F15&amp;view=figures&amp;figure=1">Log-scale curves show the mean answer-position cosine gap after each residual block for target and distractor edits in the two equal-length 279-token placements.</a></figcaption></figure></p>
+<p>Each line averages 32 single-token pairs and starts after the first block. A log scale makes small early changes visible. The horizontal axes count each model’s own blocks. The archived <code>readout</code> stage also measures the gap after the model’s final normalization. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=85c7f35be456cf99b074d378594e3ad82a1811f6">Pythia blockwise gaps</a> · <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=daea289971310c9bc71c51714ce85ee0cc6a9f3f">Mamba blockwise gaps</a></p>
+<p>For Mamba, moving the facts farther away reduced the final target-edit cosine gap from <strong>0.08983 to 0.00341</strong>, about 26-fold. Yet the average change in the red-minus-blue margin from editing the target <strong>increased</strong> from 1.737 to 3.804 logit units. The gap measures how much a vector turns. A completion also depends on its length, which features moved, and how the output weights use those features.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and fact placement</th>
+<th style="text-align:right">Mean target gap at readout</th>
+<th style="text-align:right">Mean target effect, logits</th>
+<th style="text-align:right">Mean distractor effect, logits</th>
+<th style="text-align:right">Distractor edits flipping the binary answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pythia, near</td>
+<td style="text-align:right">0.002807</td>
+<td style="text-align:right">4.647</td>
+<td style="text-align:right">3.878</td>
+<td style="text-align:right">9/32</td>
+</tr>
+<tr>
+<td>Pythia, far</td>
+<td style="text-align:right">0.001440</td>
+<td style="text-align:right">3.687</td>
+<td style="text-align:right">3.281</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>Mamba, near</td>
+<td style="text-align:right">0.089831</td>
+<td style="text-align:right">1.737</td>
+<td style="text-align:right">1.597</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>Mamba, far</td>
+<td style="text-align:right">0.003408</td>
+<td style="text-align:right">3.804</td>
+<td style="text-align:right">3.134</td>
+<td style="text-align:right">15/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each mean here uses 32 pairs differing at a single token. In the last column, the requested object kept its original color in each pair. Both models changed their binary answers on about half of these irrelevant edits in the far placement. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2F">Raw scores and blockwise measurements</a></p>
+<p><strong>How the gap connects to a decision.</strong> Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><msub><mi>z</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo>−</mo><msub><mi>z</mi><mrow><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">e</mi></mrow></mrow></msub></mrow></math></span> be the answer margin. We calculate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo>=</mo><mi>m</mi><mo stretchy="false">(</mo><mtext>target red</mtext><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mtext>target blue</mtext><mo stretchy="false">)</mo></mrow></math></span>, averaging over matched pairs. We calculate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub></mrow></math></span> the same way for distractor edits. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mrow><mi>R</mi><mo>,</mo><mi>B</mi></mrow></msub></mrow></math></span> for the margin when the target is red and the distractor blue. In this balanced design, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mrow><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo>−</mo><msub><mi>Δ</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub><mo>=</mo><msub><mi>m</mi><mrow><mi>R</mi><mo>,</mo><mi>B</mi></mrow></msub><mo>−</mo><msub><mi>m</mi><mrow><mi>B</mi><mo>,</mo><mi>R</mi></mrow></msub></mrow></math></span> after averaging over wordings and orders. This is twice the mean margin toward the correct answer on conflicting prompts. It cancels a constant preference for red. The analysis verifies this equality against the individual scores for every summary row. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=a056e1183f96ebd5a9ad840a3e9d224f67941ba4">Summary by filler, placement, and fact order</a></p>
+<h2>What this tests for AI safety</h2>
+<p>The correct answer here is known before we run the model. Splitting by fact order and changing the irrelevant fact expose failures that can hide inside an aggregate accuracy score. The same comparison could be used on a higher-stakes task in which a system must attach a value to the correct person or record. This experiment covers two base checkpoints, two object wordings, and repeated neutral English filler. Reordering the text also changes the immediate lead-in to the question. Claims about architecture, natural documents, or deployment reliability need additional checkpoints and different texts. All counts describe the enumerated prompts. We tested the dependence on filler in the book-passage follow-up. <a href="reports/F16.html">Book-passage results</a> · <a href="reports/guide.html">Earlier behavioral studies</a></p>
+<h2>Data and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>To inspect</th>
+<th>Open</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inputs</td>
+<td><a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=93b99e2b8361158abe052226b759d9db20ba76ed">Exact text, token IDs, edit locations, and queried objects</a></td>
+</tr>
+<tr>
+<td>Raw outputs and weight hashes</td>
+<td><a href="mean-field-results.html#study=F15&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fpythia%2F">Pythia</a> · <a href="mean-field-results.html#study=F15&amp;view=runs&amp;prefix=data%2Flanguage%2Fcontext-distance%2Fmamba%2F">Mamba</a></td>
+</tr>
+<tr>
+<td>Computed results</td>
+<td><a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=a056e1183f96ebd5a9ad840a3e9d224f67941ba4">Summary CSV</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_distance_report.py">Offline verification and plotting code (private repository)</a></td>
+</tr>
+<tr>
+<td>Run the models</td>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/c8c6336bda2b94ebf05f2f685ade43631ce68a69/scripts/language/context_distance.py">Prompt builder and checkpoint evaluation (private repository)</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>The following commands rebuild the summary and both figures from the archived outputs. Run them from the repository root.</p>
+<pre><code class="language-sh">python -m pip install -r requirements.txt
+python scripts/language/context_distance_report.py
+</code></pre>
+<p>To repeat inference, install <code>requirements-language.txt</code> and run <code>python scripts/language/context_distance.py</code> first. The script downloads the two pinned public checkpoints and verifies their weight hashes. For local snapshots use <code>--snapshots /path/to/checkpoints</code> with <code>pythia</code> and <code>mamba</code> subdirectories. The published run used CPU float32 inference, 4 threads, batches of 8, PyTorch 2.13.0 and Transformers 4.48.3. Both model runs checked every single-token edit and used the same archived input IDs. We also replayed four prompts per model through the full language-model head in batches of two. <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=7d67d6521446e4488b0c765f7218b731a7c77991">Pythia run metadata</a> · <a href="mean-field-results.html#study=F15&amp;view=runs&amp;file=f2a04e07f0bdefd91b884eaa2057ecbe5026f5a1">Mamba run metadata</a></p>
+</article><footer><p>Archived at <code>c8c6336bda2b94ebf05f2f685ade43631ce68a69</code> · <code>reports/context-distance/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

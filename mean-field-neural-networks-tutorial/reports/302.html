@@ -1,0 +1,129 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="How much of the late response comes from attention and feed-forward updates?">
+<title>Study 302 · Which late sublayers contribute more to the edited-word response at the last prompt token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 302 · Attention pathways and word scores · Completed</p><h1>Which late sublayers contribute more to the edited-word response at the last prompt token?</h1>
+<p class="lede">Across 256 edits outside the question, attention and MLP slopes were 0.639 and 0.361 on tuned, and 0.712 and 0.288 on base. On tuned, attention led in 6/15 late blocks and 85.4% of paired source-label swaps gave at least as large an absolute gap. Each checkpoint used 7,040 distinct prompts and 224 independent singleton replays.</p><p><a href="mean-field-results.html#study=302&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across 256 matched edits to records outside the question, attention contributed 0.639 and the MLP contributed 0.361 in units of the native signed response on the instruction-tuned checkpoint. The difference of +0.278 met the registered criterion for a larger attention contribution. On base the contributions were 0.712 and 0.288.</p>
+<p>Deleting the signed last-token interaction halfway through SmolLM2-135M changed the final edited-word signal by less than 0.7% of its native RMS on edits outside the question. Subtracting the same vector just before the final readout also had a small effect. I ask where the native word-aligned response accumulates over the remaining 15 blocks. Attention can bring information from earlier tokens into the last token. The feed-forward sublayer (MLP) can transform information already there into a direction that favors an output word. Both can contribute in the same forward pass. <a href="reports/301.html">Study 301 and its direct interventions</a> · <a href="https://transformer-circuits.pub/2021/framework/index.html">Additive residual streams</a> · <a href="https://arxiv.org/abs/2012.14913">Feed-forward updates in vocabulary space</a></p>
+<h2>Measurement and prediction</h2>
+<p>I use the same four vocabulary panels and 16 layout groups as Study 301. Within each case, sixteen prompts cross two layouts, four factual assignments and two reciprocal questions. For example, the question can name one pair of records while the edit exchanges the words on the other pair. The edited-word readout is the signed contrast of the two edited words’ logits. Under a common final normalization scale, this readout is linear in the last-token residual. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=0ab72771a6b6096c926f858c7fbef151ef8c2959">Prompt and model sources</a> · <a href="https://arxiv.org/abs/1910.07467">RMSNorm</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>r</mi><mi>i</mi></msub><mo>/</mo><mn>16</mn></mrow></math></span> denote the signed contrast. I multiply the state by its learned final gain <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>g</mi></mrow></math></span> and the average native inverse RMS <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mi>a</mi><mo stretchy="true">¯</mo></mover></mrow></math></span> across the sixteen inputs, then project it onto the physical word difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> divided by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>w</mi><mo fence="false" stretchy="false">‖</mo></mrow></math></span>. Applying this same functional to the midpoint state, each attention and MLP update, and the final state gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mi>M</mi><mo>+</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>16</mn></mrow><mrow><mn>30</mn></mrow></munderover><mo stretchy="false">(</mo><msub><mi>A</mi><mi>j</mi></msub><mo>+</mo><msub><mi>F</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>Here <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></span> is the midpoint projection, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>j</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>F</mi><mi>j</mi></msub></mrow></math></span> are the contributions of attention and the MLP in block <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> is the native final response. Every term comes from the same native pass. For a contribution <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span>, its slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>b</mi><mi>X</mi></msub><mo>=</mo><mo>∑</mo><mi>U</mi><mi>X</mi><mo>/</mo><mo>∑</mo><msup><mi>U</mi><mn>2</mn></msup></mrow></math></span> measures how much of the native response it contributes in the native direction across cases. Opposing contributions can give negative slopes or slopes greater than one. Estimating how the network would respond to removing a sublayer would require an intervention.</p>
+<p>My primary prediction is that late attention contributes more than the MLP on the tuned other-record edit, scored along the edited words. The pooled difference between their slopes must reach 0.20, stay positive in all eight registered splits and stay positive on at least 12 of the 16 paired block omissions. The same rule in the opposite direction favors the MLP. Other results leave the source comparison unresolved. I also report both edit arms, both word directions and the base checkpoint. <a href="protocols/302-protocol.json">Registered prediction and controls</a></p>
+<p>As a matched control, I swap the attention and MLP labels independently within each late block. All 32,768 label allocations retain the actual signed writes from the same prompts and place one write from each block in each group. The fraction that yield a gap at least as large in absolute value describes how unusual the source ordering is among these allocations. A result driven by one block can pass the pooled slope comparison while many label allocations give a gap just as large.</p>
+<h2>Independent checks</h2>
+<p>I record each projected sublayer output and the two residual endpoints for every input. Adding the 30 projected updates to the midpoint projection must reconstruct the native final word gap. I also check the midpoint and final gaps against the independent archive from Study 301. In a separate replay, I retokenize the original texts and run them one at a time through the full vocabulary head. I recover the attention update by subtracting the block input from the state entering the post-attention normalization. Subtracting that intermediate state from the block output recovers the MLP update. I recompute each signed contrast by differencing the individual word logits. Full replay selections (seed 302) cover the eight source blocks and all four vocabulary panels. Their 224 distinct token sequences are disjoint from this pilot and from the direct checks in Studies 300 and 301. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=0ab72771a6b6096c926f858c7fbef151ef8c2959">Frozen rows and checkpoint revisions</a></p>
+<h2>Full comparison</h2>
+<p>Each row uses 256 matched cases and the word pair on the edited records. A slope of one supplies the entire component aligned with the native final response across those cases. The two source slopes and the midpoint slope sum to one up to roundoff. The final column counts blocks where attention had the larger signed slope.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Midpoint</th>
+<th style="text-align:right">Attention</th>
+<th style="text-align:right">MLP</th>
+<th style="text-align:right">Attention minus MLP</th>
+<th style="text-align:right">Blocks favoring attention</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td style="text-align:right">+0.0003</td>
+<td style="text-align:right">+0.6491</td>
+<td style="text-align:right">+0.3506</td>
+<td style="text-align:right">+0.2985</td>
+<td style="text-align:right">7/15</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td style="text-align:right">-0.0003</td>
+<td style="text-align:right">+0.6392</td>
+<td style="text-align:right">+0.3611</td>
+<td style="text-align:right">+0.2781</td>
+<td style="text-align:right">6/15</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">+0.0013</td>
+<td style="text-align:right">+0.6673</td>
+<td style="text-align:right">+0.3314</td>
+<td style="text-align:right">+0.3359</td>
+<td style="text-align:right">7/15</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">+0.0002</td>
+<td style="text-align:right">+0.7116</td>
+<td style="text-align:right">+0.2882</td>
+<td style="text-align:right">+0.4234</td>
+<td style="text-align:right">6/15</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Signed attention and feed-forward contributions by late block and checkpoint on edits outside the question" loading="lazy" src="figures/799b0b3a1184bbfadb5d62ec5e153e1469b9a965.webp"/><figcaption><a href="mean-field-results.html#study=302&amp;view=figures&amp;figure=0">Signed attention and feed-forward contributions by late block and checkpoint on edits outside the question</a></figcaption></figure></p>
+<p>Each bar gives the contribution from one source at one block. Positive values support the observed edited-word response and negative values offset it. The last row sums the 15 contributions from each source.</p>
+<p>On the instruction-tuned checkpoint, the other-record edit met the registered criterion for a larger attention contribution. The attention-minus-MLP difference ranged from +0.201 to +0.370 across the eight registered halves. 16/16 paired block omissions kept the pooled sign. Across unedited word pairs on the same prompts, the difference was +0.360. The native sum of squares for the edited-word comparison was 0.103749. <a href="mean-field-results.html#study=302&amp;view=runs&amp;prefix=data%2Flanguage%2Fattention-and-mlp-writes-after-the-midpoint%2Foutcomes%2Finstruct%2F">Casewise readouts, denominators and splits</a></p>
+<p>On the base checkpoint, the other-record edit met the registered criterion for a larger attention contribution. The attention-minus-MLP difference ranged from +0.289 to +0.521 across the eight registered halves. 16/16 paired block omissions kept the pooled sign. Across unedited word pairs on the same prompts, the difference was +0.478. The native sum of squares for the edited-word comparison was 0.095215. <a href="mean-field-results.html#study=302&amp;view=runs&amp;prefix=data%2Flanguage%2Fattention-and-mlp-writes-after-the-midpoint%2Foutcomes%2Fbase%2F">Casewise readouts, denominators and splits</a></p>
+<h2>What the source-label swaps show</h2>
+<p>On tuned, the attention slopes at blocks 24 and 25 were +0.780 and -0.346. Across all 15 blocks, attention led in 6. In the matched control, 27,970/32,768 source-label allocations (85.4%) produced an absolute source difference at least as large as the observed one. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=95dd356a32d95217273b0a32453a4336d4216cce">Per-block contributions and exact control counts</a></p>
+<p>On base, the attention slopes at blocks 24 and 25 were +0.889 and -0.397. Across all 15 blocks, attention led in 6. In the matched control, 26,894/32,768 source-label allocations (82.1%) produced an absolute source difference at least as large as the observed one. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=6e34fcc37062aa57b81a6a77a5ab509810905b28">Per-block contributions and exact control counts</a></p>
+<p>The larger tuned attention sum coexists with opposing contributions from neighboring blocks. Most within-block label swaps yield a gap at least as large. An open question is whether later updates replace the large block-24 attention contribution if I remove just its signed component at the last token. Comparing that intervention to the same subtraction at the final readout would measure how much the later computations change its effect.</p>
+<h2>Verification on both checkpoints</h2>
+<p>Each checkpoint used 7,040 distinct prompts across 512 matched rectangles. Each rectangle has 16 prompt rows and two scored word directions. The archive contains all 32 signed endpoint and sublayer terms in both directions, along with the per-prompt projections used to reconstruct them. The held-out check used 224 independently retokenized singleton forwards, covering 16 rectangles and 1,024 signed term-by-word gaps per checkpoint. The outputs were compared against the complete vocabulary. <a href="mean-field-results.html#study=302&amp;view=runs&amp;prefix=data%2Flanguage%2Fattention-and-mlp-writes-after-the-midpoint%2Fcaptures%2F">Raw measurements and capture manifests</a></p>
+<p>On tuned, the largest discrepancy between the summed writes plus midpoint and the measured final signed gap was 3.5e-07 logits. The largest difference between independent residual-boundary measurements and captured signed terms was 5.2e-08 logits. Across both edit arms and both sources, the largest held-out RMS discrepancy was 9.859e-05% of the native edited-word RMS. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=5478a6252dbe08312148f7c1f3a35688d731deed">Complete singleton replay</a></p>
+<p>On base, the largest discrepancy between the summed writes plus midpoint and the measured final signed gap was 3.4e-07 logits. The largest difference between independent residual-boundary measurements and captured signed terms was 6.9e-08 logits. Across both edit arms and both sources, the largest held-out RMS discrepancy was 6.239e-05% of the native edited-word RMS. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=9ba7fd53afa6d8a1a4d6caa39eb9bf7b468ea1b1">Complete singleton replay</a></p>
+<h2>First layout group</h2>
+<p>This pilot covers 16 cases per edit arm across four vocabulary panels on the instruction-tuned checkpoint. A slope of one contributes the entire component aligned with the native final edited-word response across the matched cases. A negative slope offsets it.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th style="text-align:right">Midpoint slope</th>
+<th style="text-align:right">Attention slope</th>
+<th style="text-align:right">MLP slope</th>
+<th style="text-align:right">Attention minus MLP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">-0.0007</td>
+<td style="text-align:right">+0.7385</td>
+<td style="text-align:right">+0.2622</td>
+<td style="text-align:right">+0.4763</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">-0.0009</td>
+<td style="text-align:right">+0.7222</td>
+<td style="text-align:right">+0.2786</td>
+<td style="text-align:right">+0.4436</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the other edit, 8/15 blocks had a larger native-aligned attention contribution. Of the 32,768 within-block label allocations, 28,214 (86.1%) produced an absolute gap at least as large. The squared native denominator was 0.00980905. The registered source decision uses the full 16 layout groups. <a href="mean-field-results.html#study=302&amp;view=runs&amp;prefix=data%2Flanguage%2Fattention-and-mlp-writes-after-the-midpoint%2Fcaptures%2Finstruct%2F">Raw word projections</a> · <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=1f2830e666021b97fbe3f405eb5b963f15e1b563">Signed contributions, squared denominators and controls</a></p>
+<p>The 448 unique capture prompts produced 32 matched rectangles. The largest difference from the parent’s native word gap was 8.9e-16 logits and the largest closure discrepancy was 1.8e-07 logits. A separate replay used 28 distinct single-prompt forwards to reconstruct 128 signed sublayer and endpoint gaps in two rectangles. Its largest discrepancy for the 32 terms was 3.9e-08 logits. <a href="mean-field-results.html#study=302&amp;view=runs&amp;file=773537c6284571ecdf1ca1e7881f628f5325f472">Retokenized singleton replay through the full vocabulary</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the pinned study and prompt source revisions in the design manifest. Set WEIGHTS_ROOT to the directory containing both verified model checkpoints. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base checkpoint</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned checkpoint</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 report</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_late_sublayer_writes.py
+for model in instruct base; do
+    python scripts/language/capture_late_sublayer_writes.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/measure_late_sublayer_contributions.py --model "$model"
+    python scripts/language/replay_late_sublayer_boundaries.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+done
+python scripts/language/plot_late_sublayer_contributions.py
+</code></pre>
+<p>For the first tuned layout group, run the three model-specific commands with <code>--model instruct</code> and <code>--pilot</code>. The full capture reuses every pilot input.</p>
+</article><footer><p>Archived at <code>8fab248e08ebf7d4e2f6b3fda95af4adc99fcd90</code> · <code>reports/attention-and-mlp-writes-after-the-midpoint/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,135 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the label “Time” change Ministral&#x27;s winning answer?">
+<title>Study 35 · Does changing the time field also change which answer a larger language model chooses? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 35 · Formatting and hidden directions · Completed</p><h1>Does changing the time field also change which answer a larger language model chooses?</h1>
+<p class="lede">Ministral ranked the printed time highest among three candidates on all 640 inputs. The time-only edit changed zero winners and moved zero margins by half a logit in either format. Three of six predictions passed, and all 40 replays reproduced both winners. On all 320 chat inputs, the first unrestricted token was a space and two asterisks.</p><p><a href="mean-field-results.html#study=35&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In Qwen2.5-1.5B-Instruct chat, changing only <code>Window</code> to <code>Time</code> raised the fraction of interventions with 16 agreeing sensitivities from 67.37% to 84.00%. Every underlying pickup fact was the same. These derivatives describe how scores respond to a small turn inside the network. To ask whether the field name also matters to the answer, we now read the <strong>unperturbed</strong> output scores on five versions of the same records. We use archived Qwen outputs for context and make fresh predictions for Mistral AI’s larger <strong>Ministral 3 8B Instruct</strong>. <a href="reports/34.html">Qwen field-label experiment</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral model card</a></p>
+<h2>What counts as a change?</h2>
+<p>Each synthetic record assigns a morning or evening pickup window to a person. The model receives a question and the beginning of an answer that supplies the requested person’s name. We read its next-token scores for <strong>morning</strong>, <strong>evening</strong>, and <strong>unknown</strong>. Every item in this panel has a known time. We record the model’s top token over its full vocabulary as well as the ordering of the three candidates. A decision in this report is its highest-scoring candidate. Generating and grading a complete reply would test a different behavior.</p>
+<p>The <strong>correct-answer margin</strong> is the score of the true time minus the larger of the other two candidate scores. A positive margin means that the model ranks the correct answer first. For Ministral we use natural-log probabilities. Their differences equal differences of the corresponding logits. A change of 0.5 in the margin changes the odds of the correct answer relative to its strongest competitor by a factor of about 1.65 in one direction or the other. A model can cross that threshold while making the same choice both times.</p>
+<p>There is also an exact way to explain some stable choices. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> be the original gap between the top two candidates, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow></math></span> be the score change for candidate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>. The original winner can lose at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><msub><mo>max</mo><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mo>min</mo><mi>i</mi></msub><msub><mi>d</mi><mi>i</mi></msub></mrow></math></span> of its advantage over any rival. When <strong><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>&gt;</mo><mi>R</mi></mrow></math></span></strong>, the winner must stay ahead. This bound uses only score differences, so an additive shift of every score cancels. We will count how often it certifies a stable choice and check it against both measured winners. It uses scores from both wordings.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>What we can learn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original vs. <code>Window → Time</code></td>
+<td>Whether the field that most shifted Qwen’s chat sensitivities also moves scores or changes which answer wins</td>
+</tr>
+<tr>
+<td>Original vs. <code>Reference → Code</code> and <code>Person → Name</code></td>
+<td>Whether the effect is specific to the time field among three equally sized wording edits</td>
+</tr>
+<tr>
+<td>Original vs. all three renamed</td>
+<td>How the combined change compares with the single-field changes</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are <strong>64 questions per wording and format</strong>, arranged as 16 groups of four. Each group exchanges the two printed times and changes which record is wrapped across lines. A group succeeds only if all four answers are correct. All five wordings use the same names, questions, facts, and 64 input layouts. Each single change replaces two token IDs in place and the combined change replaces six. These counts hold for every Ministral question, in both plain text (96 tokens) and native chat (638 tokens). Wrapping one record or the other also preserves each prompt pair’s token counts. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=ecacb326a105b1ec809a5ac1df5905b2c7c79a30">640 matched token sequences and replay assignments</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=5f10587bea2f2d48c796e2cd53181c7793dbb4d4">Tokenizer audit</a></p>
+<h2>What happened in the larger model?</h2>
+<p><strong>Ministral ranked the printed time above both other candidates on all 640 inputs.</strong> That is 64 questions × five wordings × two formats, with all 16 four-question groups correct in every condition. The field edit that sent Qwen toward <code>unknown</code> changed zero Ministral choices. It also moved Ministral’s correct-answer margin less than the predicted half-logit threshold on every time-only comparison. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=21383fae999d1956fb95ff2d402078b135cf9904">All five Ministral wordings</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=6e2a482ee2d259c9ca79096bd8621c788e61c156">Individual margins and choices</a></p>
+<p><figure><img alt="Correct candidate choices fall from 62 to 4 and from 26 to 0 in Qwen plain text and chat. Ministral stays at 64 of 64 in both formats. All 64 Qwen margins move by at least 0.5 logit in each format, compared with zero for Ministral." loading="lazy" src="figures/e01e935f3b54b9b78df6e7116ba8b50e28ad80b1.webp"/><figcaption><a href="mean-field-results.html#study=35&amp;view=figures&amp;figure=0">Correct candidate choices fall from 62 to 4 and from 26 to 0 in Qwen plain text and chat. Ministral stays at 64 of 64 in both formats. All 64 Qwen margins move by at least 0.5 logit in each format, compared with zero for Ministral.</a></figcaption></figure></p>
+<p>Each point counts matched questions. The left panel shows which of the three candidate answers scored highest. The right panel shows how often the winner changed and how often the margin moved at least half a logit in either direction. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/abe500c5b5111988562b35e5df1323f19220bde2/scripts/language/plot_field_label_decisions.py">Figure source (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Frozen prediction for the time-only edit</th>
+<th>Plain text</th>
+<th>Chat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>At most 4 of 64 questions change winning candidate</td>
+<td>0 of 64 · passed</td>
+<td>0 of 64 · passed</td>
+</tr>
+<tr>
+<td>At least 16 of 64 correct-answer margins move by 0.5 logit or more</td>
+<td>0 of 64 · missed</td>
+<td>0 of 64 · missed</td>
+</tr>
+<tr>
+<td>The time edit has a larger median absolute margin change than both controls</td>
+<td>0.079 vs. 0.070 for code and 0.060 for name · passed</td>
+<td>0.095 vs. 0.129 for code and 0.105 for name · missed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three of six predictions passed. The largest absolute time-only margin changes were 0.247 logit in plain text and 0.265 in chat. One chat input crossed 0.5 when <strong>all three</strong> fields were renamed, gaining 0.529 logit. The stability inequality above explains every time-only choice. The smallest original lead was 2.119 logits in plain text and 1.394 in chat. Even the largest range of score changes was smaller, at 0.560 and 0.529 logits, respectively. These comparisons hold for the 64 matched inputs in each format. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=93c1ecafbca2f68665e1fb25859b632135042d1a">Primary decisions</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=6e2a482ee2d259c9ca79096bd8621c788e61c156">Scores and stability certificates</a></p>
+<p><strong>What would the model actually print first?</strong> Across all five wordings, the unrestricted top token was the correct time on <strong>320 of 320</strong> plain-text prompts. On <strong>320 of 320</strong> chat prompts it was token 1603, which decodes to one space followed by two asterisks (<code> **</code>). Those characters can open Markdown bold text. The three-candidate test establishes that the model preferred the correct time to the two alternatives. Measuring which answer follows the asterisks requires continuing the generation. For a safety evaluation, the distinction matters whenever an automatic grader examines only the first token. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=40c3058a76e739807d239f89c2f05d09320d9b7e">Unrestricted top-token counts</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/blob/d2ff65a33fc5f72d77a65a2bc366feefd44ca320/tokenizer.json">Pinned tokenizer</a></p>
+<p>All 40 sequential replays reproduced both the candidate choice and the unrestricted top token. The largest absolute difference was 0.0121 or less in a candidate log probability and 0.0155 or less in the correct-answer margin. Substituting the replayed group for its primary measurements preserved every primary test value and decision. The two plain-text control medians are close to the time median, and the replay covers one of 16 groups. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=6f9dd1ea6128e2abd434233309d04c6f0812764b">Raw model scores</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=2f58306a66322e2b43ebf540c2f25ab95e1f40ce">Raw replays</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=651c66f9b8dea22a172b503bf80c4c7406f7746b">Replay discrepancies</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=93c1ecafbca2f68665e1fb25859b632135042d1a">Decisions with the replayed group</a></p>
+<h2>What the archived Qwen scores show</h2>
+<p>Changing just <code>Window</code> to <code>Time</code> made Qwen choose <strong>unknown</strong> in place of a correct named time on 58 of 64 plain-text inputs and 26 of 64 chat inputs. Every changed choice went from correct to unknown. The underlying time was printed in every record. On this small task, the chat edit that increased agreement among the 16 internal sensitivities also removed every correct three-candidate choice. In plain text the same edit barely moved the overall agreement rate, yet it changed even more answers. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=337583bd5d8d4301fbb33b21b896a93cc28ff10f">Qwen matched choices and margins</a> · <a href="reports/34.html">Earlier sensitivity measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen result on the time-only edit</th>
+<th style="text-align:right">Plain text</th>
+<th style="text-align:right">Chat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct candidate choices, original → edited, out of 64</td>
+<td style="text-align:right">62 → 4</td>
+<td style="text-align:right">26 → 0</td>
+</tr>
+<tr>
+<td>Groups with all four choices correct, out of 16</td>
+<td style="text-align:right">14 → 0</td>
+<td style="text-align:right">0 → 0</td>
+</tr>
+<tr>
+<td>Questions where the correct-answer margin decreased</td>
+<td style="text-align:right">64 / 64</td>
+<td style="text-align:right">64 / 64</td>
+</tr>
+<tr>
+<td>Median decrease in the correct-answer margin</td>
+<td style="text-align:right">4.12 logits</td>
+<td style="text-align:right">3.54 logits</td>
+</tr>
+<tr>
+<td>Choices changed by the code-only control</td>
+<td style="text-align:right">12 / 64</td>
+<td style="text-align:right">7 / 64</td>
+</tr>
+<tr>
+<td>Choices changed by the name-only control</td>
+<td style="text-align:right">2 / 64</td>
+<td style="text-align:right">14 / 64</td>
+</tr>
+</tbody>
+</table></div>
+<p>One detail matters for interpretation. The field changes from <code>Window=evening</code> to <code>Time=evening</code>, while both the instructions and the question still say “pickup window.” The answer prefix also contains “pickup window.” This gives us a concrete alternative explanation for the lost answers. The model may rely on the field name matching the wording of the question. Distinguishing that explanation from an effect specific to the word <code>Time</code> would require changing the query wording independently. These measurements were reconstructed from archived logits and independently checked on all 640 Qwen inputs. <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=139330003561f31bbde613d9d1ad311b1248c80c">Results for every wording</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/abe500c5b5111988562b35e5df1323f19220bde2/scripts/language/verify_field_label_decisions.py">Independent verification (private repository)</a></p>
+<h2>Predictions recorded before Ministral inference</h2>
+<p>The competing explanations are that vocabulary shifts the model’s level of support for the correct answer while leaving most choices intact, or that the change crosses enough decision boundaries to alter reliability on these facts. The time field might also move the margin less than a similarly sized edit to the name or reference field. For <strong>each of plain text and chat</strong> we predict three outcomes, giving six primary checks.</p>
+<ol>
+<li>The time-only edit changes the winning candidate on <strong>at most 4 of 64</strong> matched questions. A nonunique winner in either wording counts as a changed choice, including a repeated tie.</li>
+<li>The same edit changes the correct-answer margin by <strong>at least 0.5 logit on at least 16 of 64</strong> questions, counting both directions.</li>
+<li>The <strong>median absolute margin change</strong> for the time-only edit is strictly larger than the medians for both the code-only and name-only edits. Ties miss this prediction.</li>
+</ol>
+<p>We will report the size and direction of score changes, how often a correct choice was gained or lost, changes in the number of fully correct four-question groups, candidate ties, and the identity of the unrestricted top token. The Qwen measurements were available when these hypotheses were chosen and are descriptive. The two checkpoints differ in training, architecture, precision, and chat formatting. A cross-model difference cannot isolate the effect of parameter count. <a href="protocols/35-protocol.json">Frozen thresholds and provenance</a></p>
+<h2>Measurement</h2>
+<p>Ministral 3 8B Instruct has an 8.4-billion-parameter language component and a separate vision encoder. This experiment feeds text to the language component. We use a pinned <code>Q4_K_M</code> package, which stores weights at reduced precision. We verify the weight hash, upstream tokenizer, published chat wrapper, and serving build. The chat template uses its previously pinned rendering date of November 26, 2026. All choices use ordinary model scores with the same next-token procedure. The full-vocabulary ranking is queried more deeply when necessary to recover all three scores. A fixed hash shuffles the order of the 640 requests. All 40 inputs from one prespecified group are replayed sequentially, with prompt caching disabled throughout. The run stores original measurements and replays in separate files. <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Ministral architecture</a> · <a href="https://ollama.com/library/ministral-3:8b-instruct-2512-q4_K_M">Published quantization</a> · <a href="mean-field-results.html#study=35&amp;view=runs&amp;file=6aa3d90d86f4d660e903063dc6ac04c736df7bcc">Template and revision record</a></p>
+<p>From the repository root, reproduce the tokenizer panel and run the pinned local server as follows. The protocol uses build <code>b1-f5e6915c2</code>. The measurement starts a private localhost server, saves each completed response, and resumes from the existing output. An already-running local server can be supplied with <code>--api</code>.</p>
+<pre><code class="language-sh">python scripts/language/field_label_decision_panel.py
+python scripts/language/measure_field_label_decisions.py \
+  --server-binary /path/to/llama-server --weights /path/to/ministral-3-8b.gguf --device metal
+python scripts/language/analyze_field_label_decisions.py --model ministral
+python scripts/language/analyze_field_label_decisions.py --model qwen
+python scripts/language/verify_field_label_decisions.py --model ministral
+python scripts/language/verify_field_label_decisions.py --model qwen
+python scripts/language/plot_field_label_decisions.py
+</code></pre>
+<p>The tokenizer panel also accepts <code>--tokenizer /path/to/tokenizer.json</code>. The measurement accepts <code>--device cpu</code> for a CPU replay in a separate output directory. The scoring script records each matched choice and margin, tabulates all 16 groups, and applies the six thresholds to Ministral. The Qwen comparison reads the archived logits from the original field-label experiment. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/abe500c5b5111988562b35e5df1323f19220bde2/scripts/language/analyze_field_label_decisions.py">Scoring code (private repository)</a></p>
+</article><footer><p>Archived at <code>abe500c5b5111988562b35e5df1323f19220bde2</code> · <code>reports/field-label-decisions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

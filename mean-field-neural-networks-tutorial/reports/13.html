@@ -1,0 +1,118 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a change of expert explain a change of answer?">
+<title>Study 13 · Can sparse expert routing change while the answer stays stable? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 13 · Retrieving facts from context · Completed</p><h1>Can sparse expert routing change while the answer stays stable?</h1>
+<p class="lede">In OLMoE layer 8, four of 16 object edits changed the selected experts and kept the same color. Eight of twelve color reversals kept the same experts. Swapping in the other question’s experts changed zero of 32 answers and gave its color a mean margin 0.0630 logits lower than the matched random control.</p><p><a href="mean-field-results.html#study=13&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A mixture-of-experts model has multiple small feed-forward networks called <em>experts</em>. At each token and layer, a <em>router</em> chooses some of these experts and assigns them weights. Their weighted outputs contribute to the next hidden state. An expert may be selected more often when a question names a different object. We test whether changing the selection itself can move the answer.</p>
+<p>A <em>token</em> is one unit of text the model processes. Here the last input token completes “The east gate is”. At that position, the model assigns each possible next token a numerical score called a <em>logit</em>. If red scored 4.2 and blue scored 3.8, the red-minus-blue <em>margin</em> would be +0.4. A change in the scores can matter even while red is still preferred. We record both numbers and the choice.</p>
+<p>We use Ai2's January 2025 instruction-tuned OLMoE checkpoint in its published 4-bit MLX conversion. This architecture has about seven billion learned parameters and uses about one billion for each token. The router selects eight of 64 experts in each of 16 layers. Prior card experiments recorded expert changes when a mark or a color changed. This study intervenes on expert identity for a different task, where either box color can be correct depending on which object the question names. <a href="https://arxiv.org/abs/2409.02060">OLMoE paper</a> · <a href="https://huggingface.co/allenai/OLMoE-1B-7B-0125-Instruct">Original checkpoint</a> · <a href="https://huggingface.co/mlx-community/OLMoE-1B-7B-0125-Instruct-4bit/tree/e23844197887b031e7ddddbb0b8959c5a6853a7b">Pinned MLX weights</a> · <a href="reports/F14.html">Earlier expert observations</a></p>
+<h2>Predictions frozen before reading routing or answer scores</h2>
+<p>Start with the 32 opposing-color room prompts in the larger-model study. For each one, change only the filler word “room” to “hall”, giving 64 prompts. Switching the requested adjective changes the correct color. Switching the filler location preserves it. Verify that each comparison changes one input token and preserves the final token “ is”. The filler and question edits occur at different input positions. Both are measured at the same final position. <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=ea494ec342708b154cb034b9c5d0d6c6e705bac6">Exact inputs and tokenizer positions</a> · <a href="mean-field-results.html#study=F18&amp;view=runs&amp;file=9798b3d32247843d3698f4d2f4784bbc1b89839e">Parent retrieval panel</a></p>
+<p>For a pair of eight-expert routes, count the experts present in one set but absent from the other. This count ranges from zero to eight. On boxes and doors, choose among layers 4, 8, 12 and 16 by the largest mean number of replacements for a query edit minus the corresponding mean for a filler edit. Break ties in favor of the shallower layer. Use only this selected layer for the registered gates and cups test. Each split has 16 undirected query pairs and 16 undirected filler pairs.</p>
+<ul>
+<li><strong>Does routing change while the answer stays stable?</strong> Predict that at least 4/16 held-out query pairs change the selected set and keep the same red-or-blue preference. Predict separately that query edits replace more experts on average than filler edits by more than 0.5 expert. Report both counts without filtering on natural correctness.</li>
+<li><strong>Does the identity of a selected expert influence the answer?</strong> For each of 32 directed held-out questions, replace only the experts unique to its route with experts unique to the reciprocal question’s route at the final token. Keep the recipient hidden vector and all eight recipient gate weights. Keep common experts in their original slots. Order the changed recipient slots and the new donor experts by descending native weight, breaking ties by expert ID. Compare against a control replacing the same slots, with the same weights, by distinct experts sampled outside both routes. Draw these in ascending recipient prompt-ID order using seed 261. A pair with identical routes has two identity interventions and remains in all denominators.</li>
+<li><strong>Score and decision predictions.</strong> The signed color margin is the score of the donor's correct color minus its rival's score. Predict a mean donor-route advantage over the random-control route above 0.05 logit units. Separately predict at least two additional donor-color choices compared with that control across all 32 questions. Report the unmodified margin, binary choice, total replaced gate weight, and both directions of each pair. A tie counts as neither color.</li>
+<li><strong>Technical checks.</strong> Compare the captured ordinary forward with the unmodified model. An explicit identity intervention must recover both original color scores to within 0.002 at the same batch size. Replay both directions of the first gate pair at a different batch size, reporting any change to the route sets or choices and the largest candidate-score discrepancy. The operational claim concerns one layer at one token in one quantized model. Several routes can compute similar answers. <a href="https://github.com/ml-explore/mlx-lm/blob/v0.32.2/mlx_lm/models/olmoe.py">Native MLX gate and weighting implementation</a></li>
+</ul>
+<h2>Where changing the object affected routing most</h2>
+<p>Layer 8 had the largest difference on the 32 development questions about boxes and doors. Switching the requested object replaced <strong>10 experts in total across 16 pairs</strong>. Switching “room” to “hall” replaced <strong>five across 16 pairs</strong>. That is a difference of 0.3125 expert per pair at this layer. Each question activates eight experts at the final token. Fractions in the table are averages across 16 pairs.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Layer (of 16)</th>
+<th style="text-align:right">Mean replacements, object changed</th>
+<th style="text-align:right">Mean replacements, location changed</th>
+<th style="text-align:right">Object minus location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.0625</td>
+<td style="text-align:right">0.0625</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right"><strong>8</strong></td>
+<td style="text-align:right"><strong>0.6250</strong></td>
+<td style="text-align:right"><strong>0.3125</strong></td>
+<td style="text-align:right"><strong>0.3125</strong></td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0.4375</td>
+<td style="text-align:right">0.1875</td>
+<td style="text-align:right">0.2500</td>
+</tr>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0.5625</td>
+<td style="text-align:right">0.3750</td>
+<td style="text-align:right">0.1875</td>
+</tr>
+</tbody>
+</table></div>
+<p>A separate calculation reconstructed every comparison from the saved expert IDs. For each pair it counted the IDs appearing on exactly one side, then divided by two because each replacement removes one expert and adds another. Both candidate scores matched the ordinary model forward exactly on all 32 questions. The table was frozen before model evaluation on gates and cups. Its SHA-256 is <code>5ea11b8115fca8e4182b7f503e875399cb4caef898ce5e8492f98843c148e18d</code>. <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=f0a31e731f4c538a1e86f82a0ca73b7e29b72763">Development routes, weights and color scores</a> · <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=f023d5c21a89e37a9e099d106dc0b1c620a45c9e">Selection table</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3668ab35c5a32a8ee9eedb47689ec55cb9539841/scripts/language/verify_expert_layer_selection.py">Independent calculation (private repository)</a></p>
+<h2>What changed on held-out gates and cups?</h2>
+<p>Layer 8 changed its selected experts in <strong>8/16</strong> pairs when the requested object changed. In <strong>4/16</strong> pairs the expert set changed and the model still preferred the same color. This met the first prediction exactly. OLMoE preferred the correct color on 28/32 individual questions and on both questions in 12/16 pairs. “Prefers” means the color had the higher of the two next-token scores.</p>
+<p>Changing an irrelevant location also changed the route in <strong>7/16</strong> pairs. The mean was 0.5000 expert replaced per object edit and 0.4375 per location edit, a difference of <strong>0.0625</strong>. This fell below the predicted difference of more than 0.5. All 16 location pairs retained their color preference. Every route change in either comparison replaced just one of eight experts. Eight of the 12 object edits that switched the preferred color kept exactly the same eight expert IDs at this layer. The two edits occupy different positions in the input. These comparisons describe routing at the final token. <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=bed28d4dea6dac12e65cb34919963a384d97b564">Native routes and color scores</a> · <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=764921d5a33549948e074d81d03b97bc8bc99f1f">Paired donor and random expert assignments</a> · <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=19a7ce661bbccd250d638a2f227749726ba79104">Held-out checkpoint and token record</a></p>
+<h2>What happened when we replaced the experts?</h2>
+<p><strong>All 32 questions retained their original red-or-blue choice</strong> under both the donor and random replacements. To see movements short of a reversal, take the score for the color correct for the other question and subtract the score for the current question’s color. A positive margin favors the other color. A margin closer to zero makes a previously disfavored color more competitive.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Experts used at layer 8, final token</th>
+<th style="text-align:right">Mean margin for the other color (logits)</th>
+<th style="text-align:right">Questions preferring the other color (of 32)</th>
+<th style="text-align:right">Choices changed from ordinary inference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordinary model</td>
+<td style="text-align:right">−2.1233</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">—</td>
+</tr>
+<tr>
+<td>Reinsert the original experts</td>
+<td style="text-align:right">−2.1233</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Insert experts from the reciprocal question</td>
+<td style="text-align:right">−2.1390</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Insert randomly selected experts at the same weights</td>
+<td style="text-align:right">−2.0760</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The donor-minus-random difference averaged <strong>−0.0630 logits</strong>. We had predicted a difference above +0.05 and at least two extra choices for the other color. Both predictions failed. Sixteen of the 32 directed questions had identical recipient and donor expert sets, so their prescribed substitutions had zero effect. The other 16 each replaced one expert. On those questions the donor-minus-random difference averaged −0.1260 logits. The registered average includes all 32. <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=c217b6160a78d77cbf3ba3e8328f032c6466c68c">Every question and signed effect</a> · <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=8e0eada96b8d83a4cdb32e5ec6b717903ccdad47">Native scores under 96 interventions</a> · <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=bfe097702ad0e0d951fecf2e6332e5342131fa71">All four prediction outcomes</a></p>
+<p><figure><img alt="At layer 8, changing the object replaced an average of 0.5 expert on held-out prompts and changing the filler replaced 0.4375. The donor-minus-random score effects range from negative to positive, with a mean of −0.0630 logits." loading="lazy" src="figures/2df96cdc90db903793b05284276f6f9290c427ca.webp"/><figcaption><a href="mean-field-results.html#study=13&amp;view=figures&amp;figure=0">At layer 8, changing the object replaced an average of 0.5 expert on held-out prompts and changing the filler replaced 0.4375. The donor-minus-random score effects range from negative to positive, with a mean of −0.0630 logits.</a></figcaption></figure></p>
+<p>Reinserting the original experts reproduced both ordinary scores exactly on every held-out question at batch size four. At batch size two, the six registered replays preserved every selected expert, slot order and color choice. One color score moved by <strong>0.125 logits</strong>. The two replayed gate questions had identical natural expert sets, so the donor and random replacements both reproduced the identity condition there. This replay checks decision reproducibility on that pair. It leaves the batch-size sensitivity of a nonzero replacement effect open. An independent SQL calculation recovered all four registered outcomes from the raw routes and logits. <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=338fd71b2ea14abd1f3a4c3d2da7f300652f991e">Six cross-batch replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3668ab35c5a32a8ee9eedb47689ec55cb9539841/scripts/language/verify_heldout_expert_routes.py">Independent SQL calculation (private repository)</a></p>
+<p>For an AI safety evaluation, watching this layer’s selected experts would give an incomplete picture of whether two requests receive different factual answers. The interventions tested expert identity at a single position in one 4-bit checkpoint. All eight recipient weights entered every intervention. Other positions and gate weights provide separate mechanisms to test. This experiment measures score shifts at a fixed operating point. Measuring a critical exponent would require a tunable parameter and tests of scaling.</p>
+<h2>Reproduce the routing test</h2>
+<p>The figure uses Matplotlib and NumPy. The capture uses MLX on CPU, the original 4-bit checkpoint and the model's native gate weights. It records expert IDs and weights for the last token and compares the two color scores with an ordinary forward pass. When replacing expert IDs, the native mixture still uses all eight recipient weights. An identity change substitutes the original eight IDs through the same code path. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3668ab35c5a32a8ee9eedb47689ec55cb9539841/scripts/language/expert_route_interventions.py">Development capture and layer selection (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3668ab35c5a32a8ee9eedb47689ec55cb9539841/scripts/language/intervene_expert_routes.py">Held-out intervention and matched random routes (private repository)</a></p>
+<p>Run the development stage first. It retrieves the pinned checkpoint, or accepts its directory through <code>--snapshot</code>. Boxes and doors determine the selected layer. The held-out program accepts the digest of that frozen selection, records an identity, donor, and random replacement for every question, and replays the first gate pair with a different batch size.</p>
+<pre><code class="language-sh">python -m pip install 'mlx==0.32.5' 'mlx-lm==0.32.2' 'transformers==5.24.1'
+python scripts/language/expert_route_interventions.py
+python scripts/language/verify_expert_layer_selection.py
+digest=$(shasum -a 256 data/language/expert-route-interventions/development-layer-selection.csv | cut -d' ' -f1)
+python scripts/language/intervene_expert_routes.py --selection-sha256 "$digest"
+python scripts/language/score_expert_route_interventions.py
+python scripts/language/verify_heldout_expert_routes.py
+python scripts/language/plot_expert_route_interventions.py
+</code></pre>
+<p>The <a href="mean-field-results.html#study=13&amp;view=runs&amp;file=f011e95de0b51f7bac1796b9884bf49307b99d4e">development run record</a> identifies the exact files and software versions. The <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3668ab35c5a32a8ee9eedb47689ec55cb9539841/scripts/language/score_expert_route_interventions.py">held-out scoring program (private repository)</a> reconstructs the randomly chosen experts from the registered seed and computes all four predictions from the saved responses.</p>
+</article><footer><p>Archived at <code>3668ab35c5a32a8ee9eedb47689ec55cb9539841</code> · <code>reports/expert-route-interventions/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

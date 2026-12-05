@@ -1,0 +1,178 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does recording a mark change mean the model uses it to answer?">
+<title>Foundation F12 · 11. Signal propagation and answer changes in pretrained language models | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Foundation F12 · Learning and the card rule · Foundation</p><h1>11. Signal propagation and answer changes in pretrained language models</h1>
+<p class="lede">Does an edit that changes a hidden representation also change a model&#x27;s answer? We tested five public checkpoints on a task whose correct counterfactual answer is known exactly. A card has a color and two marks. The answer is yes if the marks match and no otherwise. Changing only the color should preserve the answer. Changing one mark should reverse it.</p><p><a href="mean-field-results.html#study=F12&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Does an edit that changes a hidden representation also change a model's answer? We tested five public checkpoints on a task whose correct counterfactual answer is known exactly. A card has a color and two marks. The answer is yes if the marks match and no otherwise. Changing only the color should preserve the answer. Changing one mark should reverse it.</p>
+<p>The test enumerates two colors, two possibilities for each mark, and four field orders. That gives 32 cards and 16 unique pairs for each edit type. Accuracy counts correct cards. The color-flip and mark-flip columns count changed predictions when the corresponding field is edited. These are counts for a finite diagnostic, not estimates of general LLM ability. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/cards.py">Card definitions and exact prompts (private repository)</a></p>
+<h2>1. Follow an edit through a pretrained residual stream</h2>
+<p>SmolLM2-360M and Qwen2.5-1.5B are base causal decoders with rotary positions, grouped-query attention, residual connections, RMS normalization, and gated feed-forward blocks. We used the public pretrained weights. The smaller model in this pair actually has more blocks. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M">SmolLM2 model card</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B">Qwen2.5 model card</a> · <a href="https://arxiv.org/abs/2305.13245">Grouped-query attention</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Base model</th>
+<th style="text-align:right">Parameters</th>
+<th style="text-align:right">Blocks</th>
+<th style="text-align:right">Hidden width</th>
+<th style="text-align:right">Query / key-value heads</th>
+<th style="text-align:right">Tokens per card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-360M</td>
+<td style="text-align:right">361,821,120</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">960</td>
+<td style="text-align:right">15 / 5</td>
+<td style="text-align:right">35</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B</td>
+<td style="text-align:right">1,543,714,304</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">1,536</td>
+<td style="text-align:right">12 / 2</td>
+<td style="text-align:right">33</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each tokenizer, changing color or changing one mark replaces exactly one token in a pair, and the last token and position agree. For every block we extract the final position's residual vector before the model's final RMSNorm. We then compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>ℓ</mi></msub><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo fence="false" stretchy="false">‖</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>ℓ</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mover><mi>h</mi><mo stretchy="false">^</mo></mover><mi>ℓ</mi></msub><mo stretchy="false">(</mo><msup><mi>x</mi><mi>′</mi></msup><mo stretchy="false">)</mo><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup></mrow></math></span>. We score the answer from the ordinary final normalized state and the two next-token logits for a leading space followed by lowercase yes or no. Each candidate is one token. The difference <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">y</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>−</mo><msub><mi>L</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">o</mi></mrow></msub></mrow></math></span> is the log odds between these two alternatives. Other vocabulary tokens are excluded from the decision.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Correct / 32</th>
+<th style="text-align:right">Color flips / 16</th>
+<th style="text-align:right">Mark flips / 16</th>
+<th style="text-align:right">Median final gap, color</th>
+<th style="text-align:right">Median final gap, mark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM2-360M</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0.0013423</td>
+<td style="text-align:right">0.0009629</td>
+</tr>
+<tr>
+<td>Qwen2.5-1.5B</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0.0035256</td>
+<td style="text-align:right">0.0048679</td>
+</tr>
+</tbody>
+</table></div>
+<p>SmolLM2 selected yes on every card. The final representation still changed for both kinds of edit. Qwen2.5 also preserved its answer under all 16 color changes and changed it for all 16 meaningful edits. Looking at color invariance alone would have scored these two models equally. Both the positive control and correctness are necessary to interpret the result. <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=e515547fab6290aaace3fb130383356f38ad4981">Per-card margins</a> · <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=2765be1bafc4d2946bcca696702567b3d01126d0">Every block and input pair</a></p>
+<p>We evaluated the native Hugging Face decoder forward functions in FP32, loading one block's exact parameters at a time to fit local memory. We checked the pinned weight hashes, compared the streamed implementation against ordinary end-to-end forward passes on small Llama and Qwen2 configurations on CPU and MPS, and included duplicate-control prompts in the actual base-model batches. The two checkpoint runs gave zero duplicate gap and zero duplicate margin change at the recorded precision. <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=a1123506ee9d1e6e28c1c7b02819d030c8a5fd3d">Model revisions and execution settings</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/4d6bf6f84476df95f50c321286ffe6652d50d431/scripts/language/pretrained.py">Reproduction script (private repository)</a></p>
+<h2>2. Run the behavioral test on larger checkpoints</h2>
+<p>We used three locally available Q4_K_M checkpoints. The 14B DeepSeek checkpoint is the distilled Qwen-based model. Using local Ollama, we supplied the card as a raw prompt, constrained the output to a JSON object whose answer was yes or no, and decoded greedily with a 32-token cap. All 96 outputs were valid. This protocol measures answers, with no internal activations recorded. The checkpoint digest, architecture, quantization, server version, and replay answer are saved for each model. <a href="https://ollama.com/library/llama3.1:8b">Llama 3.1 package</a> · <a href="https://ollama.com/library/qwen3:8b">Qwen3 package</a> · <a href="https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B">DeepSeek distillation</a> · <a href="https://docs.ollama.com/capabilities/structured-outputs">Structured-output API</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Raw structured output</th>
+<th style="text-align:right">Blocks</th>
+<th style="text-align:right">Correct / 32</th>
+<th style="text-align:right">Color flips / 16</th>
+<th style="text-align:right">Mark flips / 16</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama 3.1 8B</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">7</td>
+</tr>
+<tr>
+<td>Qwen3 8B</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Qwen-14B</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The 14B checkpoint returned yes on all 32 raw prompts. It therefore had perfect color invariance and missed every required mark reversal. Qwen3 answered 8/8, 8/8, 8/8, and 6/8 in the four respective layouts. These results prompted a second experiment on the influence of the serving protocol. <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=b803491469c582606a27542c312085f050b7afce">Raw answers</a> · <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=897159eacaa8e868ce2405f3e309260453deb376">Pinned serving packages</a></p>
+<h2>3. Change the prompt protocol on the same eight cards</h2>
+<p>We repeated the first field order (color, first mark, second mark) for all eight combinations using each model's native chat template. We kept the same user text, answer schema, temperature, and seed. We raised the token cap from 32 to 512 and the context allocation from 512 to 1,024 to accommodate the chat models' generation. This follow-up tests the combined protocol change. It cannot identify how much of the difference came from the template or the available generation budget.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Raw correct / 8</th>
+<th style="text-align:right">Native chat correct / 8</th>
+<th style="text-align:right">Native color flips / 4</th>
+<th style="text-align:right">Native mark flips / 4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Llama 3.1 8B</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Qwen3 8B</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>DeepSeek-R1-Distill-Qwen-14B</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 24 native-chat runs finished with a valid answer. DeepSeek used between 103 and 276 generated tokens on these cards. Its answers recovered the rule in all eight cases under the native protocol. For each model we also repeated the first card and checked that the parsed answer agreed. The table includes each card once. <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=c4abdbfa24f3e07531c22c8cf6ba1458ac45fd11">Native-chat results and token counts</a> · <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=bf5b829acf8dd14b020f84018c519d5e36208e58">Counts by model and protocol</a></p>
+<p>We then varied the two settings independently on the 14B DeepSeek checkpoint. We fixed the context allocation at 1,024 and ran all four combinations on the same eight cards. Each entry below reports how many cards received a correct, valid answer.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Serving style</th>
+<th>32-token cap</th>
+<th>512-token cap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw prompt</td>
+<td>4/8, always yes</td>
+<td>4/8, always yes</td>
+</tr>
+<tr>
+<td>Native chat</td>
+<td>0/8, all eight hit the cap before returning a valid answer</td>
+<td>8/8, all answers valid</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the raw prompt the model stopped after 10 tokens on every card at either cap. For native chat the short budget truncated every response, and the long budget permitted a correct answer on every card. The two settings interact on this checkpoint and task. We count truncated responses in the denominator and record their stop reason. <a href="mean-field-results.html#study=F12&amp;view=runs&amp;file=ca81b89c221412f9e470dbe6f2000f0a7387f0bc">All four combinations, including generation lengths</a></p>
+<p><figure><img alt="Shortcut learning in a small Transformer, hidden changes in base models, and answers under two serving protocols" loading="lazy" src="figures/ccbb837687850f068fa88759d1520ab39e753756.webp"/><figcaption><a href="mean-field-results.html#study=F12&amp;view=figures&amp;figure=0">Shortcut learning in a small Transformer, hidden changes in base models, and answers under two serving protocols</a></figcaption></figure></p>
+<h2>4. Relate the measurements to criticality</h2>
+<p>All five checkpoints have a finite number of distinct learned layers. The hidden-state curves show how a particular input change propagates in two of them. To infer a critical exponent we would need to define a tunable distance from a transition, a depth or width scaling family, and an observable with reproducible scaling. A straight-line fit across layers of a single trained checkpoint does not supply those ingredients. Our analytic attention model provides an exact comparison in which blocking, the fixed points, and the divergent depth scale are known. <a href="reports/F11.html">Exact attention limit and trained small Transformer</a></p>
+<p>For an AI safety diagnostic, the distinction between stable answers and correct answers has a direct consequence. A model that always says yes can pass every nuisance-invariance check. We can detect that failure by also changing a task-relevant feature and requiring the correct answer to reverse. This test establishes behavior on synthetic cards with two labels. Its prompts and decision rules differ from open-ended conversations.</p>
+<p>We repeat the same cards on EleutherAI's Pythia and Ai2's OLMo 2. The follow-up compares base and instruction-tuned weights, tracks the unconstrained first token, and holds the generation budget fixed when changing the prompt format. <a href="reports/F13.html">Open-model experiments</a></p>
+</article><footer><p>Archived at <code>4d6bf6f84476df95f50c321286ffe6652d50d431</code> · <code>notes/11-language-model-tests.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

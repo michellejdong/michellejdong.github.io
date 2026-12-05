@@ -1,0 +1,83 @@
+{
+  "study": 277,
+  "question": "Does the calibration gain follow the assigned word lists when the same factual templates are printed with each vocabulary?",
+  "motivation": "The instruction-tuned gap between the two printed lists was 22.070 points with rotated records and 8.008 with the original order. Each vocabulary occurred in separate factual blocks. I can now swap all eight label identities within every observed template to separate the contribution of word assignment from differences between these template families.",
+  "prediction": "For the tuned checkpoint with rotated records, I predict that the larger gain will follow the brick, fox, bean and star printed vocabulary after the swap. I expect a positive vocabulary effect in both template families, and a switched contrast of at least five percentage points. Original-order and base results will test the scope of that prediction.",
+  "orders": [
+    "rotated",
+    "original"
+  ],
+  "primary_order": "rotated",
+  "primary_model": "instruct",
+  "row_seed": 248021,
+  "word_pairs": [
+    [
+      "cloud",
+      "brick"
+    ],
+    [
+      "book",
+      "fox"
+    ],
+    [
+      "glass",
+      "bean"
+    ],
+    [
+      "shell",
+      "star"
+    ]
+  ],
+  "roles": [
+    "first target",
+    "second target",
+    "first off-target",
+    "second off-target",
+    "generic"
+  ],
+  "intervention": "Exchange each pair of word identities everywhere in the prompt and in the answer key. The header and all four record labels change under the same involution. Preserve the row, record slots, intervening sentences, punctuation, templates, addresses, target assignments, focal and sham edits, and query. The test concerns the joint assignment of printed labels and unprinted candidate words. Word identities within each list and the printed versus candidate roles are not independently randomized.",
+  "matched_controls": "Use the published identity mapping on the identical 1,024 diagonal groups in each order. Recompute the two target questions, two off-target questions and the generic cue after renaming. Score same-table, partner-table and generic corrections, no correction, and joint assignment. Require both correct neutral answers and both correct focal switches. The matched false-switch event under the sham requires the same neutral answers and a switch to the focal counterfactual answers. Treat ties as failures. The two frozen SmolLM2 revisions receive identical inputs.",
+  "estimand": "For family f and actually printed vocabulary v, let g[f,v] be same-table minus generic gain in net excess. Net excess is the correct focal switch rate minus the matched false-switch rate. First average groups within factual pair, then give the eight pairs in each family equal weight. Families 0 and 1 originally printed cloud/book/glass/shell and brick/fox/bean/star respectively. Identity cells are g00 and g11. Swapped cells are g01 and g10. Define the within-family vocabulary effect V=((g01-g00)+(g11-g10))/2 and the within-vocabulary template-family effect F=((g10-g00)+(g11-g01))/2. The identity contrast g11-g00 equals V+F. The switched contrast S=g01-g10 equals V-F. Report both component contrasts within each family or vocabulary and the interaction (g11-g10)-(g01-g00).",
+  "decision": "On the prespecified rotated tuned panel, call the gap predominantly associated with vocabulary assignment if S >= 0.05, both within-family vocabulary differences are positive, and S > 0 in at least 12 of 16 block deletions. Call it predominantly associated with template family if S <= -0.05, both within-vocabulary family differences are positive, and S < 0 in at least 12 deletions. Otherwise retain an unresolved result. Keep the size and direction of V, F, the interaction and all four absolute cell gains even when these conditions fail. A deletion drops one of four template blocks in each family, identically from identity and swapped conditions. The preregistered secondary panels reuse those calculations and do not determine the primary classification.",
+  "verification": "Before new inference, rebuild the indexed texts against the pinned target and off-target archives. Invert the swap by reading only the four header fields and four factual labels. Require every saved token sequence to be the source sequence with exactly the eight registered label occurrences changed, all other token positions fixed. Read target and off-target answer identities from the literal addresses. Check exact text overlap with prior compressed prompt archives and reuse any exact native inputs. Independently replay one out of every 32 measured rows and project row seven of each 128-row batch. Independently recompute all four outcome cells from decoded answers, identity controls from the pinned results and both factorial identities.",
+  "denominators": {
+    "orders": 2,
+    "groups_per_order_per_mapping": 1024,
+    "groups_per_family_per_mapping": 512,
+    "factual_pairs": 16,
+    "groups_per_factual_pair": 64,
+    "template_blocks": 8,
+    "leave_one_block_per_family": 16,
+    "retained_groups_per_family_per_deletion": 384,
+    "distinct_target_questions_per_order": 6144,
+    "distinct_off_target_questions_per_order": 6144,
+    "distinct_generic_contexts_per_order": 1536,
+    "unique_switched_inputs": 27648,
+    "checkpoints": 2,
+    "native_prompt_evaluations_if_all_new": 55296
+  },
+  "scope": "Finite contrasts on eight fixed template blocks with one declared word bijection, one corpus seed and two related checkpoints. The record-order sensitivity and the word swap do not sample a population of vocabularies or templates.",
+  "rotated_study": "59673fc66b4c1dd9492c8a720886cfd6741f0bcf",
+  "original_study": "efef067f75e30b7408161d460f0af17007fc1765",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "generic_calibration": "82a003ba038b9a11b21a1d3e67b0e72f39e2c9c0"
+  },
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/59673fc66b4c1dd9492c8a720886cfd6741f0bcf/reports/asking-about-the-other-two-records/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/efef067f75e30b7408161d460f0af17007fc1765/reports/restoring-record-order-for-off-target-questions/README.md"
+  ]
+}

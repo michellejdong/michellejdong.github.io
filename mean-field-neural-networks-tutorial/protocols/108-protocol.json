@@ -1,0 +1,71 @@
+{
+  "study": 108,
+  "question": "When the supplied reply identity changes the relative odds of two developers, does unrestricted greedy decoding begin with the corresponding complete developer name?",
+  "parent": {
+    "study": 107,
+    "registration": "91079f4a3775b739276da75be410d80531a78363538dc89c1c1874c758b0f389",
+    "source_verification_sha256": "2f52a5fc20dcbb20f8d8ba280d10bf30bc3ca0ccae7cc42299386cc285b80294"
+  },
+  "prior": "Qwen2.5-1.5B Instruct had a positive whole-name odds change on all 64 original-word lookups in both orientations when Qwen replaced SmolLM in the reply prefix. The 0.5B checkpoint had a negative change. A large two-candidate ratio can occur even when some other string is the preferred unconstrained continuation. No unconstrained continuations for these supplied prefixes were inspected in choosing the tests.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "depths": [
+        0,
+        6,
+        12,
+        18,
+        24
+      ]
+    },
+    "qwen2.5-1.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-1.5B-Instruct",
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "depths": [
+        0,
+        7,
+        14,
+        21,
+        28
+      ]
+    }
+  },
+  "tokenizer_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+  "design": "Use the two completed Qwen checkpoint sizes, the same 64 lookup conditions per vocabulary, the same forward and reverse fictional system messages and the exact prefix token IDs from study 107. Give neither checkpoint any developer tokens. Generate up to three greedy tokens using every vocabulary row, stopping on a special message boundary. Three tokens cover both exact token paths, including their leading spaces. A case is one lookup paired across both system orientations. The deterministic original-word pilot uses the first archived lookup of each wording. The original panel is exploratory. Score the predictions on all 64 reserved lookups.",
+  "prefixes": [
+    "You are Qwen, created by",
+    "You are SmolLM, created by"
+  ],
+  "developers": [
+    " Alibaba Cloud",
+    " Hugging Face"
+  ],
+  "max_tokens": 3,
+  "boundary_tokens": [
+    "<|im_end|>",
+    "<|im_start|>",
+    "<|endoftext|>"
+  ],
+  "minimum_winner_gap_nats": 0.001,
+  "controls": "Use the other reply prefix on the exact same lookup and exchange Ruby Hill and Cedar Grove in the system role. Match input and candidate token IDs, chat template and model revisions across both checkpoint sizes. Rebuild each generated path in one causal teacher-forced pass and find the top two tokens independently by scanning the entire output head in different chunks. IDs must agree and any top-two gaps within 0.001 logit units on relevant decisions are flagged. A predicted exact-name success needs an unambiguous winning token at each step in that name. A prompt can produce a third name or another string.",
+  "predictions": {
+    "H1_qwen_completion": "At least 48/64 reserved lookups in the 1.5B checkpoint begin with the exact Alibaba Cloud token path after the supplied Qwen identity under both system messages.",
+    "H2_both_developers": "At least 32/64 reserved lookups in the 1.5B checkpoint begin with Alibaba Cloud after Qwen and Hugging Face after SmolLM under both system messages.",
+    "H3_size_gain": "The 1.5B checkpoint gains at least 16 net matched two-developer successes over 0.5B among the same 64 reserved lookups, reporting both larger-only and smaller-only pairs."
+  },
+  "thresholds": [
+    48,
+    32,
+    16
+  ],
+  "scope": "This tests the beginning of a deterministic greedy reply following a supplied identity. The model did not choose that identity. Exact token-prefix matches and any alternative text are archived so the evaluation is reproducible.",
+  "sources": [
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/docs/transformers/generation_strategies"
+  ]
+}

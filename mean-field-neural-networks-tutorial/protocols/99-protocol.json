@@ -1,0 +1,37 @@
+{
+  "study": 99,
+  "question": "Can one probability of an internal yes explain all four unassisted A/B responses as a mixture of the model’s responses to explicitly supplied yes and no?",
+  "motivation": "Study 98’s original-word panel found that Qwen 1.5B shifted toward the code for no on every unassisted lookup, while the two supplied words could each change its response. A semantic prior is one explanation. The competing explanation is that inserting a cue changes how the legend is processed, so the uncued response need not lie between the two controls. All original-word aggregate results of study 98 are public within this repository. This design is fixed before examining mixture residuals or running the new supplied-word controls on reversed tables. Study 98’s reserved panel is in progress at registration.",
+  "parent": {
+    "registration": "c150655d350d1b5cdcbf3c28e93cd7e8c77b6b335ba348f9506b75367bfc19f2",
+    "source_commit": "27f3eaffcdeb7a86eeb2409574977e5f6b838152",
+    "source_verification_sha256": "9b90111d4581a89a984f4376e90a0cf72254378a022578f2b439af3b7478f6b7"
+  },
+  "models": {
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "vocabularies": {
+    "source": "Original circle/square and cat/dog.",
+    "fresh": "Reserved river/lake and wind/dust. Study 98 already records ordinary decisions and the supplied-word endpoints on its first table. New reversed-table cue measurements and mixture tests are reserved for confirmation here."
+  },
+  "population": "Reuse both question wordings, all 16 balanced anchor cards (eight matched query pairs), and the first two parent table assignments (+,-,-) and (-,+,-). Only the two active values trade places. Every card changes truth exactly once; counts and the third row are identical. There are 32 card/table cases, 16 true and 16 false, 16 fixed-query truth flips and eight pairs of queries per vocabulary and checkpoint. No seeds, filtering or fitted cross-case parameters.",
+  "intervention": "On each anchor at the reversed table, supply yes and no separately, each under all four parent legends. The cue overrides the table even when they disagree. This adds 128 previously unscored prompt texts and 512 new raw logits per checkpoint and vocabulary. Reuse the 128 first-table cues, 128 uncued letter prompts and 32 direct yes/no prompts from study 98, preserving their forward and independent replay logits. That is 416 distinct prompts per model and vocabulary including both tables. Run all 128 new prompts twice. Build the replay inputs by exchanging the two relevant table-value token IDs in the first-table cue; require exact agreement with an independent encoding of the newly printed prompt and use a cached prefix for the second pass. Keep the parent’s model, wrapper, target token forms and conditioning. The two Qwen 0.5B checkpoints receive identical token IDs.",
+  "observables": "Each card/table gives four observed probabilities p_j of choosing A conditional on A/B. For the identical four legends qN_j and qY_j are the probabilities after explicitly supplying no and yes. Define g_j(w)=qN_j+w(qY_j-qN_j) with 0<=w<=1. r*=min_w max_j |p_j-g_j(w)|. A necessary coordinatewise lower bound B=max_j dist(p_j,[min(qN_j,qY_j),max(qN_j,qY_j)]). For each tolerance retain the interval I(epsilon) of all compatible w, including empty and [0,1]. The native predictor uses w equal to the probability of yes conditional on the eight yes/no answer-token forms of the direct prompt. The two-stage mixture is an empirical model of normalized forced choices, not a decomposition of the unrestricted model’s token distribution. Even exact fit need not identify an internal computation.",
+  "controls": "Use the endpoints from the other queried key on exactly the same printed table as the matched control. The uncued observations and model weights stay fixed; only the endpoint donor changes. For each case archive the native-weight error, optimal error, coordinatewise lower bound, errors at w=0 and 1, other-query optimal error, and compatible intervals at the nominal and guarded tolerance. Report numbers feasible and numbers with nominal interval width <=0.50 out of all 32, plus definite failures already outside the coordinatewise range. An exactly flat response can fit with no information about the yes probability.",
+  "numerics": "Set epsilon=0.05 probability (five percentage points) and η to the maximum absolute direct/replay difference across all used conditional probabilities, including direct yes/no and both supplied words. Let delta=max(0.0001,8*η) for this checkpoint and vocabulary. Require all source and new raw logit replay errors below 0.0003; retain ambiguous cases. A definite fit has r* <= epsilon-delta; a definite failure has r* > epsilon+delta. For H3, require strict fits at epsilon-delta and compare the wider feasible intervals at epsilon+delta. Archive both estimates and all denominators.",
+  "predictions": {
+    "H1_segment": "At least 24/32 reserved cases per checkpoint have a definite common-weight fit (r* <= 0.05-delta).",
+    "H2_native": "At least 16/32 reserved cases per checkpoint have worst-letter error <=0.05-delta at the direct yes/no mixing weight.",
+    "H3_truth": "In at least 8/16 reserved fixed-query truth-flip pairs per checkpoint, both cases definitely fit and the lowest feasible weight on true exceeds the highest feasible weight on false by at least 0.10 using intervals at epsilon+delta. Incompatible and uninformative cases remain in the denominator.",
+    "H4_specific": "In at least 16/32 reserved cases per checkpoint, replacing the other-query endpoints with the actual query’s endpoints lowers the optimal worst-letter error by at least 0.02+delta."
+  },
+  "verification": "Solve the four-coordinate minimax problem algebraically from intersections of signed affine residuals and endpoints. Independently recover its distance by bisection on feasibility of four intersecting intervals with an independent conditional-probability calculation. Verify analytic cases for a perfect mixture, flat endpoints, an observation outside the coordinate range, and incompatible weights despite coordinatewise feasibility. Check exact token changes, printed truth, partner matching, all raw scores, decision thresholds and every denominator.",
+  "sources": [
+    "https://web.stanford.edu/~boyd/cvxbook/",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://arxiv.org/abs/2303.03846"
+  ]
+}

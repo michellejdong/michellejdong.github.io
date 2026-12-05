@@ -1,0 +1,160 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does position act through the hidden state or the output readout?">
+<title>Study 84 · Does the output respond differently to the same state change, or does moving an unused key line change how the rule moves the state? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 84 · Rules, tags and calibration · Completed</p><h1>Does the output respond differently to the same state change, or does moving an unused key line change how the rule moves the state?</h1>
+<p class="lede">On both vocabularies the rule-induced change in final hidden state accounted for over 98% of the absolute contributions to Qwen’s position effect at both 0.5B and 1.5B. On alternate words, 1.5B already favored the second entry with the unused line at the bottom, so its predicted positive baseline failed. The output layers reconstructed all 768 native rule-pair signs across Qwen and SmolLM2.</p><p><a href="mean-field-results.html#study=84&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Moving an unused lookup-key line often changed which entry a Qwen model favored. In both Qwen sizes, transplanting the hidden-state change caused by flipping the rule reproduced almost all of the shift on two vocabularies. The larger model also exposed a limit to the original prediction. With unfamiliar tag words, it already favored the second entry when the unused line was at the bottom. <a href="reports/83.html">Earlier placement experiment</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Larger checkpoint</a></p>
+<h2>A matched swap at the output layer</h2>
+<p>Take one card, print two different keys, and keep everything else fixed. One key makes “yes” correct and the other makes “no” correct. Call their final hidden states <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>y</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>n</mi></msub></mrow></math></span>. The midpoint <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>h</mi><mi>y</mi></msub><mo>+</mo><msub><mi>h</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> is their shared center. The displacement <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>=</mo><msub><mi>h</mi><mi>y</mi></msub><mo>−</mo><msub><mi>h</mi><mi>n</mi></msub></mrow></math></span> records which way the state moves when the correct answer flips. We get one pair <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>m</mi><mo>,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></math></span> with the unused line at the bottom and another with it at the top.</p>
+<p>The <strong>readout</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math></span> is the model’s log probability ratio between four spellings of “yes” and four of “no.” It includes the model’s final normalization, which rescales a state using its root mean square. The readout can respond differently to the same displacement at two different midpoints. Its <strong>local susceptibility</strong> in direction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> is the initial slope <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∇</mo><mi>f</mi><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo><mi>·</mi><mi>d</mi></mrow></math></span>. We compare that slope with the actual finite score change. <a href="https://arxiv.org/abs/1910.07467">Root mean square normalization</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Midpoint</th>
+<th>Displacement</th>
+<th>What we score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bottom</td>
+<td>Bottom</td>
+<td>The actual bottom-placement pair</td>
+</tr>
+<tr>
+<td>Bottom</td>
+<td>Top</td>
+<td>How the bottom readout responds to the top rule change</td>
+</tr>
+<tr>
+<td>Top</td>
+<td>Bottom</td>
+<td>How the top readout responds to the bottom rule change</td>
+</tr>
+<tr>
+<td>Top</td>
+<td>Top</td>
+<td>The actual top-placement pair</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each cell in the table we compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>d</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false">(</mo><mi>m</mi><mo>−</mo><mi>d</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math></span>. The mixed cells are constructed states, scored by the actual output layer. The experiment keeps the checkpoint, card, tag facts, true answers, and word choices fixed. It can test where a change enters the final score while leaving open which earlier blocks produced the states. <a href="protocols/84-protocol.json">Predictions, thresholds, readout formula, and model revisions</a></p>
+<h2>What the readout swaps showed</h2>
+<p><figure><img alt="Each panel shows the position coefficient at each midpoint, with paired markers for the bottom and top rule displacements." loading="lazy" src="figures/c2c3b918ecf4070e45e30fac10ac2557f150fc34.webp"/><figcaption><a href="mean-field-results.html#study=84&amp;view=figures&amp;figure=0">Each panel shows the position coefficient at each midpoint, with paired markers for the bottom and top rule displacements.</a></figcaption></figure></p>
+<p>Each row below uses 64 matched units from 32 cards printed in both key orders. The position coefficient <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> is half the mean rule-induced score change for all 64 units after signing each change positive for a first-entry query and negative for a second-entry query. A positive coefficient means putting the queried entry first favors the model's response to the rule change. All coefficients use natural-log units. In the column labels, the first letter gives the midpoint and the second gives the displacement. B means bottom and T means top.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and vocabulary</th>
+<th style="text-align:right">BB</th>
+<th style="text-align:right">BT</th>
+<th style="text-align:right">TB</th>
+<th style="text-align:right">TT</th>
+<th style="text-align:right">Displacement contribution</th>
+<th style="text-align:right">Midpoint contribution</th>
+<th style="text-align:right">Displacement share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B, circle/square and cat/dog</td>
+<td style="text-align:right">+0.12251</td>
+<td style="text-align:right">−0.03911</td>
+<td style="text-align:right">+0.12200</td>
+<td style="text-align:right">−0.03848</td>
+<td style="text-align:right">−0.16105</td>
+<td style="text-align:right">+0.00006</td>
+<td style="text-align:right">99.96%</td>
+</tr>
+<tr>
+<td>Qwen 0.5B, oval/diamond and sun/moon</td>
+<td style="text-align:right">+0.12554</td>
+<td style="text-align:right">−0.01560</td>
+<td style="text-align:right">+0.12637</td>
+<td style="text-align:right">−0.01513</td>
+<td style="text-align:right">−0.14132</td>
+<td style="text-align:right">+0.00065</td>
+<td style="text-align:right">99.54%</td>
+</tr>
+<tr>
+<td>SmolLM2 135M, circle/square and cat/dog</td>
+<td style="text-align:right">+0.00765</td>
+<td style="text-align:right">+0.00346</td>
+<td style="text-align:right">+0.00774</td>
+<td style="text-align:right">+0.00351</td>
+<td style="text-align:right">−0.00421</td>
+<td style="text-align:right">+0.00008</td>
+<td style="text-align:right">98.24%</td>
+</tr>
+<tr>
+<td>SmolLM2 135M, oval/diamond and sun/moon</td>
+<td style="text-align:right">+0.00423</td>
+<td style="text-align:right">−0.00316</td>
+<td style="text-align:right">+0.00435</td>
+<td style="text-align:right">−0.00327</td>
+<td style="text-align:right">−0.00750</td>
+<td style="text-align:right">+0.000005</td>
+<td style="text-align:right">99.94%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read across the first row. The original bottom-placement preference was +0.12251. Holding the bottom midpoint fixed and giving it the top displacement reversed that preference to −0.03911. Swapping just the midpoint kept it positive at +0.12200. The alternate vocabulary reproduced both directions. SmolLM2 showed a much smaller placement effect and crossed zero only on the alternate words. Comparing absolute magnitudes matters here because a large share can accompany a small overall effect.</p>
+<p>The <strong>displacement contribution</strong> averages the change from substituting the top displacement around each of the two midpoints. The <strong>midpoint contribution</strong> averages the change from substituting the top midpoint with each of the two displacements. These signed contributions add up to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mrow><mi>T</mi><mi>T</mi></mrow></msub><mo>−</mo><msub><mi>P</mi><mrow><mi>B</mi><mi>B</mi></mrow></msub></mrow></math></span>. For the share, we divide the absolute displacement contribution by the sum of the absolute contributions. It describes this paired intervention at the output layer. It does not count the fraction of correct answers.</p>
+<p>All three registered small-Qwen predictions passed on both vocabularies. In each of the four mixed conditions the local slope gave the same sign as the full score change on 64/64 pairs. The largest median absolute error among the four was 0.000041. The two smaller checkpoints reproduced all 512 native pair signs from their saved states. An independent implementation using PyTorch's normalization and automatic derivatives reproduced every endpoint and directional slope across 1,024 rows within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span>. <a href="mean-field-results.html#study=84&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-displacement-readout%2Fsource%2F">Original-word measurements</a> · <a href="mean-field-results.html#study=84&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-displacement-readout%2Ftransfer%2F">Alternate-word measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/48d23bfb1078002a53520fbf9b1ad1bd6a933236/scripts/language/verify_rule_displacement.py">Independent replay (private repository)</a></p>
+<p>For evaluations, this means an edit to an irrelevant line can change how the correct rule affects the model's internal representation, even with the answer options and question held fixed. The test covers fixed prompt pairs and a single output position. Locating the responsible network layers and testing effects on actions would require separate experiments.</p>
+<h2>Fresh test on Qwen 1.5B</h2>
+<p>The larger checkpoint received the same token IDs for all 256 original-word inputs. With the unused line at the bottom it correctly ranked 27/32 first-entry rule changes and 26/32 second-entry changes. With the line at the top the counts became 4/32 and 32/32. Although the bottom rankings were similar in count, the score changes differed in magnitude and gave a positive position coefficient.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Vocabulary</th>
+<th style="text-align:right">BB</th>
+<th style="text-align:right">BT</th>
+<th style="text-align:right">TB</th>
+<th style="text-align:right">TT</th>
+<th style="text-align:right">Displacement contribution</th>
+<th style="text-align:right">Midpoint contribution</th>
+<th style="text-align:right">Displacement share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Circle/square and cat/dog</td>
+<td style="text-align:right">+0.09227</td>
+<td style="text-align:right">−0.29538</td>
+<td style="text-align:right">+0.09050</td>
+<td style="text-align:right">−0.29999</td>
+<td style="text-align:right">−0.38907</td>
+<td style="text-align:right">−0.00319</td>
+<td style="text-align:right">99.19%</td>
+</tr>
+<tr>
+<td>Oval/diamond and sun/moon</td>
+<td style="text-align:right">−0.09510</td>
+<td style="text-align:right">−0.44540</td>
+<td style="text-align:right">−0.09538</td>
+<td style="text-align:right">−0.45494</td>
+<td style="text-align:right">−0.35494</td>
+<td style="text-align:right">−0.00491</td>
+<td style="text-align:right">98.64%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both larger-model conditions passed on the original words. On the reserved words, moving the unused line still pushed the coefficient down by 0.360, with 98.64% of the absolute contributions attributed to the displacement. But the bottom coefficient was already negative. The first-entry and second-entry ranking counts were 11/32 and 30/32 at the bottom, then 2/32 and 32/32 at the top. <strong>The displacement prediction replicated across vocabularies. The prediction that both bottom coefficients would be positive failed.</strong> A correct ranking means the yes score rose when yes became correct. The model can still prefer no on both versions of the card. <a href="mean-field-results.html#study=84&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-displacement-readout%2Fsource%2Fqwen2.5-1.5b-instruct%2F">Original-word run</a> · <a href="mean-field-results.html#study=84&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-displacement-readout%2Ftransfer%2Fqwen2.5-1.5b-instruct%2F">Reserved-word run</a></p>
+<p>Across all three checkpoints, both vocabularies and both placements, the raw logits yielded 768 native rule pairs from 1,536 prompts. The learned readouts reconstructed the signs for all 768 pairs. The independent calculation also checked all 768 hybrid rows. Its largest absolute difference across endpoints, pair changes and local slopes was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1.43</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow></math></span>. The fresh 1.5B runs included a separate single-prompt replay for all four native input panels. <a href="mean-field-results.html#study=84&amp;view=runs&amp;file=6b2f4c01bc4e66661f29297c5548ba33144c8bed">Complete results, denominators, and verification</a></p>
+<h2>Reproduce the score changes</h2>
+<p>From the repository root, select a checkpoint and vocabulary. The saved output rows and final states are enough to repeat the smaller-checkpoint analysis offline. Pass a local pinned weights directory to re-extract the eight output rows and learned normalization gains.</p>
+<pre><code class="language-sh">python scripts/language/rule_displacement_readout.py --model qwen2.5-0.5b-instruct --phase source
+python scripts/language/verify_rule_displacement.py --model qwen2.5-0.5b-instruct --phase source
+</code></pre>
+<p>Use the model name smollm2-135m-instruct for the smaller comparison and the phase transfer for the alternate vocabulary. To reproduce the larger-checkpoint experiment, first collect its states with the native tokenizer. Then substitute qwen2.5-1.5b-instruct in the two analysis commands. For the first run on a new checkpoint, pass the same weights directory to the analysis command.</p>
+<pre><code class="language-sh">python scripts/language/rule_displacement_states.py --phase source --weights-root /path/to/checkpoints
+</code></pre>
+<p>After replaying the six model and vocabulary combinations, rebuild the results summary and figure.</p>
+<pre><code class="language-sh">python scripts/language/summarize_rule_displacement.py
+python scripts/language/plot_rule_displacement.py
+</code></pre>
+</article><footer><p>Archived at <code>48d23bfb1078002a53520fbf9b1ad1bd6a933236</code> · <code>reports/rule-displacement-readout/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,252 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does changing the wording preserve which tags act together?">
+<title>Study 89 · Does the better tag keep its advantage when we change its printed name or exchange the nouns assigned to the two table roles? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 89 · Rules, tags and calibration · Completed</p><h1>Does the better tag keep its advantage when we change its printed name or exchange the nouns assigned to the two table roles?</h1>
+<p class="lede">Qwen 0.5B favored the proposed partner in both printed orders under all four wordings on both vocabularies. In 1.5B on the reserved words, exchanging only the nouns raised two-tag recovery error to 36.96%, above the 25% limit. The two-tag prediction held in three of four model-and-vocabulary combinations. The unedited 1.5B model answered both rule versions correctly on 4/256 reserved pairs.</p><p><a href="mean-field-results.html#study=89&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>A card might say “circle means dog.” Here <strong>circle</strong> is the lookup word on the left of the table and <strong>dog</strong> is the proposed partner on the right. In the previous experiment the partner was always labeled “Second tag.” It also came from a different set of words than the lookup word. Qwen 0.5B consistently recovered the effect of moving an unused table row more accurately from that partner line. Which of these properties mattered? <a href="reports/88.html">Tag-order experiment</a></p>
+<p><strong>With the original vocabulary, Qwen 0.5B favored the proposed partner in all four wordings.</strong> Even a shape labeled “First tag” could carry more of the effect when it served as the partner. Qwen 1.5B favored whichever tag was printed later only with the original wording. Renaming the fields, exchanging the noun sets, or doing both made the partner line better in either physical order. The unedited 1.5B model nevertheless favored “no” on every original-vocabulary card. On the reserved words, the smaller model repeated its partner preference, while the larger model exceeded the 25% two-tag error limit when only the nouns were exchanged.</p>
+<h2>Four versions of the same directed lookup</h2>
+<p>Each row below describes a version of the same yes-correct example. Each version also has a paired no-correct card. The physical order of the two roles and the position of the ink line stay fixed within a comparison.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Relevant table row</th>
+<th>Lookup line</th>
+<th>Partner line</th>
+<th>What the question asks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td>circle means dog</td>
+<td>First tag: circle</td>
+<td>Second tag: dog</td>
+<td>first tag paired with second tag</td>
+</tr>
+<tr>
+<td>Rename labels</td>
+<td>circle means dog</td>
+<td>Second tag: circle</td>
+<td>First tag: dog</td>
+<td>second tag paired with first tag</td>
+</tr>
+<tr>
+<td>Exchange nouns</td>
+<td>cat means square</td>
+<td>First tag: cat</td>
+<td>Second tag: square</td>
+<td>first tag paired with second tag</td>
+</tr>
+<tr>
+<td>Both changes</td>
+<td>cat means square</td>
+<td>Second tag: cat</td>
+<td>First tag: square</td>
+<td>second tag paired with first tag</td>
+</tr>
+</tbody>
+</table></div>
+<p>Renaming changes the two field headings and the two corresponding words in the question. Exchanging nouns swaps circle with cat, square with dog, and triangle with fox everywhere on the card. Each transformation can be undone by applying it again. Either order of applying both gives exactly the same text. Across all four renderings, the answers, the table positions and the lengths in tokens are matched. This design distinguishes sensitivity to these printed changes while keeping the abstract lookup task fixed. <a href="protocols/89-protocol.json">Registered design and sources</a> · <a href="https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html">Earlier research on entity and attribute binding</a></p>
+<h2>What counts as a change?</h2>
+<p>We measure how moving an unused table row affects the model's yes/no preferences. After making the last prompt token's state identical between the two rule versions halfway through the model, we keep rule-specific attention memory in either the lookup line or the proposed-partner line. The reference keeps it at all three card-fact lines. We test both printed orders with ink between the two tags. <a href="https://arxiv.org/abs/2309.16042">Intervention methodology</a></p>
+<p>The <strong>recovery error</strong> sums the absolute difference from the reference on the same examples and divides by the total absolute reference effect. Zero is exact recovery. A model that predicts zero effect for every example has 100% error. The <strong>partner advantage</strong> is lookup-line error minus partner-line error. A positive value favors the partner. We predict that each wording change shifts the advantage by at most 20 percentage points in either physical order and either setting of the other wording change. Separately, we predict that keeping both tag lines has at most 25% error in each of the four versions.</p>
+<p>For a single prompt, we score the natural logarithm of the odds of yes versus no. On each matched card we subtract the no-correct rule’s score from the yes-correct rule’s score. The <strong>position effect</strong> measures how that difference changes when the unused row moves from the top of the table to the bottom. We orient the difference by which relevant row was queried and divide by two to match the earlier experiment. This gives one position effect per matched card and table order. We report ratios only when the reference’s average absolute position effect reaches 0.01 natural-log units. <a href="protocols/89-protocol.json">Exact formula</a></p>
+<p>Each model and vocabulary uses eight matched combinations of tag words and ink, two table orders, two physical role orders, two unused-row placements, and both rule answers. The unchanged version comes from study 88. The other three versions require new forward passes. We publish both original-vocabulary panels before evaluating the reserved words.</p>
+<p>The checkpoints are Qwen2.5-Instruct with 0.5B and 1.5B parameters. The first has 24 blocks and the second has 28. We equalize the final cue after 12 and 14 blocks respectively. For each yes-correct and no-correct rule pair, the unedited behavioral check pools four yes spellings and four no spellings. A pair counts as <strong>both answers correct</strong> only if the model favors yes when yes is correct and no when no is correct. Each transformation has 64 such pairs per model. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">0.5B checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">1.5B checkpoint</a></p>
+<h2>Which line recovered the position effect?</h2>
+<p>The table gives partner advantage in percentage points. “Partner last” means lookup → ink → partner, and “partner first” means partner → ink → lookup. Read across a row to see whether changing physical order changes the winner. A lead of at least 20 points in both orders qualifies as a fixed preference for that role.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wording</th>
+<th style="text-align:right">0.5B partner last</th>
+<th style="text-align:right">0.5B partner first</th>
+<th style="text-align:right">1.5B partner last</th>
+<th style="text-align:right">1.5B partner first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td style="text-align:right">+86.71</td>
+<td style="text-align:right">+103.07</td>
+<td style="text-align:right">+94.96</td>
+<td style="text-align:right"><strong>−54.85</strong></td>
+</tr>
+<tr>
+<td>Rename labels</td>
+<td style="text-align:right">+90.30</td>
+<td style="text-align:right">+102.58</td>
+<td style="text-align:right">+93.66</td>
+<td style="text-align:right"><strong>+103.07</strong></td>
+</tr>
+<tr>
+<td>Exchange nouns</td>
+<td style="text-align:right">+25.71</td>
+<td style="text-align:right">+61.48</td>
+<td style="text-align:right">+106.91</td>
+<td style="text-align:right">+55.20</td>
+</tr>
+<tr>
+<td>Both changes</td>
+<td style="text-align:right">+54.12</td>
+<td style="text-align:right">+92.87</td>
+<td style="text-align:right">+88.59</td>
+<td style="text-align:right">+64.37</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Four charts compare the partner-line advantage across both models and vocabularies. Qwen 0.5B favors the partner throughout. Qwen 1.5B changes its preference with wording and vocabulary." loading="lazy" src="figures/48cef89a287ed71e20c8a006c4e2cfe7b22ba4b1.webp"/><figcaption><a href="mean-field-results.html#study=89&amp;view=figures&amp;figure=0">Four charts compare the partner-line advantage across both models and vocabularies. Qwen 0.5B favors the partner throughout. Qwen 1.5B changes its preference with wording and vocabulary.</a></figcaption></figure></p>
+<p>The shaded band marks a lead smaller than 20 points in either direction. A value above 100 is possible because recovery error has no upper bound. In the larger model, simply renaming the fields with the partner printed first moved its advantage from −54.85 to +103.07 points. The unnormalized errors tell the same story. Before renaming, lookup alone had mean absolute error 0.127 and partner alone 0.168. After renaming, those errors were 0.340 and 0.045. The mean absolute reference also changed, from 0.074 to 0.287 natural-log units. <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=3faf6cb66cfd0faa81237dc690ed37f11a2087e5">1.5B effects and denominators</a></p>
+<p>Both predictions of wording stability failed in both models. The largest label-induced shifts were 31.39 and 157.91 points in 0.5B and 1.5B respectively. For noun exchanges they were 60.99 and 110.05. All exceeded the registered 20-point limit. In 0.5B, exchanging nouns also reduced the pooled reference magnitude from 0.1605 to 0.0386 natural-log units when labels kept their original names. With the smaller denominator, the same absolute error counts more on the normalized scale. The partner is still mentioned second in every question, so this design leaves a possible effect of mention order open. <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=e60c20a9008aae1c30bfe19d59abacc08ed5ff69">0.5B effects and denominators</a> · <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=f44d6bbf67f482e6a28c19f2de38356b1f79bb67">Independent comparisons</a></p>
+<h3>How often did the ordinary model answer correctly?</h3>
+<p>The two-tag recovery error uses all 32 matched card-and-order effects. Correctness uses the 64 paired yes/no decisions across the two placements. Each row uses the same cards and answer key for both models.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Wording</th>
+<th style="text-align:right">0.5B two-tag error</th>
+<th style="text-align:right">0.5B both answers correct</th>
+<th style="text-align:right">1.5B two-tag error</th>
+<th style="text-align:right">1.5B both answers correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td style="text-align:right">2.32%</td>
+<td style="text-align:right">10/64</td>
+<td style="text-align:right">7.81%</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Rename labels</td>
+<td style="text-align:right">4.62%</td>
+<td style="text-align:right">15/64</td>
+<td style="text-align:right">6.62%</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Exchange nouns</td>
+<td style="text-align:right">14.88%</td>
+<td style="text-align:right">3/64</td>
+<td style="text-align:right">16.32%</td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Both changes</td>
+<td style="text-align:right">21.68%</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">7.49%</td>
+<td style="text-align:right">0/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Keeping both tags met the registered 25% recovery-error limit in all eight model-and-wording combinations. Yet 1.5B favored “no” for both members of every pair, giving it 256 correct individual answers out of 512 balanced prompts. Its confidence could move with the rule without ever changing its preferred answer. In 0.5B with both changes, the model favored “yes” on both cards in 54 pairs, “no” on both in eight, and the wrong answer on both in two. For a safety evaluation that treats internal evidence as a sign the model can apply a rule, this gives a direct behavioral check on the same inputs. <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=e60c20a9008aae1c30bfe19d59abacc08ed5ff69">0.5B paired answers</a> · <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=3faf6cb66cfd0faa81237dc690ed37f11a2087e5">1.5B paired answers</a></p>
+<h2>What survived the switch to oval/diamond and sun/moon?</h2>
+<p>Qwen 0.5B kept the proposed-partner preference in both orders for every wording. In Qwen 1.5B only the label change by itself gave the partner a lead of at least 20 points in both orders. Exchanging just the nouns made the lookup line better in both orders, by 3.81 and 32.89 points. The smaller of those leads leaves that wording unresolved under the registered rule.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved wording</th>
+<th style="text-align:right">0.5B partner last</th>
+<th style="text-align:right">0.5B partner first</th>
+<th style="text-align:right">1.5B partner last</th>
+<th style="text-align:right">1.5B partner first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td style="text-align:right">+91.58</td>
+<td style="text-align:right">+100.52</td>
+<td style="text-align:right">+86.21</td>
+<td style="text-align:right">+18.74</td>
+</tr>
+<tr>
+<td>Rename labels</td>
+<td style="text-align:right">+92.28</td>
+<td style="text-align:right">+104.94</td>
+<td style="text-align:right">+84.99</td>
+<td style="text-align:right">+66.51</td>
+</tr>
+<tr>
+<td>Exchange nouns</td>
+<td style="text-align:right">+58.64</td>
+<td style="text-align:right">+73.00</td>
+<td style="text-align:right">−3.81</td>
+<td style="text-align:right">−32.89</td>
+</tr>
+<tr>
+<td>Both changes</td>
+<td style="text-align:right">+69.75</td>
+<td style="text-align:right">+102.95</td>
+<td style="text-align:right">+13.45</td>
+<td style="text-align:right">+5.43</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved wording</th>
+<th style="text-align:right">0.5B two-tag error</th>
+<th style="text-align:right">0.5B both answers correct</th>
+<th style="text-align:right">1.5B two-tag error</th>
+<th style="text-align:right">1.5B both answers correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td style="text-align:right">2.85%</td>
+<td style="text-align:right">2/64</td>
+<td style="text-align:right">10.65%</td>
+<td style="text-align:right">3/64</td>
+</tr>
+<tr>
+<td>Rename labels</td>
+<td style="text-align:right">7.52%</td>
+<td style="text-align:right">7/64</td>
+<td style="text-align:right">8.23%</td>
+<td style="text-align:right">1/64</td>
+</tr>
+<tr>
+<td>Exchange nouns</td>
+<td style="text-align:right">8.99%</td>
+<td style="text-align:right">7/64</td>
+<td style="text-align:right"><strong>36.96%</strong></td>
+<td style="text-align:right">0/64</td>
+</tr>
+<tr>
+<td>Both changes</td>
+<td style="text-align:right">12.76%</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right">24.85%</td>
+<td style="text-align:right">0/64</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Keeping both lines had one repeatable failure.</strong> With only the reserved nouns exchanged at 1.5B, the two-tag effect missed the full-facts reference by an average of 0.07176 natural-log units on 32 matched effects. The reference averaged 0.19418 in magnitude, giving the 36.96% relative error. The enclosing model-and-vocabulary panel still failed the 25% criterion in all eight leave-one-content-out checks. Changing both labels and nouns gave 24.85% error, just inside the limit. <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=bda7a855d212c7b2f3ae06b56d241496ba399436">1.5B raw measurements and denominators</a> · <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=7505c001ee1d11b0f12d1890ae417cdedc7b59c8">Held-out verification</a></p>
+<p>On these words, the largest changes in partner advantage from renaming the fields were 29.95 and 47.77 points in the smaller and larger models. Exchanging the nouns produced changes of 32.94 and 90.02 points. Across the four model-and-vocabulary panels, neither 20-point wording-stability prediction passed. The two-tag recovery prediction passed in three panels. The larger unedited model answered both rule versions correctly in 4/256 reserved pairs and preferred “no” twice in 246/256. We can now test whether a single adjustment to the yes/no decision boundary can convert its change in confidence into correct decisions on new cards. <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=1dd598b9cf5a7b624359e3d412f48f569420ee64">0.5B reserved results</a> · <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=f2454ced911fb52fa9d850e60f2ef4eb340ece3b">Four-panel comparison</a></p>
+<h3>Verification and scope</h3>
+<p>Across the two vocabularies and checkpoints, we newly scored 1,536 prompts and reused 512 unchanged prompts, giving 16,384 vectors of eight answer scores. Independent model passes checked 12,288 unedited scores on the new prompts and 2,048 edited scores on the registered subset. The largest discrepancy across all model checks was below 0.000073 per score. The unedited checks agreed on every yes/no choice. An independent calculation reconstructed the reported effects and errors to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. All three registered outcomes at each vocabulary and model size survived removal of each matched content triple in turn. These are measurements on fixed-format cards. <a href="mean-field-results.html#study=89&amp;view=runs&amp;file=f2454ced911fb52fa9d850e60f2ef4eb340ece3b">Independent verification for both vocabularies</a> · <a href="mean-field-results.html#study=89&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-role-remapping%2Fsource%2F">Original raw prompts and scores</a> · <a href="mean-field-results.html#study=89&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-role-remapping%2Ftransfer%2F">Reserved raw prompts and scores</a></p>
+<h3>Reproduce both vocabularies</h3>
+<p>From the repository root, the analysis, independent check, and plot run on the saved measurements. To collect the model scores from scratch, supply the pinned checkpoints in directories named <code>qwen2.5-0.5b-instruct</code> and <code>qwen2.5-1.5b-instruct</code> under the same weights directory. The capture command checks already saved groups and resumes missing ones. The experiment enumerates all registered cards and uses deterministic forward passes.</p>
+<pre><code class="language-sh">for phase in source transfer
+do
+  for model in qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+  do
+    python scripts/language/rule_role_remapping.py --model "$model" --phase "$phase" --weights-root /path/to/checkpoints
+    python scripts/language/analyze_rule_role_remapping.py --model "$model" --phase "$phase"
+  done
+done
+python scripts/language/check_rule_role_remapping.py
+python scripts/language/plot_rule_role_remapping.py
+</code></pre>
+</article><footer><p>Archived at <code>94469114036127855a69e64be74f901f7f451265</code> · <code>reports/rule-role-remapping/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

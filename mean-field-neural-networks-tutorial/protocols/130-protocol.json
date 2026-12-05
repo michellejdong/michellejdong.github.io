@@ -1,0 +1,50 @@
+{
+  "study": 130,
+  "question": "Does instruction tuning increase the number of records lost when a two-word correction is approximated by adding the individual effects?",
+  "parent": {
+    "commit": "7142f0d934b442548f6ffdf3b428248af1330270",
+    "registration_sha256": "d1318771ce98c061e2c73890ca779aac1c5c9f625a02847a6f3b3e1380b58058",
+    "factorial_commit": "500721ce5620ac60ad22f898578b9735f17866e8",
+    "factorial_registration_sha256": "4a8cac52f2b763d3f93d1f4847cb4381c1e0f03ad275d462820ab8bdbbfb3bc3"
+  },
+  "families": {
+    "smollm2": {
+      "base": "smollm2-135m",
+      "instruct": "smollm2-135m-instruct",
+      "phase": "primary",
+      "blocks": 30,
+      "width": 576
+    },
+    "qwen2_5": {
+      "base": "qwen2.5-0.5b",
+      "instruct": "qwen2.5-0.5b-instruct",
+      "phase": "replication",
+      "blocks": 24,
+      "width": 896
+    }
+  },
+  "revisions": {
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "known": "SmolLM2 Instruct had 61/64 paired successes with the measured both-word offset and 36/64 with the additive estimate under the forward assignment. Its base counterpart and the two Qwen checkpoints have no published single-word factorial scores here. Their zero-word and two-word endpoints were captured previously. SmolLM2 is the primary matched family. Qwen is the held-out family.",
+  "comparison": "Forward assignment from study 128 only. Pair every model on identical printed facts and genuine question texts. Require identical token IDs, markers and readout token identities within each base/instruct pair. Use the raw completion template, four target word pairs, all 16 records per pair, both queries and both markers for all models. Identical size within each family, models differ in weights and training histories. No random sampling or training.",
+  "competing": "Gains may reflect family architecture or how many records a checkpoint can already solve with the measured correction. A shared-success subset distinguishes a change in the approximation from different sets of solvable records.",
+  "definitions": "Let E indicate both genuine color questions are correct with the measured two-word offset and A indicate both correct with its additive estimate. Strict inequalities; a tie fails. K=sum(E-A) is the net cost over 64 records. Paired checkpoint contrast delta=K_instruct-K_base. Let S be the records with E true in both variants. Within S compare F=sum(1-A_instruct)-sum(1-A_base). Increasing the cost gives positive delta or F. Archive the four joint E/A outcomes for each checkpoint and the two-way additive success table on S.",
+  "predictions": {
+    "H1": "Each family at a quote has delta >= 8 out of 64. A smaller or negative contrast changes the interpretation for that family.",
+    "H2": "Within shared successes at a quote, F/|S| >= 0.10 in each family. If fewer than 16 common records qualify, label this comparison unresolved. Report unit counts and the denominator.",
+    "secondary": "Repeat all calculations at a parenthesis without a predicted direction. Report the additive score error sum and the total absolute two-word change for each checkpoint, plus all individual record outcomes. Family conclusions require both families' results."
+  },
+  "capture": "Reuse registered SmolLM2 Instruct forward scores and states. For each remaining model measure 64 configurations times two single-word conditions times two absent-color queries times two markers = 512 new marked inputs. Use pinned local CPU weights, original capture batches and native full-vocabulary replays on first/last record. Verify component offsets by separate candidate scores. Compare checkpoint results using an independently counted transition table and exact matching of per-record text and tokens.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/129",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+    "https://arxiv.org/abs/2502.02737",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+  ]
+}

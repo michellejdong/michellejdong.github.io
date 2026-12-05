@@ -1,0 +1,501 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does an edit follow the checkpoint that supplies it or receives it?">
+<title>Study 144 · When base and Instruct disagree on a lexical edit, does the result follow the checkpoint supplying the edit or the checkpoint receiving it? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 144 · Tracing word interactions · Completed</p><h1>When base and Instruct disagree on a lexical edit, does the result follow the checkpoint supplying the edit or the checkpoint receiving it?</h1>
+<p class="lede">On five held-out word substitutions, both swaps followed the receiving checkpoint in 58/85 opposing Qwen pairs and 5/37 opposing SmolLM2 pairs. The receiver had the larger average effect on 134/160 Qwen prompts and 53/160 SmolLM2 prompts. Matching edit lengths preserved 131/146 previously decisive SmolLM2 Instruct winners, one short of the 90% target. All 15 losses became ties. All 160 independent replay decisions agreed.</p><p><a href="mean-field-results.html#study=144&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out substitutions, swapping equally long word-edit directions made both outcomes follow the <strong>receiving checkpoint in 58/85 Qwen pairs</strong> with opposite native winners. SmolLM2 did so in <strong>5/37</strong>, with a tie in at least one swapped outcome on 21/37. Across all 160 opening-quote prompts per family, changing the receiver had a larger average effect than changing the edit source on 134 Qwen prompts and 53 SmolLM2 prompts. The two registered receiver predictions held for Qwen. SmolLM2's outcomes varied with both the prompt and source direction. <a href="mean-field-results.html#study=144&amp;view=runs&amp;file=6bb310d8168b669c4cf0c9c704afddfb4951583d">Held-out results and denominators</a></p>
+<p><figure><img alt="Held-out counts of receiver-following and source-following swaps, and which change had the larger effect" loading="lazy" src="figures/84adabf01e784f25944f0cf2a45669eca057f280.webp"/><figcaption><a href="mean-field-results.html#study=144&amp;view=figures&amp;figure=1">Held-out counts of receiver-following and source-following swaps, and which change had the larger effect</a></figcaption></figure></p>
+<h2>Crossing the source and the receiving model</h2>
+<p>The pilot prompt describes a red box labeled <em>yard</em> and a blue box labeled <em>rust</em>, then asks about another color. The readout is the difference between the next-token logits for <em>yard</em> and <em>rust</em>. Both checkpoints supply two edit directions. One comes from changing <em>shore / clip</em> to <em>yard / rust</em>. The comparison direction comes from changing <em>van / wash</em> to <em>fur / loop</em>. Each direction represents a joint effect of the two label words on the first block’s feed-forward output. <a href="mean-field-results.html#study=144&amp;view=runs&amp;prefix=data%2Flanguage%2Flexical-direction-transfer%2F">Source words, vectors and original interventions</a></p>
+<p>For each template, we set all four edit lengths to the smaller of the two checkpoints’ own-word lengths. We subtract each vector at the second label word and, in a separate forward pass, at the punctuation token immediately after it. We then change the nearby period to an exclamation mark and repeat the two interventions. The same four vectors enter both models. The source supplies the edit’s direction. The receiver runs the original prompt, applies the edit after its first block and computes the output. We keep the source container fixed in this experiment. Opening-quote endings are primary. An earlier punctuation change and an opening parenthesis provide separate comparisons.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model running the prompt</th>
+<th>Edit directions derived in base</th>
+<th>Edit directions derived in Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>Same-checkpoint reference, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>b</mi><mi>b</mi></msub></mrow></math></span></td>
+<td>Swapped directions, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>b</mi><mi>i</mi></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Swapped directions, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>i</mi><mi>b</mi></msub></mrow></math></span></td>
+<td>Same-checkpoint reference, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>i</mi><mi>i</mi></msub></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cell records a signed word advantage <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math></span>. For one vector, take the absolute logit-margin change from editing the punctuation, subtract the absolute change from editing the word, then subtract the same difference in the original period-ending prompt. Call this punctuation response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>. We compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi><mo>=</mo><mo stretchy="false">|</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo stretchy="false">|</mo><mo>−</mo><mo stretchy="false">|</mo><msub><mi>T</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">j</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo stretchy="false">|</mo></mrow></math></span>. A value above 0.001 means the own-word edit wins. A value below −0.001 means the disjoint-word edit wins. Values inside or on the buffer are ties.</p>
+<p>We preregistered three predictions. First, on prompts where the two diagonal cells have opposite clear winners, both swapped outcomes should follow their receivers on at least two-thirds of held-out prompts per family. A tied swapped result stays in this denominator. Second, changing the receiver should have the larger average effect on at least two-thirds of <em>all</em> eligible prompts per family. Third, matching the edit lengths should preserve at least 90% of each checkpoint’s original decisive winners. This last comparison measures how much of the original finding survives the amplitude control. Reducing an edit’s length can move a same-sign response inside the decision buffer.</p>
+<p>The average receiving-model effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>=</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>b</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>i</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The average source effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>=</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><msub><mi>b</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>i</mi><mi>i</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. We count a larger receiver effect when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mi>R</mi><mo>|</mo><mo>−</mo><mo>|</mo><mi>S</mi><mo>|</mo><mo>&gt;</mo><mn>0.001</mn></mrow></math></span>. The identity <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><msup><mi>S</mi><mn>2</mn></msup><mo>=</mo><mo stretchy="false">(</mo><msub><mi>i</mi><mi>i</mi></msub><mo>−</mo><msub><mi>b</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math></span> gives an independent algebraic check. It also shows why the categorical and continuous comparisons are related. The archive retains the interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>i</mi><mi>i</mi></msub><mo>−</mo><msub><mi>i</mi><mi>b</mi></msub><mo>−</mo><msub><mi>b</mi><mi>i</mi></msub><mo>+</mo><msub><mi>b</mi><mi>b</mi></msub></mrow></math></span> and every tie. <a href="protocols/144-protocol.json">Predictions and controls registered before measuring the swaps</a></p>
+<h2>Five held-out word substitutions</h2>
+<p>The primary comparison changes the punctuation immediately after the second label word and reads the two candidate logits at an opening quote. Each family contributed 160 eligible matched prompts, 32 per substitution. The same templates and questions recur across substitutions. The fractions below measure this finite panel.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Opposing / eligible</th>
+<th style="text-align:right">Both swaps follow receiver</th>
+<th style="text-align:right">Both follow source</th>
+<th style="text-align:right">Mixed</th>
+<th style="text-align:right">A swapped result tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">85/160</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">37/160</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">21</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen met the first prediction with 58/85 (68.2%), one prompt above the 57 needed. No opposing Qwen pair followed both edit sources. The 23 mixed pairs show that the receiver explanation has prompt-specific exceptions. SmolLM2 fell below the prediction with 5/37 (13.5%). At least one crossed result tied on 21 of those 37 prompts, and only one pair followed both sources.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Receiver effect larger</th>
+<th style="text-align:right">Source effect larger</th>
+<th style="text-align:right">Tied</th>
+<th style="text-align:right">Median absolute receiver effect</th>
+<th style="text-align:right">Median absolute source effect</th>
+<th style="text-align:right">Median absolute interaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">134</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.02562</td>
+<td style="text-align:right">0.00522</td>
+<td style="text-align:right">0.00939</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">53</td>
+<td style="text-align:right">70</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">0.00207</td>
+<td style="text-align:right">0.00292</td>
+<td style="text-align:right">0.00445</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen met the second prediction. The receiver effect was larger on 134/160 (83.8%) prompts. Its median absolute magnitude was almost five times the source median. On SmolLM2, the source effect was larger on 70/160 prompts, the receiver effect was larger on 53/160, and 37 tied. Neither effect had a two-thirds majority there.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Originally decisive / eligible</th>
+<th style="text-align:right">Winner preserved</th>
+<th style="text-align:right">Winner reversed</th>
+<th style="text-align:right">Became tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">153/160</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">155/160</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">94/160</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">146/160</td>
+<td style="text-align:right">131</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">15</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both Qwen checkpoints and SmolLM2 base met the 90% retention target. SmolLM2 Instruct preserved 131/146 (89.7%) originally decisive winners, one short of the 132 needed. All 15 losses became ties. There were zero outright reversals in any checkpoint.</p>
+<h3>Does the result hold for each word substitution?</h3>
+<p>The first word pair identifies the recipient's candidate labels. The second names the donor labels used to construct its own-word edit. Both models in a family receive the same normalized vectors and prompts. Within each pair of columns, the first fraction is conditional on opposite native winners and the second uses all eligible prompts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Recipient / donor word pairs</th>
+<th style="text-align:right">Qwen both follow receiver / opposing</th>
+<th style="text-align:right">Qwen larger receiver effect / eligible</th>
+<th style="text-align:right">SmolLM2 both follow receiver / opposing</th>
+<th style="text-align:right">SmolLM2 larger receiver effect / eligible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shore, clip / fur, loop</td>
+<td style="text-align:right">20/26</td>
+<td style="text-align:right">26/32</td>
+<td style="text-align:right">2/9</td>
+<td style="text-align:right">3/32</td>
+</tr>
+<tr>
+<td>fur, loop / van, wash</td>
+<td style="text-align:right">2/6</td>
+<td style="text-align:right">24/32</td>
+<td style="text-align:right">1/7</td>
+<td style="text-align:right">8/32</td>
+</tr>
+<tr>
+<td>van, wash / yard, rust</td>
+<td style="text-align:right">11/15</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">1/2</td>
+<td style="text-align:right">9/32</td>
+</tr>
+<tr>
+<td>yard, rust / fur, loop</td>
+<td style="text-align:right">15/25</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">0/10</td>
+<td style="text-align:right">23/32</td>
+</tr>
+<tr>
+<td>shore, clip / van, wash</td>
+<td style="text-align:right">10/13</td>
+<td style="text-align:right">26/32</td>
+<td style="text-align:right">1/9</td>
+<td style="text-align:right">10/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>We also pooled vector geometry over 80 template and substitution combinations per family, counting each once. The cosine compares corresponding source directions across checkpoints.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Fraction of base edit length</th>
+<th style="text-align:right">Fraction of Instruct edit length</th>
+<th style="text-align:right">Own-vector cosine</th>
+<th style="text-align:right">Disjoint-vector cosine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">0.867</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.987</td>
+<td style="text-align:right">0.986</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.490</td>
+<td style="text-align:right">0.414</td>
+<td style="text-align:right">0.414</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Marker and punctuation change</th>
+<th style="text-align:right">Both follow receiver / opposing</th>
+<th style="text-align:right">Larger receiver effect / eligible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">33/55</td>
+<td style="text-align:right">122/160</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">55/85</td>
+<td style="text-align:right">132/160</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">52/75</td>
+<td style="text-align:right">126/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">0/38</td>
+<td style="text-align:right">35/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">10/46</td>
+<td style="text-align:right">64/160</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">6/27</td>
+<td style="text-align:right">52/160</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Independent checks on the held-out data</h3>
+<p>The held-out captures contain 1,280 receiver records across four checkpoints and five substitutions, with 38,400 batched intervention or reference sequences. The original and zero-edit controls reproduced the parent logits exactly. On the 640 receiver records already at their native edit length, the largest discrepancy from the earlier run was 0.000050 logit. For the two prespecified replay records per checkpoint and substitution, reconstructing the edit independently gave a maximum relative vector discrepancy of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.83</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span>. The 1,200 single-sequence full-vocabulary forwards differed from the batched scores by at most 0.000039 logit. All <strong>160/160</strong> checked decisions agreed, including both punctuation contrasts. A separate scalar implementation reconstructed the signed advantages on every archived record.</p>
+<p><a href="mean-field-results.html#study=144&amp;view=runs&amp;file=6bb310d8168b669c4cf0c9c704afddfb4951583d">Held-out measurements, per-substitution results and replay decisions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ccd3890405fd2adca4e90eaa9b2cb0c88b13ddf0/scripts/language/checkpoint_edit_transfer.py">Runnable capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ccd3890405fd2adca4e90eaa9b2cb0c88b13ddf0/scripts/language/analyze_checkpoint_edit_transfer.py">Independent scalar calculation (private repository)</a></p>
+<h2>Pilot on a single substitution</h2>
+<p>With equally long edits, Qwen2.5 base and Instruct picked opposite word edits on 13 of 32 opening-quote prompts in the pilot. When we applied each checkpoint’s directions in the other checkpoint, <strong>both outcomes followed the receiving model in 11/13 cases</strong>. The other two cases included a tie. Across all 32 Qwen prompts, changing the receiver had a larger average effect than changing the source in 25. SmolLM2 had just <strong>one</strong> opposing pair. Both crossed outcomes followed the source there. The held-out comparison above evaluates five other substitutions. <a href="mean-field-results.html#study=144&amp;view=runs&amp;file=427b32968322685196a99f231e0946c6e1f66372">Pilot results and denominators</a></p>
+<p><figure><img alt="Counts of receiver-following and source-following swaps and average effects in Qwen2.5 and SmolLM2" loading="lazy" src="figures/c180b3af228e396ead4a9897d903bf58edac7a68.webp"/><figcaption><a href="mean-field-results.html#study=144&amp;view=figures&amp;figure=0">Counts of receiver-following and source-following swaps and average effects in Qwen2.5 and SmolLM2</a></figcaption></figure></p>
+<p>Each family saw 32 matched opening-quote prompts on the nearby punctuation change. The first comparison uses only prompts with opposite and decisive same-checkpoint winners. “Mixed” means one crossed outcome followed the receiver and the other followed the source. A hybrid tie means at least one of the two crossed advantages was within 0.001 logit.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Opposing / eligible</th>
+<th style="text-align:right">Both follow receiver</th>
+<th style="text-align:right">Both follow source</th>
+<th style="text-align:right">Mixed</th>
+<th style="text-align:right">Hybrid tie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">13/32</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first prespecified Qwen replay illustrates the distinction. Template 0, question 0 gave the following word advantages in logits. In base, the disjoint-word edit won with either source. In Instruct, the own-word edit won with either source. The winning edit stayed the same within each row as we swapped the directions.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model receiving the edit</th>
+<th style="text-align:right">Base directions</th>
+<th style="text-align:right">Instruct directions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">−0.00375</td>
+<td style="text-align:right">−0.00755</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">+0.01800</td>
+<td style="text-align:right">+0.01593</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second comparison includes every eligible prompt. Each of the first three numeric columns counts prompts out of 32. The last three columns give median absolute effects in logits.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Receiver effect larger</th>
+<th style="text-align:right">Source effect larger</th>
+<th style="text-align:right">Tied</th>
+<th style="text-align:right">Receiver</th>
+<th style="text-align:right">Source</th>
+<th style="text-align:right">Interaction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.00863</td>
+<td style="text-align:right">0.00253</td>
+<td style="text-align:right">0.00295</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0.00136</td>
+<td style="text-align:right">0.00067</td>
+<td style="text-align:right">0.00231</td>
+</tr>
+</tbody>
+</table></div>
+<p>Changing the source and changing the receiver apply different interventions. In Qwen, the two checkpoints supplied similar vectors for a given set of words. In SmolLM2 the corresponding vectors were less aligned. The following medians use the 16 distinct templates, each counted once. A cosine of 1 means that two nonzero vectors point in the same direction. The length fractions compare the common edit length with each checkpoint’s native own-word length.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th style="text-align:right">Fraction of base length</th>
+<th style="text-align:right">Fraction of Instruct length</th>
+<th style="text-align:right">Own-vector cosine</th>
+<th style="text-align:right">Disjoint-vector cosine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td style="text-align:right">0.820</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.968</td>
+<td style="text-align:right">0.990</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.799</td>
+<td style="text-align:right">0.332</td>
+<td style="text-align:right">0.351</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Pilot comparison with the original edit lengths</h3>
+<p>We compared each same-checkpoint result with the earlier study’s original-length result on the identical prompt. In both families every change from a formerly decisive winner went to a tie. SmolLM2 Instruct lost two of nine clear winners this way. The family contrast therefore depends on how often an intervention clears the buffer, as well as which edit wins. <a href="mean-field-results.html#study=144&amp;view=runs&amp;file=427b32968322685196a99f231e0946c6e1f66372">All native-to-common-length transitions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Originally decisive / eligible</th>
+<th style="text-align:right">Winner preserved</th>
+<th style="text-align:right">Winner reversed</th>
+<th style="text-align:right">Became tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">26/32</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">29/32</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">15/32</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">9/32</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The secondary conditions use the earlier punctuation change or an opening parenthesis. The denominator in the third column is the number of opposing pairs. A 0/0 entry means the two diagonal results had no opposite clear winners in that condition. The fourth column uses every eligible prompt.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Marker and punctuation change</th>
+<th style="text-align:right">Both swaps follow receiver / opposing</th>
+<th style="text-align:right">Receiver effect larger / eligible</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">8/13</td>
+<td style="text-align:right">20/32</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">12/15</td>
+<td style="text-align:right">24/32</td>
+</tr>
+<tr>
+<td>Qwen2.5</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">5/10</td>
+<td style="text-align:right">23/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Quote, earlier</td>
+<td style="text-align:right">0/0</td>
+<td style="text-align:right">3/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, nearby</td>
+<td style="text-align:right">0/3</td>
+<td style="text-align:right">7/32</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Parenthesis, earlier</td>
+<td style="text-align:right">2/3</td>
+<td style="text-align:right">7/32</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Independent checks on the pilot</h3>
+<p>The pilot used <strong>256 receiver records</strong>, or 128 paired records across the two families. Each receiver evaluated three punctuation contexts and ten intervention or reference arms, for <strong>7,680 batched sequences</strong>. The native and zero-edit logits reproduced the earlier study exactly. For the 128 receiver records where the common length already equaled the native length, the maximum own/disjoint logit difference from the earlier study was 0.000055.</p>
+<p>For two prespecified records per checkpoint we used the independently reconstructed full-prompt fields archived in study 143. We normalized them using scalar sums, intervened at the next block input, and ran 240 single-sequence full-vocabulary readouts here. The maximum relative vector discrepancy was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.83</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span> and the largest logit discrepancy was 0.000029. Independent scalar arithmetic also reproduced the numerical advantages and decisions on every archived record. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ccd3890405fd2adca4e90eaa9b2cb0c88b13ddf0/scripts/language/checkpoint_edit_transfer.py">Capture and full-vocabulary replay (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ccd3890405fd2adca4e90eaa9b2cb0c88b13ddf0/scripts/language/analyze_checkpoint_edit_transfer.py">Weight-free scalar and matrix calculations (private repository)</a></p>
+<p>Single-sequence and batched measurements agreed on <strong>31/32</strong> checked decisions. The difference concerned SmolLM2 base at template 15, question 1 with the earlier punctuation change and an opening parenthesis. Its original-length result was inside the 0.001 buffer in the batch and just outside in replay, where the common-length result preserved the winner. The primary nearby opening-quote decisions all agreed. <a href="reports/143.html">Source study and its original threshold crossing</a></p>
+<h2>Reproduction and scope</h2>
+<p>The four checkpoints use their published weights. We intervene in the original residual coordinates within each family. The receiver includes its own prompt state, later blocks and output head. Separating those contributions requires a layer-specific intervention. Coordinates can change during fine-tuning, so the direct transfer measures compatibility under this particular coordinate mapping. Related work on model stitching compares representations using fitted mappings. This experiment uses an identity mapping for the added edit. <a href="https://papers.neurips.cc/paper/2021/hash/01ded4259d101feb739b06c399e9cd9c-Abstract.html">Model stitching</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></p>
+<p>Each capture manifest records the checkpoint revision, weight, configuration and tokenizer hashes, both parent captures, and the hash of the normalized vectors used in both receivers. The raw data include both final candidate logits, edit positions and source norms, and full-vocabulary replay logits for the tested candidates. All prompts and calculations are deterministic. <a href="mean-field-results.html#study=144&amp;view=runs&amp;prefix=data%2Flanguage%2Fcheckpoint-edit-transfer%2F">Study data</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Qwen base</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen Instruct</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2 base</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 Instruct</a></p>
+<p>Run these commands from the repository root. The first two use archived results. The final two reconstruct the interventions in a fresh directory using the checkpoint directories named in the protocol. Use <code>--split reserved</code> for the five held-out substitutions with any of the four commands.</p>
+<pre><code class="language-sh">python scripts/language/analyze_checkpoint_edit_transfer.py --split pilot
+python scripts/language/plot_checkpoint_edit_transfer.py --split pilot
+python scripts/language/checkpoint_edit_transfer.py --split pilot --weights-dir /path/to/weights --output-dir /path/to/fresh-results
+python scripts/language/analyze_checkpoint_edit_transfer.py --split pilot --output-dir /path/to/fresh-results
+</code></pre>
+<p>The model runs use Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and three CPU threads. The figure uses Matplotlib 3.9.2.</p>
+<p>The five held-out substitutions use four word pairs and share prompt templates. The receiver effect includes its input embeddings, transformer blocks, final normalization and candidate output rows. The crossed edit alone leaves their individual contributions unresolved.</p>
+</article><footer><p>Archived at <code>ccd3890405fd2adca4e90eaa9b2cb0c88b13ddf0</code> · <code>reports/checkpoint-edit-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

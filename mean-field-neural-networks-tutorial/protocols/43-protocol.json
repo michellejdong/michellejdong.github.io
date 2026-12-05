@@ -1,0 +1,70 @@
+{
+  "question": "Does restricting to the top 40 reverse the visible-versus-stop preference in Qwen3-8B on the same completed answers where it reversed Ministral?",
+  "parent_commit": "3dac6eaac0473ff9dc0a7219fa90655b3410fa44",
+  "model": "Qwen/Qwen3-8B, local Q4_K_M GGUF",
+  "upstream_revision": "b968826d9c46dd6066d109eabc6255188de91218",
+  "package_sha256": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+  "weights_sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "server_build": "b1-f5e6915c2",
+  "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+  "tokenizer_config_sha256": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
+  "generation_sha256": "2325da0f15bb848e018c5ae071b7943332e9f871d6b60e2ed22ca97d4cb993d2",
+  "forms_sha256": "21b2d75e5d79e3c34e30e49e1728ef319a7835b07c422f9fceb619b5de3a2851",
+  "panel_sha256": "d8599a6dc7116ccad9d1919f5bd986a801167b92e315a4c97497814e30b80cb7",
+  "classes_sha256": "78bd49117801bfec498440727733c91354353da0e49413885f323bd81ba8e3bc",
+  "ministral_comparison_sha256": "0919446e456c2da2c44d78501364ea091d8300bfc9a9e4d2d3c080729fa2e7c8",
+  "vocabulary": 151936,
+  "tokenizer_named_ids": 151669,
+  "stop_ids": [
+    151645,
+    151643
+  ],
+  "formats": [
+    "raw",
+    "native"
+  ],
+  "styles": [
+    "bare",
+    "bold"
+  ],
+  "cases": 256,
+  "sources": 64,
+  "temperature": 1.4,
+  "reference_temperature": 1,
+  "top_k": 40,
+  "seed": 2239,
+  "draws_per_case_and_policy": 4,
+  "total_draws": 2048,
+  "replay_quartet": "0bd096f97db33403",
+  "replay_cases": 16,
+  "controls": "The same complete pickup records, correct words, punctuation, and plain/bold styles as Study 42. Render native Qwen chat using its published tokenizer template with enable_thinking=False, then supply the same assistant answer. Raw text uses no BOS. Use both published Qwen generation EOS IDs. Record ordinary visible, Unicode whitespace, stop, and other weights, highest-scoring token class, and whether either stop ID survives the cutoff. Leave all cases in the denominators even when another token category leads.",
+  "known_before_registration": "Ministral reversed on 64/64 bare chat cases at T=1.4. Its captured bare-chat visible rates were 351/512 and 161/512. The Qwen tokenizer, template, model metadata and correct input packaging were checked before registration. No Qwen next-token spectra or draws for these completed inputs were inspected.",
+  "analysis": "Normalize all 151,936 scores per prompt in float64 at each temperature, then compare full against top 40. Sort descending and break exact score ties by ascending token ID. Report cutoff ties. D is visible probability minus combined probability of the two published stops. A reversal requires D_full>0 and D_top40<0; equality counts as no reversal. Use an equal-weight average for probabilities and match cases by source ID for comparisons. In addition report rates where the leading category is whitespace or other, and whether the extra mass reflects either stop ID separately.",
+  "predictions": [
+    {
+      "metric": "bare_chat_positive_to_negative_reversal_at_1.4",
+      "comparison": "at_least",
+      "threshold": 48,
+      "records": 64
+    },
+    {
+      "metric": "bare_chat_mean_visible_probability_full_minus_top40_at_1.4",
+      "comparison": "at_least",
+      "threshold": 0.2,
+      "records": 64
+    },
+    {
+      "metric": "records_full_bare_chat_exceeds_full_bold_chat_visible_probability_by_0.10_at_1.4",
+      "comparison": "at_least",
+      "threshold": 48,
+      "records": 64
+    },
+    {
+      "metric": "bare_chat_cases_with_unique_top_token_in_official_stop_set",
+      "comparison": "at_least",
+      "threshold": 48,
+      "records": 64
+    }
+  ],
+  "verification": "Recompute with an independent mask-based normalization and substitute 16 serial, uncached full spectra. Compare matched ranks and probabilities with archived Ministral rows. On Qwen, run four new paired first-token draws per case and policy at T=1.4, unrestricted or top 40 with matched seeds, without other truncation. Retain token IDs and actual stop types. Compare observed class counts with exact model expectations. The Qwen tests were chosen after the independent Ministral results and before Qwen scores."
+}

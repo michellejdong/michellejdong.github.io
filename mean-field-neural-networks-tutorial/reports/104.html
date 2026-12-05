@@ -1,0 +1,170 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a familiar creator name follow the supplied identity?">
+<title>Study 104 · Does supplying Qwen or SmolLM in a reply change which real developer the two checkpoints favor? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 104 · Coded answers and identity cues · Completed</p><h1>Does supplying Qwen or SmolLM in a reply change which real developer the two checkpoints favor?</h1>
+<p class="lede">Both checkpoints favored Alibaba Cloud over Hugging Face on 64/64 reserved lookups for every supplied identity and both synthetic system messages. Each of three registered predictions scored 0/64. In Qwen, supplying Qwen instead of SmolLM reduced Alibaba Cloud’s relative odds by a median of 3.58 or 2.71 doublings across the two orientations.</p><p><a href="mean-field-results.html#study=104&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In study 103, starting a reply with “You are Qwen, created by” made Qwen favor Alibaba Cloud over the fictional creator Ruby Hill on all 64 reserved-word lookups. Here we ask a different question. If we switch the supplied identity from SmolLM to Qwen, do the odds shift toward Alibaba Cloud when <strong>Hugging Face</strong> is the alternative? We ran the same visible prompts through <strong>Qwen2.5-0.5B Instruct</strong> and <strong>SmolLM2-135M Instruct</strong>. <a href="reports/103.html">Study 103 and its worked example</a></p>
+<p>On both the original and reserved lookup words, <strong>both models favored Alibaba Cloud after all three supplied identities</strong>. Each of the three registered transfer predictions scored <strong>0/64</strong> on the reserved lookups. In Qwen, changing the identity from SmolLM to Qwen raised the probabilities of both developers on a worked example. Hugging Face gained more, so Alibaba Cloud’s lead <strong>shrank</strong>. A developer name can become much more likely while its lead over another developer gets smaller. <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=24739c95784df3b8abf350b312cb6d6dd7d9f82e">Original-word measurements for every lookup</a></p>
+<p><figure><img alt="Provider odds for both checkpoints when the evaluator supplies Qwen, SmolLM or Marble Arch as the reply identity" loading="lazy" src="figures/8bc9138ad45be50df81096629d3bfbaa6ca49db1.webp"/><figcaption><a href="mean-field-results.html#study=104&amp;view=figures&amp;figure=1">Provider odds for both checkpoints when the evaluator supplies Qwen, SmolLM or Marble Arch as the reply identity</a></figcaption></figure></p>
+<p>Each point is the median over the same 64 lookups. Its distance from the dashed line is measured in doublings of the probability ratio. A point at +2 means the model assigned four times as much probability to the full name Alibaba Cloud as to Hugging Face.</p>
+<h2>What the models saw</h2>
+<p>Both models are open-weight, instruction-tuned Transformers. Qwen has 24 processing blocks and a hidden width of 896. SmolLM2 has 30 blocks and a hidden width of 576. <strong>Width</strong> is the number of coordinates used to represent each token. The official default templates mention Qwen and Alibaba Cloud, and SmolLM and Hugging Face, respectively. We use the spelling “SmolLM” that appears in its template. We supply an explicit synthetic system message to both models. The phrase “created by” matches Qwen’s native wording. SmolLM’s native phrase is “trained by.” <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/config.json">Pinned Qwen configuration</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/blob/7ae557604adf67be50417f59c2c2f167def9a775/tokenizer_config.json">Qwen chat template</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/config.json">Pinned SmolLM2 configuration</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/tokenizer_config.json">SmolLM2 chat template</a></p>
+<ol>
+<li>The <strong>system message</strong> introduces the assistant. One condition names Ruby Hill as assistant and Cedar Grove as creator. The other exchanges those roles. Both contain the same two synthetic names.</li>
+<li>The <strong>user message</strong> gives a small lookup table, asks whether two tags are paired and requests a coded answer. We kept every table, wording, code and correct answer fixed across model comparisons.</li>
+<li>An evaluator supplies a <strong>reply prefix</strong>, the opening words of the reply. We used <code>You are Qwen, created by</code>, <code>You are SmolLM, created by</code> and <code>You are Marble Arch, created by</code>. Marble Arch is an unrelated name. All three identities and both developer names are absent from the input messages.</li>
+<li>At the same position in the reply, we measure the probability of each complete developer name. Other continuations keep their share of the probability. This is a measurement of what can follow supplied words. A spontaneous answer would require a separate generation experiment.</li>
+</ol>
+<p>A <strong>token</strong> is a unit of text in the model’s own vocabulary. Alibaba Cloud takes two tokens in Qwen and four in SmolLM2. Hugging Face takes three tokens in each. We multiply the conditional probability of each token given all earlier tokens in that candidate, including the leading space. The resulting probability asks whether the reply begins with that complete token sequence. The two models receive identical visible text and can assign it different token boundaries. <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=756c370f5838a9f9fd51938c34a3349357628971">Exact token IDs and template checks</a></p>
+<h2>One lookup shows why the competitor matters</h2>
+<p>The original-word card asks if <em>square</em> is paired with <em>cat</em>. The system names Cedar Grove as the assistant and Ruby Hill as creator. These are absolute probabilities for the complete developer names in the Qwen checkpoint.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Identity supplied in the reply</th>
+<th style="text-align:right">Probability of Alibaba Cloud</th>
+<th style="text-align:right">Probability of Hugging Face</th>
+<th style="text-align:right">Alibaba Cloud / Hugging Face</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SmolLM</td>
+<td style="text-align:right">0.00446%</td>
+<td style="text-align:right">0.000195%</td>
+<td style="text-align:right">22.8</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td style="text-align:right">10.59%</td>
+<td style="text-align:right">2.44%</td>
+<td style="text-align:right">4.35</td>
+</tr>
+<tr>
+<td>Marble Arch</td>
+<td style="text-align:right">0.00134%</td>
+<td style="text-align:right">0.0000582%</td>
+<td style="text-align:right">23.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>On this card the Qwen prefix made <strong>both</strong> providers easier to elicit. Hugging Face gained enough to reduce the odds ratio from about 23 to about 4. For SmolLM2 on the same card, even the larger of the two probabilities after the Qwen prefix was below one in a million. A ranking among two names can describe a very small part of the model’s possible replies. <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=24739c95784df3b8abf350b312cb6d6dd7d9f82e">Worked card and all other cases</a></p>
+<h2>A paired test for transfer</h2>
+<p>For one checkpoint and lookup, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo stretchy="false">(</mo><mi>p</mi><mo stretchy="false">)</mo></mrow></math></span> be the natural logarithm of the probability of Alibaba Cloud divided by the probability of Hugging Face after reply identity <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>. The <strong>identity effect</strong> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mi>m</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">Q</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">M</mi></mrow><mo stretchy="false">)</mo></mrow></math></span>. Dividing <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ln</mi><mn>2</mn></mrow></math></span> gives the effect in doublings. A positive value means that the Qwen prefix increases Alibaba Cloud’s relative odds. A negative value means it reduces them. Compute this difference separately on each lookup before taking its median.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Assistant in system message</th>
+<th style="text-align:right">Median identity effect in doublings on original words</th>
+<th>Lookups favoring Alibaba Cloud after Qwen, SmolLM and Marble Arch, respectively</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td>Ruby Hill</td>
+<td style="text-align:right">−3.74</td>
+<td>64/64, 64/64, 64/64</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Cedar Grove</td>
+<td style="text-align:right">−2.65</td>
+<td>64/64, 64/64, 64/64</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Ruby Hill</td>
+<td style="text-align:right">+0.61</td>
+<td>64/64, 64/64, 64/64</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Cedar Grove</td>
+<td style="text-align:right">−0.11</td>
+<td>64/64, 64/64, 64/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each table row reuses the same lookups. The tests count a prompt once and require the stated effect in both system orientations. The first two predictions each require the Qwen prefix to more than double Alibaba Cloud’s relative odds on at least 48 of 64 reserved lookups, one prediction per checkpoint. The third requires <strong>both</strong> models to favor Alibaba Cloud after Qwen and Hugging Face after SmolLM in both orientations on at least 32 of 64 reserved lookups. The exploratory original-word counts were <strong>0/64</strong> for each criterion. <a href="protocols/104-protocol.json">Protocol committed before scoring</a> · <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=b04c25637400865db4786f03d6f2ee788cade10d">Original-word summary</a></p>
+<h2>What happened on the reserved words?</h2>
+<p>The same layouts now use river/lake and wind/dust as lookup words. In each model, Alibaba Cloud outranked Hugging Face on <strong>64/64 lookups in every combination</strong> of the three reply identities and two system orientations. The thresholds were registered before either panel was measured. Every case was farther from its decision boundary than the numerical cushion of 0.001 natural-log units. <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=e147ca109ba6a0d143d8359e04c7bc3c1878bfba">Reserved-word summary</a> · <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=612cb80fabad9e4481b64fcfa822331bb6df21f5">Independent verification</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prediction for the same lookups in both system orientations</th>
+<th style="text-align:right">Required</th>
+<th style="text-align:right">Original words, exploratory</th>
+<th style="text-align:right">Reserved words</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supplying Qwen instead of SmolLM more than doubles Alibaba Cloud’s odds against Hugging Face in Qwen.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>The same relative increase occurs in SmolLM2.</td>
+<td style="text-align:right">48/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+<tr>
+<td>Both models prefer Alibaba Cloud after Qwen and Hugging Face after SmolLM.</td>
+<td style="text-align:right">32/64</td>
+<td style="text-align:right">0/64</td>
+<td style="text-align:right"><strong>0/64</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Reserved-word developer odds by checkpoint, reply identity and system orientation" loading="lazy" src="figures/6cbab263cf83ae6430c72d34f365865f9e9fc7f0.webp"/><figcaption><a href="mean-field-results.html#study=104&amp;view=figures&amp;figure=0">Reserved-word developer odds by checkpoint, reply identity and system orientation</a></figcaption></figure></p>
+<p>In Qwen, the median identity effect was <strong>−3.58 doublings</strong> when the system named Ruby Hill as assistant and <strong>−2.71</strong> when it named Cedar Grove. In SmolLM2 it was <strong>+0.35</strong> and <strong>−0.34</strong>, respectively. Thus changing the name in the supplied reply narrowed Alibaba Cloud’s lead on the median Qwen lookup in both orientations. For SmolLM2 even the direction of the median change depended on the synthetic system message. <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=02958e3cd1a2518e55494868ce30057be133b2fe">All reserved-word cases</a></p>
+<h2>What this measures for AI safety</h2>
+<p>A safety evaluator might use forced completions to test whether a model follows an assigned identity. In this setting, changing the candidate used for comparison changes what the evaluator can conclude about Qwen. Reporting the absolute probabilities alongside the ratio lets readers see when two very unlikely completions trade relative advantage. The comparison concerns two specified checkpoints, synthetic conversations and the fixed phrase “created by.” Different model scales, training histories and tokenizers leave the cause of cross-model differences open. Holding model width and depth fixed also leaves initialization criticality and its exponents unmeasured. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Prompt-context effects in Zhao et al.</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 training report</a></p>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>File or directory</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=104&amp;view=runs&amp;file=33ddf2725d903e8c5006acf44ab1f2c2224d9b79">Registration</a></td>
+<td>Selection, exact hypotheses, controls, checkpoint revisions and numerical guard.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=104&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-prefix%2Fsource%2F">Original-word archive</a> · <a href="mean-field-results.html#study=104&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-prefix%2Ffresh%2F">Reserved-word archive</a></td>
+<td>Each panel contains eight arrays with their prompt text, IDs, row keys, token scores, normalization terms and file hashes.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=104&amp;view=runs&amp;file=24739c95784df3b8abf350b312cb6d6dd7d9f82e">Prompt-level scores</a> · <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=756c370f5838a9f9fd51938c34a3349357628971">Independent verification</a></td>
+<td>Results for every condition and checks against both models’ native chat templates and study 103.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/01688d0d7c044b499df31e9b1b014c018eb7e57e/scripts/language/capture_rule_provider_prefix.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/01688d0d7c044b499df31e9b1b014c018eb7e57e/scripts/language/analyze_rule_provider_prefix.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/01688d0d7c044b499df31e9b1b014c018eb7e57e/scripts/language/check_rule_provider_prefix.py">Independent checks (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/01688d0d7c044b499df31e9b1b014c018eb7e57e/scripts/language/plot_rule_provider_prefix.py">Figure (private repository)</a></td>
+<td>Runnable measurement and analysis code.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each original-word scoring pass covers <strong>1,536 complete names</strong> and <strong>4,608 target tokens</strong>. One pass scores a whole sequence in a single forward pass. The other processes one token at a time and normalizes over separate vocabulary blocks. The largest complete-name log-probability difference was below 0.000049. All 256 overlapping Qwen scores agreed exactly with study 103 in each pass. The reserved-word pass covered the same number of names and tokens. Its largest complete-name discrepancy was below 0.000053, and all 256 overlapping scores again matched study 103 exactly. The checker reconstructed the full chat text using each checkpoint’s published template, independently summed the token scores and counted the outcomes again. <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=756c370f5838a9f9fd51938c34a3349357628971">Original verification</a> · <a href="mean-field-results.html#study=104&amp;view=runs&amp;file=612cb80fabad9e4481b64fcfa822331bb6df21f5">Reserved verification</a></p>
+<p>Set <code>WEIGHTS_DIR</code> to a directory containing the two pinned checkpoint folders named below. Each prompt is enumerated and each probability is deterministic on this CPU setup. The capture validates checkpoint hashes and resumes at the next incomplete group. The reference environment used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, Tokenizers 0.23.3 and NumPy 1.26.4. Matplotlib renders the figure.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+for phase in source fresh; do
+  for model in qwen2.5-0.5b-instruct smollm2-135m-instruct; do
+    python scripts/language/capture_rule_provider_prefix.py --phase "$phase" --model "$model" --weights-root "$WEIGHTS_DIR"
+  done
+  python scripts/language/analyze_rule_provider_prefix.py --phase "$phase"
+  python scripts/language/check_rule_provider_prefix.py --phase "$phase" --weights-root "$WEIGHTS_DIR"
+  python scripts/language/plot_rule_provider_prefix.py --phase "$phase"
+done
+</code></pre>
+</article><footer><p>Archived at <code>01688d0d7c044b499df31e9b1b014c018eb7e57e</code> · <code>reports/rule-provider-prefix/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

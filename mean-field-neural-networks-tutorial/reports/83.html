@@ -1,0 +1,140 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can an unused line move the apparent position preference?">
+<title>Study 83 · Does an unqueried first line change which lookup-key entry controls the score? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 83 · Rules, tags and calibration · Completed</p><h1>Does an unqueried first line change which lookup-key entry controls the score?</h1>
+<p class="lede">With four new tag words, moving the unused line from bottom to top changed Qwen 0.5B’s correct rankings for the first and second changeable entries from 32/32 and 0/32 to 14/32 and 28/32. The top-placement reversal held on both vocabularies. The middle placement retained 42% of the bottom coefficient on the original words and 82% on the new ones, missing the joint 50% prediction. An independent replay recovered all 768 rule flips.</p><p><a href="mean-field-results.html#study=83&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On two different vocabularies, Qwen’s answer scores consistently followed the first of two printed lookup-key entries. Two explanations made the same prediction in that experiment. Qwen might use the first physical line, or it might favor the first of the two entries whose partners appear on the cards. Adding a third entry lets those explanations make different predictions. <a href="reports/82.html">Two-entry experiment and chart</a></p>
+<p>We add <strong>“Key entry: triangle means fox.”</strong> None of the cards asks about triangle or fox. We move that same line to the top, middle, or bottom of the key while preserving the order of the other two entries. The original pair and its answer-changing counterpart still differ only in two tokens. The same three lines appear in every placement.</p>
+<p>If Qwen always uses the physical first line, exchanging the other two partners should have little effect when triangle/fox is first. If it skips the invariant line, the first of the two changeable entries should retain its advantage. An ideal rule follower instead uses whichever entry the card asks about. The study registers how much the score and the pair rankings must change to distinguish those possibilities. <a href="protocols/83-protocol.json">Predictions, controls, and exact denominators</a></p>
+<h2>Verified before model inference</h2>
+<p>The frozen panel contains 1,536 checkpoint-specific prompts. Each has 90 tokens in Qwen or 96 in SmolLM2. Moving the third line preserves the token multiset, and mapping display changes still swap exactly two token IDs. Reading the key back from text recovered every correct answer. Both vocabularies, both checkpoints, and all three placements passed these checks. <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=f75564df1b556f59cbfb41c53dbb7ccb1bf3e097">Complete input audit and per-cell archive hashes</a></p>
+<p>The following counts come from three idealized scoring functions evaluated on the printed prompts. Each cell gives the number of correctly ordered rule flips for queries naming the first and second <strong>changeable</strong> entries, respectively. Each stratum contains 32 comparisons. The absolute-first score ties all 64 pairs when the invariant line comes first. These control calculations show what the upcoming checkpoint measurements can distinguish.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Scoring rule</th>
+<th style="text-align:right">Unqueried line first</th>
+<th style="text-align:right">Unqueried line middle</th>
+<th style="text-align:right">Unqueried line last</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follow the entry named by the query</td>
+<td style="text-align:right">32, 32</td>
+<td style="text-align:right">32, 32</td>
+<td style="text-align:right">32, 32</td>
+</tr>
+<tr>
+<td>Follow the first changeable entry</td>
+<td style="text-align:right">32, 0</td>
+<td style="text-align:right">32, 0</td>
+<td style="text-align:right">32, 0</td>
+</tr>
+<tr>
+<td>Follow the first physical line</td>
+<td style="text-align:right">0, 0</td>
+<td style="text-align:right">32, 0</td>
+<td style="text-align:right">32, 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>To reconstruct the input IDs and rerun the control calculations with the pinned tokenizers, run the following command.</p>
+<pre><code class="language-sh">python scripts/language/key_distractor_inputs.py --weights-root "$WEIGHTS"
+</code></pre>
+<h2>First measurement with circle/square and cat/dog</h2>
+<p>We ran all 768 source-word prompts across the two checkpoints. Moving the unchanged triangle/fox line from the bottom to the top <strong>reversed which entry Qwen favored</strong>. With that line last, Qwen correctly ordered 32/32 changes for the first changeable entry and 2/32 for the second. With the same line first, these counts became 7/32 and 32/32. Each comparison holds the facts on the tags fixed and changes the rule. <a href="mean-field-results.html#study=83&amp;view=runs&amp;prefix=data%2Flanguage%2Fkey-distractor-position%2Finputs%2F">Frozen inputs</a> · <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=bed0c07d993b8377dd9815f2dcd545c94301a1be">Source counts and predictions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Position of triangle/fox</th>
+<th style="text-align:right">Qwen first changeable entry</th>
+<th style="text-align:right">Qwen second changeable entry</th>
+<th style="text-align:right">SmolLM2 first changeable entry</th>
+<th style="text-align:right">SmolLM2 second changeable entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First line</td>
+<td style="text-align:right">7/32</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">2/32</td>
+</tr>
+<tr>
+<td>Middle line</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">7/32</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">7/32</td>
+</tr>
+<tr>
+<td>Last line</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">2/32</td>
+<td style="text-align:right">24/32</td>
+<td style="text-align:right">10/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>The signed score component associated with the first changeable entry was +0.12251 with the added line last, +0.05167 with it in the middle, and −0.03848 with it first. Its top-placement magnitude fell to 31% of the bottom-placement value, meeting the registered suppression criterion. The middle placement retained 42%, below the predicted 50%. A strict first-physical-line strategy would tie all 64 comparisons when triangle/fox came first. Qwen tied zero and preferred the correct answer under both keys on zero. Its score still responded to the rule, often in the opposite direction. <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=6ac7c0d8cdc42b81270c1abc069c93f9d4922008">Top-placement Qwen comparisons</a> · <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=eebb15632365aeb1b1f5f7d12c0af8b03bc215b2">Middle placement</a> · <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=d2e006b45a7367f7f0ede653cf369359ef475b23">Bottom placement</a></p>
+<p>We checked 6,144 selected logits against direct calculations from the final residuals. The maximum discrepancy was below 0.000046. For each cell, independent differences between paired scores recovered the two reported interaction coefficients. We published the original-word results before measuring the frozen oval/diamond and sun/moon prompts.</p>
+<p>To replay the source measurement, run the following commands from the repository root.</p>
+<pre><code class="language-sh">for model in smollm2-135m-instruct qwen2.5-0.5b-instruct; do
+  for placement in first middle last; do
+    python scripts/language/key_distractor_states.py --phase source --placement "$placement" --model "$model" --weights-root "$WEIGHTS"
+    python scripts/language/analyze_key_distractor.py --phase source --placement "$placement" --model "$model"
+  done
+done
+python scripts/language/summarize_key_distractor.py --phase source
+</code></pre>
+<h2>Held-out vocabulary</h2>
+<p>We then printed oval/diamond and sun/moon on the cards, using the inputs frozen before any three-line model run. Qwen’s preference reversed again. With triangle/fox last, the yes/no score moved toward the right answer on <strong>32/32</strong> rule changes for queries naming the first changeable entry and <strong>0/32</strong> for queries naming the second. Moving the identical triangle/fox line to the top changed the counts to <strong>14/32 and 28/32</strong>. It gave the correct yes/no preference on both versions of <strong>0/64</strong> pairs in that top condition. A score can move toward the right answer and still favor the same answer on both cards. <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=3432090e68821540965d7f2da4ef64db5df55efe">Held-out counts and all registered outcomes</a> · <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=942dc159029ff07b15eb742d8977423e3e4cad1a">Top-placement score changes</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Unused line</th>
+<th style="text-align:right">Qwen first changeable entry</th>
+<th style="text-align:right">Qwen second changeable entry</th>
+<th style="text-align:right">SmolLM2 first changeable entry</th>
+<th style="text-align:right">SmolLM2 second changeable entry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top</td>
+<td style="text-align:right">14/32</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">6/32</td>
+<td style="text-align:right">26/32</td>
+</tr>
+<tr>
+<td>Middle</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">18/32</td>
+<td style="text-align:right">16/32</td>
+</tr>
+<tr>
+<td>Bottom</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">18/32</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Qwen’s first-entry score component changes sign when the unused line moves to the top for both vocabularies. The gap in correct rankings also changes sign. The middle line retains 42 and 82 percent of the bottom-placement score component in the original and held-out vocabularies." loading="lazy" src="figures/43beb7088935db373c31c590950e85758799cb1d.webp"/><figcaption><a href="mean-field-results.html#study=83&amp;view=figures&amp;figure=0">Qwen’s first-entry score component changes sign when the unused line moves to the top for both vocabularies. The gap in correct rankings also changes sign. The middle line retains 42 and 82 percent of the bottom-placement score component in the original and held-out vocabularies.</a></figcaption></figure></p>
+<p>The left panel measures the signed part of Qwen’s answer score associated with the partner in the first <strong>changeable</strong> entry. Each vocabulary uses its own bottom-placement value as 100%. A negative value means that the score tends to follow the other changeable entry. The dotted line marks the preregistered 50% threshold. The right panel subtracts the number of correct rankings for second-entry queries from the number for first-entry queries. Each count has denominator 32. These two measurements tell us about the size and the consistency of a score change, respectively.</p>
+<p>Two of the three predictions held across both vocabularies. The bottom placement preserved the first-entry preference. The top placement reduced its magnitude below half and reversed the count gap. The middle retained <strong>42%</strong> of the bottom-placement component on the original words and <strong>82%</strong> on the new words, so the predicted 50% floor failed on one vocabulary. Neither top condition produced a single tied Qwen rule flip, while a strategy that exclusively consulted the invariant first physical line would have tied all 64. SmolLM2 also depended on the vocabulary. With the unused line on top its first/second counts went from 28/32 and 2/32 on the original words to 6/32 and 26/32 on the new words. <a href="mean-field-results.html#study=83&amp;view=runs&amp;prefix=data%2Flanguage%2Fkey-distractor-position%2Fsource%2F">Source freeze</a> · <a href="mean-field-results.html#study=83&amp;view=runs&amp;file=4533023ce29bb3ad68f76f833f99a66f3ab3145b">Independent replay of all 768 rule flips</a></p>
+<p>Moving one task-irrelevant line changed a measured failure mode without changing the answer key. This gives an evaluator a controlled way to test whether a preference for a printed position survives a content-preserving edit. These finite prompt comparisons leave open whether the placement changes how the key is represented in the final hidden state or how the model’s output layer scores that change.</p>
+<p>To reproduce both phases, use the loop above with <code>--phase transfer</code> as well as <code>--phase source</code>, then run the following commands. The complete archive contains 1,536 checkpoint-specific prompts and 12,288 selected logits. Direct output calculations reproduced every selected logit within 0.000049.</p>
+<pre><code class="language-sh">python scripts/language/summarize_key_distractor.py --phase transfer
+python scripts/language/verify_key_distractor.py
+python scripts/language/plot_key_distractor.py
+</code></pre>
+</article><footer><p>Archived at <code>5c50917a123b5bc69fd3a7d5c671613756334c4a</code> · <code>reports/key-distractor-position/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

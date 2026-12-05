@@ -1,0 +1,84 @@
+{
+  "study": 297,
+  "question": "Within one fixed prompt, does the sentence-order response align more strongly with the output direction for the two printed factual words than with their absent counterparts, after normalizing both the hidden state contrast and the output directions?",
+  "motivation": "On Study 296’s full tuned complementary-roster panel, matching the facts and answer words beat matching the header in both missing conditions. The midpoint did better than either individual donor, and the relative advantage was much smaller on one queried pair than the other. That comparison changes factual input and answer scoring together. A larger logit displacement can arise from greater angular alignment with the printed-word direction, larger hidden contrasts, or the scale of a particular output pair. The same-state comparison below gives those explanations different consequences. Study 224 provides a separate precedent for limited prediction of unprinted-word scores from displayed words. Here the measurement is a direct angle on the same signed hidden-state contrast with matched input/readout role exchanges.",
+  "design": "Use the original and renamed header (H) crossed with the original and renamed factual vocabulary (F), in OO, ON, NO, NN order. Use the complementary roster only, and edit the queried facts. In every selected input verify that each of the two candidate words appears exactly once and both corresponding words in the other vocabulary are absent from the entire token stream. The alternative noun correspondence is exactly the eight-word mapping fixed from the tokenizer in Study 295. Use all 16 matched layout pairs, two queried pairs, four header rotations, two assignments and all sixteen rows of each layout contrast. Reuse these prompts and their pinned weights. A new measurement is the complete final normalized hidden-state contrast and its length. The two alternate projections on the diagonal input banks were absent from the previous eight-token score archives. Crossed inputs already have both readout scores archived. Use those existing values for independent verification.",
+  "contrast": "For each header/facts condition and matched layout pair, H = sum l_s F_k Q_j h_(s,k,j) / 16, where l=(+1,-1), F=(+1,-1,-1,+1), Q=(+1,-1), and h is the final normalized hidden state at the last prompt token, before the language-model output head. For each answer-word bank r define w_r=W[corresponding old high]-W[corresponding old low], using the fixed old token-ID order for both vocabularies. Then u_r = H dot w_r equals the aligned Study 296 layout response when r is the printed vocabulary. The final-layer bias cancels in this contrast. Define c_r=u_r/(||H|| ||w_r||). If H is exactly zero record both alignments as zero and count that state. Validate both output-direction norms are positive. No fitted probe, new labels, or train/test parameter estimates.",
+  "endpoint": "For fixed prompts use both the direction of the printed words and the direction of their absent counterparts. Within a fixed header, changing the factual bank reverses which physical readout counts as matched. Both readouts therefore occur equally often in both roles. Let M be mean squared cosine in the matched direction and U the corresponding mean in the absent direction. Report S=(M-U)/(M+U), undefined if both energies are zero, plus raw mean energies, individual magnitude wins, zeros, and signs. Larger squared cosine is stronger angular alignment irrespective of sign. Also report the identical comparison using squared logits, the norms of the hidden contrasts and readout differences, the angle between the two readouts, and signed alternate-on-matched projection slope.",
+  "prediction": "Primary is the instruction-tuned checkpoint. Predict printed-word angular selectivity, S >= 0.20 pooled (matched angular energy is at least 1.5 times absent), positive S for each factual vocabulary, each header vocabulary, both query pairs, both source families, the two diagonal inputs together and the two crossed inputs together. Require positive S on at least 12 of the 16 matched omissions of one source block from each family. Apply the same test to -S for stronger absent-word alignment. Otherwise classify the result as unresolved. Undefined subsets fail their test. The opposite directions and all nulls are retained. Failure after normalization even with greater matched squared logits supports a contribution from scale or weighting and leaves angular selectivity unresolved. The base checkpoint and individual panels are descriptive.",
+  "verification": "Before collecting new hidden states, freeze the input row indices, word pairs, 16 output rows per model, and all 1,024 previously measured native displacements per model. Compute the projections in both orders, first forming the hidden contrast and separately projecting every original row before taking finite differences. Check all six previously recorded combinations of input panel and answer readout from the original raw token scores. In each batch, compare four prespecified single-prompt full forward passes with the reconstructed 16 logits. For an independent check at all eight input/readout combinations, use default_rng(297) and visit the eight source blocks in sorted order. Draw one matched group pair in each, then a query pair, rotation and assignment, in that order. Independently re-tokenize and rerun all sixteen rows of every selected rectangle for all four panels, recording the logits, contrast and cosine errors. The technical pilot uses the first matched layout pair, with its first query, rotation and assignment for the singleton replay. No scientific decision uses only the pilot.",
+  "numerical_tolerance_logits": 0.001,
+  "numerical_tolerance_cosine": 0.0001,
+  "seed": 297,
+  "denominators": {
+    "input_panels": 4,
+    "matched_group_pairs": 16,
+    "layout_rectangles": 256,
+    "hidden_contrasts_per_checkpoint": 1024,
+    "projected_contrasts_per_checkpoint": 2048,
+    "distinct_existing_inputs_per_panel": 4096,
+    "existing_inputs_replayed_per_checkpoint": 16384,
+    "archive_score_projections_per_checkpoint": 1536,
+    "full_independent_singletons_per_checkpoint": 512,
+    "pilot_inputs_per_panel": 256,
+    "pilot_total_inputs": 1024,
+    "pilot_rectangles": 16,
+    "pilot_hidden_contrasts": 64,
+    "pilot_projected_contrasts": 128
+  },
+  "scope": "Two fixed eight-word banks, one fixed correspondence and one pair of 135M-parameter checkpoints. The absent words are output probes. Literal correctness still refers to the words printed in the facts. Final-state projection describes a readout mechanism on these prompts. A pathway in the earlier layers or a critical point would require different evidence.",
+  "sources": [
+    "https://aclanthology.org/E17-2025/",
+    "https://arxiv.org/abs/2303.08112",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/c77f4213861c5d07d912f78dd4eead53f6a2198c/reports/readout-subspace-transfer/README.md"
+  ],
+  "parent": "29db75d9eb5b0e2c81e9298c5c1cc31f57d6f656",
+  "source_panel": "data/language/crossing-the-header-and-factual-label-vocabularies",
+  "previous": {
+    "parent": "43faf68c04df70bc07a2f8045822604e39736018",
+    "source_panel": "data/language/does-the-factual-response-transfer-to-new-label-words",
+    "original": "7ef53430ad0cc360ab4b191c0f276e4fa8859825",
+    "original_panel": "data/language/which-part-of-the-factual-response-changes-with-the-question"
+  },
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "renaming": {
+    "book": "frog",
+    "glass": "rope",
+    "star": "drum",
+    "cloud": "coin",
+    "shell": "lemon",
+    "brick": "chair",
+    "fox": "leaf",
+    "bean": "sand"
+  },
+  "old_token_ids": [
+    1863,
+    4433,
+    4870,
+    6249,
+    6528,
+    14127,
+    16438,
+    20597
+  ],
+  "new_token_ids": [
+    20398,
+    18606,
+    15754,
+    13269,
+    11499,
+    9192,
+    6695,
+    4903
+  ]
+}

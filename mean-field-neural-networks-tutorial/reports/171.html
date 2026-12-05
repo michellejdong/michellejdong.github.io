@@ -1,0 +1,135 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Which grouping of four records produces the strongest order effect?">
+<title>Study 171 · Does the shared grouping effect track equal word labels before and after an exchange, or whether the two edited records appear together? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 171 · Reading order and exchanges · Completed</p><h1>Does the shared grouping effect track equal word labels before and after an exchange, or whether the two edited records appear together?</h1>
+<p class="lede">The ratios of equal-label to edited-together energy were 2.47 for Qwen, 2.92 for SmolLM2, 6.92 for Mamba. Equal-label grouping won in all 18 vocabulary groups for each checkpoint. Placing the same fifth fact between the two intact target pairs raised the equal-label share over the mean of the two flank positions by 22.71 percentage points for OPT (17/18 group wins) and 19.24 for SmolLM2 (18/18). SmolLM2 identified both edits on 15/18 exchanges at each placement.</p><p><a href="mean-field-results.html#study=171&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The first and last pair of a four-fact list share information about which records are grouped together. This accounted for most of the improvement of a last-pair predictor over additive position effects in both Transformers. The grouping could matter because it places the two edited records together, or because two records carrying the same word appear together before or after the edit. We can measure each possibility separately. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/170">Earlier decomposition (private repository)</a></p>
+<p>There are three ways to divide four records into two pairs. One pairs the two edited records. Of the other two, one pairs records with equal labels before the exchange and the other does so afterward. Each grouping appears in eight of the 24 reading orders. We compare the change between the two equal-label arrangements with the contrast between putting the edited records together and splitting them. <a href="protocols/171-protocol.json">Registered prediction and controls</a></p>
+<p>A second test inserts a fifth fact carrying the word <em>stone</em>. When it follows the second target, both target pairs remain adjacent. Placing it after the first or third target interrupts one of those pairs. All three placements use exactly the same five facts and leave the last target beside the question. We compare SmolLM2-135M and OPT-125M on these new inputs. <a href="https://arxiv.org/abs/2205.01068">OPT paper</a> · <a href="https://huggingface.co/facebook/opt-125m/tree/27dcfa74d334bc871f3234de431e71c6eeba5dd6">Pinned OPT release</a></p>
+<h2>Results on held-out word exchanges</h2>
+<p>A ratio above one means more partition energy separates the equal-label arrangements before and after the exchange than separates arrangements with the edited records together or apart. Both contrasts have one degree of freedom. The registered threshold was a ratio of at least two and a win in twelve of eighteen groups.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Exchanges</th>
+<th style="text-align:right">Equal-label / edited-together energy</th>
+<th style="text-align:right">Equal-label share of partition</th>
+<th style="text-align:right">Group wins</th>
+<th style="text-align:right">Ratio on 216 identical exchanges</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">864</td>
+<td style="text-align:right">2.469</td>
+<td style="text-align:right">71.2%</td>
+<td style="text-align:right">18/18</td>
+<td style="text-align:right">2.450</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">864</td>
+<td style="text-align:right">2.917</td>
+<td style="text-align:right">74.5%</td>
+<td style="text-align:right">18/18</td>
+<td style="text-align:right">2.914</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">6.916</td>
+<td style="text-align:right">87.4%</td>
+<td style="text-align:right">18/18</td>
+<td style="text-align:right">6.916</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qwen2.5-0.5B</strong> met the prediction. Equal-label grouping accounted for 40.0% of all variation left after fitting additive positions. The comparison uses the same exchanges, query vectors, and number of reading orders for both contrasts. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=9a04fe76f016c19b10872de622fd7ca054cdfd8f">Per-group counts and energies</a></p>
+<p><strong>SmolLM2-135M</strong> met the prediction. Equal-label grouping accounted for 53.8% of all variation left after fitting additive positions. The comparison uses the same exchanges, query vectors, and number of reading orders for both contrasts. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=e0923546174abf5cb8e49e2fe4b1b7f23fce2416">Per-group counts and energies</a></p>
+<p><strong>Mamba-130M</strong> met the prediction. Equal-label grouping accounted for 32.2% of all variation left after fitting additive positions. The comparison uses the same exchanges, query vectors, and number of reading orders for both contrasts. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=f734cc80bc5bc533056de0829a90042e902dbd8b">Per-group counts and energies</a></p>
+<p>The train/moon pilot has 48 exchanges per model. The corresponding equal-label / edited-together ratios were 2.618 for Qwen2.5-0.5B, 3.205 for SmolLM2-135M, 4.438 for Mamba-130M.</p>
+<h3>Five-record pilot</h3>
+<p>Each model sees 4 exchanges. The table gives equal-label energy as a percentage of all variation left after removing target-position effects. The central advantage subtracts the mean of the two flank percentages from the middle one. The threshold applies to the held-out data.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Fifth fact after target 1</th>
+<th style="text-align:right">After target 2</th>
+<th style="text-align:right">After target 3</th>
+<th style="text-align:right">Central advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">32.5%</td>
+<td style="text-align:right">58.3%</td>
+<td style="text-align:right">45.1%</td>
+<td style="text-align:right">+19.44 pp</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">44.4%</td>
+<td style="text-align:right">61.4%</td>
+<td style="text-align:right">43.0%</td>
+<td style="text-align:right">+17.71 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>OPT-125M contributed 2,304 fresh texts and 48 individual checks. A second calculation recovered all 288 grouping classifications directly from the printed labels. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=da4b33d8b922e2c8d86dfab85d5da002f7a42529">Independent check</a> <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=d4963c134963262fe0171fbe978c1eb0d79a1dea">Placement measurements</a> · <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=86246d47f3b04156a8920640489bd93d4bd4111c">Raw capture and model revision</a></p>
+<p>SmolLM2-135M contributed 2,304 fresh texts and 48 individual checks. A second calculation recovered all 288 grouping classifications directly from the printed labels. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=899083f83c7c3bad000f4e1bb9d41fe47e042dec">Independent check</a> <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=13c632a7b94445755f1ca293f05336e2a341aba2">Placement measurements</a> · <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=e4212cc04157df50c507b67fccada1b02ce7f76d">Raw capture and model revision</a></p>
+<h3>Five-record test on held-out groups</h3>
+<p>Each model sees 18 exchanges. The table gives equal-label energy as a percentage of all variation left after removing target-position effects. The central advantage subtracts the mean of the two flank percentages from the middle one. The threshold applies to the held-out data.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Fifth fact after target 1</th>
+<th style="text-align:right">After target 2</th>
+<th style="text-align:right">After target 3</th>
+<th style="text-align:right">Central advantage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">33.9%</td>
+<td style="text-align:right">57.1%</td>
+<td style="text-align:right">35.0%</td>
+<td style="text-align:right">+22.71 pp</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">50.3%</td>
+<td style="text-align:right">64.8%</td>
+<td style="text-align:right">40.7%</td>
+<td style="text-align:right">+19.24 pp</td>
+</tr>
+</tbody>
+</table></div>
+<p>The middle placement gave OPT-125M a larger equal-label share in 17/18 groups. It met the registered criterion. The 24-order average identified both edits on 7, 9 and 5 of the 18 exchanges with the extra fact after target 1, 2 and 3, respectively.</p>
+<p>OPT-125M contributed 10,368 fresh texts and 144 individual checks. A second calculation recovered all 1,296 grouping classifications directly from the printed labels. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=39122a98722d1a9940b79d767838bb207107b37c">Independent check</a> <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=6d9e1194e2537358139d52ddc5c29cbaac333d3d">Placement measurements</a> · <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=fd42e179f24be0b48fb6b104de80df81eb8ae6af">Raw capture and model revision</a></p>
+<p>The middle placement gave SmolLM2-135M a larger equal-label share in 18/18 groups. It met the registered criterion. The 24-order average identified both edits on 15, 15 and 15 of the 18 exchanges with the extra fact after target 1, 2 and 3, respectively.</p>
+<p>SmolLM2-135M contributed 10,368 fresh texts and 144 individual checks. A second calculation recovered all 1,296 grouping classifications directly from the printed labels. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=e293f6e8f534e982bbcfb09758ad4f784ed0e6ec">Independent check</a> <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=40f17b43d2c94768e112d3c524be937dd7e40a80">Placement measurements</a> · <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=1f835ac33062d9522e0befe8ac59b8ffd48e3115">Raw capture and model revision</a></p>
+<h2>Two contrasts with the same number of degrees of freedom</h2>
+<p>Name the two edited records <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span>. Of the two other records, one shows the first word in both assignments and one shows the second. We can pair the four records in three ways. Call these <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span> when <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> are together, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi></mrow></math></span> when each pair has one common word before the exchange, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> when each pair has one common word afterward.</p>
+<p>Each matching occupies eight reading orders. Either pair may go first, and either pair may be internally reversed. Thus every single record appears twice in every position within each matching. Averaging each matching cancels any additive record-position effect in its difference from the 24-order mean. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>T</mi></msub><mo>,</mo><msub><mi>m</mi><mi>B</mi></msub><mo>,</mo><msub><mi>m</mi><mi>A</mi></msub></mrow></math></span> be those mean differences across the four queried records. Their sum is zero. The total squared variation attributable to the partition is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>8</mn><mo stretchy="false">(</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>m</mi><mi>T</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>m</mi><mi>B</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo>+</mo><mo fence="false" stretchy="false">‖</mo><msub><mi>m</mi><mi>A</mi></msub><msup><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math></span>.</p>
+<p>Two orthonormal contrasts span this space. One asks whether grouping the edited records together matters. The other compares the two equal-label groupings.
+$<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>m</mi><mi>T</mi></msub><mo>−</mo><msub><mi>m</mi><mi>B</mi></msub><mo>−</mo><msub><mi>m</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>6</mn></mrow></msqrt><mo>,</mo><mspace width="2em"></mspace><mi>v</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>m</mi><mi>A</mi></msub><mo>−</mo><msub><mi>m</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>2</mn></mrow></msqrt><mo>.</mo></mrow></math></span><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mi>h</mi><mi>e</mi><mi>t</mi><mi>w</mi><mi>o</mi><mi>e</mi><mi>n</mi><mi>e</mi><mi>r</mi><mi>g</mi><mi>i</mi><mi>e</mi><mi>s</mi><mi>a</mi><mi>r</mi><mi>e</mi></mrow></math></span>8|u|^2<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>n</mi><mi>d</mi></mrow></math></span>8|v|^2$. Their sum recovers the full partition energy fitted independently in study 170. The checks recover planted data in each contrast, remove arbitrary additive position effects and give the same answer under all 24 relabelings of the records. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=0872ad557f390c5dfd807d42c4d430e4065d52ec">Exact geometry and seed</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8e98144b81e31edbc0eabab3710348b013a2aa19/scripts/language/measure_word_pair_grouping.py">Scoring and verification (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>The source panel fixes the two word assignments, queries and order IDs. The five-record generator independently parses the four target keys and the fifth key in every new text. The capture checks that the label <em>stone</em> occupies one token, each target word occurs twice, and moving the fifth record leaves the complete token multiset unchanged. It records pinned model files, token IDs and raw logits. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8e98144b81e31edbc0eabab3710348b013a2aa19/scripts/language/fifth_record_grouping.py">Five-record corpus (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8e98144b81e31edbc0eabab3710348b013a2aa19/scripts/language/capture_fifth_record_grouping.py">Capture and individual-prompt replay (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/measure_word_pair_grouping.py --condition fixtures
+python scripts/language/measure_word_pair_grouping.py --condition plain --model qwen2.5-0.5b --split reserved
+python scripts/language/fifth_record_grouping.py --split pilot
+python scripts/language/capture_fifth_record_grouping.py --model opt-125m --split pilot
+python scripts/language/measure_word_pair_grouping.py --condition five --model opt-125m --split pilot
+python scripts/language/verify_fifth_grouping.py --model opt-125m --split pilot
+</code></pre>
+<p>The held-out five-record corpus contains 18 exchanges, 24 target orders, two word assignments, four queries and three insertion positions. This gives 10,368 unique texts per checkpoint. Each model sees the same words in every comparison. <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=bcccb74bbabee6ad2e9653544bb7488865f8c437">Pilot corpus audit</a> · <a href="mean-field-results.html#study=171&amp;view=runs&amp;file=9670b6a62f18b169b03da6258a12afdcce84197a">Held-out corpus audit</a></p>
+</article><footer><p>Archived at <code>8e98144b81e31edbc0eabab3710348b013a2aa19</code> · <code>reports/word-pair-grouping/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

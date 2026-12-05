@@ -1,0 +1,102 @@
+{
+  "study": 258,
+  "base_revision": "836c851a0f028c7c791fb63deaf5d858c9165fee",
+  "question": "When a single record's filler changes, does querying that record amplify copying of the new word?",
+  "minimum_gain_logits": 0.1,
+  "minimum_positive_blocks": 6,
+  "replay_tolerance_logits": 0.003,
+  "orders": [
+    12,
+    20,
+    3,
+    11
+  ],
+  "replacement_matchings": {
+    "forward": [
+      1,
+      2,
+      3,
+      0
+    ],
+    "backward": [
+      3,
+      0,
+      1,
+      2
+    ]
+  },
+  "design": "The primary panel is the 32 reference tables in study 252, whose original scores come from 248 and 249. Their single-record quarter-turn replacements have not been measured. The archival panels are the 32 prospective tables from study 253 and the 32 repeat tables from 257. Use all 32 tables on each panel. Each has four queries, four possible edited records and four tables in each of eight template blocks. Use the lexicographically first four-element subset of the 14 existing header permutations for which every word appears once in every position, namely 3, 11, 12 and 20. Run in the earlier archive order. Keep masks 7, 11, 13 and 14, each with one filler, and mask 15 as the full-restoration control. All three panels use the same conditions.",
+  "prediction": "The mean gain in the forward-versus-backward filler's log odds will be larger for the query that addresses the edited record than for the three other queries on the identical edited table. Each checkpoint must gain at least 0.10 logit on the fresh panel, show a positive gain on both printed lists and at least six of eight template blocks, and exceed each of the three cyclic wrong-query means. Record separate decisions for base and instruction-tuned. The cross-checkpoint claim requires both. The archival panels use the identical rule as replication checks. The thresholds and comparison are fixed before extracting this outcome on any panel.",
+  "observable": "For the two alternative text versions x+ and x− and their one differing filler f+ or f−, use d=(logit(f+|x+)−logit(f−|x+))−(logit(f+|x−)−logit(f−|x−)). This is a change in log odds and uses the same two candidate tokens in both prompts. Within a header, table and edited record take d(addressed query) minus the mean d of the three queries that address the other records. Average over headers and edits within table, then weight tables equally. Block and list summaries use the same table weights.",
+  "controls": "Separate the off-address copying response from the addressed-minus-other gain. Keep the same table, changed word, two output tokens, header and checkpoint for all four queries. The three fixed wrong-query means score each of the other three listed answers in cyclic vocabulary order. Record all 32 leave-one-table gains. A fully restored row is identical across rotations and must give identical logits. Compare it with the original capture using the published native replay tolerance. A planted address-independent response must give zero gain, a planted diagonal must recover its assigned gain, and a one-list-only effect must fail. Pure edited-word and pure query effects cancel exactly under the four-by-four crossing and are tested with unequal planted row and column means.",
+  "denominators": {
+    "panels": 3,
+    "tables_per_panel": 32,
+    "queries_per_table": 4,
+    "edits_per_table": 4,
+    "headers": 4,
+    "arms": 2,
+    "checkpoints": 2,
+    "fresh_prompts_per_arm_checkpoint_header": 640,
+    "single_edit_pairs_per_checkpoint_panel": 2048,
+    "fresh_physical_checkpoint_prompt_evaluations": 10240,
+    "fresh_eight_word_scores": 81920,
+    "fresh_single_edit_evaluations": 8192,
+    "fresh_fully_restored_scores": 16384,
+    "fresh_individual_replay_prompts": 320,
+    "fresh_individual_replay_word_scores": 2560
+  },
+  "provenance": "The archived forward/backward score files are addressed by SHA-256 manifests from 253 and 257. The fresh reference panel reuses the 248 design, 249 tuned snapshot and 252 reference raw-score manifest. No new random drawing. Row selection inherits the frozen original design. The four headers are selected from permutation geometry without using word scores.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/836c851a0f028c7c791fb63deaf5d858c9165fee/reports/predicting-the-direction-of-mask-rotations/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/77d37f67a7fd3f3c2e7a3049e6c18590d3d54e3f/reports/rotating-the-words-used-in-masked-records/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/1ba847feb89a59926cceec0fcf9346589274251f/reports/matching-the-scored-word-to-a-record/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "checkpoints": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "source_revisions": {
+    "reference_inputs": "73f85428f368a59c3bf0c644f3fa01d8f8157e05",
+    "reference_tuned": "4a11fe2705ae55f8156f5fbdf8878cb5475048d9",
+    "panel_manifest": "1ba847feb89a59926cceec0fcf9346589274251f",
+    "archived_prospective": "77d37f67a7fd3f3c2e7a3049e6c18590d3d54e3f",
+    "archived_repeat": "836c851a0f028c7c791fb63deaf5d858c9165fee"
+  },
+  "inherited_seeds": {
+    "reference_row_order": 248021,
+    "prospective_table_draw": 252021,
+    "prospective_row_order": 252022,
+    "repeat_row_order": 246021
+  },
+  "motivation": "On 32 held-out tables, the calibrated word-pair forecast reduced pooled directional error by 5.10% against its mean control and the component-factor forecast increased error by 9.73% against its mean. Predicting zero difference beat both. The scaled forecast’s mean was +17.67 points and the observed mean was −53.57.",
+  "study_248": {
+    "protocol.json": "234d49cb15e8c57a525ae4e612a0e0f82070febd2df3557c960e8a5290a2212b",
+    "inputs.json": "03b03d49ff4ce4a5b6d37fc91b67efaccc12b776bffb148817de029c4e55c24b",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506"
+  },
+  "study_249": {
+    "protocol.json": "72beffec374540866951de70fbef24778f8730914e64c3599f504e27c9f1f87a",
+    "inputs.json": "d267c04bc57cc8f54016a894e4e516c86cb384e60b157fc417d082bbb65aa6a8",
+    "choices.npz": "b6c6514b8c44e1a10c40f3bd105b6a059ed4f9a3a6a73352c7475eb3ca0edc54",
+    "design.npz": "2a2b0af1612713469dbf5cd682aa7bfbb8daa32982dd6d27bba3782f8191322b",
+    "questions.npz": "94143a594977be1c02e8c794b8145885e9360fd88d0e749bac478e97e2a4b506"
+  },
+  "study_252": {
+    "protocol.json": "7e2c6545722392831a9293b79f256a5923032ca634f6facec9c6a982ec47642b",
+    "reference.json": "20b1f4de95aa8dcef2d1c966c26245734073da3b470cef13232699faf4cca525"
+  },
+  "study_253": {
+    "protocol.json": "4d5fd3535cb580ad886c7867a1fd7bff62f49e4beb1c3b56d8cd692c6c24f5fb",
+    "results.json": "1a60385e29ac35f0caba502f76aa1902937f45cb913021a8c992a3bbb56b74eb"
+  },
+  "study_257": {
+    "protocol.json": "2db768a6951061e1abc4b47d4971c8d25889c049e4867c4b85f93cd76a185c8c",
+    "results.json": "ef4f236780a8d9630ffbdbf0517d390f9ad7812a3de395595c367b63af49ef03"
+  }
+}

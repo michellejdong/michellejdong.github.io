@@ -1,0 +1,63 @@
+{
+  "study": 87,
+  "question": "Which parts of a printed lookup card supply the recoverable rule-dependent position effect through attention memory after the halfway cue edit?",
+  "parent_commit": "d90945c5fd6dfa5840180ecc003935b731624b8a",
+  "parent_summary_sha256": "d446f9d63b13a169e18fac9842ac1a36ad98ace050a19de631bf081c3d3cb021",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "blocks": 24,
+      "split": 12
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "blocks": 28,
+      "split": 14
+    }
+  },
+  "known": "Study 86 found that removing the direct memory at the two changed words kept 98.27% to 101.18% of the position effect. Their complement includes unchanged material within the lookup table as well as the later printed facts and chat framing. We inspected the token alignment of all 1,024 archived inputs to set regions. No new span intervention has been scored.",
+  "alternatives": "The tag-and-ink records may bind the rule to the queried tags. The table may already supply the information through its punctuation or other contextualized positions. The answer frame could collect it after reading all the facts. More than one region may have to be intact together.",
+  "population": "Use precisely the fixed 32 cards, both key orders, two rule labels and both placements per checkpoint and vocabulary from study 86. That gives 64 matched rule pairs per placement and 256 native inputs per model and vocabulary. Original vocabulary is circle/square and cat/dog. Reserved vocabulary is oval/diamond and sun/moon. Use both pinned Qwen2.5-Instruct checkpoints. No sample selection, generation, seeds or fitting.",
+  "regions": {
+    "coordinates": "Zero-based indices, inclusive lower bound and exclusive upper bound. Derive every boundary from rendered character offsets and its verified checkpoint tokenizer, independently for both rules. Native prompts have 90 tokens. The last token at 89 is the edited cue, so all previous tokens are the prefix.",
+    "preamble": [
+      0,
+      46
+    ],
+    "table": [
+      46,
+      67
+    ],
+    "facts": [
+      67,
+      83
+    ],
+    "frame": [
+      83,
+      89
+    ],
+    "negative_control": [
+      40,
+      46
+    ],
+    "interpretation": "The table contains all three Key entry lines. The facts contain all three card records (First tag, Second tag and Ink color) in the card's original order. The frame starts with Answer and contains the chat delimiters up to the last cue. Earlier text precedes every rule change and remains at its native memory in every factorial condition."
+  },
+  "intervention": "At each model's halfway point, equalize the two native final-token hidden states within a rule pair. In every remaining layer, average the two native keys and the two native values at every position in each selected span. Preserve all other cached entries. Run all eight subsets of three spans, including no edit and all three. Also run the entirely native model, an equal-count control averaging six identical pre-table positions and an exchange of the entire native prefix between the two rules. The number of positions differs across the three main spans. Interpret a contribution per span, not per token.",
+  "endpoint": "Use four yes and four no answer logits. Let f be logsumexp(yes) minus logsumexp(no). Within a card and key order, let D be f for the yes-correct rule minus f for the no-correct rule. For each unused-row placement form P = one half of mean(D times query sign), where the sign is +1 when the queried entry is first among the two relevant rows and -1 otherwise. Report C = P_bottom - P_top and R = C / C_cue_only for every arm. If absolute baseline C is below 0.01 natural-log units, retain raw effects and mark ratio-based predictions unevaluable.",
+  "attribution": "From C for the eight subsets, compute the signed loss on erasing each span, averaged over the six removal orders (the exact three-player Shapley allocation). Contributions sum to C_cue_only minus C_all_three, with signed negative contributions allowed. Also report each contribution divided by C_cue_only, and the contrast left after erasing the facts and after keeping just the facts. Positive contribution means the span supports this signed contrast under this intervention.",
+  "predictions": {
+    "H1_remove_facts": "Averaging the three card-fact lines preserves at most half of the position effect, R_facts <= 0.50.",
+    "H2_keep_facts": "Keeping only the facts rule-specific among the three spans preserves at least half, R_table_frame >= 0.50.",
+    "H3_largest_contribution": "The signed contribution of the facts divided by C_cue_only exceeds each of the table and frame contributions on the same scale by at least 0.20. Score each prediction separately at each checkpoint and vocabulary."
+  },
+  "checks": "Check token IDs, printed truth, query order, and offsets against the matched parent inputs. The four common conditions (native, cue only, all regions, swap all) must recover the parent logits. All three regions averaged should give a tie within each rule pair, the equal-length pre-table edit should recover the cue-only answer, and swapping the prefix should exchange the answers. Use a maximum allowed difference of 0.0003 per logit for these checks. Independently rerun the first rule pair in each placement, checkpoint, and vocabulary as full sequences for removing the facts and keeping only the facts. Compare direct projections to cached edits within the same tolerance. Reconstruct the contrasts from the printed rules, verify order-averaged contributions by the subset formula, and show sensitivity to leaving out each whole card.",
+  "sequence": "Publish this protocol before the first new span edit. Measure original words on 0.5B then 1.5B in hash-checked batches of eight rule pairs. Publish both original-word panels before opening the reserved vocabulary. Report the result of each registered test, including failures. Region comparisons reuse matched physical cards and do not estimate population prevalence or a critical exponent.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d90945c5fd6dfa5840180ecc003935b731624b8a/reports/rule-prefix-memory/README.md",
+    "https://arxiv.org/abs/1706.03762",
+    "https://arxiv.org/abs/2309.16042",
+    "https://www.rand.org/pubs/papers/P295.html",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

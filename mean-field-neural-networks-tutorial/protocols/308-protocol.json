@@ -1,0 +1,40 @@
+{
+  "study": 308,
+  "question": "Does replacing the two words being scored account for the change in the block-24 forecast, or does replacing the other two words have a comparable effect?",
+  "prediction": "I predict that removing the scored pair accounts for most of the change between the all-mentioned and all-replaced donors on the instruction-tuned checkpoint, for an edit to the other record and its edited word. A competing explanation is a shift in sensitivity to the donor vocabulary as a whole. Equal two-token substitutions to opposite pairs distinguish these explanations. Substitution effects may also depend on the presence of the other pair.",
+  "matching": "Use exactly the original target, four donor assignments, ordered physical word pairs, orthogonal attention intervention, target inverse RMS and word norms from Studies 306 and 307. In each donor either keep both pairs (P), replace only the scored pair (S), replace only the other pair (B), or replace both (U). Reuse measured P and U from the pinned Study 307. Replace the designated two tokens at the same factual slots with their Study 307 substitutes. Verify the original texts against the changed token IDs, unchanged length, and the predicted whole-word counts. Each mixed donor contains both words of one original pair, once each, with neither word of the other original pair. The two mixed conditions each introduce exactly two new word tokens. Keep evaluating the same four output rows.",
+  "estimand": "Measure both word gradients on each mixed donor and project them on the recipient’s fixed orthogonal attention update. Average across its 16 rows at the target inverse RMS and divide by the physical word norm, then average the same four donors. For each target compute T=U-P, L=((S-P)+(U-B))/2, C=((B-P)+(U-S))/2, and N=U-S-B+P. The two marginal effects sum to T. Measure the signed scored-pair share f=<T,L>/<T,T>, the four endpoint distances ||S-U||, ||B-P||, ||S-P||, ||B-U||, the distances from both mixed means to (P+U)/2, and ||N||, all normalized by ||T||. Retain unnormalized sums, separate single-donor forecasts and both word roles. Report error and coefficient against the measured recipient O for all four forecasts.",
+  "decision": "Primary cell is instruction-tuned, other-record edit, edited word. Use the established eight named halves and 16 paired block omissions. Classify as undefined if a necessary pooled denominator is zero, weak-reference if ||O||/||D||<0.25 where D is the direct response, weak-control if ||P-O||/||O||>0.25, and weak-change if ||T||/||O||<0.25. Otherwise classify scored-pair dominant if f>=0.75 and both ||S-U||/||T|| and ||B-P||/||T|| are <=0.25 pooled. Require f>0.5 and both distances <=0.40 on all eight halves and at least 12 omissions. The reciprocal rule defines other-pair dominance, using f<=0.25 pooled and f<0.5 on splits with distances ||S-P||/||T|| and ||B-U||/||T||. Equal additive contributions require 0.25<f<0.75, both midpoint distances <=0.25 and ||N||/||T||<=0.30 pooled, with 0<f<1 and midpoint distances <=0.40 on the same split criterion. Otherwise call a large interaction when ||N||/||T||>=0.50 pooled and >=0.30 under the same split criterion. All remaining outcomes are intermediate. A failed independent perturbation check leaves the interpretation unresolved. The pilot is descriptive. For all secondary cells report the same measurements and decisions. No thresholds will be adjusted using mixed-donor responses.",
+  "design": "Use 512 target rectangles per checkpoint, 256 per edit arm. The pilot covers 16 tuned cases per arm in the first target layout group. Store raw prompt-level directional measurements for both original word gaps and all relevant recipient directions, the 16-prompt mean gradients, prompt identifiers and native word scores. Track unique token sequences separately from forward evaluations, target rectangles and repeated donor uses. New mixed donors require 14,336 clean forward sequences and 28,672 word derivatives for each checkpoint. The tuned pilot uses 3,584 of those forwards. Reuse the seed-307 pilot tuple and eight full numerical-check tuples, one per block and two per vocabulary panel. This pairs new numerical results to already perturbed endpoints at exactly the same recipient directions and step sizes. A completed donor capture includes projections on all its predetermined recipient directions. The pilot scores only recipients in layout group zero. The full analysis reuses these donor captures. The 16 pilot cases per arm are part of the 256 full cases. The independent full numerical recipients are disjoint from the pilot recipients.",
+  "verification": "Rederive the target orthogonal write from unbatched attention outputs and actual head rows. Retokenize the recipient and both mixed donor variants. On eight mixed contexts (two variants of each of four donors), add ±h times the signed recipient direction, with h=1/8 and 1/16, and score the original four output words with the full vocabulary head at the recipient scale. Recompute both Study 307 endpoint derivatives from their archived perturbed scores. From these and the new scores reconstruct numerical S,B,L,C,N independently. Require the smaller-step discrepancy on every mixed context <=0.002 raw logits per unit dose and the RMS discrepancies for S,B,L,C,N <=0.02 times the target direct RMS in each edit arm and word. Report raw signs, numerators and denominators. Each checkpoint adds 8,416 full-model sequence evaluations: 224 clean recipient forwards and 16*8*16*4 perturbed donor sequences. The earlier 9,440 evaluations are reused. The pilot adds 1,052 evaluations and reuses 1,180.",
+  "validation_seed": 307,
+  "pilot_case": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "state_tolerance": 0.0001,
+  "logit_tolerance": 0.0008,
+  "primary_sources": [
+    "https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf",
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "ee9e8d1330faa7fc110fe7735421a3ad7095f2b5",
+  "source_panel": "data/language/transferring-word-gradients-from-prompts-without-the-words",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "study": 68,
+  "parent": "2876f21ce2c7e78f69a77674c698218aefb7a4b9",
+  "question": "Does a direction shared across prompts make Qwen stop because it raises the end-of-text score relative to the rest of the vocabulary?",
+  "discovery": "In study 67 all 11,309 stops across 524,288 edited decisions selected 151643. One direction, index 704 of the 0.5B bank, produced all 13 fourfold native stops on the 32 reserved prompts. No centered row, projections, reflected interventions, or equal-distance rotation outcomes were measured before this registration. These old data motivate a retrospective check. The fresh direction panel tests generalization.",
+  "competing_explanations": "A common component of an edit raises end-of-text relative to the average continuing score across prompts. Alternatively, the relative rankings of a few specific continuing tokens matter more, and any nearby direction could disrupt the rare stops equally. A sign reversal and a matched rotation separate those explanations.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "seed": 202611290680
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "seed": 202611290681
+    }
+  },
+  "end_ids": [
+    151645,
+    151643
+  ],
+  "target_id": 151643,
+  "cells": [
+    "native_chat",
+    "same_length_filler"
+  ],
+  "relative_scale": 4,
+  "axis": "For each model, multiply output rows by the final RMSNorm scales, and define the unit axis a from v_151643 minus the arithmetic mean of all continuing output rows. Exclude both official ending IDs; include all other scored output IDs with equal weight. Adding the same vector to every output row leaves a and all greedy winners unchanged. This prediction uses weights alone, with no direction or prompt outcomes fitted.",
+  "geometry": "Write u=z*a+s*w with z=a·u, s=sqrt(1-z²), and a unit w perpendicular to a. Reflect u to u-2z*a, changing only that one component. The equal-distance rotation keeps z fixed and replaces w by c*w+sqrt(1-c²)*v, where c=1-2*z²/(1-z²) and v is a uniform unit vector perpendicular to a and w from an independent Gaussian. Both comparisons change u by distance 2|z|, keeping the edit length fixed. If |z|>1/sqrt(2), this matched rotation is impossible. Record and exclude these draws from the paired rates and report the denominator. Unit-tangent degeneracies have probability zero and are likewise recorded.",
+  "old_direction_check": "On Qwen 0.5B recompute all 1,024 old directions from their archived seeds before scoring. Preselect direction 704 and neighbor 705. Order their signed projections on a relative to the old bank from largest to smallest, breaking numerical ties by index. For each apply the observed direction, its axial sign reversal, and a rotation at equal distance leaving its original projection fixed. Use all 32 reserved native prompts and the fourfold edit. Rotation noise uses PCG64(202611290682), drawing one Gaussian row for each of 704 and 705 in that order. The rankings and outcome thresholds are frozen before measuring them. Score all vocabulary IDs.",
+  "prediction": [
+    "Direction 704 has a positive projection and ranks in the top 10 of the 1,024 old directions on the centered end-of-text axis.",
+    "On the 13 originally stopping prompts, axial reflection removes at least 10 stops and the equal-distance rotation removes at most three. Report all 32 prompts and the neighbor control, including newly introduced stops.",
+    "In both checkpoints on fresh filler prompts, orienting the paired direction positively along the axis increases the end-of-text win rate by at least three percentage points relative to the negative sign.",
+    "On both fresh filler panels the sign flip changes the binary end-of-text decision at least twice as often as the equal-distance, fixed-projection rotation. A zero count in both arms provides no support.",
+    "For the 0.5B native fourfold condition, the positive side produces end-of-text wins on at least three independent fresh directions and has a higher frequency than the negative side. If fewer than three directions stop, report that replication count."
+  ],
+  "panel": "The 64 archived messages, two formats, and fourfold relative edit lengths are identical to study 67. Use the 32 previously used tags for criteria and the 32 tickets for descriptive transfer. Use 2,048 fresh base directions per model. For every base direction use +|z|, -|z| with its same tangent component and the fixed-positive-projection rotation. These are coupled interventions. Absolute probability estimates for positive or negative hemispheres do not describe the unconditional isotropic distribution; their average reconstructs it. Reuse each triple on all prompts and formats in a model.",
+  "directions": 2048,
+  "batches": 32,
+  "directions_per_batch": 64,
+  "pilot_control_seed": 202611290682,
+  "randomness": "For each checkpoint use SeedSequence(model seed).spawn(32). Each batch child spawns two children, one for the base Gaussian directions, one independently for the Gaussian tangent controls. Use PCG64 on each and draw 64 x width float64 Gaussian entries in row-major order, then normalize the base directions. Positive orientation changes only the sign of the axial component. Apply the rotation to the positive direction for the matched fresh comparison.",
+  "controls": "Keep checkpoint, prompt, state, edit length and angular distance from the starting direction fixed across the flip and matched rotation. Record end-of-text, end-of-turn, any-stop and any-token-change outcomes separately. Evaluate stopping and paired disagreements across the 2,048 independent bases, accounting for repeated directions across prompts. Record if the control angle becomes infeasible. Save projected scores, signed axes, eligibility flags, winners, seeds, model revisions, and per-prompt denominators.",
+  "verification": "Compute the centered direction again by summing differences between the target output row and all continuing rows in separate chunks and compare both axes. Verify the expected change in the centered end score, unit norms, flip distances and rotation distances. Replay card 49 native and filler states for the first eight fresh bases in each arm through the native checkpoint head. Use an independent formula for the reflection in the old-direction pilot. The old reserved-direction outcomes must reproduce study 67 before evaluating the new variants.",
+  "sources": [
+    "https://doi.org/10.1145/320941.320947",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/reports/qwen-stop-cap-union/README.md"
+  ]
+}

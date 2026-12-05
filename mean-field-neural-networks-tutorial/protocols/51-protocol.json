@@ -1,0 +1,43 @@
+{
+  "study": 51,
+  "question": "Can two earlier score vectors selected by prompt reuse forecast exact tokens and the probability of a token change on future Ministral seeds?",
+  "registration_context": "Study 48 had 63 complete score vectors. Inspection of cache counts alone showed that each of its 16 sources has a complete vector with 639 reused tokens and a complete vector with fewer. Only two sources have a fully cleared vector in that archive. Study 50 was running and its first labeled examples were visible when designing this test. Rounds 0–3 are excluded. Require the numerical forecasts to be published before rounds 4–7 begin. Use no Study 50 token outcomes to build the forecasts.",
+  "parent": "de97816cc12625189a19d6f1def2799394cc48cd",
+  "scores_commit": "e05536c546aa13d2089f5432d936608b23401f9b",
+  "inputs": {
+    "schedule": "6b8e0b990a18fd3b773f12539e7c061c3bb71fd385f03111e9c2d76fa2a938b5",
+    "old_panel": "4c76ba46e61ba6749ff287fe1c48884f34df1c4429b2a65aa0744faa487e7bb3",
+    "old_rounds": [
+      "013edd08bc90605f5a5239c6240fa75b9f8268df68e1b778e8b3a7015703f193",
+      "064eac6f63cc875c19cefaf2732e8121e007a4873735fb99db3f2fa69d6105d6",
+      "6e7c0b7aa0adcd533abc8cbc021c60adf0fb980ec201e636e29e675d7a62c0f9",
+      "c3e8af3ca9f625c84099286e5df993b91703d9a0df1e6acfc7f9cdb11574e950"
+    ]
+  },
+  "profile_rule": "Within each source, choose the earliest complete Study 48 scored request with all but the last prompt token cached for the full-prefix profile. Choose the complete request with the fewest cached tokens (earliest trial breaks ties) for the shorter-prefix profile. Use the reported pre-sampling log probabilities, divide by 1.4, and order the entire vocabulary by increasing token ID for both profiles.",
+  "checkpoint": "Ministral 3 8B Instruct 2512 Q4_K_M, upstream d2ff65a33fc5f72d77a65a2bc366feefd44ca320, GGUF 3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574, server b1-f5e6915c2",
+  "test_draws": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "primary_cell": "serial_reuse",
+  "secondary_cell": "parallel_reuse",
+  "control": "Each actual ID is compared with both earlier profiles. For a second matched control rotate the four test-seed indices once within the same source and profile. This preserves the predicted marginal counts. No seeds are fit or selected by the outcomes.",
+  "geometry": "For two normalized distributions, the exact shared-uniform mismatch D is one minus the sum of lengths of same-token interval intersections. Compute it independently as the union length of displaced cumulative boundaries. Contrast the total variation TV = sum_i abs(p_i-q_i)/2, which is the minimum mismatch across all possible couplings of these archived laws. As descriptive checks repeat the overlap for ordered ID groups of width 16, 256 and 4096. These groups measure numerical resolution and have no assumed linguistic meaning.",
+  "hypotheses": "Matching the amount of saved prefix may recover a reproducible change in output. A competing explanation is that numerical state inherited from other prompts matters even at the same reuse count. The primary comparisons use the serial condition only. The concurrent condition reuses the same seeds as a separately reported transfer check.",
+  "tests": {
+    "full_prefix_exact_advantage_on_reused_pass_minimum": 0.1,
+    "shorter_prefix_exact_advantage_on_cleared_pass_minimum": 0.05,
+    "true_seed_advantage_for_full_prefix_on_reused_pass_minimum": 0.2,
+    "absolute_error_of_mean_geometry_mismatch_maximum": 0.125,
+    "geometry_improvement_over_tv_absolute_error_minimum": 0.1
+  },
+  "denominator": "Four prospective seeds for each of 16 previously studied sources give 64 pairs per serving condition. Each pair has a cleared first pass and a second pass in the same slot with reuse. Every source gets equal weight. Report 64 pairs per condition, source- and seed-level forecasts and mismatches, plus coverage of the two chosen source profiles.",
+  "verification": "Test the intersection and boundary-union formulas on analytic examples; check the TV lower bound, nested coarsening and runtime token/seed/slot identities. Independently reproduce exact predictions using the C++17 categorical check on the archived spectra.",
+  "references": [
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp#L1157-L1222",
+    "https://github.com/llvm/llvm-project/blob/llvmorg-17.0.6/libcxx/include/__random/generate_canonical.h"
+  ]
+}

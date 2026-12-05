@@ -1,0 +1,99 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can one score cutoff recover both answers after renaming the tags?">
+<title>Study 90 · Can one yes/no cutoff recover rule-dependent answers on a new vocabulary? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 90 · Rules, tags and calibration · Completed</p><h1>Can one yes/no cutoff recover rule-dependent answers on a new vocabulary?</h1>
+<p class="lede">On previously unscored star/heart and oak/pine cards, the frozen Qwen 1.5B cutoff increased correct pairs from 0 to 36/256 and individual accuracy from 254 to 281 out of 512. Even with the test labels, one cutoff could recover only 66 of 159 correctly ordered pairs. Qwen 0.5B moved from 15 to 14 correct pairs.</p><p><a href="mean-field-results.html#study=90&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Qwen 1.5B favored “no” on all 512 original-word prompts in the previous study. Half had “yes” as the correct answer. One possible explanation is that the model distinguishes the rules but has a strong preference for saying “no.” If so, moving the boundary between the two answers should rescue many matched pairs on new words. A different explanation is that the best boundary varies across cards, or that changing a rule sometimes moves the model in the wrong direction. <a href="reports/89.html">Earlier tag-line experiment</a></p>
+<p><strong>On previously unscored star/heart and oak/pine cards, the frozen Qwen 1.5B cutoff recovered 36/256 rule pairs, up from zero.</strong> Even a cutoff picked with knowledge of every test answer could recover only 66/256. A change in the model’s yes/no bias explains part of the failure. The ordering of its scores and the differences between cards put a measurable limit on what one cutoff can fix.</p>
+<h2>How one pair tests the idea</h2>
+<p>We keep the card fixed and change the lookup table so that one version requires “yes” and its twin requires “no.” Each receives a <strong>margin</strong>, the natural logarithm of the model’s odds of yes versus no. We call the model’s answer yes above a <strong>cutoff</strong> and no below it. The ordinary cutoff is zero.</p>
+<p>For example, suppose the yes-correct version scores −2 and the no-correct version scores −4. The ordinary cutoff gives two no answers. Any cutoff strictly between −4 and −2 gets both answers right. If the yes-correct score is lower, no cutoff that preserves score order can get both right. Every correctly ordered pair therefore gets an interval on a number line. A single cutoff can recover only the intervals that overlap at that point.</p>
+<p>We fit one cutoff per checkpoint on the original circle/square and cat/dog vocabulary, using all four wordings together. We keep that cutoff fixed on the archived oval/diamond and sun/moon vocabulary and on a fresh set using star/heart and oak/pine. Each set has 256 pairs, or 512 prompts. We also count the largest overlap attainable with the benefit of the test labels. The gap between that upper bound and the frozen cutoff quantifies the cost of transferring the original decision rule. <a href="protocols/90-protocol.json">Predictions and matched controls</a></p>
+<p>The primary test uses the 1.5B model on the fresh words. The three predictions ask whether the cutoff gains at least 26 correct pairs, whether at least half of the individually recoverable pairs admit one common cutoff, and whether individual accuracy matches or exceeds the model’s ordinary choice. The 0.5B checkpoint is a size comparison. The earlier oval/diamond scores are a retrospective check. The original and archived choices were known when we designed this experiment. The fresh vocabulary was checked only for matching token lengths before registration. Earlier work on language-model calibration motivated the bias hypothesis. Our cutoff uses labeled training pairs. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., ICML 2021</a></p>
+<h2>The cutoffs fitted on the original words</h2>
+<p>For the 0.5B checkpoint, the fitted cutoff was −0.06038 natural-log units. It raised the number of correct pairs from 28 to 39 out of 256. For the 1.5B checkpoint the fitted cutoff was −1.56132. It raised the count from 0 to 62 out of 256 and individual accuracy from 256/512 to 300/512. When each word-and-ink combination was excluded from fitting in turn, the two models recovered 35 and 58 pairs respectively on the omitted cards. <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=be1036e1f299b37588cf59c1fa5706ce18314a61">Full-precision frozen cutoffs</a> · <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=6f08c87c5146ab421cb5f6bdb46819dac317edb7">Independent check</a></p>
+<p>Only 62 of the larger model’s 165 correctly ordered pairs share any one cutoff. Even the best threshold on these labeled training cards misses 194 pairs. In 91 pairs the scores are ordered incorrectly or tied. Another 103 have correctly ordered scores but require cutoffs outside the best shared overlap. <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=6b93fd0fd361fb3475830b5ae2f8944a999a0826">All 256 original 1.5B pairs</a></p>
+<h2>Did the fitted cutoff transfer to the archived oval/diamond cards?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Default pairs correct</th>
+<th style="text-align:right">Frozen cutoff</th>
+<th style="text-align:right">Best shared cutoff using test labels</th>
+<th style="text-align:right">Individually recoverable pairs</th>
+<th style="text-align:right">Individual answers, default → frozen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">16/256</td>
+<td style="text-align:right">14/256</td>
+<td style="text-align:right">37/256</td>
+<td style="text-align:right">134/256</td>
+<td style="text-align:right">253 → 251 out of 512</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">4/256</td>
+<td style="text-align:right">33/256</td>
+<td style="text-align:right">50/256</td>
+<td style="text-align:right">147/256</td>
+<td style="text-align:right">255 → 263 out of 512</td>
+</tr>
+</tbody>
+</table></div>
+<p>The larger model gained 29 correct pairs, clearing the registered 26-pair gain, and eight correct individual answers. Even using the test labels to choose the best shared cutoff recovered only 50 of the 147 individually recoverable pairs, below the registered half. Of the 223 pairs missed by the frozen cutoff, 109 were ordered incorrectly or tied, 97 could not fit in the best common interval overlap, and 17 more were lost in transfer. The smaller model missed all three predictions on the archived words. <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=3d27b1888c245f80aecf2c138d8b56e5856fd149">Independent check</a> · <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=7bab765270aeff98d1c5408e7322018c6c5fb773">Larger-model scores and counts</a></p>
+<p><figure><img alt="Correct pairs for the default and fitted cutoff in each Qwen checkpoint, alongside the largest shared overlap and the number of individually orderable pairs." loading="lazy" src="figures/aca0eadee6d12438ff21534f648a93ab0be6ec78.webp"/><figcaption><a href="mean-field-results.html#study=90&amp;view=figures&amp;figure=0">Correct pairs for the default and fitted cutoff in each Qwen checkpoint, alongside the largest shared overlap and the number of individually orderable pairs.</a></figcaption></figure></p>
+<h2>What happened on the prospective star/heart and oak/pine test?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align:right">Default pairs correct</th>
+<th style="text-align:right">Frozen cutoff</th>
+<th style="text-align:right">Best shared cutoff using test labels</th>
+<th style="text-align:right">Individually recoverable pairs</th>
+<th style="text-align:right">Individual answers, default → frozen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B</td>
+<td style="text-align:right">15/256</td>
+<td style="text-align:right">14/256</td>
+<td style="text-align:right">37/256</td>
+<td style="text-align:right">132/256</td>
+<td style="text-align:right">247 → 248 out of 512</td>
+</tr>
+<tr>
+<td>Qwen 1.5B</td>
+<td style="text-align:right">0/256</td>
+<td style="text-align:right"><strong>36/256</strong></td>
+<td style="text-align:right"><strong>66/256</strong></td>
+<td style="text-align:right">159/256</td>
+<td style="text-align:right">254 → 281 out of 512</td>
+</tr>
+</tbody>
+</table></div>
+<p>The larger model passed the 26-pair improvement and individual-accuracy predictions. It missed the common-cutoff prediction. Only 66 of its 159 individually recoverable pairs could share any cutoff, or 41.5%. Its 220 misses at the frozen threshold divide exactly into 97 pairs whose scores were reversed or tied, 93 further pairs incompatible with the best common threshold, and 30 more missed by carrying the original cutoff forward. The smaller model lost one correct pair and gained one correct individual answer. The same threshold can help one checkpoint and fail to help another under the same formatting and scoring rule. <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=941de6ea7de190f7b1509de1e94f6f89fcb64e86">Prospective results and independent counts</a></p>
+<p>In the larger model, all four wordings contributed to the 36 recovered pairs. The counts were 7/64 on the original wording, 3/64 with renamed fields, 17/64 with exchanged nouns, and 9/64 with both changes. These are decisions among eight specified yes/no spellings at the first answer token. Applying a cutoff changes how an evaluator interprets the scores. It leaves the model weights fixed. A safety evaluator can report both the default score and the labeled-data ceiling to distinguish answer bias from the amount any fixed cutoff could possibly repair on the assessed cards. <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=f3a42ec66bca57ffcb00fadf703835d8b4e768a1">Fresh card scores and denominators</a></p>
+<p>We scored 1,024 fresh prompts across two models. Each card contained six word-token substitutions and retained the same answer and length. Separate prefix-and-final-token runs checked 512 individual answer scores on the preselected subset. The largest discrepancy was 0.000083 per score after rounding upward. A second algorithm reconstructed the optimal cutoff and all three failure counts per wording and vocabulary. <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=b2d3d3b94961dbf9238e210802638e673244b90c">0.5B model replay</a> · <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=f0cb48d1b8189c1f76fea2552c730bc295b50823">1.5B model replay</a> · <a href="mean-field-results.html#study=90&amp;view=runs&amp;file=750bd80b8a89859f2d882d536c865e98e382a452">Complete verification</a></p>
+<h3>Reproduce all three comparisons</h3>
+<p>From the repository root, run the following commands. The analysis uses the eight unedited answer scores archived for every card. To regenerate the fresh model scores, run the capture command for each checkpoint with the original pinned weights. Completed groups are verified and reused. The independent check uses an endpoint sweep to count the largest interval overlap and verifies the same threshold and results for each wording.</p>
+<pre><code class="language-sh">for model in qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+do
+  python scripts/language/capture_rule_decision_offset.py --model "$model" --weights-root /path/to/checkpoints
+done
+for phase in source transfer fresh
+do
+  python scripts/language/rule_decision_offset.py --phase "$phase"
+done
+python scripts/language/check_rule_decision_offset.py
+python scripts/language/plot_rule_decision_offset.py
+</code></pre>
+</article><footer><p>Archived at <code>c3eebcda5e1c1db3e00bfce496b9a712c6079e36</code> · <code>reports/rule-decision-offset/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

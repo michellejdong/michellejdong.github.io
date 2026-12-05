@@ -1,0 +1,157 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can word placement substitute for the exact assignment?">
+<title>Study 222 · Can the other 23 word assignments predict transfer for an omitted assignment using individual word placements? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 222 · Notes, wording and score transfer · Completed</p><h1>Can the other 23 word assignments predict transfer for an omitted assignment using individual word placements?</h1>
+<p class="lede">The placement fit reduced pooled dog/cat and dog/coin error by 3.70% and 1.32%, retaining 80.02% and 43.69% of the exact-assignment gains across 768 wording matches per panel. It beat both donor controls on brick and missed them on cloud in both panels. All 512 new single-prompt replays reproduced the winner.</p><p><a href="mean-field-results.html#study=222&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Matching the exact assignment of four words to four facts improved clause-order transfer on the first dog/cat panel. That comparison treated each alternative assignment as a separate donor. Here I ask whether combining donors according to the individual word placements can recover most of the gain. A response specific to the whole arrangement could explain why the exact match helped even when single placements carry little predictive information. <a href="reports/221.html">Original comparison</a></p>
+<p>For each wording I compute the two-note interaction in a listed word’s next-token logit as the both-note score minus the early-note and late-note scores plus the neutral score. I take the difference of this interaction between the Set-negated and Zone-negated queries. This gives four word scores and six pairwise differences, which are changes in log odds. The forecast predicts these six differences when the clauses exchange order. The readouts also track the ranks of the four listed words and four earlier note tokens (fork, spoon, cat and dog), and give the winning token over the full 65,536-token vocabulary.</p>
+<h2>Prediction and matched controls</h2>
+<p>I use the frozen fork/spoon multiplier of −0.18992. Within each table, fact order and printed context I omit one of the 24 assignments. I fit an additive effect for placing each of the four words on each of the four lines, using the source wording on the other 23 assignments. I compare its prediction for the omitted assignment with zero, the mean of the same 23 donors, and 24 scrambled designs with the same rank and leverage. The exact-assignment forecast supplies the benchmark. Each panel contains 768 matched questions and 4,608 word-pair margins. The two wordings enter symmetrically. <a href="protocols/222-protocol.json">Protocol, seed and decision rules</a></p>
+<p>I predict at least 2% lower pooled error than zero and positive gains on each table. The additive fit must also beat both matched controls in all three comparisons. To recover most of the exact gain, it must pass this test, the exact gain must be positive in all three groups, and the additive fit must retain at least 75% of the pooled exact gain. I apply the same rules first to complementary-context dog/cat and then to dog/coin on those same contexts. The second panel changes one noun token in the late note and shares the neutral and early-dog controls.</p>
+<h2>Leave-one-assignment-out calculation</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo stretchy="false">(</mo><mi>π</mi><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math></span> count the physical lines with the same word under assignments <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>π</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>σ</mi></mrow></math></span>. The projection onto the constant and the nine independent word-by-line effects is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>H</mi><mrow><mi>π</mi><mi>σ</mi></mrow></msub><mo>=</mo><mo stretchy="false">(</mo><mn>3</mn><mi>k</mi><mo stretchy="false">(</mo><mi>π</mi><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><mn>24</mn></mrow></math></span>. To see this, applying the kernel to a constant returns that constant. Applied to the indicator that word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> occupies line <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>l</mi></mrow></math></span>, the kernel also returns that indicator. Among the six assignments fixing this placement, the sum of the match counts is 12 if <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo><mo>=</mo><mi>w</mi></mrow></math></span> and 4 otherwise. The kernel is symmetric and its columns are linear combinations of these indicators, so it is their orthogonal projection. Its trace is 10. A diagonal entry is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>5</mn><mo>/</mo><mn>12</mn></mrow></math></span>.</p>
+<p>Deleting the observation divides the off-diagonal weights by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mn>5</mn><mo>/</mo><mn>12</mn></mrow></math></span>. Thus each other assignment receives weight <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>3</mn><mi>k</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>/</mo><mn>14</mn></mrow></math></span>, while the omitted one receives zero. The resulting operator acts as the identity on the fitted space and as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>5</mn><mo>/</mo><mn>7</mn></mrow></math></span> on its 14-dimensional complement. I decompose the exact forecast gain into the block mean, placement effects beyond the mean, and the remaining assignment dependence. These are features of the measured log-odds contrasts at one checkpoint. <a href="https://www2.stat.duke.edu/~scs/Courses/Stat376/Papers/DiaconisSpectralRanked.pdf">Diaconis on first-order effects in ranked data</a> · <a href="https://doi.org/10.1080/00401706.1974.10489157">Allen on leave-one-out prediction</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Checkpoint and tokenizer</a></p>
+<h2>Complementary-context dog/cat result</h2>
+<p>Using only the other 23 assignments, the additive placement fit <strong>reduced pooled squared error by 3.70%</strong> against zero. The same-assignment forecast gave a 4.62% gain. The omitted-assignment fit retained 80.02% of the pooled exact-assignment gain. The pooled ratio cleared the 75% threshold. Both registered decisions also required the placement fit to beat its controls on each table, and the cloud table missed that condition. Each table contributes 384 matched questions. <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=143578a14b8499fc0bc33341773336a9566e7fdd">Raw-source hashes and results</a> · <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=e027d2bf56a24dadb049054456db9b9c399ae3bf">Individual losses</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/e0d81768af3c6381c16780b94c77634bb653dd52/data/language/assignment-matched-clause-transfer/novel">Complete source measurements (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align:right">Matched questions</th>
+<th style="text-align:right">Exact gain</th>
+<th style="text-align:right">Omitted-assignment additive gain</th>
+<th style="text-align:right">Other-donor mean gain</th>
+<th style="text-align:right">Shuffled designs, mean gain</th>
+<th style="text-align:right">Additive / exact gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both tables</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">4.62%</td>
+<td style="text-align:right">3.70%</td>
+<td style="text-align:right">2.89%</td>
+<td style="text-align:right">1.03%</td>
+<td style="text-align:right">80.02%</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td style="text-align:right">384</td>
+<td style="text-align:right">4.02%</td>
+<td style="text-align:right">0.45%</td>
+<td style="text-align:right">3.92%</td>
+<td style="text-align:right">1.88%</td>
+<td style="text-align:right">11.13%</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td style="text-align:right">384</td>
+<td style="text-align:right">5.08%</td>
+<td style="text-align:right">6.16%</td>
+<td style="text-align:right">2.11%</td>
+<td style="text-align:right">0.38%</td>
+<td style="text-align:right">121.41%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The cloud table is where the registered prediction failed. Its additive gain was 0.45%, compared with 3.92% for the simple donor mean and 1.88% for the shuffled designs. The brick table showed the reverse ordering, with a 6.16% additive gain compared with 2.11% and 0.38% for its controls. Thus the pooled 80.02% retention conceals a difference between the two table vocabularies.</p>
+<p>The mean control first averages the other 23 forecasts, then scores its prediction. The shuffled-design column averages the losses of 24 separate designs, each of which omits the target assignment and uses the same donors. All gains use the symmetric zero-forecast loss as the denominator. Solving each deleted least-squares problem directly from the six named word-pair margins reproduced every stored per-question loss.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pooled component</th>
+<th style="text-align:right">Share of zero-forecast error</th>
+<th style="text-align:right">Contribution to exact gain (percentage points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block mean</td>
+<td style="text-align:right">21.01%</td>
+<td style="text-align:right">3.09</td>
+</tr>
+<tr>
+<td>Individual placements beyond the mean</td>
+<td style="text-align:right">55.01%</td>
+<td style="text-align:right">1.61</td>
+</tr>
+<tr>
+<td>Remaining assignment dependence</td>
+<td style="text-align:right">23.98%</td>
+<td style="text-align:right">-0.08</td>
+</tr>
+</tbody>
+</table></div>
+<p>The three signed contributions sum to the pooled exact gain before rounding. When one assignment is omitted, its block mean and additive placement components retain their source signs. The residual component is multiplied by −5/7. The table measures how much each component contributed to the exact predictor under the frozen coefficient. Individual placements contributed −1.43 percentage points to the exact gain on cloud and +3.92 on brick. The residual contributions had the opposite signs, +1.40 and −1.20 points. These measurements describe two tables and eight printed contexts. The dog/coin comparison tests the same interpretation after a change of late noun.</p>
+<h2>First dog/coin measurements</h2>
+<p>The first new late-coin layout covers 768 Set-first prompts that negate Set, with the early slot neutral. Across 64 single-prompt replays, 0 unrestricted winners and 1 of 512 candidate ranks differed. The largest absolute change in a candidate-pair margin was 0.00001955 log-odds units. This layout was the first of the eight fresh single-note and two-note captures. <a href="mean-field-results.html#study=222&amp;view=runs&amp;prefix=data%2Flanguage%2Fadditive-assignment-transfer%2Fdog_coin%2Ffb_set_first_set_negated%2Flfm2-350m%2F">First raw readouts and replays</a></p>
+<h2>Held dog/coin result</h2>
+<p>Changing the late note from <em>cat</em> to <em>coin</em> reduced the pooled gain from fitting individual placements to <strong>1.32%</strong>, below the registered 2% threshold. Averaging the other 23 assignments reduced error by 2.55%, and matching the exact assignment reduced it by 3.01%. The placement fit retained 43.69% of that exact gain. Neither registered decision passed on either noun panel. Each panel covers the same 768 complementary-context wording matches. <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=c8712afb7c2021ef3076cd4910f3e3c54f38a581">Dog/coin frozen forecast</a> · <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=94926ee71fc089a48ffe29502b15b0c0f64e5f1c">Results and source hashes</a> · <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=e371687c085a8c36e63e19fe191407d9ff531498">Per-question losses</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th style="text-align:right">Matched questions</th>
+<th style="text-align:right">Exact gain</th>
+<th style="text-align:right">Omitted-assignment additive gain</th>
+<th style="text-align:right">Other-donor mean gain</th>
+<th style="text-align:right">Shuffled designs, mean gain</th>
+<th style="text-align:right">Additive / exact gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both tables</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">3.01%</td>
+<td style="text-align:right">1.32%</td>
+<td style="text-align:right">2.55%</td>
+<td style="text-align:right">0.59%</td>
+<td style="text-align:right">43.69%</td>
+</tr>
+<tr>
+<td>Cloud</td>
+<td style="text-align:right">384</td>
+<td style="text-align:right">-0.23%</td>
+<td style="text-align:right">-3.53%</td>
+<td style="text-align:right">2.66%</td>
+<td style="text-align:right">0.59%</td>
+<td style="text-align:right">Undefined</td>
+</tr>
+<tr>
+<td>Brick</td>
+<td style="text-align:right">384</td>
+<td style="text-align:right">5.90%</td>
+<td style="text-align:right">5.63%</td>
+<td style="text-align:right">2.44%</td>
+<td style="text-align:right">0.58%</td>
+<td style="text-align:right">95.34%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The cloud placement fit increased error by 3.53%. Its donor mean reduced error by 2.66%. The exact-assignment gain was also negative on cloud, so the registered retention ratio is undefined there. On brick, the placement fit reduced error by 5.63%, compared with 2.44% for the donor mean. The brick advantage over the mean and the cloud disadvantage both survived the noun change.</p>
+<p><figure><img alt="Placement fit and matched controls by note noun and table" loading="lazy" src="figures/bf5ab2e654378342b71944d258ba606fb730869c.webp"/><figcaption><a href="mean-field-results.html#study=222&amp;view=figures&amp;figure=0">Placement fit and matched controls by note noun and table</a></figcaption></figure></p>
+<p>On dog/coin, the block mean contributed +2.69 percentage points to the exact predictor’s 3.01% pooled gain. Individual word placements contributed −0.11 points and the remaining assignment dependence contributed +0.43. The placement term contributed −4.16 points on cloud and +3.50 on brick. Solving every 23-row least-squares problem directly from the named token margins reproduced the archived losses and both decisions. <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=94926ee71fc089a48ffe29502b15b0c0f64e5f1c">Component energies and gains</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/373877ad7a234967c69d4add55a3470c22a641d1/scripts/language/verify_additive_assignment.py">Independent calculation (private repository)</a></p>
+<p>The late-noun substitution required 6,144 new readouts and reused 6,144 neutral or early-dog readouts. All 512 independent single-prompt replays reproduced the full-vocabulary winner. Three of 4,096 candidate ranks moved within their verified near-tie intervals. The largest absolute discrepancy in a candidate-pair margin was 0.00003147 log-odds units. The table differences apply to these two word sets, these prompts and the pinned LFM2-350M checkpoint. The next study tests whether the difference follows the words printed in the records or the words whose logits are scored. <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=db4d0cbf66feba25412472bf415cbb87dc71cca8">Replay counts and joint decisions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/373877ad7a234967c69d4add55a3470c22a641d1/scripts/language/summarize_additive_assignment.py">Runnable figure (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/223">Crossed-vocabulary follow-up (private repository)</a></p>
+<h2>Frozen inputs and reproduction</h2>
+<p>The Set-first source captures cover 6,144 prompts with both incidental nouns, either noun alone, or neither. I archived all predictions for the complementary dog/cat panel while the Zone-first run was still collecting its neutral controls. Solving the 23-row least-squares problem afresh for each omitted assignment reproduced all six predicted margins, including the scrambled designs. In the dog/coin panel the tokenizer found exactly one change, token 5641 to 20406, in each of the 6,144 fresh prompts. The other 6,144 share the original dog/cat inputs. <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=2a31ce34bb3c9279a80f3fc4759c40006376823b">Frozen forecasts</a> · <a href="mean-field-results.html#study=222&amp;view=runs&amp;file=248cc520629212db014ba05c405e38cf4c25365f">Matched prompt manifest</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/f1334642d6b5626ed64d9702ac10bf64a2aec24b/data/language/assignment-matched-clause-transfer/novel">Immutable Set-first inputs (private repository)</a></p>
+<p>Set <code>HELD_REPO</code> to a checkout of study 221 containing its complementary-context readouts. Set <code>WEIGHTS_ROOT</code> to the directory containing the pinned <code>lfm2-350m</code> model folder. Run from the root of this study's checkout. Each step verifies the input and forecast hashes. The capture runner reuses completed batches and single-prompt replays. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/373877ad7a234967c69d4add55a3470c22a641d1/scripts/language/additive_assignment_panels.py">Prompt preparation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/373877ad7a234967c69d4add55a3470c22a641d1/scripts/language/additive_assignment_scores.py">Score calculation (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/373877ad7a234967c69d4add55a3470c22a641d1/scripts/language/verify_additive_assignment.py">Direct least-squares check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/373877ad7a234967c69d4add55a3470c22a641d1/scripts/language/run_additive_assignment_capture.py">Capture runner (private repository)</a></p>
+<pre><code class="language-sh">set -e
+panel=scripts/language/additive_assignment_panels.py
+score=scripts/language/additive_assignment_scores.py
+check=scripts/language/verify_additive_assignment.py
+python "$panel" --held-repo "$HELD_REPO" --weights-root "$WEIGHTS_ROOT"
+python "$check" inputs --held-repo "$HELD_REPO"
+python "$check" planted
+python "$score" freeze --panel dog_cat --held-repo "$HELD_REPO"
+python "$check" forecast --panel dog_cat --held-repo "$HELD_REPO"
+python "$score" score --panel dog_cat --held-repo "$HELD_REPO"
+python "$check" results --panel dog_cat --held-repo "$HELD_REPO"
+python scripts/language/run_additive_assignment_capture.py --held-repo "$HELD_REPO" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/summarize_additive_assignment.py
+</code></pre>
+</article><footer><p>Archived at <code>373877ad7a234967c69d4add55a3470c22a641d1</code> · <code>reports/additive-assignment-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

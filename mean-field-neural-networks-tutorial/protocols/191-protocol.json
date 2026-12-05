@@ -1,0 +1,83 @@
+{
+  "study": 191,
+  "question": "When a label in the answer list conflicts with a word in a record, which placement controls the next-token odds, and does the requested record matter?",
+  "parent": {
+    "revision": "ec561606b8eaa7aa737797e23e919b40757a9001",
+    "source": "neutral_forward",
+    "corpus_sha256": {
+      "pilot": "b626bb43abd5e35fc3afd3c1380cb3b9ffa205808dde99c47310c8e28b6b498b",
+      "reserved": "7190a2735ddc5314bb611418296c4aa51549015f49becbc6c309a59707b8e5e3"
+    }
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "config.json": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45",
+        "model.safetensors": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe",
+        "tokenizer.json": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "tokenizer_config.json": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+      },
+      "model_type": "qwen2",
+      "width": 896,
+      "blocks": 24
+    },
+    "smollm2-135m-instruct": {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "files": {
+        "config.json": "8eb740e8bbe4cff95ea7b4588d17a2432deb16e8075bc5828ff7ba9be94d982a",
+        "model.safetensors": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "tokenizer_config.json": "4ec77d44f62efeb38d7e044a1db318f6a939438425312dfa333b8382dbad98df",
+        "special_tokens_map.json": "2b7379f3ae813529281a5c602bc5a11c1d4e0a99107aaa597fe936c1e813ca52"
+      },
+      "model_type": "llama",
+      "width": 576,
+      "blocks": 30
+    }
+  },
+  "design": "Use the neutral forward list of study 190, its unchanged fact order, and its double-negative query. For each of the twelve assignments and four fact orders, retain query-clause order (assignment index plus fact-order index) mod 2. Edit each of the four cells in turn. Replace its original word W by a foil F either in the fact alone or in the list alone. Ask for the edited cell and its diametrically opposite, unchanged cell on the same facts. Each crossed prompt contains W and F once each. Verify on both tokenizers that the two input sequences differ only by transposing those two token IDs and are otherwise byte-for-byte identical outside the replaced words. Run deterministic raw-text CPU FP32 on both pinned checkpoints.",
+  "foils": {
+    "pilot": [
+      [
+        "fork",
+        "salt",
+        "sock",
+        "hill"
+      ]
+    ],
+    "reserved": "For each source quartet, use the same word index in the next source quartet, cycling from the third to the first."
+  },
+  "estimand": "Let d be logit(F) minus logit(W). For either query q let delta(q) = [d(F in record) - d(F in list)] / 2. Positive delta favors placing a word in the record. A fixed token-count-only model and any additive constant specific to a word give zero placement contribution. Compare delta(edited) to delta(opposite) on the same record. Positive difference measures selective sensitivity to asking for the edited cell. A positive difference can occur even when the list still dominates both questions.",
+  "predictions": [
+    "For Qwen the list dominates on at least 60% of edited-cell questions (delta < -1e-6), and a strict majority of contexts favor it in at least five of the six held-out vocabulary-by-frame groups. Test the identical frozen criterion separately on SmolLM2 as a transfer result.",
+    "For Qwen the placement effect shifts toward the record when that record is queried (delta(edited) - delta(opposite) > 1e-6), in at least 60% of contexts and with a strict majority in at least five groups. Test the same criterion separately on SmolLM2. A strong overall placement effect without selectivity allows a location preference shared across queries."
+  ],
+  "readout": "For both orientations and query roles report the five named word logits and vocabulary ranks, the unrestricted top two IDs and logits, and total vocabulary log normalizer. Count full-vocabulary greedy answers for the requested record, the word appearing only in the header, the word appearing only in the edited record, shared words and unprinted tokens. Cases tied within 1e-7 remain in the denominator. Keep both score effects and every threshold outcome even if checkpoints disagree. Report group-level signs, medians and exact denominators. Treat this as a finite fixed prompt grid.",
+  "counts": {
+    "pilot": {
+      "groups": 1,
+      "contexts": 192,
+      "questions_per_arm": 384,
+      "model_presentations": 768,
+      "individual_replays_per_model": 64
+    },
+    "reserved": {
+      "groups": 6,
+      "contexts": 1152,
+      "questions_per_arm": 2304,
+      "model_presentations": 4608,
+      "individual_replays_per_model": 384
+    }
+  },
+  "replay": "For every group run fresh single-input inference on all 32 questions per placement from the first assignment. Independently rebuild W and F, both query roles and correct tokens from the printed text and compute placement effects using opposite-sign word margins. Verify the exact bag-of-token null with a planted position-blind scoring function and the sign of a planted selective record lookup. Each edited-cell grid includes every cell, every list slot and every fact position equally within a group.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/190",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://arxiv.org/abs/2412.15115",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737"
+  ]
+}

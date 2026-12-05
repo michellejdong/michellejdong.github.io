@@ -1,0 +1,71 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the preference follow the printed words or the words being scored?">
+<title>Study 247 · With every prompt token fixed, does the starting-word preference follow the four scored words or the printed header? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 247 · Word identity and position · Completed</p><h1>With every prompt token fixed, does the starting-word preference follow the four scored words or the printed header?</h1>
+<p class="lede">On 6,144 margins the scored-list rule gained 3.01 points of uniform squared error overall. The reversal missed five points and the two printed lists split. Starting from the paired record beat position on both lists by 23.26 points on cloud and 25.31 on brick. All 107,520 native logits reproduced exactly.</p><p><a href="mean-field-results.html#study=247&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>When I exchanged the two word lists between 32 tables, choosing by printed list gained 18.01 points of uniform squared error over choosing by original table template. Changing the lookup that supplied the position anchor cut that difference to 0.97 points. Both the printed words and the scored candidate tokens changed in that experiment. Here I keep every input token fixed and read both four-word output lists from the same model pass. <a href="reports/246.html">Crossed-list result and lookup sensitivity</a></p>
+<p>The new readout scores the four words missing from the header. A header containing <em>cloud, book, glass, shell</em>, for example, now has a paired readout of <em>brick, fox, bean, star</em>. Some of these words occur in partially restored factual records. Scoring <em>fox</em> in place of <em>book</em> keeps the candidate index fixed. Choosing that index as the starting point restores <em>book</em> to its record and removes <em>fox</em> from that record. I measure how well that choice forecasts the change in the <em>fox</em> margin when the header order changes. This is a forecast of a score, including for words outside the header. <a href="protocols/247-protocol.json">Word pairs, predictions and denominators</a></p>
+<p>Both rules have exactly two available choices. One uses the position learned for the <em>cloud</em> vocabulary. The other always uses the paired candidate’s index. The printed-list rule uses position on printed <em>cloud</em> and the candidate index on printed <em>brick</em>. The other-list rule reverses these assignments, so on the new readout it selects by the words being scored. The identical position lookup for both rules matters because of the sensitivity seen in the previous study.</p>
+<p>On the archived printed readout, this exact comparison favors the printed-list rule by 8.83 points overall, 10.28 on printed <em>cloud</em> and 7.00 on printed <em>brick</em>. I predict a reversal when I change the scored outputs. The rule assigned by the scored vocabulary must gain at least five points overall and have lower error on both lists. The mirror result favors persistence of the prompt-based preference. A mixed result is unresolved. I will repeat the calculation with the <em>brick</em> position lookup and with both readouts centered on the same eight-word mean. <a href="mean-field-results.html#study=246&amp;view=runs&amp;file=9d89c7751f87d232ca870e5cec2212bee88d149a">Archived native-readout errors</a></p>
+<p>The checkpoint, all 26,880 prompts and all seven observed terms of each forecast stay fixed. The 107,520 listed-word logits provide a matched positive control for the 107,520 unlisted-word measurements. The archive retains all eight logits and 840 single-prompt replays. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Pinned checkpoint</a> · <a href="reports/226.html">Prior measurements of unprinted token scores</a></p>
+<h2>What changed when I scored the other four words</h2>
+<p>The registered reversal was unresolved. On the unlisted readout, choosing by the scored list gained 3.01 points of uniform squared error over choosing by the printed list. The registered cutoff was five points. The two lists also went in opposite directions. On printed <em>cloud</em> the scored-list rule gained 23.26 points. On printed <em>brick</em> the printed-list rule gained 25.31. Every difference compares the same 6,144 margins overall or the same 3,072 within a list. <a href="mean-field-results.html#study=247&amp;view=runs&amp;file=285b0d4d5fd4ae224a8364e99ad61554665d98c9">Results, denominators and registered decision</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Readout and fixed position lookup</th>
+<th style="text-align:right">Gain for printed-list rule, pooled</th>
+<th style="text-align:right">Printed cloud</th>
+<th style="text-align:right">Printed brick</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Listed words, cloud lookup</td>
+<td style="text-align:right">+8.83</td>
+<td style="text-align:right">+10.28</td>
+<td style="text-align:right">+7.00</td>
+</tr>
+<tr>
+<td>Unlisted words, cloud lookup</td>
+<td style="text-align:right">−3.01</td>
+<td style="text-align:right">−23.26</td>
+<td style="text-align:right">+25.31</td>
+</tr>
+<tr>
+<td>Listed words, brick lookup</td>
+<td style="text-align:right">+10.15</td>
+<td style="text-align:right">−3.81</td>
+<td style="text-align:right">+27.75</td>
+</tr>
+<tr>
+<td>Unlisted words, brick lookup</td>
+<td style="text-align:right">−0.92</td>
+<td style="text-align:right">−36.47</td>
+<td style="text-align:right">+48.77</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each entry is the difference in the two rules’ squared-error sums divided by uniform squared error for that row and group, in percentage points. Positive values favor assigning the starting word by the printed list. The shaded region marks the five-point pooled threshold. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9918e93a8d3f5419369762a7374a78766c642f7b/scripts/language/plot_changed_scored_word_list.py">Plotting code (private repository)</a></p>
+<p><figure><img alt="The printed-list rule’s gain on identical prompts when scoring listed words or their unlisted partners, shown for both fixed position lookups." loading="lazy" src="figures/5630bcd3b24b1ca18e8d56ff1a1499de7b4436cf.webp"/><figcaption><a href="mean-field-results.html#study=247&amp;view=figures&amp;figure=0">The printed-list rule’s gain on identical prompts when scoring listed words or their unlisted partners, shown for both fixed position lookups.</a></figcaption></figure></p>
+<p>The matched fixed choices explain the split. When scoring the unlisted words, <strong>starting from the record paired with the output candidate beat the fixed cloud position choice on both lists</strong>. Its pooled error was 535.34 versus 853.11 for position, a 24.12-point advantage on the uniform denominator of 1,317.55. The advantage was 23.26 points on printed <em>cloud</em> and 25.31 on printed <em>brick</em>. The two list rules assign this starting choice to opposite halves of the panel. On the printed-word control, the same paired-index choice lost to position by 10.28 points on <em>cloud</em> and won by 7.00 on <em>brick</em>. <a href="mean-field-results.html#study=247&amp;view=runs&amp;file=8c9b057154c48c0c8b9bb160d3f2b4eef1357f7a">Individual forecast residuals</a></p>
+<p>For the unlisted primary comparison, omitting one physical table at a time moved the printed-list gain from −5.05 to +2.76 points. Centering the two readouts on the same eight words gave a pooled gain of −8.42, with −36.62 on printed <em>cloud</em> and +31.30 on printed <em>brick</em>. The list disagreement persisted even though the pooled magnitude exceeded five points under this sensitivity check. Each result describes these two lists and one checkpoint. Changing a four-word readout changes both the target word and its three comparison words. Their separate contributions to the gain of the paired-index choice remain open. <a href="mean-field-results.html#study=247&amp;view=runs&amp;file=285b0d4d5fd4ae224a8364e99ad61554665d98c9">All 32 table omissions and shared-center results</a></p>
+<p>Every one of the 107,520 listed-word logits matched its archived value exactly. The same was true for the 3,360 listed-word logits captured in the 840 single-prompt replays. Across all eight words, the largest difference between a batched and an individual logit was 0.0000229. All replayed unlisted four-way winners and unrestricted top words agreed. A second calculation used literal word identities and signed mask sums to reconstruct all 98,304 single-anchor residuals under both margin definitions. <a href="mean-field-results.html#study=247&amp;view=runs&amp;prefix=data%2Flanguage%2Fchanging-the-scored-word-list%2Fcaptures%2F">Raw logits and replays</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9918e93a8d3f5419369762a7374a78766c642f7b/scripts/language/verify_changed_scored_word_list.py">Independent calculation (private repository)</a></p>
+<h2>Frozen controls and reproduction</h2>
+<p>A reconstruction from the archived single-anchor errors gave 6,144 native margins with the same two starting choices and the fixed cloud lookup. The printed-list rule’s 8.83-point pooled advantage clears the five-point criterion on this control. Both list differences are positive. Switching both policies to the brick lookup gives a different native profile, with gains of −3.81 points on printed <em>cloud</em> and +27.75 on printed <em>brick</em>. I keep the cloud lookup as the primary comparison throughout the new measurements. <a href="mean-field-results.html#study=247&amp;view=runs&amp;file=943e2fb386caeadd2683d679e0f6cca2ceae510c">Native control and all table omissions</a></p>
+<p>All 26,880 input texts and encoded token sequences match the exchanged panel byte for byte. Independent tokenization confirmed the immediate unlisted-word continuation in all 107,520 cases. Each capture stores the ascending eight-token ID roster, the eight logits in that order and the four paired unlisted columns in canonical order. In the risk summaries, <code>specific</code> chooses by printed list and <code>reversed</code> chooses by its paired list. A negative <code>reversed</code> gain on the unlisted readout favors choosing by the scored words. <a href="mean-field-results.html#study=247&amp;view=runs&amp;file=3b546b7cd19c5bc9eedcaf74533b56422a56b1ae">Frozen inputs</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/9918e93a8d3f5419369762a7374a78766c642f7b/scripts/language/verify_changed_scored_word_list.py">Independent reconstruction (private repository)</a></p>
+<p>Set <code>STUDY246</code> to the pinned parent data directory and <code>WEIGHTS_ROOT</code> to the directory containing the pinned checkpoint. The capture resumes from saved batches.</p>
+<pre><code class="language-sh">set -- --study-246 "$STUDY246" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/changing_scored_word_list.py prepare "$@"
+python scripts/language/verify_changed_scored_word_list.py inputs "$@"
+python scripts/language/changing_scored_word_list.py control "$@"
+python scripts/language/capture_changed_scored_word_list.py capture "$@"
+python scripts/language/capture_changed_scored_word_list.py verify "$@"
+python scripts/language/changing_scored_word_list.py evaluate "$@"
+python scripts/language/verify_changed_scored_word_list.py results "$@"
+python scripts/language/plot_changed_scored_word_list.py
+</code></pre>
+</article><footer><p>Archived at <code>9918e93a8d3f5419369762a7374a78766c642f7b</code> · <code>reports/changing-the-scored-word-list/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

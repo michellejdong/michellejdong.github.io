@@ -1,0 +1,81 @@
+{
+  "study": 138,
+  "question": "Does removing the early generated word interaction at all prompt positions change the final target-word preference more than removing it only at the answer marker, even at the same total intervention size?",
+  "parent": {
+    "commit": "5e51a9d2070ff6a9d64bb9ea900cd8f002506527",
+    "registration_sha256": "6d22c60e905569024560b26ceb0fbf82f51fd804f17250427bb9a09b10145198",
+    "known": "Removing the generated interaction only at the last marker produced zero opening-quote preference reversals on five held-out combinations in both checkpoints. The earlier-only, whole-prompt, rescaled and random-field interventions have not been measured."
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "block_index": 0,
+      "seed_index": 0
+    },
+    "lfm2-350m": {
+      "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+      "block_index": 2,
+      "seed_index": 1
+    }
+  },
+  "edges": {
+    "pilot": [
+      [
+        2,
+        3
+      ]
+    ],
+    "reserved": [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        5
+      ]
+    ]
+  },
+  "panel": "Use the original native token corners, sixteen templates, two absent-color questions and two markers per archived word combination. The opening quote is primary. Checkpoint, split, candidate IDs, word edits and block indices follow study 137. The pilot is descriptive. The five reserved combinations are the confirmation panel for the new whole-prompt interventions.",
+  "field": "For every token position p, collect z00,z10,z01 immediately before the block's feed-forward normalization on the three respective native prompts. Form z*=z10+z01-z00 in float64 and round once to float32. With G the trained normalization plus feed-forward sublayer, Np=G(z*)-G(z10)-G(z01)+G(z00). Autoregressive causality predicts zero at positions before the later printed edit. Verify the largest such norm divided by the donor marker residual norm <=2e-6 before setting this causally absent prefix to zero. Keep the later edited position and all following tokens, including the marker.",
+  "arms": [
+    "native",
+    "zero",
+    "marker",
+    "earlier",
+    "all",
+    "equal_energy_all",
+    "random0",
+    "random1",
+    "random2",
+    "random3"
+  ],
+  "intervention": "Use the native two-edit prompt for all arms. Subtract the indicated vector field once from the outgoing residual of the first globally mixing block and run the rest of the checkpoint normally. Marker uses N only at the last position. Earlier uses every site before the marker. All uses the full field. Equal-energy all multiplies the full field by ||Nmarker|| / sqrt(sum_p ||Np||^2). Its total squared displacement equals that of marker-only removal. Native has no intervention. Zero uses the subtraction hook with a zero field. For each of four random controls keep every site's original length, draw an independent isotropic Gaussian direction perpendicular to Np, and use zero at sites with zero length.",
+  "seed": "For control k, use NumPy Generator(PCG64(SeedSequence([138,20261130,model seed_index,target pair index,donor pair index,template index,question index,marker index,k]))). Draw one matrix in position-major order with shape (sequence length, hidden width), project and normalize each row.",
+  "eligibility": "Use the eligible records of study 137. Require a nonzero full field, nonzero marker norm and absolute native versus zero margin difference <=0.001 logit. Report eligible counts separately by checkpoint and marker. Zero denominators are unresolved.",
+  "predictions": {
+    "H1": "At the full signal size, |Delta_all| exceeds |Delta_marker| by more than 0.001 logit in at least two-thirds of eligible held-out opening-quote cases per checkpoint.",
+    "H2": "After matching total squared displacement, |Delta_equal_energy_all| exceeds |Delta_marker| by more than 0.001 logit in at least half the eligible held-out opening-quote cases per checkpoint. If only H1 holds, a larger absolute perturbation remains a plausible explanation.",
+    "secondary": "Report medians for all ablations, share of squared displacement at the marker, counts above the per-case random median by >0.001, robust word-preference reversals for every arm and both markers, and the absolute nonadditivity of earlier and marker removals. Delta is the native final two-word score margin minus the edited margin. A robust reversal has opposite signs with both margins more than 0.001 logit from a tie. Report native and edited target logits."
+  },
+  "verification": "Check reconstructed marker N against the native archived forward-anchor N from study 136 (maximum norm discrepancy / donor marker norm <=2e-6). Compare native and marker-only logits against study 137 within 0.002 per logit. Test random-site orthogonality and length and equal-energy norm within 1e-10 relative error. For template 0 question 0 quote and template 15 question 1 parenthesis per combination, independently obtain all-position G on separate native prompts and on one full-model synthetic-state injection. Rebuild N using a different subtraction order, compare every position within 2e-6 of the donor marker norm, inject all ten arms before the next block in separate full-model runs and compare both candidate logits within 0.002. Record differences in threshold decisions. Store raw per-case logits, site norms, positions, hashes, reproduction instructions, and both vector fields for the replay cases.",
+  "sources": [
+    "https://arxiv.org/abs/2309.16042",
+    "https://arxiv.org/abs/1706.03762",
+    "https://arxiv.org/abs/2412.15115",
+    "https://arxiv.org/abs/2511.23404",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/137"
+  ]
+}

@@ -1,0 +1,92 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can matching rescue two-cue retrieval after instruction tuning?">
+<title>Study 154 · Does matching the order of the fields in the records and the lookup improve two-cue retrieval, and how much does the last field influence the answer? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 154 · Training history and cue binding · Completed</p><h1>Does matching the order of the fields in the records and the lookup improve two-cue retrieval, and how much does the last field influence the answer?</h1>
+<p class="lede">Matching raised exact joint retrieval from 6/576 to 32/576 at Qwen2.5-0.5B base and from 0/576 to 8/576 at Instruct. Both gains missed the registered ten-percentage-point threshold. Placing a field last strengthened its relative single-cue effect in all 24/24 word-pair/context groups at each checkpoint. The individual and native float32 replays preserved every classification.</p><p><a href="mean-field-results.html#study=154&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the preceding pilot, Qwen's rankings reversed on 32 of 96 pairs of joint-rule lists. On 28 of those reversals, its selected cells shared a container. Only one selected the correct color-and-container diagonal. In the original query the container word always appeared after the color. This experiment moves the two fields independently in the records and in the lookup. <a href="reports/153.html">Parent pilot and classification of the selected cells</a></p>
+<p>A printed line reads <code>Record | color red | container bin | label garden.</code> The matching lookup ends in <code>Lookup | color red | container bin | label</code>. Its crossed counterpart ends in <code>Lookup | container bin | color red | label</code>. We repeat both lookups with the field order reversed throughout the printed records. Each lookup still names the same cell. The four formats use the same tokens and have the same total length within each matched prompt.</p>
+<h2>Held-out results</h2>
+<p>On six new word pairs and four new contexts, matching the field order raised exact two-cue retrieval from <strong>6/576 to 32/576</strong> in Qwen2.5-0.5B base and from <strong>0/576 to 8/576</strong> in Instruct. The gains were 4.51 and 1.39 percentage points. Both fell below the registered ten-point prediction. In all <strong>24/24 word-pair/context groups at each checkpoint</strong>, moving a field next to the answer strengthened its relative influence in the single-cue tests. The prediction for that effect required 16/24 groups. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=eb99cd038793af052fc8f7d63fc56e5b585753ad">Held-out results and four-format counts</a> · <a href="protocols/154-protocol.json">Predictions recorded before the pilot</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Joint exact pairs, matched / crossed</th>
+<th style="text-align:right">Color-only exact pairs, matched / crossed</th>
+<th style="text-align:right">Container-only exact pairs, matched / crossed</th>
+<th style="text-align:right">Median last-field effect in logits (range)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">32 / 6</td>
+<td style="text-align:right">506 / 404</td>
+<td style="text-align:right">479 / 335</td>
+<td style="text-align:right">+0.598 (+0.310 to +0.742)</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">8 / 0</td>
+<td style="text-align:right">356 / 330</td>
+<td style="text-align:right">388 / 317</td>
+<td style="text-align:right">+0.701 (+0.355 to +1.073)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each count has denominator 576. An exact pair requires all four labels on both the original and reversed assignments. The decoder knows that each word occurs twice. When each query was answered independently, neither checkpoint recovered a complete joint pair in any of the four formats. Among the successful matched joint pairs, 30/32 at base and 7/8 at Instruct had container first and color last in both records and lookup. Matching the layout helped on this panel, especially when one attribute alone determined the label. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=c2a3c7818692375d3109c6c3123b34134e4542dd">Base measurements</a> · <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=0885755528b47390506c989a7598872bb347feb0">Instruct measurements</a></p>
+<p><figure><img alt="Held-out exact joint pairs for each of the four combinations of record and lookup order. Matching container-first fields has the most correct pairs at each checkpoint." loading="lazy" src="figures/4fd88ca7cde54d6f73c44b3c675d27cc8380e3c2.webp"/><figcaption><a href="mean-field-results.html#study=154&amp;view=figures&amp;figure=1">Held-out exact joint pairs for each of the four combinations of record and lookup order. Matching container-first fields has the most correct pairs at each checkpoint.</a></figcaption></figure></p>
+<p>The two releases contributed 55,296 evaluations. Across 1,536 individual replays and a native float32 readout of the full panel, every recorded classification agreed with its primary counterpart. On 96 queries the largest discrepancy from the full-vocabulary model was below 0.000062 logits. An independent calculation parsed all printed answers, checked 112,128 choices across the three numerical modes and enumerated 168,192 balanced assignments. A fresh analysis from the raw logits reproduced both measurement archives, both result files and the figure byte for byte. These are fixed-weight, plain-text completions over 24 groups, each reused across record orders. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=5ebae7451436b17dd20eda559a4f106a62933303">Independent verification</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/016f1f10d306960317d86edac4e3325e903e40c7/scripts/language/verify_matched_field_order.py">Scoring code (private repository)</a></p>
+<h2>Two-pair pilot</h2>
+<p>Matching the field orders raised Qwen2.5-0.5B base’s exact joint retrieval from <strong>1/48 to 3/48</strong> paired lists. Instruct scored <strong>0/48</strong> under both conditions. Both missed the predicted ten-percentage-point gain. Moving a field closer to the answer did shift the relative single-cue response in the predicted direction for both word pairs at both checkpoints. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=445bc116ac0d34b212fddef2c979b5f8ef6800d8">Results with all four field-order combinations</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Joint exact pairs, matched / crossed</th>
+<th style="text-align:right">Color-only exact pairs, matched / crossed</th>
+<th style="text-align:right">Container-only exact pairs, matched / crossed</th>
+<th>Relative effect of placing a cue last, logits for garden/window and bottle/floor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B base</td>
+<td style="text-align:right">3 / 1</td>
+<td style="text-align:right">40 / 32</td>
+<td style="text-align:right">34 / 24</td>
+<td>+0.359, +0.614</td>
+</tr>
+<tr>
+<td>Qwen2.5-0.5B Instruct</td>
+<td style="text-align:right">0 / 0</td>
+<td style="text-align:right">33 / 32</td>
+<td style="text-align:right">25 / 26</td>
+<td>+0.412, +0.770</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each count has denominator 48. Each format contributes 24 pairs, from two word pairs and twelve printed orders. An exact pair requires correct labels on all four queries both before and after the label swap. The primary decoder uses the known two-copy count. Both checkpoints scored zero exact joint pairs with independent choices in all four formats. The four successful ranked pairs at base all put color last in the lookup. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=11b9508e3f86f7769e486482ed5d8dcb7fa92054">Base measurements</a> · <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=96fbe46919894eefee17c81fb71efb2cac9ba9ed">Instruct measurements</a></p>
+<p><figure><img alt="Exact joint retrieval across the four combinations of printed and queried field order at both Qwen checkpoints" loading="lazy" src="figures/c744354bedd101e80faee169f9ed2e04aba7d24e.webp"/><figcaption><a href="mean-field-results.html#study=154&amp;view=figures&amp;figure=0">Exact joint retrieval across the four combinations of printed and queried field order at both Qwen checkpoints</a></figcaption></figure></p>
+<p>The outlined cells match the printed and queried field orders. The difference between the two diagonal cells in base shows why we balanced which field came last. The two word pairs use the same red/blue bin/box context. The registered replication uses six different word pairs crossed with four new contexts, for 24 groups per checkpoint. <a href="protocols/154-protocol.json">Registered replication and hypotheses</a></p>
+<h2>Held-out inputs</h2>
+<p>The replication has six new word pairs in four contexts. Each of the four record/lookup formats contributes 6,912 prompts, for 27,648 held-out prompts per checkpoint. An independent parser recovered the same answer at every corresponding question in all four formats. The pinned base and Instruct tokenizers have the same digest. Across formats we matched each prompt’s length, token multiset, four label positions and final answer marker. A fresh directory reproduced all four prompt files and all four token archives byte for byte. The capture command below checks the stored panels before running the models. <a href="mean-field-results.html#study=154&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-field-order%2Fcolor-color%2Freserved%2F">Color-first records and lookups</a> · <a href="mean-field-results.html#study=154&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-field-order%2Fcolor-container%2Freserved%2F">Color-first records, container-first lookups</a> · <a href="mean-field-results.html#study=154&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-field-order%2Fcontainer-color%2Freserved%2F">Container-first records, color-first lookups</a> · <a href="mean-field-results.html#study=154&amp;view=runs&amp;prefix=data%2Flanguage%2Fmatched-field-order%2Fcontainer-container%2Freserved%2F">Container-first records and lookups</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/016f1f10d306960317d86edac4e3325e903e40c7/scripts/language/verify_matched_field_order.py">Independent format and token checks (private repository)</a></p>
+<h2>Predictions and controls</h2>
+<ol>
+<li>After balancing which field appears last, matching the record and lookup order will improve the fraction of joint lists solved in both label assignments by at least ten percentage points in each checkpoint. We rank the four query margins using the known two-copy count and also score the original independent choices.</li>
+<li>On at least two-thirds of word-pair/context groups, moving color to the last lookup field will strengthen the color-only response relative to the container-only response, compared with placing container last. The registered half-difference must exceed 0.001 logits.</li>
+</ol>
+<p>We run Qwen2.5-0.5B base and Instruct on identical plain-text completions. Each format includes three mapping rules, both label assignments and all four queries. Twelve printed orders balance every cell across positions and every pair of cells across pairs of positions. The pilot uses two word pairs and one context. The reserved panel uses six other word pairs and four other contexts. Olsson et al. studied how repeated token sequences can support copying. The field-order intervention tests a behavioral prediction about sequence matching. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=7089c27f5fa21d1a9aa489c58ea55b5f5f139b01">Frozen design, checkpoint revisions, formulas and decision criteria</a> · <a href="https://arxiv.org/abs/2209.11895">Olsson et al.</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B">Qwen base</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen Instruct</a></p>
+<h2>Verification and reproduction</h2>
+<p>For the pilot we captured 4,608 prompt-checkpoint evaluations across both releases and replayed 384 individually. The compact decoder agreed with the full-vocabulary model to within 0.000042 logits on the 96 checked prompts. All replayed directions and exact-list decisions agreed with the corresponding batched calculations. Using native float32 candidate logits also preserved every tested pilot classification. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=22872021017ea50f9fb1cf7840830a2f86070c6b">Base capture for matching color-first fields</a> · <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=1bd1dab71f2fb01104726c72f3eea106938c39b2">Instruct capture for crossed fields</a></p>
+<p>An independent scorer parsed the printed answers, confirmed that the token multisets, answer markers and four candidate positions matched across layouts, and enumerated all six balanced assignments for each list. The 9,600 checked choices in the batched, individual and native arrays reproduced every signed coefficient and paired result. We also reran the parent capture with its original settings on SmolLM2 base. Its saved prompts, tokens, candidate logits and capture manifest reproduced byte for byte. A clean analysis directory also reproduced all four field-order analysis files and the figure byte for byte. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=870d077f95bfccf4229e0b38b68097d9c4deecbc">Independent calculations and token checks</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/016f1f10d306960317d86edac4e3325e903e40c7/scripts/language/verify_matched_field_order.py">Scoring code (private repository)</a></p>
+<p>Run the commands below from the repository root with PyTorch, Transformers, NumPy and Matplotlib. A long replication can run each checkpoint and field order in its own process, for example with <code>--model qwen2.5-0.5b --format color-container</code>. The next invocation verifies completed captures and reuses saved blocks. The capture accepts a local <code>--weights-root</code> containing the two checkpoint directories or downloads the listed releases. Every checkpoint and tokenizer file is verified against its registered digest. Use <code>--split reserved</code> for the four-context replication. An independent output directory can be passed to all four commands with <code>--directory</code>, and an independent figure path with <code>--output</code> on the plot command. <a href="mean-field-results.html#study=154&amp;view=runs&amp;file=7089c27f5fa21d1a9aa489c58ea55b5f5f139b01">Checkpoint revisions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/016f1f10d306960317d86edac4e3325e903e40c7/scripts/language/capture_matched_field_order.py">Capture code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/016f1f10d306960317d86edac4e3325e903e40c7/scripts/language/measure_matched_field_order.py">Measurement code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/016f1f10d306960317d86edac4e3325e903e40c7/scripts/language/plot_matched_field_order.py">Figure code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/capture_matched_field_order.py --split pilot
+python scripts/language/measure_matched_field_order.py --split pilot
+python scripts/language/verify_matched_field_order.py --split pilot
+python scripts/language/plot_matched_field_order.py --split pilot
+</code></pre>
+</article><footer><p>Archived at <code>016f1f10d306960317d86edac4e3325e903e40c7</code> · <code>reports/matched-field-order/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

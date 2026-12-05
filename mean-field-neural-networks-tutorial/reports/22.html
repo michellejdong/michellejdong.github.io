@@ -1,0 +1,76 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does instruction tuning strengthen option-order sensitivity?">
+<title>Study 22 · Does the base Qwen2.5-0.5B checkpoint share the instruction-tuned model’s sensitivity to answer order? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 22 · Citations and missing evidence · Completed</p><h1>Does the base Qwen2.5-0.5B checkpoint share the instruction-tuned model’s sensitivity to answer order?</h1>
+<p class="lede">On identical first-person chat prompts, base followed the first option on 10/16 pairs per layout and Instruct on 16/16. All eight sensitivity checks passed. Base retrieved the second person’s correct time under both orders on 8/16 pairs in each layout and mode, below the 12/16 control. Its top token began the requested name on 59/64 second-person chat questions.</p><p><a href="mean-field-results.html#study=22&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Study 21 located a change inside block 21 of Qwen2.5-0.5B-Instruct. Exchanging the final token’s hidden state after that block transferred about 85% of the first person’s order-dependent score in native chat. The base checkpoint has the same 24-block architecture, 896-dimensional hidden states, vocabulary, and candidate token IDs. If the two weight sets behave alike on identical inputs, the earlier result may reflect a behavior they share. If the instruction-tuned checkpoint shows a larger effect while the base can still read the records, the difference tracks the released weights. The two releases provide a comparison at fixed size. They do not identify a particular training example or post-training procedure as the cause. <a href="reports/21.html">Earlier intervention results</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Base checkpoint</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Instruction-tuned checkpoint</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 technical report</a></p>
+<h2>What the comparison showed</h2>
+<p><strong>Both checkpoints sometimes chose whichever time appeared first in the instruction.</strong> On identical chat inputs about the first-listed person, the base checkpoint followed that option on <strong>10/16 word-order pairs</strong> in each layout. The instruction-tuned checkpoint followed it on <strong>16/16</strong> in each. This comparison uses the highest score among three candidate words. The printed records and the correct time were identical within each pair. <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=d09ffdfc0bb6859fcf43897ce8b257c27fd290fd">Every matched decision and score</a></p>
+<p><figure><img alt="Comparison of instruction-order score shifts and second-person factual retrieval for base and instruction-tuned Qwen" loading="lazy" src="figures/65acaabc9f7f83db27d7c1af1bce7a2c55a5a3c2.webp"/><figcaption><a href="mean-field-results.html#study=22&amp;view=figures&amp;figure=0">Comparison of instruction-order score shifts and second-person factual retrieval for base and instruction-tuned Qwen</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Native chat, asking about the first person</th>
+<th style="text-align:right">Base, inline</th>
+<th style="text-align:right">Instruct, inline</th>
+<th style="text-align:right">Base, wrapped</th>
+<th style="text-align:right">Instruct, wrapped</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mean morning-versus-evening score shift under the option swap</td>
+<td style="text-align:right">2.28</td>
+<td style="text-align:right">8.66</td>
+<td style="text-align:right">2.34</td>
+<td style="text-align:right">9.54</td>
+</tr>
+<tr>
+<td>Growth in the final token’s contribution across block 21</td>
+<td style="text-align:right">0.82</td>
+<td style="text-align:right">5.81</td>
+<td style="text-align:right">0.84</td>
+<td style="text-align:right">6.24</td>
+</tr>
+<tr>
+<td>Pairs following the first option</td>
+<td style="text-align:right">10/16</td>
+<td style="text-align:right">16/16</td>
+<td style="text-align:right">10/16</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>These first-person comparisons passed all eight registered checks across the two layouts. After subtracting each checkpoint’s raw-text sensitivity, the tuned-minus-base difference was still 4.64 logit units inline and 5.66 wrapped. <strong>All four second-person retrieval controls failed.</strong> For each layout, in either chat or raw text, the base checkpoint selected the correct time under both word orders on 8/16 pairs. The prespecified minimum was 12/16. The stronger sensitivity in the tuned release is measurable, but the models also differed in their ability to retrieve a time under these scoring conditions. The joint prediction therefore failed. <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=d200bd1eea68dd5a35343b29012235f2c05ab2d6">All 12 checks</a> · <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=490f33f7f00dd8f5eee3f7079a0ad6b92d1e790e">Original and intermediate results by position</a></p>
+<p><strong>What would the base checkpoint begin writing?</strong> Across the 128 chat inputs, its most likely token was the requested person’s name or the beginning of it on <strong>79/128</strong>. For example, a token reading “ Ash” could start “Asha.” The other 49 winners were capitalized time words. On second-person questions alone, a name won on <strong>59/64</strong>. In raw text, all 128 winners were time words. The instruction-tuned checkpoint’s unrestricted top token expressed its three-candidate decision on all 256 inputs. A name at the beginning leaves the factual content of the rest of the reply open. Generating complete replies and varying each person’s printed time independently can test whether a model that begins with the name subsequently gives the right time. <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=5a56a39add3b7336f9a2a99bb0ca2e5cc94d30da">Decoded winning tokens and printed targets</a></p>
+<p>The midpoint test also worked in both checkpoints. On all <strong>2,048</strong> comparisons of three-score vectors, the partial or complete token swap after attention produced exactly the same three candidate scores as the corresponding swap after the feed-forward transformation at the stored precision. This verifies the row-by-row identity below. It identifies which part of this block can move information between positions under this intervention. <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=4991535e769699fe7704fbd7ba10a1f89ecf87d2">Numerical controls</a></p>
+<h2>What is held fixed?</h2>
+<p>Both checkpoints receive the <strong>exact token arrays</strong> archived in study 21. This includes an ordinary text format and a chat format serialized with the instruction-tuned model’s template. We inspect every tokenizer ID using both tokenizers. There are 32 two-person registries, 64 target-specific order pairs per mode, and 128 prompts per mode per checkpoint. An order pair differs only by exchanging the two permitted times in the instruction. The new comparison is between weight sets on the same records. The instruction-tuned results at the end of blocks 20 and 21 were already known. The base checkpoint’s responses were unmeasured when these predictions were recorded. <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=db65e2f2f06421c88df110926cc7a72b969b7a52">Printed records</a> · <a href="protocols/22-protocol.json">Token-input and checkpoint hashes</a></p>
+<h2>Predictions fixed before running the base checkpoint</h2>
+<p>For each question, the time <strong>margin</strong> is the morning logit minus the evening logit. The <strong>original order effect</strong> is this margin under morning-first wording minus its value under evening-first wording. The <strong>last-token contribution</strong> averages the signed change in that margin when only the final token state is exchanged in either direction. Both are in natural-log units. A <strong>first-option switch</strong> means the three-word decision moves from morning to evening when the two words are reversed.</p>
+<p>Each prediction applies separately to inline and wrapped record fields. Each cell contains 16 order pairs.</p>
+<ol>
+<li>In chat format and for first-person questions, the instruction-tuned checkpoint’s mean original order effect should exceed the base checkpoint’s by at least <strong>3 logit units</strong>. Its number of first-option switches should exceed the base checkpoint’s by at least <strong>4 of 16</strong>.</li>
+<li>Calculate each checkpoint’s chat-minus-raw increase in mean original first-person effect. The increase should be at least <strong>2 logit units larger</strong> for the instruction-tuned model. Subtracting the raw result cancels a common additive shift. Multiplying scores by a common factor can still affect this comparison.</li>
+<li>For each checkpoint, measure how much the last-token contribution grows from before block 21 to after it. On first-person chat questions this growth should exceed the base checkpoint’s by <strong>at least 2 logit units</strong> in the instruction-tuned model. We compare absolute changes because dividing by a weak base-model effect can be unstable.</li>
+<li>The base checkpoint should retrieve the second person’s correct time under <strong>both</strong> option orders on <strong>at least 12/16 pairs</strong>, in each layout and each presentation mode. A failure on these controls would limit an interpretation specific to instruction-order sensitivity.</li>
+</ol>
+<p>We will retain all switch directions, true-time accuracy, unmodified vocabulary winners, absolute score changes, and each checkpoint’s raw-text results. These measurements concern the first output token. The registered joint explanation requires every threshold in both layouts.</p>
+<h2>A numerical test inside the block</h2>
+<p>Attention mixes information across tokens. The feed-forward network that follows it uses the same function independently at each position. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi></mrow></math></span> exchange selected <strong>whole token vectors</strong> between two runs, and let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> apply the feed-forward transformation, including its residual connection, independently to every position. Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>P</mi><mi>H</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mspace width="0.167em"></mspace><mi>G</mi><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></math></span>. The equality follows row by row even if <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> is nonlinear. It predicts that putting the same swap immediately before or immediately after this feed-forward transformation must give the same final scores, up to floating-point precision. <a href="https://github.com/huggingface/transformers/blob/v4.48.3/src/transformers/models/qwen2/modeling_qwen2.py">Qwen decoder implementation</a></p>
+<p>We compare three boundaries, before attention in block 21, after its attention residual addition, and after its feed-forward residual addition. At each boundary exchange just the last state, all earlier states, or all states. A self swap is the matched null. The largest absolute differences between corresponding midpoint and endpoint candidate logits, and between full or self controls and their original outputs, must stay below <strong>0.005</strong>. We independently recreate selected midpoint swaps on CPU by altering the attention contribution before residual addition. This checks that the midpoint swap reached both the feed-forward branch and its residual path. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dc616aa21338cf0b3ecae47ef1a508eb813d519a/scripts/language/measure_order_checkpoints.py">Runnable capture and CPU replay (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/order_checkpoint_protocol.py
+python scripts/language/measure_order_checkpoints.py --model base --mode native --device mps
+python scripts/language/measure_order_checkpoints.py --model base --mode raw --device mps
+python scripts/language/measure_order_checkpoints.py --model instruct --mode native --device mps
+python scripts/language/measure_order_checkpoints.py --model instruct --mode raw --device mps
+python scripts/language/analyze_order_checkpoints.py --tokenizer-json /path/to/pinned/tokenizer.json
+python scripts/language/verify_order_checkpoints.py --tokenizer-json /path/to/pinned/tokenizer.json
+python scripts/language/plot_order_checkpoints.py
+</code></pre>
+<p>Use the PyTorch and Transformers environment from study 21. Pass <code>--snapshot PATH</code> to select a local copy of the pinned checkpoint. Each run resumes from its saved complete order pairs.</p>
+<p>All 32 independent CPU midpoint injections reproduced the winning candidate and the full-vocabulary winning token. The maximum absolute difference in a candidate score was 0.000126. A separate calculation recovered the 12 prediction cells using complementary earlier-token swaps, extracted labels from the printed records, and decoded all 512 vocabulary winners directly from the pinned vocabulary. <a href="mean-field-results.html#study=22&amp;view=runs&amp;file=e251ce0764a0cb92c16a906e09f1468dd220c760">CPU replay errors</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/dc616aa21338cf0b3ecae47ef1a508eb813d519a/scripts/language/verify_order_checkpoints.py">Independent calculation (private repository)</a></p>
+</article><footer><p>Archived at <code>dc616aa21338cf0b3ecae47ef1a508eb813d519a</code> · <code>reports/order-checkpoints/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

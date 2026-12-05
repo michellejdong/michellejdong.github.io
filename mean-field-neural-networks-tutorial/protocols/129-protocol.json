@@ -1,0 +1,87 @@
+{
+  "study": "129",
+  "question": "Does changing the replacement words change the failure of adding the two individual label effects?",
+  "parent": {
+    "commit": "500721ce5620ac60ad22f898578b9735f17866e8",
+    "study": "single-label-interaction",
+    "verification_sha256": {
+      "lfm2-350m": "afd030832c31d4cf5bd4523d0481c35bbc8fb3f92856c06084a83ef0106f26cd",
+      "smollm2-135m-instruct": "c61efb9f4a3138a149c093c8d1ac8a6e007b6000398eda435d7f08533120ccab"
+    }
+  },
+  "models": {
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "words": [
+    [
+      "yard",
+      "rust"
+    ],
+    [
+      "shore",
+      "clip"
+    ],
+    [
+      "fur",
+      "loop"
+    ],
+    [
+      "van",
+      "wash"
+    ]
+  ],
+  "targets": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "rotations": {
+    "forward": [
+      3,
+      4,
+      5,
+      2
+    ],
+    "opposite": [
+      4,
+      5,
+      2,
+      3
+    ],
+    "backward": [
+      5,
+      2,
+      3,
+      4
+    ]
+  },
+  "new_capture": {
+    "targets": [
+      2,
+      3
+    ],
+    "donors": [
+      4,
+      5
+    ]
+  },
+  "known": "Only the forward assignment has been scored before registration. Its opening-quote error fractions were 0.7145 and 0.6806. The measured two-word offset gave one additional paired success in LFM2 and 25 in SmolLM2 relative to the additive estimate, each out of 64. The previously captured states for backward prompts will be scored on different target words for the first time here.",
+  "competing": "A large error may reflect the particular pair of replacement words chosen for each target. Changing the replacements while holding the target record fixed could make additivity accurate again or remove the difference in genuine-question success.",
+  "design": "Each of four target word pairs keeps the same 16 records under all three eligible disjoint replacements. Preserve the container, color pair, label assignment, order, wording, question, and marker. Genuine target questions, candidate readout and both-target endpoint are identical across assignments. Four word pairs form a fixed panel. The three assignments reuse those targets and are dependent.",
+  "capture": "There are six distinct unordered edges. The forward ring supplied four. Capture only the two missing opposite edges in one orientation. Reversing a directed edge exchanges the two mixed conditions while preserving their exact prompt strings and token IDs. Verify every reverse reference against predicted prompt text. Each checkpoint needs 32 new configurations times two single-word arms times two unused colors times two markers = 256 new inputs. Replay a fixed sample through the full-vocabulary head. No sampling or training.",
+  "readout": "The score is the final-state logit of the first target word minus the logit of the second, averaged over the unused color queries. Define I = both - first target only - second target only + neither and D = both - neither. For each replacement assignment separately R = sum(abs(I))/sum(abs(D)) over the same 64 records. A denominator at most 0.000001 is unresolved. Report raw sums and pair-specific ratios. The matched control is the published forward assignment on the exact same targets. Parenthesis is a held-out-marker descriptive comparison.",
+  "predictions": {
+    "H1": "In each checkpoint, at the opening quote R > 0.50 under both additional assignments (opposite and backward). A value at or below 0.50 on either shows assignment sensitivity at this cutoff.",
+    "H2": "At the opening quote the both-target offset gives at least 16 more paired successes than the additive approximation out of 64 in SmolLM2, under each additional assignment. In LFM2 the absolute difference is at most eight out of 64 under each. Count both genuine questions answered correctly, with strict inequalities. Report gains and losses separately.",
+    "descriptive": "For each target word pair, show the range of R across its three replacements. Report both markers in full, and never pool the known forward observations into a prospective result."
+  },
+  "checks": "Recover every cell of the original forward table. Independently rebuild prompt pairs from the text and compute target-word scores separately before subtracting. Verify counts, ratios, paired transitions, reuse and uniqueness, revision and replay checksums. Archive row-level offsets, provenance and parent source hashes.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/128",
+    "https://arxiv.org/abs/2511.23404",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

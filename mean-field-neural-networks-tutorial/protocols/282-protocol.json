@@ -1,0 +1,107 @@
+{
+  "study": 282,
+  "question": "After two pairs of header words trade positions, does the omitted word’s measured interaction follow its identity or its printed position?",
+  "motivation": "In Study 281 the error of three specific pair interactions was 0.00562 squared logits on 6,144 prospective rotated tuned margins. The pooled correction gave 0.01157, and single words alone gave 0.01980. Knowing which pairs changed helped in the layout in which those pairs were measured. In that layout an omitted word always occupies the same slot. Swapping the first two and last two words while preserving the facts makes the two explanations disagree on every omitted role.",
+  "prediction": "I predict that transporting the centered nonlinear correction with the unchanged word to its new position will lower held-out mean squared error by at least 15% compared with leaving the correction in its former slot. A printed-position advantage under the same rule would favor the positional explanation. A small or inconsistent difference leaves the alignment unresolved. I separately test whether either correction improves the receiver-only forecast.",
+  "primary_model": "instruct",
+  "primary_order": "rotated",
+  "orders": [
+    "rotated",
+    "original"
+  ],
+  "record_assignments": [
+    "original",
+    "exchanged"
+  ],
+  "row_seed": 248021,
+  "planted_seed": 282,
+  "selection": "Use all 128 donor groups per order from Study 281. Pair each with the previously unmeasured three-word headers at the complementary printed-list order (zero-based header index XOR 2) from the 256 groups of Study 279. The receiver has the same question form, factual table, factual-word assignment, record order, filler pair and answer assignment. Each lexical configuration changes from slots (1,2,3,4) to (2,1,4,3). All four omitted-word roles move. Hold every character after the first line fixed.",
+  "local_forecast": "At layout X and literal question let d0, di and dF be the measured native higher-ID minus lower-ID target-word gaps on the natural, singleton and fully changed header. Let si=di−d0. When word i is the only one left unchanged, use the receiver-only baseline B_Xi=[d0+sum(j != i)sj+dF−si]/2. It is the midpoint of predicting from the natural and the fully changed headers. If the response has only single and pair terms, B averages to the true mean of all four triple gaps. Publish both endpoints’ forecasts separately.",
+  "matched_controls": "Measure the donor triple gap y_Di and compute c_i=(y_Di−B_Di)−mean_j(y_Dj−B_Dj), separately for each literal question, record edit, group, assignment, order and checkpoint. Freeze W_i=B_Ri+c_i and P_i=B_Ri+c_pi(i), where pi(i) is the DONOR role occupying the RECEIVER role i’s printed slot. The donor correction multiset and mean are exactly matched across the four omissions. Also freeze B_Ri, word- and position-aligned centered corrections built from the donor’s second-order pair forecast instead of its measured triple, the natural-header single-word sum and the reverse full-header forecast. No receiver triple outcomes may enter any forecast.",
+  "estimand": "Primary loss is MSE of the target word gap after subtracting the mean gap on the two off-target questions about that same table, with exactly the same correction to observed and forecast gaps. Average both targets, three edits, four omitted roles and both assignments in each of the 128 equally weighted matched groups. Original order and base checkpoint give three sensitivity panels. Repeat the calculations on uncorrected and generic-corrected target margins.",
+  "decision": "Let R=(MSE_position−MSE_word)/max(MSE_word,MSE_position), or zero when both vanish. Favor the word when R>=0.15, both 64-group word families favor it, and at least 12 of 16 paired block omissions favor it. Favor printed position with the symmetric negative rule. Otherwise report unresolved. Report absolute MSE improvement or deterioration of each against the receiver-only forecast. Beating the alternative alignment while losing to the receiver-only baseline does not demonstrate beneficial transfer.",
+  "algebraic_check": "With common local baseline B and centered donor corrections c_w,c_p, compare the mean squared size of each correction and twice the mean product of the actual receiver residual y−B with each correction. Since the corrections are permutations, their squared sizes are equal. MSE_P−MSE_W equals twice the mean of (y−B)(c_w−c_p) for every matched group and all three scoring modes. Each alignment’s MSE reduction from B equals twice its corresponding product minus its squared size. Report squared sizes and signed alignments. Independently check that the centered donor correction equals y_i+d_i minus its mean over the four omitted roles. Both endpoint forecasts have the same dependence on the omitted singleton.",
+  "verification": "Pin and independently check both numerical forecast banks before any receiver triple capture. Verify all 30,720 new strings against prior captures, the donor permutation, exact receiver natural/single/full headers, lexical answers, token IDs and the moved words’ printed slots. Rebuild all 30,720 observed donor gaps per checkpoint and recover the 92,160 previously archived receiver anchor decoding choices per checkpoint. Rerun every 32nd new prompt individually, project row seven of every 128-row batch independently, and use a separate literal recount to recover the word and slot permutation and all seven errors, 16 omissions and squared-error identities. Test planted word, position, harmful-transfer and tied cases.",
+  "balanced_pilot": "After locking the numerical forecasts, measure 3,840 rotated tuned inputs for 32 full groups, both partner tables for every one of the 16 factual pairs. Divide each pair’s eight matched groups into four two-table sets ordered by question form, header order, filler pair and answer assignment. For zero-based wave w and factual pair j, use the two-table set indexed (w+j) modulo 4. Present both assignments, all four omitted roles, all three record edits and five questions within each group. The first wave supplies 1,536 corrected target margins and an independent literal and hidden-state replay. Reserve the registered decision for all 128 groups. The pilot is included in the full analysis.",
+  "denominators": {
+    "record_orders": 2,
+    "factual_assignments": 2,
+    "omitted_roles": 4,
+    "groups_per_order": 128,
+    "groups_per_family": 64,
+    "factual_pairs": 16,
+    "groups_per_factual_pair": 8,
+    "template_blocks": 8,
+    "paired_block_omissions": 16,
+    "groups_per_omission": 96,
+    "unique_new_prompts": 30720,
+    "unique_prompts_per_order": 15360,
+    "new_checkpoint_prompt_evaluations": 61440,
+    "roster_word_logits": 491520,
+    "primary_margins_per_order_checkpoint": 6144,
+    "forecasts_per_input": 7,
+    "individual_reruns_per_checkpoint": 960,
+    "independent_projections_per_checkpoint": 240,
+    "pilot_groups": 32,
+    "pilot_prompts": 3840,
+    "pilot_margins": 1536,
+    "pilot_individual_reruns": 120,
+    "pilot_hidden_state_projections": 30
+  },
+  "scope": "The intervention compares one fixed permutation of four listed words at matched factual questions. The word and its factual role move together. The two checkpoint revisions and record orders describe this finite prompt panel.",
+  "triple_study": "c32f30e94c501d014209039e743984c6bc7b2a73",
+  "paired_study": "ee58e99365496d766ebd85f9109d20346d06489d",
+  "single_study": "bbfbc456a9c4cf47a3fadd5400c8f179896a9980",
+  "hybrid_study": "3e8c9d6d1602451ca128fc29be784a1a3bde4c85",
+  "crossed_study": "a85a605a4297b25a2777bfbfbeed822f080ffbc4",
+  "rotated_study": "59673fc66b4c1dd9492c8a720886cfd6741f0bcf",
+  "original_study": "efef067f75e30b7408161d460f0af17007fc1765",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "generic_calibration": "82a003ba038b9a11b21a1d3e67b0e72f39e2c9c0"
+  },
+  "word_pairs": [
+    [
+      "cloud",
+      "brick"
+    ],
+    [
+      "book",
+      "fox"
+    ],
+    [
+      "glass",
+      "bean"
+    ],
+    [
+      "shell",
+      "star"
+    ]
+  ],
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/c32f30e94c501d014209039e743984c6bc7b2a73/reports/predicting-a-third-header-word/README.md",
+    "https://aclanthology.org/2024.findings-naacl.130/",
+    "https://arxiv.org/abs/2309.03882",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ee58e99365496d766ebd85f9109d20346d06489d/reports/predicting-two-word-header-changes/README.md",
+    "https://pubsonline.informs.org/doi/10.1287/moor.25.2.157.12225",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/bbfbc456a9c4cf47a3fadd5400c8f179896a9980/reports/changing-one-header-word-at-a-time/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/3e8c9d6d1602451ca128fc29be784a1a3bde4c85/reports/separating-header-words-from-record-words/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/a85a605a4297b25a2777bfbfbeed822f080ffbc4/reports/crossing-word-lists-with-record-templates/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/59673fc66b4c1dd9492c8a720886cfd6741f0bcf/reports/asking-about-the-other-two-records/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/efef067f75e30b7408161d460f0af17007fc1765/reports/restoring-record-order-for-off-target-questions/README.md",
+    "https://aclanthology.org/2023.acl-long.783/"
+  ]
+}

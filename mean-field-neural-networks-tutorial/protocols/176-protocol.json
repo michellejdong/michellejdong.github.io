@@ -1,0 +1,30 @@
+{
+  "study": 176,
+  "question": "Can reordering two logically equivalent set clauses change whether a model follows the same partner, even with exactly the same tokens?",
+  "source_revision": "90ca845558b2ca3feb9ed3727d13f2f900c21bda",
+  "source_registration": "2fa42535de8d8861259a26e2f2cb1e1e1ebe48b95ac72eb760a7b2a3b511ab98",
+  "source_corpora": {
+    "pilot": "8be50b0ed53c2f6df2f205d4f0fea5c6e026b89a367ef8f56c132a1965676fbf",
+    "reserved": "4f99e19f1293bc40eef6c3ffd27432b72105febfb09c2e118048ad85902dad09"
+  },
+  "known_at_registration": "The named-set advantage had reproduced in both SmolLM2 checkpoints in study 175. Qwen base pilot data and previous direct questions were available. Neither of the two double-clause prompts had been generated or measured for this study.",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775"
+  },
+  "wording": {
+    "affirmative_last": "Besides the {key}, the other record not in Set {other} and in Set {tag} has the label",
+    "negative_last": "Besides the {key}, the other record in Set {tag} and not in Set {other} has the label"
+  },
+  "design": "Use the identical four printed facts, matching identities, both A/B name assignments, both word assignments, four balanced reading orders, anchors, four pilot exchanges and eighteen held-out exchanges from study 175. There are precisely two disjoint sets and the anchor's set contains exactly one other record. Both clauses must select precisely that partner when evaluated on the facts. Verify identical token multisets, including punctuation, for the two query forms under each tokenizer. Each model receives 1,536 unique pilot and 6,912 unique held-out inputs in literal completion format. Both are instruction-tuned releases; neither uses chat wrappers. No randomization or pilot fitting.",
+  "measurement": "Use first printed word minus second printed word next-token logit. At fixed exchange, order, word assignment and anchor, average the two tag-name assignments within each matching. There are two matching pairs that switch the correct partner word. A hit shifts the margin toward the correct word by more than 0.002 logits, a tie has absolute shift at most 0.002 and a strict flip requires the correct word to lead on both prompts by more than 0.002. All comparisons stay in the denominator (256 pilot or 1,152 held-out per wording per model; 64 per exchange). Store both signed margins for each matched change so comparison-level disagreements are identifiable.",
+  "H1": "If the most recent set name pulls the response toward its members despite the negation, putting the affirmative clause last will improve held-out rank hits by at least five percentage points over negative-last and win in at least 12 of 18 exchange groups. Evaluate separately for each checkpoint. Give the sign and disagreements even if the effect reverses.",
+  "stability": "A separate finite-panel stability check requires an absolute rank hit rate gap at most two percentage points and at least 90% of matched comparisons retaining the same three-way hit/tie/miss verdict across wordings. Small net gaps alone can hide offsetting changes. A miss on both registered rules is informative. These thresholds are descriptive rules for the fixed panel.",
+  "verification": "Freeze the protocol and both checkpoint revisions before any model outcome. Independently parse the two clause orders and evaluate their logical intersection on all four keys. Archive raw candidate logits, encoded input IDs and tokenizer/weight hashes. Full-sequence individual replay covers both wordings, all three matchings, both tag-name assignments, both word assignments and all four anchors on the first selected order of the first exchange per context (96 pilot, 288 held-out). A perfect partner on planted margins must give exact agreement on all comparisons; reversing one wording's target must give the opposite outcome. Keep any measured order effect distinct from a general explanation of negation processing.",
+  "sources": [
+    "https://aclanthology.org/2023.starsem-1.10/",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/175"
+  ]
+}

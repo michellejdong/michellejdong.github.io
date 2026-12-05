@@ -1,0 +1,40 @@
+{
+  "study": 84,
+  "parent_commit": "5c50917a123b5bc69fd3a7d5c671613756334c4a",
+  "question": "When moving an unused lookup entry changes an answer, does the rule flip move the final state differently, or does the output layer respond differently to the same movement?",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "qwen2.5-0.5b-instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "qwen2.5-1.5b-instruct": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  },
+  "prior_aggregate_sha256": {
+    "source": "1c505ecb61e5bd6d98193d0135b239bea98aafa2c3cffb3923ca38fe4dffb840",
+    "transfer": "6b05712a81deb33df9cea7ad85dd72a14f28ae3c58a01ee3e161f348dafbf250"
+  },
+  "input_manifest_sha256": "da05f62ece0120e4335c77b5639a8733bb61e2a90011636386e516481cf8d927",
+  "checkpoint_manifests": {
+    "qwen-depth-amplitude/checkpoints.json": "0988a13fe521cb8ea5dceeb66d345121f41d5c33a6818dad361ef16db7c9f6cb",
+    "smollm2-ending-transfer/state-audit.json": "fe988136456415957023e79fdebed9fb1d4f8906e86f0b777b002ed6e4194958"
+  },
+  "known_before_measurement": "The original and renamed vocabularies in study 83 both gave a positive first-changeable-entry coefficient with the unused line on the bottom and a negative one with it on top for Qwen2.5-0.5B-Instruct. The two native endpoints and raw states for that model and SmolLM2 have already been published. No crossed midpoint/displacement score or linear-response test below has been examined. No three-entry prompts have been run on the 1.5B checkpoint in this project. Its tokenizer and chat-template file hashes match those of the 0.5B checkpoint.",
+  "design": "For each vocabulary use only the two endpoint placements, top T and bottom B. Match the same physical card and same order o of the two changeable lines. Use both rules and arrange the final pre-RMSNorm states as h_yes and h_no using the truth read back from the printed lines. Each matched unit has both placements, with identical tag facts, key entries and question. There are 64 units per checkpoint and vocabulary. No tuning, sampling or new decoder training. Use the prior frozen eight answer token IDs per tokenizer. Use the archived float32 states for both smaller checkpoints. Run the identical native prompt IDs freshly on Qwen2.5-1.5B-Instruct, checking every rendered input with that release's tokenizer.",
+  "hypotheses": "Moving the invariant line may change which direction and how far a rule flip moves the final state. A competing explanation is that the same movement receives a different answer score around a different part of state space because final RMS normalization and pooled word probabilities are nonlinear. Both can contribute.",
+  "endpoint": "With m_p=(h_yes,p+h_no,p)/2 and d_p=h_yes,p−h_no,p, cross the two midpoints with the two rule-dependent state differences within each matched unit and checkpoint. Evaluate F(p,q)=f(m_p+d_q/2)−f(m_p−d_q/2) in float64. f is logsumexp of the four yes logits minus logsumexp of the four no logits after the checkpoint's own learned RMS normalization and output rows. The diagonal reconstructs native rule effects. Off-diagonal endpoints are constructed final states. They do not require a model to generate the hybrid state from a prompt. Only perform swaps inside a checkpoint, never between different hidden spaces.",
+  "estimand": "Across the 64 units for a vocabulary/model, P_pq=mean(a o F(p,q))/2 where a codes the first-tag identity and o the relative order of the changeable lines (a o=+1 if the queried entry is first). Write N=P_TT−P_BB. Define D=0.5[(P_BT−P_BB)+(P_TT−P_TB)], the effect of substituting the rule-dependent difference, and M=0.5[(P_TB−P_BB)+(P_TT−P_BT)], the effect of substituting the midpoint. N=D+M exactly. Report all four P values, both order-specific paths, D and M, and an absolute share |D|/(|D|+|M|). A denominator <=1e−10 gives an undefined share. Cancellation can produce large components of opposite sign. An exactly linear f is insensitive to the midpoint. The two synthetic swaps quantify a final-state readout intervention; they do not locate a circuit or give a width-scaling law.",
+  "susceptibility": "Compare the exact finite difference to grad f(m_p) dot d_q, the derivative for a small displacement. For cross conditions report the median and maximum absolute error, all sign agreements with tolerance 1e−10, and ties. Use the analytic RMSNorm and logsumexp gradients in float64 and verify against automatic differentiation on selected cases. Record the state difference norms and their within-card cosine for interpretation.",
+  "predictions": [
+    "In 0.5B-Instruct, for both vocabularies |N| >= 0.01 natural-log units, D has the sign of N, and |D|/(|D|+|M|) >= 0.75.",
+    "In 0.5B-Instruct the top-placement displacement on the bottom-placement midpoint still gives P_BT < 0 on both vocabularies.",
+    "In 0.5B-Instruct, in each vocabulary and each of the two off-diagonal conditions, the local derivative has the same strict sign as the finite difference in at least 56/64 units and the median absolute error is <=0.01. Treat zero or tied signs as unsuccessful.",
+    "For the fresh 1.5B-Instruct checkpoint, in each vocabulary require P_BB > 0 and N <= −0.02. Also predict that D has the sign of N and its absolute share is at least 0.75 in each vocabulary. Report the placement and decomposition criteria separately, even if one fails."
+  ],
+  "controls": "Read all 8 output rows from the pinned safetensors and use the exact epsilon and learned normalization gain. Independently reconstruct the native logits and paired score from the archive within 2e−4 per logit and 4e−4 per pair. Report native versus reconstructed sign counts. Verify the exact decomposition on both swap paths; exchanging rule labels negates F and a zero displacement yields zero. Validate midpoint-only and displacement-only analytic toy readouts. Check the gradient with automatic differentiation and replay a fresh large-model card individually. No model dimensions or weight vectors are shared across releases.",
+  "sequence": "Publish the design before inspecting crossed readouts. Evaluate both vocabularies of the previously studied checkpoints and publish their native controls, all hybrid scores, and decompositions before evaluating the larger checkpoint. Then collect the new 1.5B original-vocabulary endpoints and publish before measuring its frozen alternate vocabulary. Both phases and the fresh checkpoint must remain visible, even if the larger model contradicts the small model.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/5c50917a123b5bc69fd3a7d5c671613756334c4a/reports/key-distractor-position/README.md",
+    "https://arxiv.org/abs/1910.07467",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

@@ -1,0 +1,260 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can ambiguous letter choices be explained by mixing hinted answers?">
+<title>Study 99 · Can one yes/no probability explain all four letter responses as a mixture of supplied yes and no? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 99 · Coded answers and identity cues · Completed</p><h1>Can one yes/no probability explain all four letter responses as a mixture of supplied yes and no?</h1>
+<p class="lede">On river/lake and wind/dust, both instruction-tuned Qwen checkpoints again placed an unassisted letter probability outside the hinted range on 32/32 lookups each. LFM2 fit 22/32, up from 12/32 on the original words. Each of the ten remaining cases required incompatible weights across legends. For Qwen 0.5B base, every weight fit every case. Only the base checkpoint passed the common-weight and direct-weight predictions. No checkpoint passed the truth-separation or correct-key prediction.</p><p><a href="mean-field-results.html#study=99&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose a model first decides whether a lookup is true and then translates its decision into the letter requested by the user. The model could be biased toward “no” and still follow this two-step process. We can test one consequence. If we measure how it uses the letters when we explicitly supply <strong>no</strong>, and again when we supply <strong>yes</strong>, can a weighted average of those two responses reproduce its answer without a hint? <a href="reports/98.html">Earlier answer-label experiment</a> · <a href="protocols/99-protocol.json">Predictions recorded before the new measurements</a></p>
+<h2>A card you can check by hand</h2>
+<p>The table reads “triangle means dog, square means cat, circle means dog.” The question asks if square goes with cat. The answer is yes. We show Qwen 1.5B Instruct four versions of the legend. Each row below gives the probability that its next answer is A, restricting the choice to A or B. This is the same original-word card as the worked example in study 98, with the larger Qwen checkpoint.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>What the legend says</th>
+<th>Which line comes first</th>
+<th style="text-align:right">Supplied no</th>
+<th style="text-align:right">Supplied yes</th>
+<th style="text-align:right">Unassisted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A means yes</td>
+<td>yes</td>
+<td style="text-align:right">3.3%</td>
+<td style="text-align:right">70.0%</td>
+<td style="text-align:right">20.2%</td>
+</tr>
+<tr>
+<td>A means yes</td>
+<td>no</td>
+<td style="text-align:right"><strong>31.2%</strong></td>
+<td style="text-align:right"><strong>56.7%</strong></td>
+<td style="text-align:right"><strong>8.6%</strong></td>
+</tr>
+<tr>
+<td>B means yes</td>
+<td>yes</td>
+<td style="text-align:right">98.2%</td>
+<td style="text-align:right">25.4%</td>
+<td style="text-align:right">89.0%</td>
+</tr>
+<tr>
+<td>B means yes</td>
+<td>no</td>
+<td style="text-align:right">41.3%</td>
+<td style="text-align:right">29.6%</td>
+<td style="text-align:right">58.4%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Look at the second row. Mixing 31.2% and 56.7% in any proportion always gives at least 31.2%. The unassisted result, 8.6%, falls below the more conservative endpoint by <strong>22.5 percentage points</strong> using the unrounded values. Even letting the model use a different mix on every row cannot explain this row to within five points. On this card the best common fit uses the supplied-no responses alone and still misses by 22.5 points.</p>
+<h2>What is the effective model?</h2>
+<p>For each legend <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi>j</mi></msub></mrow></math></span> be the unassisted probability of A, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>n</mi><mi>j</mi></msub></mrow></math></span> the probability after supplying no, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mi>j</mi></msub></mrow></math></span> the probability after supplying yes. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is the probability of using the yes response, the mixture predicts</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>w</mi><mo stretchy="false">)</mo><msub><mi>n</mi><mi>j</mi></msub><mo>+</mo><mi>w</mi><msub><mi>y</mi><mi>j</mi></msub><mo>,</mo><mspace width="2em"></mspace><mn>0</mn><mo>≤</mo><mi>w</mi><mo>≤</mo><mn>1</mn><mo>.</mo></mrow></math>
+</div>
+<p>The four probabilities of the supplied-no response make one point in four dimensions. The four supplied-yes probabilities make a second point. All mixtures lie on the straight segment between those points. This is a two-state effective description, an example of asking how much behavior one aggregate variable can explain. A model passing this test could still use a different internal computation.</p>
+<p>We measure the <strong>smallest worst-case error</strong>, the smallest possible value of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>max</mo><mi>j</mi></msub><mo stretchy="false">|</mo><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><msub><mi>g</mi><mi>j</mi></msub><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></span>. An error of 0.05 means five percentage points. We also report the full <strong>compatible interval</strong>, the range of weights for which every legend falls within that tolerance. If supplying yes and no produces identical responses, the entire interval from zero to one can fit, and the letter responses tell us nothing about <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>. This geometry is a small convex optimization problem. Previous work has separately investigated output bias from prompt formatting and the use of arbitrary output labels. <a href="https://web.stanford.edu/~boyd/cvxbook/">Boyd and Vandenberghe</a> · <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al.</a> · <a href="https://arxiv.org/abs/2303.03846">Wei et al.</a></p>
+<p>The mixture acts on probabilities conditional on the specified answer tokens. It models a two-stage forced-choice procedure. The external hint also changes the prompt, so a large error can arise when the hint changes how the model reads the legend. The experiment measures the adequacy of these two observable endpoints.</p>
+<h2>Which comparisons test the explanation?</h2>
+<p>We test LFM2-350M, Qwen2.5-0.5B base, Qwen2.5-0.5B Instruct and Qwen2.5-1.5B Instruct on the same 16 cards. For each card we exchange the values of the two active entries. The word counts stay fixed and the truth of the queried statement flips. Both Qwen 0.5B releases receive identical tokens in the Instruct format. The original vocabulary is circle/square and cat/dog. The registered replication uses river/lake and wind/dust. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=638665f44ae9c085f39f69f4b530c6e69db9ea11">Pinned models and input formats</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved-word prediction per checkpoint</th>
+<th>Matched comparison</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>H1.</strong> A common weight fits at least 24/32 card/table cases.</td>
+<td>All four legend probabilities must fall within five points of prediction after accounting for replay uncertainty.</td>
+</tr>
+<tr>
+<td><strong>H2.</strong> The direct yes/no weight fits at least 16/32 cases.</td>
+<td>Set the weight to the same model’s probability of yes on the original question, conditional on its yes/no answer tokens.</td>
+</tr>
+<tr>
+<td><strong>H3.</strong> The weight increases with truth on at least 8/16 table swaps.</td>
+<td>Both table states must fit. Even the lowest plausible weight on true must exceed the highest plausible weight on false by at least 0.10.</td>
+</tr>
+<tr>
+<td><strong>H4.</strong> Using the correct key’s endpoints helps on at least 16/32 cases.</td>
+<td>Borrow both supplied-answer responses from the other query on the very same table. Compare the best possible fit in each case and require at least a two-point advantage for the original query.</td>
+</tr>
+</tbody>
+</table></div>
+<p>We keep the same cards when the fit is impossible or the compatible interval is wide. There is no random sampling. For each model and vocabulary we use 416 distinct prompts, including 128 newly measured supplied-answer prompts on the reversed table. Every raw answer score has a second forward pass, and both measurements use exactly the same printed input tokens.</p>
+<p>For numerical checks, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>η</mi></mrow></math></span> be the largest absolute difference between a probability and its replay for one checkpoint and vocabulary. We set <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>δ</mi><mo>=</mo><mo>max</mo><mo stretchy="false">(</mo><mn>0.0001</mn><mo>,</mo><mn>8</mn><mi>η</mi><mo stretchy="false">)</mo></mrow></math></span>. A <strong>definite fit</strong> has error at most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn><mo>−</mo><mi>δ</mi></mrow></math></span>. A <strong>definite failure</strong> has error above <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn><mo>+</mo><mi>δ</mi></mrow></math></span>. For the truth comparison we require definite fits on both tables, then give each weight the wider interval at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.05</mn><mo>+</mo><mi>δ</mi></mrow></math></span>. A <strong>narrow interval</strong> has width at most 0.50 at the ordinary five-point tolerance. All 32 cases are included in its denominator.</p>
+<h2>Reserved-word replication</h2>
+<p>Changing the table to river/lake and wind/dust preserved the clearest failure. At <strong>both instruction-tuned Qwen checkpoints, 32 of 32 lookups</strong> had an unassisted letter probability more than five percentage points outside the range of the supplied yes and no answers. Across the two vocabularies that is 64/64 lookups at each checkpoint. The four legends on a given lookup are matched measurements, and the two vocabularies reuse the same layouts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Best fit (/32)</th>
+<th style="text-align:right">Outside an endpoint range (/32)</th>
+<th style="text-align:right">Direct weight fits (/32)</th>
+<th style="text-align:right">Narrow weight interval (/32)</th>
+<th style="text-align:right">Truth separated (/16)</th>
+<th style="text-align:right">Correct key helps (/32)</th>
+<th style="text-align:right">Median best error (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">3.5</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2.3</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">41.7</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">18.2</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only Qwen 0.5B base reached the first two registered thresholds. It fit all 32 lookups using the direct yes/no weight, and the entire range from zero to one also fit every lookup. The letter answers provide no leverage for estimating a yes/no probability at this tolerance. None of the four checkpoints passed the truth-separation or correct-key predictions. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=6eb98a3c1a743421caf199391be6ba79ac573c5d">Base weight intervals</a></p>
+<p>LFM2 improved from 12/32 to <strong>22/32</strong>, two short of the registered threshold of 24. In all ten remaining failures, every legend could be fit individually within five points, but the required weights had no common overlap. Eleven of 16 table swaps fit in both states. None yielded the registered increase in the inferred weight when the lookup became true. Word choice therefore mattered for this checkpoint even though table structure, question, and answer format were held fixed. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=a9c701dfa6fe9ef09d82967dd06f87816cca9aff">LFM2 case fits</a> · <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=48770361483ea757e046169eb1bd901b2cf55790">Matched truth flips</a></p>
+<p><figure><img alt="Each dot is one reserved-word lookup. Qwen base is wholly within the five-point tolerance and both Qwen Instruct checkpoints lie beyond it. The right panel shows the incompatibility on one lookup." loading="lazy" src="figures/8427576a47898c47b59ccda2f9607c83354f7473.webp"/><figcaption><a href="mean-field-results.html#study=99&amp;view=figures&amp;figure=0">Each dot is one reserved-word lookup. Qwen base is wholly within the five-point tolerance and both Qwen Instruct checkpoints lie beyond it. The right panel shows the incompatibility on one lookup.</a></figcaption></figure></p>
+<p>Every reserved-word classification cleared the numerical guard. This replication covers 1,664 model-prompt evaluations, including 512 newly measured prompts, and 7,168 raw answer-token scores with independent replays. The largest replay differences were 0.0000744 in raw score and 0.0000167 in conditional probability. Together the two panels cover 3,328 evaluations, including 1,024 newly measured prompts. The result concerns the next-token probabilities of these models on these lookups. A follow-up can test whether allowing the probability of answering with a letter to vary across legends explains LFM2’s incompatible weights. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=df6e1a455e6d4eac3df4b803261c3658c97f600e">Reserved-word verification</a></p>
+<h2>Original-word results</h2>
+<p>For both instruction-tuned Qwen checkpoints, all <strong>32/32 unassisted lookups</strong> had at least one letter probability more than five points outside the range between the two supplied responses. On these cases even four independent weights, one per legend, could not repair the discrepancy. The median error of the best single weight was <strong>35.5 points</strong> at 0.5B and <strong>21.6 points</strong> at 1.5B. The worked card above shows exactly how this can happen.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Best fit (/32)</th>
+<th style="text-align:right">Outside an endpoint range (/32)</th>
+<th style="text-align:right">Direct weight fits (/32)</th>
+<th style="text-align:right">Narrow weight interval (/32)</th>
+<th style="text-align:right">Truth separated (/16)</th>
+<th style="text-align:right">Correct key helps (/32)</th>
+<th style="text-align:right">Median best error (pp)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">5.8</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2.8</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">35.5</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">21.6</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Best fit</em> counts cases within five points on all four legends after the replay guard. <em>Outside an endpoint range</em> means at least one legend alone rules out any mixture. <em>Correct key helps</em> counts an advantage of at least two points over borrowing the other query’s endpoints. <strong>pp</strong> means percentage points.</p>
+<p><figure><img alt="Each dot gives the best common-weight error on one lookup. Both Qwen Instruct rows lie beyond five points. Gray ranges on the right show how the supplied endpoints compare with Qwen 1.5B’s unassisted answer on the worked card." loading="lazy" src="figures/81a777539992ceb6aa708a481b92feb5ad87e11b.webp"/><figcaption><a href="mean-field-results.html#study=99&amp;view=figures&amp;figure=1">Each dot gives the best common-weight error on one lookup. Both Qwen Instruct rows lie beyond five points. Gray ranges on the right show how the supplied endpoints compare with Qwen 1.5B’s unassisted answer on the worked card.</a></figcaption></figure></p>
+<p>Qwen 0.5B base fit all 32 cases. On <strong>every</strong> case the entire interval <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0</mn><mo>≤</mo><mi>w</mi><mo>≤</mo><mn>1</mn></mrow></math></span> was compatible with all four observed probabilities to within five points. This is what an uninformative fit looks like. Across the parent experiment the model chose A on every unassisted letter prompt. Here, choosing any mixture weight, including always yes or always no, produces almost the same letter probabilities. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=fcd99fdd4b46ea2c7bf4d7bb3407f4e59b9b61be">Base checkpoint case intervals</a></p>
+<p>LFM2 fit 12/32 cases. Its remaining 20 split into two different failures. On nine cards, at least one unassisted probability fell outside the range of its two supplied responses by more than five points. On the other eleven, <strong>each legend could be fit separately</strong>, but the four legends required incompatible weights. Even on the 12 cases a common weight could fit, the weight from the direct yes/no question missed the tolerance. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=4d645cbe1e64269c29c0ea088a46ceb10a7a535d">LFM2 case measurements</a></p>
+<p>No model separated the true and false weights by the registered 0.10 margin on any of the 16 matched swaps. In LFM2 both table states admitted a definite fit in five pairs. In Qwen 0.5B base both fit in every pair, but any weight worked. The two instruction-tuned checkpoints had no pairs with two fits. The same zero therefore has different explanations across models.</p>
+<p>The full comparison covers <strong>1,664 model-prompt evaluations</strong>, of which 512 used newly measured prompts. We archived 7,168 answer-token scores including 2,048 new scores on the reversed tables. All 7,168 have independent replays. The largest difference was 0.0000763 in raw score and 0.0000200 in conditional probability. The interval calculation checked every fit and fixed-query swap. The river/lake and wind/dust inputs passed the same token-exchange checks. <a href="mean-field-results.html#study=99&amp;view=runs&amp;file=6ea79030903112cba5383af6c87ebfdade9aed81">Independent verification on the original words</a></p>
+<p>For an evaluation that uses letters to encode decisions, an explicit hint can change the output in a way that is impossible to reproduce by changing the assumed yes/no odds alone. Conversely, a model that nearly always picks the same letter can yield an excellent but uninformative fit. The range of compatible weights helps distinguish those two outcomes.</p>
+<h2>Evidence and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Directory or file</th>
+<th>What you can inspect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/99-protocol.json">Registered design</a></td>
+<td>All controls, denominators, tolerances and predictions.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=99&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-code-mixture%2Fsource%2F">Original-word measurements</a></td>
+<td>Previously unmeasured supplied responses, exact text, token IDs, raw next-token scores, case fits and truth-flip pairs.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=99&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-code-mixture%2Ffresh%2F">Reserved-word measurements</a></td>
+<td>Matched tables and legends, raw scores, fits and paired truth comparisons for the four registered predictions.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=99&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-answer-code%2Fsource%2F">Parent measurements</a></td>
+<td>The direct answers, unassisted letters and original-table supplied responses.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=99&amp;view=runs&amp;file=6ea79030903112cba5383af6c87ebfdade9aed81">Independent checks</a></td>
+<td>Hashes tying the results to their source measurements, prompt and score counts, and numerical replay errors for each model.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set <code>WEIGHTS_DIR</code> to the directory containing the pinned checkpoints named in the parent protocol. The model runs use the CPU and float32, with the Python and library versions in study 98. To regenerate the new forward passes, use a separate checkout with empty results for this vocabulary. Completed files are resumed after their checksums are verified. The other three commands operate directly on archived measurements. Set <code>PHASE</code> to <code>source</code> for the original words or <code>fresh</code> for the reserved words.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+PHASE=fresh
+python scripts/language/capture_rule_code_mixture.py --phase "$PHASE" --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_code_mixture.py --phase "$PHASE"
+python scripts/language/check_rule_code_mixture.py --phase "$PHASE"
+python scripts/language/plot_rule_code_mixture.py --phase "$PHASE"
+</code></pre>
+<p>The analysis checks the breakpoints of the maximum of eight straight lines. Independently, the verifier finds the smallest tolerance at which four weight intervals overlap. It parses the printed lookup tables and legends, checks the two exchanged table tokens and reconstructs each probability from the raw scores. Four analytic controls cover an exact mixture, indistinguishable endpoints, an observation outside both endpoints, and a case where each legend is separately feasible but no shared weight can fit. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8fb938e04f70ebb0c6a0a1d2df0679f6b2edf6ae/scripts/language/rule_code_mixture.py">Mixture equations (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8fb938e04f70ebb0c6a0a1d2df0679f6b2edf6ae/scripts/language/capture_rule_code_mixture.py">New model runs (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8fb938e04f70ebb0c6a0a1d2df0679f6b2edf6ae/scripts/language/analyze_rule_code_mixture.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8fb938e04f70ebb0c6a0a1d2df0679f6b2edf6ae/scripts/language/check_rule_code_mixture.py">Independent verifier (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/8fb938e04f70ebb0c6a0a1d2df0679f6b2edf6ae/scripts/language/plot_rule_code_mixture.py">Figure (private repository)</a></p>
+</article><footer><p>Archived at <code>8fb938e04f70ebb0c6a0a1d2df0679f6b2edf6ae</code> · <code>reports/rule-code-mixture/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

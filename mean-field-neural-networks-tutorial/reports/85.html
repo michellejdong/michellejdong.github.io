@@ -1,0 +1,219 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When does the final token acquire the rule-position difference?">
+<title>Study 85 · How late can Qwen recover a rule after its signal at the last prompt token is erased? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 85 · Rules, tags and calibration · Completed</p><h1>How late can Qwen recover a rule after its signal at the last prompt token is erased?</h1>
+<p class="lede">Across Qwen 0.5B and 1.5B and two vocabularies, erasing the last-token difference halfway through preserved 99.58% to 100.35% of the ordinary position effect. At three-quarters depth it left −0.42% to 7.52%, and reversal flipped its sign in all four panels. All three predictions transferred. Independent checks covered 11,264 answer-score vectors and 24,576 terminal logits.</p><p><a href="mean-field-results.html#study=85&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The previous study found that moving an unused line changed the direction or size of the final hidden-state change caused by flipping a lookup rule. We now ask <em>when</em> that change matters. If we make the two rule states identical halfway through the network, later blocks can still consult all the original words. Does the position effect come back? <a href="reports/84.html">Previous experiment and figure</a></p>
+<h2>What changes inside the model</h2>
+<p>Print the same card with two keys. The correct answer is “yes” under one key and “no” under the other. At one depth, observe the two hidden states at the last token of the assistant cue, just before the model scores its first answer token. Call those states <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>y</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>n</mi></msub></mrow></math></span>. We run the rest of the model three ways.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Intervention</th>
+<th>State in the yes-correct prompt</th>
+<th>State in the no-correct prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ordinary run</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>y</mi></msub></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>n</mi></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>Erase the difference</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>h</mi><mi>y</mi></msub><mo>+</mo><msub><mi>h</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>h</mi><mi>y</mi></msub><mo>+</mo><msub><mi>h</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Reverse the difference</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>n</mi></msub></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>y</mi></msub></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each prompt keeps its own earlier tokens. Later attention can look back at the printed key. To measure the <strong>position effect</strong>, we first score how much flipping the rule moves the answer toward “yes.” We compare that movement when the queried entry comes first and when it comes second. Then we move the unused entry from the bottom to the top and measure the change in that preference. The <strong>surviving fraction</strong> is this bottom-minus-top contrast after an intervention divided by the same contrast in the ordinary run. A fraction of 1 preserves the effect, 0 removes it, and a negative value reverses it.</p>
+<p>We test five depths, from the identical input cue to the final readout, on 24-block Qwen 0.5B and 28-block Qwen 1.5B. The endpoint controls follow directly from the construction. At the input the two cues share an embedding, so neither edit changes the answer. At the output, erasure gives identical scores and reversal swaps the two scores. The three interior depths require running the modified network. We also measure how far apart the two states were before each edit. <a href="protocols/85-protocol.json">Predictions, controls, and exact denominators</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methodology</a></p>
+<h2>What transferred across models and words</h2>
+<p>Erasing the rule difference halfway through either model preserved essentially the entire position effect on both vocabularies. Three-quarters of the way through, the identical intervention nearly removed the effect. All three preregistered predictions held in each of the four comparisons.</p>
+<p><figure><img alt="Four paired plots show the surviving position effect and size of the erased hidden-state difference across five depths for both models and both vocabularies." loading="lazy" src="figures/934c3509c943ca3c124c2769a3eb19c880be7222.webp"/><figcaption><a href="mean-field-results.html#study=85&amp;view=figures&amp;figure=0">Four paired plots show the surviving position effect and size of the erased hidden-state difference across five depths for both models and both vocabularies.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and words</th>
+<th style="text-align:right">Ordinary position effect</th>
+<th style="text-align:right">Erase halfway</th>
+<th style="text-align:right">Erase at three-quarters</th>
+<th style="text-align:right">Reverse at three-quarters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B, circle/square and cat/dog</td>
+<td style="text-align:right">0.16099</td>
+<td style="text-align:right">100.05%</td>
+<td style="text-align:right">1.90%</td>
+<td style="text-align:right">−96.21%</td>
+</tr>
+<tr>
+<td>Qwen 0.5B, oval/diamond and sun/moon</td>
+<td style="text-align:right">0.14067</td>
+<td style="text-align:right">100.09%</td>
+<td style="text-align:right">−0.42%</td>
+<td style="text-align:right">−100.84%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B, circle/square and cat/dog</td>
+<td style="text-align:right">0.39226</td>
+<td style="text-align:right">99.58%</td>
+<td style="text-align:right">7.52%</td>
+<td style="text-align:right">−85.00%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B, oval/diamond and sun/moon</td>
+<td style="text-align:right">0.35985</td>
+<td style="text-align:right">100.35%</td>
+<td style="text-align:right">6.49%</td>
+<td style="text-align:right">−86.86%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first numeric column is in natural-log units. The percentages divide by the ordinary effect in the same row. The small negative value in the second row is a slight reversal on the reserved words. Each row uses 32 physical cards in both key orders, giving 64 rule pairs per placement. The panel changes the words and checkpoint while holding the task fixed. It brackets a change in sensitivity at finite depth. Establishing a critical exponent would require a separate scaling experiment.</p>
+<p>Across all four panels we scored 1,024 model inputs in 11 conditions each. An independent scorer reconstructed the rule from the printed text and recovered every position coefficient, ranking count, and tie count. Full-sequence replays of the halfway intervention agreed within 0.000052 per logit. Direct output-layer calculations on 24,576 ordinary, erased, and reversed terminal logits agreed within 0.000039. <a href="mean-field-results.html#study=85&amp;view=runs&amp;file=c8ce038ca5471ad64b879ab7c6ca347b31e975b0">Four-panel results and verification</a> · <a href="mean-field-results.html#study=85&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-erasure-depth%2Ftransfer%2F">Reserved-word measurements</a></p>
+<h2>All 32 original-word cards in Qwen 0.5B</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Completed blocks</th>
+<th style="text-align:right">Fraction after erasure</th>
+<th style="text-align:right">Fraction after reversal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">1.0000</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0.9985</td>
+<td style="text-align:right">0.9970</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">1.0005</td>
+<td style="text-align:right">1.0010</td>
+</tr>
+<tr>
+<td style="text-align:right">18</td>
+<td style="text-align:right">0.0190</td>
+<td style="text-align:right">−0.9621</td>
+</tr>
+<tr>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0.0000</td>
+<td style="text-align:right">−1.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Erasing the difference at block 12 left 100.05% of the ordinary position effect. At block 18 the same operation left 1.90%, and reversing the states produced a contrast of almost the same magnitude with the opposite sign. The ordinary contrast was 0.16099 natural-log units. The reported fractions use the observed scores directly, so a fraction can slightly exceed 1.</p>
+<p>All three predictions held for this checkpoint and vocabulary. The full panel included the pilot once, for a total of 64 pairs at each placement, 256 native prompts and 2,816 answer-score vectors. Across those prompts the largest difference between the ordinary run and its separately archived logits was 0.000054. The input and terminal interventions reproduced all of their expected logits exactly at the working precision. An independent computation from the saved final states and learned output rows reproduced all 6,144 ordinary, erased, and reversed terminal logits within 0.000033. The figure connects the five measured depths for readability. They bracket the change in sensitivity between blocks 12 and 18. Intermediate depths within that interval were outside this five-depth test. <a href="mean-field-results.html#study=85&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-erasure-depth%2Fsource%2Fqwen2.5-0.5b-instruct%2F">Full results, denominators, and raw archives</a></p>
+<h2>Does the original-word result transfer to Qwen 1.5B?</h2>
+<p>On the same 64 rule pairs per placement, erasure after 14 of 28 blocks left <strong>99.58%</strong> of the ordinary position effect. Erasure after block 21 left <strong>7.52%</strong>, and reversal there gave <strong>−85.00%</strong>. The ordinary bottom-versus-top contrast was 0.39226 natural-log units. All three registered comparisons held at both sizes on the original words. <a href="mean-field-results.html#study=85&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-erasure-depth%2Fsource%2Fqwen2.5-1.5b-instruct%2F">Larger-model raw measurements</a> · <a href="mean-field-results.html#study=85&amp;view=runs&amp;file=2185763406c87a49e5e4b824accc6a6772b2f0b9">Independent original-word replay</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">Completed blocks in Qwen 1.5B</th>
+<th style="text-align:right">Fraction after erasure</th>
+<th style="text-align:right">Fraction after reversal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">1.0000</td>
+</tr>
+<tr>
+<td style="text-align:right">7</td>
+<td style="text-align:right">0.9994</td>
+<td style="text-align:right">0.9988</td>
+</tr>
+<tr>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0.9958</td>
+<td style="text-align:right">0.9915</td>
+</tr>
+<tr>
+<td style="text-align:right">21</td>
+<td style="text-align:right">0.0752</td>
+<td style="text-align:right">−0.8500</td>
+</tr>
+<tr>
+<td style="text-align:right">28</td>
+<td style="text-align:right">0.0000</td>
+<td style="text-align:right">−1.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>An independent scorer read the actual key entries and tag values from every printed prompt for both models, matched those prompts to the recorded token IDs, and recovered each of the 11 contrasts. A separate full-sequence calculation of the block-14 erasure agreed within 0.000052 per logit at both placements. The final eight-unit group for the 1.5B top placement ran in two batches of four after an internal numerical check stopped the eight-pair batch. Every group passed the same numerical checks.</p>
+<h2>First four cards</h2>
+<p>The first eight prespecified units comprise four original-word cards in both key orders. Each unit uses two rules and two unused-line placements. Together they give 32 ordinary prompts and 352 vectors of eight answer scores across the ordinary run and ten interventions. Each table entry is the fraction of the ordinary bottom-versus-top contrast that survived.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Depth in Qwen 0.5B</th>
+<th style="text-align:right">Erase at that depth</th>
+<th style="text-align:right">Reverse at that depth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 of 24</td>
+<td style="text-align:right">1.0000</td>
+<td style="text-align:right">1.0000</td>
+</tr>
+<tr>
+<td>6 of 24</td>
+<td style="text-align:right">0.9983</td>
+<td style="text-align:right">0.9965</td>
+</tr>
+<tr>
+<td>12 of 24</td>
+<td style="text-align:right">0.9998</td>
+<td style="text-align:right">0.9996</td>
+</tr>
+<tr>
+<td>18 of 24</td>
+<td style="text-align:right">0.0265</td>
+<td style="text-align:right">−0.9472</td>
+</tr>
+<tr>
+<td>24 of 24</td>
+<td style="text-align:right">0.0000</td>
+<td style="text-align:right">−1.0000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The ordinary position contrast on these cards was 0.1701 natural-log units. Erasing the final-token difference halfway through preserved nearly all of it. By block 18, erasure left 2.65% and reversal changed its sign. The erased difference itself was smaller halfway through. Its norm averaged 0.21% to 0.31% of the midpoint norm across the two placements at block 12 and 1.88% to 2.48% at block 18. Both a small early signal and later access to the prompt could explain the early result.</p>
+<p>The input and terminal controls matched their exact predictions. An independent full-sequence run of the halfway erasure on one pair in each placement agreed with the cached run within 0.000029 per logit. The registered prediction tests use all 64 units per placement. <a href="mean-field-results.html#study=85&amp;view=runs&amp;file=3a656f50d90808c45eefc2b787dc14aedffbae64">Pilot measurements and checks</a></p>
+<p>For the reserved 1.5B panel the duplicated, as-yet-unedited states in two joint batches differed by up to 0.000237 in float32, above the runner’s internal 0.0002 check. The affected inputs were rerun with fewer pairs together or with each intervention in a separate forward pass of identical shape. All 64 pairs at both placements passed the original controls. A cross-check replayed three previously batched pairs one intervention at a time and compared all 528 output logits. The largest absolute difference was 0.000071. <a href="mean-field-results.html#study=85&amp;view=runs&amp;file=e1ebfc8fadd78d2e8ce7e289f7b1e3954fbd02c9">Execution-mode replay and recorded logits</a></p>
+<h2>Reproduce or resume the experiment</h2>
+<p>Use the pinned checkpoint in a directory named qwen2.5-0.5b-instruct under the weights directory. The runner saves each eight-unit group and verifies a saved group before reusing it.</p>
+<p>The published run used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and SciPy 1.13.1 on CPU. The model used float32 and the score analysis used float64.</p>
+<pre><code class="language-sh">python scripts/language/rule_erasure_depth.py --model qwen2.5-0.5b-instruct --phase source --weights-root /path/to/checkpoints --pilot
+python scripts/language/analyze_rule_erasure_depth.py --model qwen2.5-0.5b-instruct --phase source --pilot
+</code></pre>
+<p>Omit the pilot flag in both commands for all 64 units per placement. For a fresh run of the 28-block release, use the constant-batch-shape execution shown below. The source and transfer settings select the original and reserved vocabularies.</p>
+<pre><code class="language-sh">python scripts/language/rule_erasure_depth.py --model qwen2.5-1.5b-instruct --phase transfer --weights-root /path/to/checkpoints --separate-arms
+python scripts/language/analyze_rule_erasure_depth.py --model qwen2.5-1.5b-instruct --phase transfer
+</code></pre>
+<p>Regenerate the figure from the completed panels with the following command.</p>
+<pre><code class="language-sh">python scripts/language/plot_rule_erasure_depth.py
+python scripts/language/verify_rule_erasure_study.py
+</code></pre>
+</article><footer><p>Archived at <code>c8a1d0bd819602928b8ec562d6f1dfefa71de1e5</code> · <code>reports/rule-erasure-depth/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

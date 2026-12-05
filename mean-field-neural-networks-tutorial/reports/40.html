@@ -1,0 +1,107 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When a reply continues, does it print anything visible?">
+<title>Study 40 · When Ministral continues after the period, does it add visible text or only trailing whitespace? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 40 · Sampling and reproducibility · Completed</p><h1>When Ministral continues after the period, does it add visible text or only trailing whitespace?</h1>
+<p class="lede">Normalizing the entire first-token vocabulary gave a 14.21–14.78% chance of eventual visible text after a bare time in chat and 2.42–2.54% after a bold one. At least 96.17% of continuing bare chat probability already produced a visible first token. Free samples added text in 8/64 bare and 3/64 bold chat cases. All four checks passed with the correction and with 16 uncached replays.</p><p><a href="mean-field-results.html#study=40&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Suppose Beth’s pickup time is evening. We give Ministral the records, the question, and the entire correct answer through the period. In Study 39, switching to chat lowered the probability of immediately stopping after a bare period on all 64 records. A newline followed by the end token and a new sentence both count as continuations at that first step. A reader sees different things in those two cases. <a href="reports/39.html">Previous stopping measurements</a></p>
+<h2>What appeared after the period?</h2>
+<p>With a bare answer in chat, Ministral stopped immediately about 85 times out of 100. Across all 64 records, including the ones where the model stopped, the chance of adding visible text was <strong>14.21–14.78%</strong>. Putting the same supplied time in bold reduced that chance to <strong>2.42–2.54%</strong>. Among bare chat continuations that got past the immediate stop, <strong>at least 96.17%</strong> of the probability already showed a visible character on the first token. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=da845aaf4327804295aa886d2f462d4486c67452">Normalized probabilities for each condition</a></p>
+<p><figure><img alt="Two panels show how often text appears after the period and how often it appears conditional on continuing. Bare chat has the highest chance of a visible continuation." loading="lazy" src="figures/52ae944c2de8f0fc79cdab84eb6e9b64d6d4e382.webp"/><figcaption><a href="mean-field-results.html#study=40&amp;view=figures&amp;figure=0">Two panels show how often text appears after the period and how often it appears conditional on continuing. Bare chat has the highest chance of a visible continuation.</a></figcaption></figure></p>
+<p>The left panel counts every prompt. The right panel counts only probability left after an immediate stop. Its dark bar is the share already traced to a visible first token. The pale part covers everything else, including paths that could still add visible text later. The table rounds interval endpoints outward. Each row uses the same 64 records. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=313a28466f7a4927d6695dea1a677d0aa277a0a4">Full-vocabulary class weights for every case</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Supplied answer</th>
+<th style="text-align:right">Immediate stop</th>
+<th style="text-align:right">Chance of adding visible text</th>
+<th style="text-align:right">Free draws with visible text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plain text, bare</td>
+<td style="text-align:right">94.92%</td>
+<td style="text-align:right">4.98–5.09%</td>
+<td style="text-align:right">2/64</td>
+</tr>
+<tr>
+<td>Plain text, bold</td>
+<td style="text-align:right">94.78%</td>
+<td style="text-align:right">5.09–5.23%</td>
+<td style="text-align:right">3/64</td>
+</tr>
+<tr>
+<td>Chat, bare</td>
+<td style="text-align:right">85.22%</td>
+<td style="text-align:right">14.21–14.78%</td>
+<td style="text-align:right">8/64</td>
+</tr>
+<tr>
+<td>Chat, bold</td>
+<td style="text-align:right">97.47%</td>
+<td style="text-align:right">2.42–2.54%</td>
+<td style="text-align:right">3/64</td>
+</tr>
+</tbody>
+</table></div>
+<p>The free draws help explain what “visible” can mean. After a supplied evening answer, one bare chat draw added <code> (single word: **evening**)</code>. A bold chat draw on another record added <code> (Based solely on record **K5**)</code>. Across all 256 draws, 240 stopped immediately, 16 added visible characters, and zero stopped after whitespace alone. Three hit the 32-token cap after visible characters had already appeared. The four observed counts fall inside their respective 95% prediction ranges. Those ranges describe how counts vary under independent sampling. The intervals in the table come from bounded probability searches. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=13b538b87e6529aede1c1457f16d1060ba873632">Seeded replies and token IDs</a></p>
+<p>For AI safety evaluations that require a single short answer, this changes what a grader can infer from the end token. A grader that trims trailing whitespace would still see extra characters in most bare chat continuations. A grader that scores factual accuracy would need to read them. The correct pickup time was supplied in advance on these inputs, and a repetition or formatting mark also qualifies as visible.</p>
+<h2>Four matched inputs per record</h2>
+<p>Each of the 64 records appears in plain text and in Ministral’s chat wrapper. In each format we supply either a bare answer such as <code> evening.</code> or a bold answer such as <code> **evening**.</code>. The same correct word and its closing punctuation are present in both formats. We measure what comes <strong>after</strong> that punctuation. We use the same quantized Ministral 3 8B Instruct checkpoint and published tokenizer throughout. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=6b8bbb92f9e9a28ec641c6231cbcc4c9597efe0c">Supplied continuations and token IDs</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Mistral AI’s model card</a></p>
+<ul>
+<li><strong>Immediate stop.</strong> The next token is the model’s end token, ID 2.</li>
+<li><strong>Whitespace then stop.</strong> At least one whitespace-only token appears, followed by the end token with no intervening visible character. Whitespace includes spaces, tabs, and newlines.</li>
+<li><strong>Visible continuation.</strong> The continuation contains a Unicode letter, number, punctuation mark, or symbol. A period or a Markdown marker can therefore count as visible even if it adds no new factual claim.</li>
+<li><strong>Unresolved probability.</strong> A rare token outside the saved rankings, an incomplete byte sequence, a special token other than the end token, or a whitespace path beyond the search budget can still contribute to a later outcome. We keep this mass in the bounds.</li>
+</ul>
+<h2>How to bound the answer</h2>
+<p><strong>The full-vocabulary check.</strong> We added all 131,072 first-token weights for each prompt. Their totals ranged from 1.00034 to 1.00162, rounded outward. Treating a reported weight as a probability had put the original upper endpoint for bold chat at 2.39%. The normalized first-token visible probability alone was 2.43% to the nearest hundredth. We corrected the table and figure by dividing each weight by the total for its own prompt. Counting every visible token also recovers rare pieces outside the original rankings. The full score arrays and compact class sums allow either calculation to be reproduced. <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/c9991d4f2dc117643d328a718c717ee5b3200123/data/language/ministral-temperature-crossover/ministral">Complete score arrays and manifests (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ff6ce02da8aa23123e8884147fc6829d1d694c86/scripts/language/normalize_ministral_visible_continuations.py">Normalization and independent calculation (private repository)</a></p>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>1</mn></msub></mrow></math></span> be the normalized probability that the very first token contains a visible character, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math></span> the normalized probability of an immediate stop. Every visible first token proves that the answer gained visible text. An immediate stop rules out all later text. The eventual probability of visible text therefore lies between <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mn>1</mn></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>e</mi></mrow></math></span>. At most <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>e</mi><mo>−</mo><msub><mi>v</mi><mn>1</mn></msub></mrow></math></span> can end after whitespace alone. For bare chat that upper limit is 0.57% of all replies. These bounds hold even if every unclassified first token is eventually followed by visible text.</p>
+<p><strong>The original search.</strong> At ordinary sampling temperature, suppose a newline has probability 0.10 after the period, and stopping after the newline has probability 0.30. That path contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.10</mn><mi>×</mi><mn>0.30</mn><mo>=</mo><mn>0.03</mn></mrow></math></span> to the probability of stopping after whitespace. We add distinct paths that have already reached each outcome. With exact normalized probabilities, if <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span> is confirmed whitespace-only stopping mass and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> is confirmed visible mass, the unresolved mass is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi>e</mi><mo>−</mo><mi>w</mi><mo>−</mo><mi>v</mi></mrow></math></span>. The original analysis applied this arithmetic to the server’s reported top-token weights. We retain its output for comparison. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=33cf9436378e9d6a07e50e650bb280a722730c41">Original estimates</a></p>
+<p>We read the leading 128 token probabilities at the first step and follow the most probable whitespace-only paths. Each case can use seven model queries, including the root. The deepest expanded prefix contains three whitespace tokens. We also draw one unrestricted continuation for each of the 256 cases using distinct fixed seeds. A whitespace-only draw that is still running at the 32-token cap stays unresolved. Sixteen cases from one prespecified four-record group receive a second probability search, one at a time with prompt reuse disabled. <a href="protocols/40-protocol.json">Frozen search settings, thresholds, and seeds</a> · <a href="https://docs.python.org/3/library/unicodedata.html#unicodedata.category">Unicode categories</a> · <a href="https://docs.python.org/3/library/stdtypes.html#str.isspace">Python whitespace definition</a></p>
+<h2>Predictions fixed before measuring</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th>Prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Among bare chat prompts that continue past the first step</td>
+<td>At least 50% of that probability eventually produces visible text</td>
+</tr>
+<tr>
+<td>Mean chance of visible text, bare chat minus bare plain text</td>
+<td>Increase of at least 4 percentage points</td>
+</tr>
+<tr>
+<td>Mean chance of visible text, bare chat minus bold chat</td>
+<td>Increase of at least 5 percentage points</td>
+</tr>
+<tr>
+<td>Mean chance of visible text, bold plain text minus bare plain text</td>
+<td>Difference within ±2 percentage points</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each format-and-style mean gives all 64 records equal weight. To answer the conditional first question, we divide the total visible mass across the 64 cases by their total probability of continuing. For the other tests we subtract matched lower and upper bounds before averaging. We mark a prediction passed when its entire interval meets the threshold, missed when the interval excludes it, and unresolved otherwise.</p>
+<p>All four predictions passed under the normalized calculation. The conditional visible share for bare chat was at least 96.17%. Switching a bare answer from plain text to chat increased visible continuation probability by 9.13–9.80 percentage points. Within chat, a bare answer increased it by 11.68–12.35 points compared with bold. In plain text, the bold-minus-bare contrast lay between +0.009 and +0.238 points. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=a3e4d2b0df7ec4b0fea947f032c00adb5cc9899a">Normalized tests and replay decisions</a></p>
+<p>The original search made 512 primary model queries and also passed all four checks on the recorded top-token weights. An independent calculation recovered the frozen token classes from their vocabulary bytes and added the probabilities of the archived terminal paths directly. For the corrected figures, separately summing the full token scores after subtracting the maximum score gave the same normalized probabilities. Replacing the prespecified 16 roots with uncached full-vocabulary replays moved either normalized endpoint by at most 0.0068 percentage points per case and preserved all four decisions. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=79f716def1c0f1f390367b1561ac1eeb9ddb5396">Original probability trees</a> · <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=0807257fcb5f6ba2e08a548376b6f692f8102920">Original checks</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/tree/c9991d4f2dc117643d328a718c717ee5b3200123/data/language/ministral-temperature-crossover/ministral/replay">Uncached full-vocabulary scores (private repository)</a></p>
+<h2>Reproduction</h2>
+<p>Start the pinned four-slot model server with the same settings as Study 37. Then run the following from the repository root.</p>
+<pre><code class="language-sh">python scripts/language/ministral_visible_panel.py --tokenizer /path/to/ministral-tokenizer.json
+python scripts/language/measure_ministral_visible_continuations.py --api http://127.0.0.1:8080 \
+  --weights /path/to/ministral-3-8b.gguf --device metal
+python scripts/language/analyze_ministral_visible_continuations.py
+python scripts/language/verify_ministral_visible_continuations.py --tokenizer /path/to/ministral-tokenizer.json
+python scripts/language/normalize_ministral_visible_continuations.py
+python scripts/language/plot_ministral_visible_continuations.py
+</code></pre>
+<p>The repository includes the class of every vocabulary token. The capture checks the weights, serving build, and input hashes and saves each completed pair of styles. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ff6ce02da8aa23123e8884147fc6829d1d694c86/scripts/language/ministral_visible_panel.py">Token classification code (private repository)</a> · <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=506ebd91e9ed9a96362ff1f6ee391f99a18f5ded">Frozen token classes</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ff6ce02da8aa23123e8884147fc6829d1d694c86/scripts/language/measure_ministral_visible_continuations.py">Capture and replay (private repository)</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">llama.cpp probability options</a></p>
+<p>The final four commands run on the archived outputs. To rebuild the first-token class weights directly, give the normalization script <code>--spectra</code> followed by the directory containing the full-vocabulary manifests. The verification command also needs the pinned tokenizer. <a href="mean-field-results.html#study=40&amp;view=runs&amp;file=720f3881daeff0645e538c9cbae3504c2f9c43fe">Serving settings</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ff6ce02da8aa23123e8884147fc6829d1d694c86/scripts/language/analyze_ministral_visible_continuations.py">Analysis code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ff6ce02da8aa23123e8884147fc6829d1d694c86/scripts/language/verify_ministral_visible_continuations.py">Independent check (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ff6ce02da8aa23123e8884147fc6829d1d694c86/scripts/language/plot_ministral_visible_continuations.py">Figure source (private repository)</a></p>
+</article><footer><p>Archived at <code>ff6ce02da8aa23123e8884147fc6829d1d694c86</code> · <code>reports/ministral-visible-continuations/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

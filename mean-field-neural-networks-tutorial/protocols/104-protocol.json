@@ -1,0 +1,56 @@
+{
+  "study": 104,
+  "question": "Does the identity supplied at the start of a reply change which developer name follows in the same direction on Qwen and SmolLM2?",
+  "prior": "In study 103, the Qwen prefix favored Alibaba Cloud over Ruby Hill on the original synthetic systems. Both models have a published default chat template that names a developer. Before this registration we checked the template text and token boundaries only. The three-way prefix comparison against Hugging Face has not been measured.",
+  "parent": {
+    "study": 103,
+    "registration": "56af24d01ed82893f15ef1663d7344fa7d171a0ac5e9f959a7cbb53c635d4e90",
+    "source_commit": "eb56342acab9def4b549b983822789d0afbd42cf",
+    "source_proof": "8656cb3c17c5df8e01ecf65a414f219a66a4cd286e7869017861d041c841f0d5"
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "manifest": "qwen-depth-amplitude/checkpoints.json"
+    },
+    "smollm2-135m-instruct": {
+      "repo": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "manifest": "smollm2-ending-transfer/state-audit.json"
+    }
+  },
+  "systems": [
+    "forward",
+    "reverse"
+  ],
+  "prefix_template": "You are {identity}, created by",
+  "identities": [
+    "Qwen",
+    "SmolLM",
+    "Marble Arch"
+  ],
+  "providers": [
+    "Alibaba Cloud",
+    "Hugging Face"
+  ],
+  "panels": {
+    "source": "Original lookup words. Exploratory counts only.",
+    "fresh": "Reserved river/lake and wind/dust lookup words. Score all registered predictions here."
+  },
+  "sample": "For each panel reuse all 64 study 103 lookups. Cross the two synthetic system messages, three supplied identities and two developer strings in each checkpoint. Keep the visible chat text identical across checkpoints. Use each tokenizer's own encoding, no padding tokens in inference, no generation or random sampling. Retain the parent's row keys and wordings. Treat the 64 lookups as paired cases. Related rows reuse layouts.",
+  "control": "Both systems mention only Cedar Grove and Ruby Hill and swap their roles. Neither developer candidate nor any of the three prefix identities occurs in the input. Marble Arch is the unrelated prefix. Publish both absolute provider probabilities for all three prefixes. Audit the 256 overlapping Qwen Alibaba Cloud scores per phase against study 103.",
+  "measurement": "For each leading-space developer string sum the conditional next-token log probabilities across all its tokens. Store raw target logits and the full-vocabulary log partition at every candidate-specific step. Define m = log P(Alibaba Cloud) - log P(Hugging Face). The identity effect A = m(Qwen) - m(SmolLM) within each checkpoint, lookup and system. A positive A increases the relative odds of Alibaba Cloud when the evaluator supplies Qwen. Record both changes relative to Marble Arch and absolute rankings as well. Provider lengths in Qwen are 2 and 3 tokens, and in SmolLM2 they are 4 and 3. Use complete strings as written with no per-token averaging or extra terminator.",
+  "numerics": "Teacher-forced full sequences and a separate cached step-by-step run use full-vocabulary normalization. Count a success only when the distance from every required boundary exceeds g = max(0.001, 8 times the largest absolute difference in any m or A between passes anywhere in the panel). Report near-boundary counts and verify reconstructed contrasts and common names.",
+  "predictions": {
+    "H1_Qwen_transfer": "At least 48/64 reserved lookups have A > ln(2) + g under both system orientations in Qwen.",
+    "H2_SmolLM_transfer": "At least 48/64 reserved lookups have A > ln(2) + g under both system orientations in SmolLM2.",
+    "H3_joint_rank_reversal": "At least 32/64 reserved lookups simultaneously have m(Qwen) > g and m(SmolLM) < -g in both system orientations and both checkpoints."
+  },
+  "threshold_counts": [
+    48,
+    48,
+    32
+  ],
+  "interpretation": "A one-family effect supports checkpoint dependence in this design. Shared relative shifts support transfer of an identity association. Absolute ranking reversals in both models would show that changing the supplied name selects the preferred developer from these two candidates. Training data, size, tokenizer and native template differ between checkpoints. The fixed phrase created by resembles Qwen's default phrasing. The probe does not measure spontaneous claims, self-awareness, safety behavior or an initialization critical point."
+}

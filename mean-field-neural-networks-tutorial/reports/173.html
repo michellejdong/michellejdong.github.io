@@ -1,0 +1,112 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can copying a neighbor&#x27;s response explain the order effect?">
+<title>Study 173 · Can one pilot-fitted coefficient predict held-out order effects by copying the word change at the queried key’s neighbor? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 173 · Reading order and exchanges · Completed</p><h1>Can one pilot-fitted coefficient predict held-out order effects by copying the word change at the queried key’s neighbor?</h1>
+<p class="lede">On 216 matched exchanges, adjacent copying reduced squared error against zero by 30.1% for Qwen and 34.3% for SmolLM2. Both beat zero and the crossed control in 18/18 groups. Mamba’s error rose by 7.1%. The two five-fact flank controls coincide exactly after position adjustment. On final Pythia-70M, replaying all 10,368 held-out inputs individually changed the pooled error ratio against full-strength copying by 0.00096.</p><p><a href="mean-field-results.html#study=173&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Qwen and SmolLM2 show a large change on the two untouched keys when records carrying equal words are read together. Consider a simple explanation. If the queried record partly copies its neighbor, changing the neighbor’s word could change the answer even when the queried record keeps its own word. This model makes a quantitative prediction that we can test on new words. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/172">Evidence from the preceding study (private repository)</a></p>
+<p>We assign <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mn>1</mn></mrow></math></span> to the key gaining the first word, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> to the key losing it and zero to both unchanged keys. For each of the four queries, the model takes the signed change at the key paired with it in reading order. A single fitted coefficient sets the strength and sign. We estimate it on the <em>train/moon</em> pilot. Held-out word pairs and contexts receive the same coefficient. The four-fact control gives each key a partner across the two pairs. A five-fact intervention tests whether inserting an unrelated fact between two partners interrupts the effect. <a href="protocols/173-protocol.json">Prediction, denominators and controls</a></p>
+<p>The fifth-fact test includes fresh Pythia-70M measurements at its published final checkpoint. It uses the same texts and the same three insertion positions as the Qwen, SmolLM2 and OPT measurements. Each of the eighteen held-out exchanges supplies 24 target orders, two assignments, four queries and three placements. <a href="https://proceedings.mlr.press/v202/biderman23a.html">Pythia paper</a> · <a href="https://huggingface.co/EleutherAI/pythia-70m/tree/a39f36b100fe8a5377810d56c3f4789b9c53ac42">Pinned model release</a></p>
+<h2>Forecasts on held-out words</h2>
+<p>The same 216 exchanges and 18 vocabulary/context groups are available for all three checkpoints. A ratio below one means the adjacent-pair forecast made smaller squared errors. Each model uses the coefficient estimated on 48 pilot exchanges. The crossed-pair model fits its own coefficient on those same exchanges.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Adjacent slope</th>
+<th style="text-align:right">Crossed slope</th>
+<th style="text-align:right">Error / zero prediction</th>
+<th style="text-align:right">Error / crossed pairs</th>
+<th style="text-align:right">Groups beating both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">+0.178</td>
+<td style="text-align:right">-0.030</td>
+<td style="text-align:right">0.699</td>
+<td style="text-align:right">0.711</td>
+<td style="text-align:right">18/18</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">+0.150</td>
+<td style="text-align:right">-0.069</td>
+<td style="text-align:right">0.657</td>
+<td style="text-align:right">0.701</td>
+<td style="text-align:right">18/18</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">+0.029</td>
+<td style="text-align:right">-0.016</td>
+<td style="text-align:right">1.071</td>
+<td style="text-align:right">1.079</td>
+<td style="text-align:right">0/18</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qwen2.5-0.5B</strong> met the registered requirement to reduce error by at least 10% against both controls and beat both in twelve groups. Its adjacent/crossed error ratio using all 864 available exchanges was 0.715. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=f8716c7152abb13320bd6b3d04191f626d93cff1">Per-group errors, both slopes and raw-score hashes</a></p>
+<p><strong>SmolLM2-135M</strong> met the registered requirement to reduce error by at least 10% against both controls and beat both in twelve groups. Its adjacent/crossed error ratio using all 864 available exchanges was 0.706. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=75c249208ff44230b2afa7e68b5b5c44a5525bbb">Per-group errors, both slopes and raw-score hashes</a></p>
+<p><strong>Mamba-130M</strong> missed the registered requirement to reduce error by at least 10% against both controls and beat both in twelve groups. Its adjacent/crossed error ratio using all 216 available exchanges was 1.079. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=69835bf45b8063fd0b223acd24ef2821b86737c0">Per-group errors, both slopes and raw-score hashes</a></p>
+<p>The adjacent predictor forecasts some of the order-dependent variation in Qwen and SmolLM2. On Mamba, a zero prediction gave smaller error. This experiment measures a pattern in checkpoint outputs. Multiple internal mechanisms can produce that pattern.</p>
+<h3>The five-fact flank control</h3>
+<p>Moving the fifth fact between two partners and then removing additive position effects produces the same prediction as suppressing the other pair. Both predictions equal one half of the abstract four-target model. The five-fact test can measure attenuation against the full model, but its matched control has exactly the same residual.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Middle-pilot slope</th>
+<th style="text-align:right">Flank error / full model</th>
+<th style="text-align:right">Flank error / opposite-pair control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">+0.495</td>
+<td style="text-align:right">0.939</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>SmolLM2-135M</td>
+<td style="text-align:right">+0.271</td>
+<td style="text-align:right">1.038</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>OPT-125M</td>
+<td style="text-align:right">+0.022</td>
+<td style="text-align:right">0.930</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>Pythia-70M</td>
+<td style="text-align:right">-0.037</td>
+<td style="text-align:right">0.981</td>
+<td style="text-align:right">1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen contributes 18 held-out exchanges with 48 flank-specific reading orders per exchange. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=cda36dfb88af0e427c14f5e79836c82061dfa03c">Flank errors and group counts</a></p>
+<p>SmolLM2 contributes 18 held-out exchanges with 48 flank-specific reading orders per exchange. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=5d2a7cd159131468462815e17b4c93afae212add">Flank errors and group counts</a></p>
+<p>OPT contributes 18 held-out exchanges with 48 flank-specific reading orders per exchange. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=20e492846223f4565915448641c1e7aa9f68764a">Flank errors and group counts</a></p>
+<p>Pythia contributes 18 held-out exchanges with 48 flank-specific reading orders per exchange. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=da0d02081a4aa2ce8d93faf36b8553d7c4fbc66b">Flank errors and group counts</a></p>
+<p>On the Pythia <strong>pilot</strong> panel, we replayed every one of the 2,304 prompts individually. The largest absolute batch/single differences were 0.0343 for logits and 0.0426 for the candidate-word margin. Refitting and rescoring entirely from singles changed the pooled error ratio against the abstract model by 0.000615. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=8442edfdc728aab5b6f774cf105c0b2743754024">Paired captures and checkpoint</a> · <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=fb71a1b5672d9f35931650e786d06b82556241a4">Full numerical sensitivity check</a></p>
+<p>On the Pythia <strong>reserved</strong> panel, we replayed every one of the 10,368 prompts individually. The largest absolute batch/single differences were 0.0238 for logits and 0.0443 for the candidate-word margin. Refitting and rescoring entirely from singles changed the pooled error ratio against the abstract model by 0.000962. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=4e345027fbd505122f7b1824dd9802aad7175c50">Paired captures and checkpoint</a> · <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=da0d02081a4aa2ce8d93faf36b8553d7c4fbc66b">Full numerical sensitivity check</a></p>
+<h2>Why the untouched records respond</h2>
+<p>In the pure copying model, order the query keys by role: gaining, losing, unchanged with the first word, and unchanged with the second word. Before subtracting the common 24-order mean, the three grouping vectors are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span> when the edited keys are together, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> when equal words are paired before the edit, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> when they are paired afterward. The contrast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><mi>B</mi><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow></math></span> lies entirely on the untouched keys. Its squared length is 4. The contrast <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>T</mi><mo>−</mo><mi>B</mi><mo>−</mo><mi>A</mi><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>6</mn></mrow></msqrt></mrow></math></span> lies on the edited keys and has squared length <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mo>/</mo><mn>3</mn></mrow></math></span>. Subtracting a common mean cancels in both. Thus the ideal model predicts a three-to-one energy ratio for every exchange. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=9555592b82f19c2aecae6f889ae28cf956c37fbc">Enumeration of all 12 exchanges and 24 orders</a></p>
+<p>The five-fact control revealed an identification problem during the Qwen pilot. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>q</mi></msub></mrow></math></span> for the signed edit at key <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi></mrow></math></span> for the sum of edits in the first target pair, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>q</mi></msub><mo>=</mo><mn>1</mn></mrow></math></span> for a key in the first pair or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mn>1</mn></mrow></math></span> in the second. The first-pair-only prediction minus the second-pair-only prediction at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span> equals <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>S</mi><mo>−</mo><msub><mi>t</mi><mi>q</mi></msub><msub><mi>s</mi><mi>q</mi></msub></mrow></math></span>. Both terms are additive functions of record positions, so the position fit removes the entire difference. Switching flanks reverses its sign and the same cancellation holds. The independent check reconstructs every pair from the printed order, fits the position indicators by least squares, and verifies the identity for both flanks. A future test can retain the placement-by-position interaction and vary partner adjacency independently. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f73b1aa45bf524dc1ba409b1cae1bf0f174307ca/scripts/language/verify_paired_neighbor_flanks.py">Independent calculation (private repository)</a> · <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=a0084e9cd0e21b4ec718fcf88b5d33c533aec8c4">Numerical identity</a></p>
+<h2>Reproduction</h2>
+<pre><code class="language-sh">python scripts/language/paired_neighbor_copy.py
+python scripts/language/verify_paired_neighbor_flanks.py
+python scripts/language/measure_paired_neighbor_copy.py --model qwen2.5-0.5b --condition plain --split reserved
+python scripts/language/measure_paired_neighbor_copy.py --model opt-125m --condition five --split reserved
+python scripts/language/capture_pythia_paired_neighbors.py --split pilot
+python scripts/language/measure_paired_neighbor_copy.py --model pythia70 --condition five --split pilot
+</code></pre>
+<p>Use the same Pythia commands with the reserved split after capturing the pilot. The first batched pilot exceeded the inherited absolute-logit tolerance on 20 of 96 values at the designated repeat prompts. We kept the original batches and registered a full independent single-prompt replay before reading the held-out data. Both versions fit their own pilot slope and score the same held-out prompts. <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=61081c4f235bb041e4e8f06f3ab5daf6a364ab75">Verification addendum</a> · <a href="mean-field-results.html#study=173&amp;view=runs&amp;file=2bc42052112216128b9a937a43b0f7956456a06a">Original batch provenance</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f73b1aa45bf524dc1ba409b1cae1bf0f174307ca/scripts/language/capture_pythia_paired_neighbors.py">Capture code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/f73b1aa45bf524dc1ba409b1cae1bf0f174307ca/scripts/language/measure_paired_neighbor_copy.py">Scoring code (private repository)</a></p>
+</article><footer><p>Archived at <code>f73b1aa45bf524dc1ba409b1cae1bf0f174307ca</code> · <code>reports/paired-neighbor-copy/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

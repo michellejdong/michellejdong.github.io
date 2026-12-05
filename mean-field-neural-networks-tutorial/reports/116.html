@@ -1,0 +1,165 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the closest competing token change when features are grouped?">
+<title>Study 116 · Does grouping cost more because coordinate contributions cancel or because the nearest competing token changes? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 116 · Groups of hidden features · Completed</p><h1>Does grouping cost more because coordinate contributions cancel or because the nearest competing token changes?</h1>
+<p class="lede">Holding the original competitor fixed at size four stayed within 5% of the unrestricted boundary on 128/128 reserved states per checkpoint under the registered shuffle comparison. The fixed-competitor gain cost was 0.767 times the isotropic benchmark in SmolLM2 and 0.830 times in LFM2. Both predictions held. Two numerical integrals and 16,384 simulated directions checked the finite-width benchmark.</p><p><a href="mean-field-results.html#study=116&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>On 64 held-out lookups, most of the shortfall from the Gaussian prediction persisted even when the competing token was held fixed.</strong> Grouping four coordinates raised the typical gain for that token by <strong>1.540 times in SmolLM2</strong> and <strong>1.663 times in LFM2</strong>, versus isotropic predictions of <strong>2.008</strong> and <strong>2.005</strong>. In both checkpoints all 128 prompt states stayed within 5% of the true earliest boundary under the registered comparison. The token that reached the boundary first did change in some individual shuffles. <a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-geometry%2Ffresh%2Fpanel%2F">Held-out cases and checks</a> · <a href="protocols/116-protocol.json">Predictions fixed before measurement</a></p>
+<p><figure><img alt="Held-out results for two models. The size-four trained-model gain rises less than the isotropic prediction even when the competing token is fixed. The lower curves give the fraction of shuffles in which the original competitor remains first." loading="lazy" src="figures/cbea560d1193c364f3e04348955818815a6df8e9.webp"/><figcaption><a href="mean-field-results.html#study=116&amp;view=figures&amp;figure=0">Held-out results for two models. The size-four trained-model gain rises less than the isotropic prediction even when the competing token is fixed. The lower curves give the fraction of shuffles in which the original competitor remains first.</a></figcaption></figure></p>
+<h2>What are we comparing?</h2>
+<p>We start from two hidden states, the lists of numbers a model uses to score the next piece of text, or <strong>token</strong>. Both states follow the words “created by” on the same fictional lookup. One reply begins with the identity SmolLM and the other with Qwen. At their midpoint one token has the highest score. A <strong>competitor</strong> is any other token. The model’s output layer assigns each a score, called a <strong>logit</strong>. We count a switch when another token leads the midpoint winner by more than 0.001 logits. <a href="reports/115.html">Parent study, prompts and raw states</a></p>
+<p>An edit copies half of the coordinates from each hidden state. <strong>Block size</strong> <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> sets how many neighboring coordinates must move together in a chosen order. <strong>Gain</strong> multiplies the distance traveled from the midpoint, with one giving a literal copy. The <strong>boundary</strong> is the gain where a competitor can first reach the 0.001-logit margin. Every permitted edit at a given gain travels the same distance within a prompt.</p>
+<ol>
+<li>At block size one, find the competitor <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> that can reach the boundary earliest. Freeze that token for this prompt.</li>
+<li>Group coordinates, calculate the best possible edit for the same token and call its boundary <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span>. Separately read the earliest boundary over all tokens, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span>, from the complete vocabulary scan.</li>
+<li>Compare both curves with a control that keeps the mean and length of the coordinate contributions and gives their centered direction a uniformly random orientation. The three shuffled coordinate orders in the trained checkpoints are shared across all comparisons. <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=ab0932ad89ad0d276d6086ce6f7074007bbf90cc">Models, seeds and control definitions</a></li>
+</ol>
+<h2>The two contributions to the observed gain</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> be the midpoint winner, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> the midpoint of the hidden states and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Δ</mi></mrow></math></span> their difference. If <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>v</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>w</mi><mi>u</mi></msub></mrow></math></span> are output weight vectors, coordinate <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span> contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>w</mi><mrow><mi>v</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>w</mi><mrow><mi>u</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo><msub><mi>Δ</mi><mi>j</mi></msub></mrow></math></span>. Group them into block sums <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>b</mi></msub></mrow></math></span>. The largest increase in the competitor’s relative score per unit gain is its <strong>capacity</strong>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mo>∑</mo><mi>b</mi></msub><mo stretchy="false">|</mo><msub><mi>A</mi><mi>b</mi></msub><mo>−</mo><mo>median</mo><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></span>. Choosing the upper half of the sums maximizes the gain in the competitor's favor. The gap <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>z</mi><mi>u</mi></msub><mo>−</mo><msub><mi>z</mi><mi>v</mi></msub></mrow></math></span> between the two midpoint logits stays fixed. Thus <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><msub><mi>z</mi><mi>u</mi></msub><mo>−</mo><msub><mi>z</mi><mi>v</mi></msub><mo>+</mo><mn>0.001</mn><mo stretchy="false">)</mo><mo>/</mo><mi>B</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></math></span>. A zero capacity gives an infinite boundary. <a href="reports/115.html">Parent derivation and direct vocabulary checks</a></p>
+<p>For finite gains we have the exact identity</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mrow><mi>G</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><munder><munder><mrow><mfrac><mrow><mi>B</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mi>B</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><mo>⏟</mo></munder><mrow><mtext>grouping cost for the original competitor</mtext></mrow></munder><munder><munder><mrow><mfrac><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><mo>⏟</mo></munder><mrow><mtext>effect of allowing other competitors</mtext></mrow></munder><mo>.</mo></mrow></math>
+</div>
+<p>The first factor grows when positive and negative contributions in the same block cancel. The second factor is at most one. If a new competitor reaches the threshold earlier, the second factor reduces the total gain needed. This separates the effect of shared block choices from the effect of changing which token one tracks. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d4132260cecc86182a89b83b71e512091293468/scripts/language/measure_rule_provider_block_geometry.py">Per-prompt code and projection checks (private repository)</a></p>
+<h2>A finite-width Gaussian benchmark</h2>
+<p>Imagine the centered coordinate contributions point in a uniformly random direction. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mi>n</mi></msub></mrow></math></span> for the expected capacity of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span> independent standard normal numbers under balanced sign choices. Centering the numbers subtracts the same value from each group of equal size. Balanced choices cancel that value. For Gaussian coordinates, each disjoint group sum of size <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> has standard deviation <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mi>k</mi></mrow></msqrt></mrow></math></span>, and there are <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>/</mo><mi>k</mi></mrow></math></span> sums. It follows that the <strong>ratio of expected capacities</strong> at sizes one and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> is</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>D</mi><mo>,</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>C</mi><mi>D</mi></msub></mrow><mrow><msqrt><mrow><mi>k</mi></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>C</mi><mrow><mi>D</mi><mo>/</mo><mi>k</mi></mrow></msub></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>Fixing the length of the centered coordinate vector leaves this ratio intact. Gaussian direction and length are independent, and capacity scales linearly with length. This gives a matched-direction benchmark at the actual width. Individual directions can have ratios above or below it. <a href="https://users.jyu.fi/~mvihola/stochsim/notes-2020.pdf">Gaussian directions, Vihola’s lecture notes</a> · <a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-geometry%2Fcontrol%2F">All simulated directions' capacities</a></p>
+<p><strong>How we compute <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mi>n</mi></msub></mrow></math></span>.</strong> Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>=</mo><mn>2</mn><mi>h</mi></mrow></math></span>. The standard normal density <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>ϕ</mi></mrow></math></span> gives the height of the bell curve, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Φ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></span> is the probability below <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span>. A coordinate of value <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></span> enters the largest half if at least <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> of the other <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math></span> coordinates fall below it. That probability is the distribution function of a <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false">(</mo><mi>h</mi><mo>,</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math></span> variable at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Φ</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math></span>. Integrating the rank probability by parts gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><mi>n</mi><mspace width="0.167em"></mspace><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>ϕ</mi><mo stretchy="false">(</mo><msup><mi>Φ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mi>U</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math></span> for <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mi>~</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi></mrow><mo stretchy="false">(</mo><mi>h</mi><mo>,</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math></span>. We integrate both expressions independently and recover <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mo>/</mo><msqrt><mrow><mi>π</mi></mrow></msqrt></mrow></math></span>. At large <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>C</mi><mi>n</mi></msub><mo>/</mo><mi>n</mi></mrow></math></span> approaches <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><msqrt><mrow><mn>2</mn><mi>π</mi></mrow></msqrt></mrow></math></span>, giving the familiar <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msqrt><mrow><mi>k</mi></mrow></msqrt></mrow></math></span> factor when both <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>/</mo><mi>k</mi></mrow></math></span> are large. <a href="https://data140.org/textbook/content/chapter-17/beta-densities-with-integer-parameters/">Order statistics and beta densities, Berkeley Data 140</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d4132260cecc86182a89b83b71e512091293468/scripts/language/gaussian_block_capacity.py">Both integrals and the simulator (private repository)</a></p>
+<h2>Pilot comparison</h2>
+<p><figure><img alt="The two trained-token curves overlap at size four in both pilot models and fall below the Gaussian benchmark. Some shuffles choose a different competitor at larger sizes." loading="lazy" src="figures/5bc650799344882370c64286df5735f326566076.webp"/><figcaption><a href="mean-field-results.html#study=116&amp;view=figures&amp;figure=1">The two trained-token curves overlap at size four in both pilot models and fall below the Gaussian benchmark. Some shuffles choose a different competitor at larger sizes.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pilot measurement at block size four</th>
+<th style="text-align:right">SmolLM2-135M-Instruct</th>
+<th style="text-align:right">LFM2-350M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Width</td>
+<td style="text-align:right">576</td>
+<td style="text-align:right">1,024</td>
+</tr>
+<tr>
+<td>Prompt states from two lookups under two messages</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Same competitor in shuffled comparisons</td>
+<td style="text-align:right">12/12</td>
+<td style="text-align:right">12/12</td>
+</tr>
+<tr>
+<td>Median gain relative to individual coordinates, same competitor</td>
+<td style="text-align:right">1.545</td>
+<td style="text-align:right">1.652</td>
+</tr>
+<tr>
+<td>Median gain relative to individual coordinates, any competitor</td>
+<td style="text-align:right">1.545</td>
+<td style="text-align:right">1.652</td>
+</tr>
+<tr>
+<td>Exact isotropic benchmark</td>
+<td style="text-align:right">2.0082</td>
+<td style="text-align:right">2.0046</td>
+</tr>
+<tr>
+<td>Simulation, ratio of mean capacities ± one standard error</td>
+<td style="text-align:right">2.0098 ± 0.0013</td>
+<td style="text-align:right">2.0058 ± 0.0009</td>
+</tr>
+<tr>
+<td>Trained fixed-competitor ratio divided by the benchmark</td>
+<td style="text-align:right">0.769</td>
+<td style="text-align:right">0.824</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each trained prompt contributes the median over three frozen shuffled orders. The simulation uses 8,192 independently drawn unit-length centered directions per width. It reproduces the exact benchmark to within 1% at all six block sizes. A fresh run reproduced all five control and pilot data files byte for byte. A four-coordinate example independently enumerates every balanced choice with and without a change in the closest competitor. For trained prompts, a separate projection of the constructed hidden-state edit verifies each fixed boundary. The largest pilot numerical discrepancy was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>2.1</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></span> or smaller. <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=f9b9b88f549d4d7f55ebcfceb34c621052e41864">Simulation, seeds and toy enumeration</a> · <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=9765bc2e9f072d599a9cf69069c4074c8c063353">Trained-model verification</a></p>
+<p>On all 64 original-word lookups, the fixed competitor remained within 5% of the earliest boundary at size four in <strong>128/128 states per model</strong> under the registered three-shuffle comparison. The median fixed-competitor ratios relative to the diffuse benchmark were <strong>0.773</strong> in SmolLM2 and <strong>0.823</strong> in LFM2. The identity of the earliest competitor nevertheless changed on 23/384 individual shuffles in SmolLM2 and 20/384 in LFM2. A small change in the boundary can therefore accompany a change in which output is most competitive. <a href="mean-field-results.html#study=116&amp;view=figures&amp;figure=2">Original-panel figure</a> · <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=17cd81fbc44c138e0bc62595e463a4c071aa6dda">Original-panel measurements</a></p>
+<p>For a stability assessment the two questions serve different purposes. The fixed-competitor calculation isolates a particular output score. The complete vocabulary calculation identifies which output can take the lead. The gap between these quantities can be measured for each prompt. Two finite checkpoints and these synthetic hidden-state edits support a comparison with a Gaussian benchmark. Establishing a critical exponent or a frequency of naturally generated errors requires different evidence.</p>
+<h2>Results on the 64 reserved lookups</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered comparison at size four</th>
+<th style="text-align:right">SmolLM2</th>
+<th style="text-align:right">LFM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>States meeting the 5% fixed-versus-free tolerance after taking the median of three shuffle ratios</td>
+<td style="text-align:right">128/128</td>
+<td style="text-align:right">128/128</td>
+</tr>
+<tr>
+<td>Fixed-competitor / singleton gain</td>
+<td style="text-align:right">1.5402</td>
+<td style="text-align:right">1.6633</td>
+</tr>
+<tr>
+<td>Any-competitor / singleton gain</td>
+<td style="text-align:right">1.5387</td>
+<td style="text-align:right">1.6629</td>
+</tr>
+<tr>
+<td>Fixed-competitor ratio / exact isotropic benchmark</td>
+<td style="text-align:right">0.767</td>
+<td style="text-align:right">0.830</td>
+</tr>
+<tr>
+<td>Individual shuffled conditions with a new closest competitor</td>
+<td style="text-align:right">26/384</td>
+<td style="text-align:right">11/384</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both prespecified predictions met their thresholds. Each checkpoint contributed 64 lookups under two system messages. Every assigned state was eligible and had finite gains for the registered comparisons. On this panel the identity of the closest competitor sometimes changed, yet letting it change made little difference to the size-four boundary for the typical shuffle of each prompt. The discrepancy from the isotropic prediction was already present in the coordinate contributions for a single token. This test leaves open which property of those contributions explains the discrepancy. <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=1129e5ca56893396fb916c4950d7d56a4dde4fdb">Held-out cases, denominators and results</a> · <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=6a3b5b60d058590424313a7f6315435d96efa530">Raw capacities and competing token IDs</a></p>
+<h2>Directory and reproduction</h2>
+<p>The original panel has 64 lookups and the reserved-word panel has 64 more. Only the reserved panel scores the registered predictions. The first asks whether holding the competitor fixed costs at most 5% more gain for at least 75% of comparable prompt states in each model at size four. The second asks whether the typical fixed-competitor gain ratio is at most 90% of the isotropic benchmark in both models. The protocol specifies how to handle infinite gains and missing comparisons. <a href="mean-field-results.html#study=116&amp;view=runs&amp;file=ab0932ad89ad0d276d6086ce6f7074007bbf90cc">Full protocol</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Location</th>
+<th>What it contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-geometry%2Fcontrol%2F">Gaussian control</a></td>
+<td>All 16,384 directions’ capacities, both seeds, numerical quadrature checks and synthetic examples.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-geometry%2Fsource%2Fpanel%2F">Original panel</a> · <a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-geometry%2Ffresh%2Fpanel%2F">Reserved panel</a></td>
+<td>Raw fixed and free gains, all competitors, both predictions, and matched source checksums.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-block-geometry%2Fsource%2Fpilot%2F">Pilot archive</a></td>
+<td>The model and message for every lookup, reference and competitor IDs, free and fixed gains, capacities and checks.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=116&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-provider-coordinate-blocks%2F">Parent vocabulary calculations</a></td>
+<td>The original model files’ provenance, block permutations and exact free-token boundaries.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d4132260cecc86182a89b83b71e512091293468/scripts/language/measure_rule_provider_block_geometry.py">Readout measurements (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/3d4132260cecc86182a89b83b71e512091293468/scripts/language/plot_rule_provider_block_geometry.py">Figure code (private repository)</a></td>
+<td>Reproduce the tables, projection checks and curves.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root in the parent study’s Python environment with NumPy, SciPy, Torch, Transformers, safetensors and Matplotlib. Set <code>WEIGHTS_DIR</code> to the directory containing the two pinned checkpoints. <a href="reports/114.html">Checkpoint setup</a></p>
+<pre><code class="language-sh">python scripts/language/gaussian_block_capacity.py
+python scripts/language/measure_rule_provider_block_geometry.py --phase source --sample pilot --weights-root "$WEIGHTS_DIR"
+python scripts/language/plot_rule_provider_block_geometry.py --phase source --sample pilot
+</code></pre>
+<p>To reproduce a full panel, use the same measurement and plotting commands with <code>--sample panel</code> and either <code>--phase source</code> or <code>--phase fresh</code>.</p>
+</article><footer><p>Archived at <code>3d4132260cecc86182a89b83b71e512091293468</code> · <code>reports/rule-provider-block-geometry/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

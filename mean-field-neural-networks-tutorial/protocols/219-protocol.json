@@ -1,0 +1,115 @@
+{
+  "study": 219,
+  "question": "Can the fully affirmative and doubly negated two-note responses predict what changes when only Set, versus only Zone, is negated?",
+  "motivation_revision": "27ddb6f64ac71ef7078a6c85198f8a141e55c658",
+  "endpoint_protocol": "8295c00a38ced3a672cd8d70e9540e74e88dbc136f4f827a0c7c9c891ff39b39",
+  "model": "lfm2-350m",
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "tables": [
+    [
+      "cloud",
+      "book",
+      "glass",
+      "shell"
+    ],
+    [
+      "brick",
+      "fox",
+      "bean",
+      "star"
+    ]
+  ],
+  "table_token_ids": [
+    [
+      9029,
+      2643,
+      7980,
+      11603
+    ],
+    [
+      24563,
+      36387,
+      36649,
+      5934
+    ]
+  ],
+  "pairs": {
+    "pilot": [
+      "fork",
+      "spoon"
+    ],
+    "reserved": [
+      "cat",
+      "dog"
+    ]
+  },
+  "contexts": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      2,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      1
+    ],
+    [
+      3,
+      2
+    ]
+  ],
+  "seed": 219,
+  "design": "For each of the two held vocabularies, replace one of the two affirmative query clauses by its negated counterpart. Preserve both coordinate values, every fact and note, the final word, both clause orders, and all 24 assignments. Use both mixed queries on each layout. Audit one changed token versus either endpoint and exactly two changed query tokens between the mixed queries. Reuse mixed neutral prompts between the two pairs of note nouns. Freeze endpoint predictions for both noun pairs before any mixed-query model inference.",
+  "estimator": "For each polarity m form I_m = AB - AF - FB + FF in centered four-word log scores by printed line. T_S exchanges the Set addresses at fixed Zone and T_Z exchanges Zone at fixed Set. Predict the contrast D = I_set_negated - I_zone_negated by P = (T_S - T_Z)(I_affirmative - I_both_negated)/2. This averages predictions from both endpoints after aligning the address requested by each query. Leaving the same printed lines aligned gives identical midpoint predictions and contrast zero. Exchanging the two predicted mixed queries gives the equal-norm prediction -P.",
+  "prediction": "The preregistered unit-scale prediction reduces six-margin mean squared error for the paired contrast by at least 10% versus predicting zero, pooled separately on fork/spoon and cat/dog. Require positive gain on both tables for both note pairs. Report the loss on -P, sign concordance for strict nonzero margins, and every denominator. A zero denominator blocks the corresponding ratio and criterion.",
+  "alternatives": "Measure the fraction of mixed-interaction energy due to which coordinate is negated, E||D||² / (2 E[||I_S||² + ||I_Z||²]). A fraction at most 5% pooled and on both tables for both pairs supports a small difference in this panel. If the predictor misses, report the hindsight ceiling over one nonnegative scalar and the orthogonal projection ceiling for any contrast odd under simultaneously flipping both coordinates. A ceiling under 10% rules out the corresponding rescue on that cell. The three measures distinguish a small contrast, a scaling error, and an incorrect direction.",
+  "counts": {
+    "mixed_neutral": 3072,
+    "active_per_pair": 9216,
+    "total_fresh_readouts": 21504,
+    "single_replays": 1792,
+    "paired_targets_per_pair": 1536,
+    "paired_targets_per_table": 768,
+    "paired_margins_per_pair": 9216,
+    "endpoint_questions_per_pair": 3072
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/27ddb6f64ac71ef7078a6c85198f8a141e55c658/reports/cross-table-line-template/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/e1cf22f43e1941413a4691b63a8d9904b21d45f1/reports/unseen-table-vocabulary/README.md",
+    "https://aclanthology.org/2020.acl-main.698/",
+    "https://arxiv.org/abs/2310.17191",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ]
+}

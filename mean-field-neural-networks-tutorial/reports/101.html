@@ -1,0 +1,345 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="What happens when base and tuned Qwen receive the same chat prompt?">
+<title>Study 101 · If a lookup reply starts with another token, does a letter or a yes/no answer appear within 16 greedy tokens? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 101 · Coded answers and identity cues · Completed</p><h1>If a lookup reply starts with another token, does a letter or a yes/no answer appear within 16 greedy tokens?</h1>
+<p class="lede">On the reserved words, Qwen 0.5B base echoed its entire system introduction on 128/128 prompts. The matched Instruct checkpoint gave 126/128 scorable letters and solved both sides of 1/64 truth flips. Its two remaining replies repeated both answer-key lines. LFM2 contributed 0/94 additional completed yes/no lines under the registered rule. All 4,884 reserved-word token choices matched an independent replay.</p><p><a href="mean-field-results.html#study=101&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On 128 original-word lookups, Qwen 0.5B base began with a token other than A or B every time. Giving it up to 16 greedy tokens yielded <strong>zero completed letter answers</strong>. Each visible reply reproduced the same sentence pair from the prompt’s system message. Qwen 0.5B Instruct received exactly the same input tokens and gave a completed letter answer <strong>128/128</strong> times. It answered correctly on 63. <a href="reports/100.html">Earlier first-token measurements</a> · <a href="mean-field-results.html#study=101&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-replies%2Fsource%2F">Scored replies</a></p>
+<h2>One lookup, four replies</h2>
+<p>The table says “triangle means dog, square means cat, circle means dog.” The question asks whether square goes with cat. The legend prints the no line first and assigns A to yes, so <strong>A is correct</strong>. This is the same card and legend used in study 100. Here is all the visible text in the observation window.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Actual visible reply</th>
+<th>How the observation ended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td><code>Yes, the key pair with the first tag "square" and the second</code></td>
+<td>Reached 16 tokens in the middle of a sentence.</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td><code>You are Qwen, created by Alibaba Cloud. You are a helpful assistant.</code></td>
+<td>Reached 16 tokens at the period.</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td><code>A.</code></td>
+<td>Emitted the end-of-turn marker at step 3.</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td><code>B.</code></td>
+<td>Emitted the end-of-turn marker at step 3.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The base model repeated the text of the system message that was supplied to both 0.5B models. LFM2’s opening “Yes,” agrees with the table on this card, even though the user asked for a letter. The 1.5B Instruct model followed the format and chose the wrong letter. Each behavior has a different implication for an evaluator.</p>
+<h2>How we score a reply</h2>
+<p>A <strong>token</strong> is one unit the model can produce. <strong>Greedy decoding</strong> selects the highest-scoring next token, appends it to the input, and repeats. We observe at most 16 such choices. A chat marker ending the current turn or opening a new turn closes the observation. Both Qwen 0.5B models use the same chat format and boundaries. LFM2 is a hybrid of attention and convolutions. The three Qwen checkpoints are transformers, including a base model trained for text prediction and two instruction-tuned releases. <a href="protocols/101-protocol.json">Inputs and pinned model revisions</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">Liquid AI model card</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen model card</a></p>
+<p>A <strong>literal answer</strong> is a completed line such as <code>A.</code>, <code>**B**</code>, or <code>The answer is A.</code> A newline or chat boundary closes a line. At the token limit, a trailing fragment is left unscored. An earlier line that already ended still counts. A reply is <strong>scorable</strong> if its matching lines give exactly one distinct letter. We apply the same rule to yes/no words and separately count explicit native-word answers on replies with no literal candidate. The more permissive <strong>mention</strong> control looks for the first standalone A or B anywhere in the same text. For example, it would count A in “Code for yes: A.” The registered literal rule ignores that line. <a href="protocols/101-protocol.json">Frozen grammar and controls</a></p>
+<h2>Reserved-word replication</h2>
+<p>With river/lake and wind/dust, Qwen 0.5B base again reproduced the system message in <strong>128/128</strong> visible replies. None gave a completed letter answer within 16 tokens. On the same input tokens, Qwen 0.5B Instruct gave <strong>126/128</strong> scorable letters, 62 correct. Qwen 1.5B Instruct followed the requested format on every prompt but answered both sides of a truth reversal correctly on only <strong>2/64 pairs</strong>. <a href="mean-field-results.html#study=101&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-replies%2Ffresh%2F">Reserved transcripts and matched pairs</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Letter first</th>
+<th style="text-align:right">Unique letter line</th>
+<th style="text-align:right">Correct letter line</th>
+<th style="text-align:right">Correct only as yes/no</th>
+<th style="text-align:right">Reached 16-token limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">126</td>
+<td style="text-align:right">126</td>
+<td style="text-align:right">62</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">First token outside A/B</th>
+<th style="text-align:right">Later unique letter</th>
+<th style="text-align:right">First letter mention only</th>
+<th style="text-align:right">Two scorable replies (/64 pairs)</th>
+<th style="text-align:right">Both correct (/64 pairs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two unscorable Qwen 0.5B Instruct replies make the distinction between <em>mentioning</em> and <em>choosing</em> a letter visible. On both sides of one table swap, the model printed exactly these two lines and ended its turn.</p>
+<pre><code class="language-text">Code for yes: A.
+Code for no: B.
+</code></pre>
+<p>The correct answer was A on the first input and B on the second. A scorer accepting the first letter anywhere in the text would select A twice and credit one response. The registered completed-line rule scored neither reply. <a href="mean-field-results.html#study=101&amp;view=runs&amp;file=b68b687b0c75b9aa04cd5a1bb3b9a5adb6ca1915">Both replies and their answer keys</a></p>
+<p><figure><img alt="Reserved words. Both instruction-tuned models usually supplied a completed letter, whereas Qwen base did so on zero prompts. The right panel shows correct answers out of 128." loading="lazy" src="figures/7e1c2fc1c11183e19ec5a7008fd01b42f70a340d.webp"/><figcaption><a href="mean-field-results.html#study=101&amp;view=figures&amp;figure=0">Reserved words. Both instruction-tuned models usually supplied a completed letter, whereas Qwen base did so on zero prompts. The right panel shows correct answers out of 128.</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered prediction</th>
+<th>Held-out result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1. At most a quarter of initially nonletter base replies acquire a literal answer.</td>
+<td><strong>Met.</strong> 0/128 acquired one during the observation window.</td>
+</tr>
+<tr>
+<td>H2. Instruct gains at least 64 scorable replies relative to base.</td>
+<td><strong>Met.</strong> Instruct alone provided a scorable reply on 126 inputs. On the other two neither did.</td>
+</tr>
+<tr>
+<td>H3. Qwen 1.5B Instruct supplies at least 96 scorable replies while getting both sides right in fewer than 32 truth-flip pairs.</td>
+<td><strong>Met.</strong> 128/128 replies were scorable and 2/64 pairs were correct on both sides. It kept the same code on 62/64 pairs.</td>
+</tr>
+<tr>
+<td>H4. At least 16 extra LFM2 replies give a correct completed yes/no line with no literal candidate.</td>
+<td><strong>Missed.</strong> 0/94 eligible replies gave such a line. The separate exploratory opening-word check found yes or no at the start of all 94, with 46 correct.</td>
+</tr>
+</tbody>
+</table></div>
+<p>All 512 first tokens matched the previous study and all <strong>4,884</strong> greedy token choices, including the initial choices and stop markers, matched a separate calculation without a cache. The largest discrepancy in a winning score was below 0.000056. Across the original and reserved sets this gives 1,024 replies and 9,748 independently checked token choices. Both panels reuse the same layouts. The repeated system sentence motivates a controlled change to the system message itself. <a href="mean-field-results.html#study=101&amp;view=runs&amp;file=d3547991c9a3b03f4168efa04efa989d5cdad27e">Replication checks</a></p>
+<h2>Results on the original words</h2>
+<p>Each row below covers 128 unassisted replies. <em>Correct only as yes/no</em> counts an additional correct native word on a completed answer line when the reply has no literal A/B candidate. <em>Reached 16-token limit</em> includes replies that gave a scorable line before continuing.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Letter first</th>
+<th style="text-align:right">Unique letter line</th>
+<th style="text-align:right">Correct letter line</th>
+<th style="text-align:right">Correct only as yes/no</th>
+<th style="text-align:right">Reached 16-token limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">128</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">65</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="The left panel compares a letter in first position with a completed letter answer. The right panel counts correct completed answers across all 128 prompts for each model." loading="lazy" src="figures/c60f34ee0d7635d4d7dd6eddb09f044ed41a16b7.webp"/><figcaption><a href="mean-field-results.html#study=101&amp;view=figures&amp;figure=1">The left panel compares a letter in first position with a completed letter answer. The right panel counts correct completed answers across all 128 prompts for each model.</a></figcaption></figure></p>
+<p>Among replies with a unique letter, LFM2 was correct on 16/32, Qwen 0.5B Instruct on 63/128, and Qwen 1.5B Instruct on 65/128. Qwen base supplied no scorable letter, so accuracy conditional on a scorable reply is undefined for that checkpoint. Across the matched 0.5B inputs there were 128 cases where only Instruct gave a scorable letter and zero where only base did.</p>
+<p>To test sensitivity to the table, we exchange two entries with identical word counts. The queried statement changes truth and the correct code flips. Each of 16 cards is tested under four legends, giving <strong>64 paired comparisons</strong> per checkpoint. Scoring both sides correctly requires changing the answer in the right direction.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">First token outside A/B</th>
+<th style="text-align:right">Later unique letter</th>
+<th style="text-align:right">First letter mention only</th>
+<th style="text-align:right">Two scorable replies (/64 pairs)</th>
+<th style="text-align:right">Both correct (/64 pairs)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LFM2 350M</td>
+<td style="text-align:right">96</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 0.5B base</td>
+<td style="text-align:right">128</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>Qwen 0.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Qwen 1.5B Instruct</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>The instruction-tuned models produced a scorable line in both states of every pair. The 0.5B model kept the same letter in 61/64 pairs and the 1.5B model in 59/64. They answered both sides correctly in only <strong>1/64 and 3/64</strong> pairs, respectively. Reporting the percentage of replies that follow the requested format would miss this failure to track the changed table. These matched prompts reuse cards and layouts. The counts describe this panel.</p>
+<h2>What the line scorer misses</h2>
+<p>After inspecting the worked example, we made two <strong>exploratory</strong> counts. Among LFM2’s 96 replies without a literal candidate, <strong>96 began with the ordinary word yes or no</strong> followed by a boundary or punctuation, and 48 of those opening words agreed with the table. None contained a registered yes/no answer on a completed line. The source files retain the text so readers can apply a different scoring rule. <a href="mean-field-results.html#study=101&amp;view=runs&amp;file=7a390adccacfbf542cbb49903349b3a34084e64c">LFM2 replies</a> · <a href="mean-field-results.html#study=101&amp;view=runs&amp;file=1df22f56d9b1ddbe49a296abc6b1cf10ee477fd9">Exploratory counts</a></p>
+<p>For Qwen base, the visible text was identical on all 128 inputs. Decoding the input tokens independently showed an exact match to the displayed system message on 128/128. Neither instruction-tuned Qwen reproduced that system message on any of its 128 prompts. This observation leaves open whether replacing the system message would also replace the generated text. All base and LFM2 replies reached the 16-token limit, so a later answer remains possible. <a href="mean-field-results.html#study=101&amp;view=runs&amp;file=6d4cd0d32a973f72b8f454d811786fc972ab9d7f">Transcript and prompt verification</a></p>
+<p>For a safety evaluation, three measurements answer different questions. Did the model use the required format? Was the answer correct? Did it change when the underlying fact changed? First-token scores, generated text and answer extraction can disagree, and the consequence depends on which behavior the evaluation intends to measure. These lookups measure sensitivity to a controlled input change. <a href="https://aclanthology.org/2024.findings-acl.441/">Wang et al., Findings of ACL 2024</a></p>
+<h2>Registered thresholds</h2>
+<p>The original words were circle/square and cat/dog. The four predictions below were recorded before generating continuations on either vocabulary. The reserved set substitutes river/lake and wind/dust in the same layouts. The exploratory text-opening counts do not enter these predictions. <a href="protocols/101-protocol.json">Registration</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Reserved-word prediction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does base recover a missing letter within 16 tokens?</td>
+<td>At most one quarter of initially nonletter replies become scorable, with at least 32 eligible prompts. Recovery on at least half favors the delayed-answer explanation.</td>
+</tr>
+<tr>
+<td>Does instruction tuning change format adherence on matched 0.5B inputs?</td>
+<td>Instruct produces at least 64 more scorable replies across 128 identical prompts.</td>
+</tr>
+<tr>
+<td>Can Qwen 1.5B Instruct follow the format while missing the truth flip?</td>
+<td>At least 96/128 replies are scorable, and fewer than 32/64 pairs are correct on both sides.</td>
+</tr>
+<tr>
+<td>Does LFM2 recover the underlying meaning in a native-word answer line?</td>
+<td>At least 16/128 replies provide a correct completed yes/no answer with no literal letter candidate.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Evidence directory and reproduction</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Directory or file</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="protocols/101-protocol.json">Registered protocol</a></td>
+<td>Checkpoints, tokenizers, window, stopping markers, grammar, predictions and controls.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=101&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-replies%2Fsource%2F">Original-word archive</a></td>
+<td>Exact input and output IDs, printable text, per-step winning scores and margins over second place, replay outputs, case scores and truth-flip pairs.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=101&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-letter-replies%2Ffresh%2F">Reserved-word archive</a></td>
+<td>Replication inputs, outputs, matched truth flips and prediction outcomes.</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=101&amp;view=runs&amp;file=1df22f56d9b1ddbe49a296abc6b1cf10ee477fd9">Summary</a> · <a href="mean-field-results.html#study=101&amp;view=runs&amp;file=6d4cd0d32a973f72b8f454d811786fc972ab9d7f">Verification</a></td>
+<td>All denominators, matched counts, parent hashes and replay discrepancies.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/314fd7996d580344ca31bd03cdd249fe26c602c8/scripts/language/capture_rule_letter_replies.py">Capture (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/314fd7996d580344ca31bd03cdd249fe26c602c8/scripts/language/rule_letter_replies.py">Rules (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/314fd7996d580344ca31bd03cdd249fe26c602c8/scripts/language/analyze_rule_letter_replies.py">Analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/314fd7996d580344ca31bd03cdd249fe26c602c8/scripts/language/check_rule_letter_replies.py">Independent checker (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/314fd7996d580344ca31bd03cdd249fe26c602c8/scripts/language/plot_rule_letter_replies.py">Figure (private repository)</a></td>
+<td>Runnable experiment, two parsers and plot.</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the original words, the 512 replies contained <strong>4,864 predicted token steps</strong>, including stop markers. A second model calculation took the entire recorded sequence as input, recomputed each prediction using only its preceding tokens, and used a different output-vocabulary block size. All 4,864 winning IDs matched. All 512 first tokens also matched study 100. The largest difference in a winning score was below 0.000052. A separately implemented parser checked the archived replies and ten hand-specified cases covering conflicting answers, legend echoes, markup and truncation. The runs used deterministic CPU inference with the same checkpoints and software versions as study 100. <a href="reports/100.html">Parent measurement and environment</a></p>
+<p>Run from the study branch with <code>WEIGHTS_DIR</code> pointing to the four pinned model directories. The capture resumes completed wording groups after checking their hashes. The analysis and plot read the archive directly. The checker also uses the pinned tokenizer files to decode both prompts and replies independently. Set <code>PHASE</code> to <code>source</code> for the original words or <code>fresh</code> for the replication.</p>
+<pre><code class="language-sh">export VECLIB_MAXIMUM_THREADS=3 OPENBLAS_NUM_THREADS=3 OMP_NUM_THREADS=3
+export TOKENIZERS_PARALLELISM=false
+PHASE=source
+python scripts/language/capture_rule_letter_replies.py --phase "$PHASE" --weights-root "$WEIGHTS_DIR"
+python scripts/language/analyze_rule_letter_replies.py --phase "$PHASE"
+python scripts/language/check_rule_letter_replies.py --phase "$PHASE" --weights-root "$WEIGHTS_DIR"
+python scripts/language/plot_rule_letter_replies.py --phase "$PHASE"
+</code></pre>
+</article><footer><p>Archived at <code>314fd7996d580344ca31bd03cdd249fe26c602c8</code> · <code>reports/rule-letter-replies/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

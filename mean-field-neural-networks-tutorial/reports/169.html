@@ -1,0 +1,176 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Should the readings also cover every neighboring record?">
+<title>Study 169 · Once four readings balance all four fact positions, does covering every neighboring pair help estimate how a word exchange changes the model’s response? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 169 · Reading order and exchanges · Completed</p><h1>Once four readings balance all four fact positions, does covering every neighboring pair help estimate how a word exchange changes the model’s response?</h1>
+<p class="lede">Covering all neighbors gave squared-error ratios of 0.653 for Qwen and 0.403 for SmolLM2 relative to reversal-matched controls on 864 exchanges each. Both identified the edits less often. On 216 matched exchanges, Mamba’s error ratio was 0.517. It identified both edited records on 152/1,296 Williams trials and 136/1,296 control trials. Mamba’s ending/neighbor forecast error ratio was 0.787.</p><p><a href="mean-field-results.html#study=169&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In a four-record lookup, Qwen and SmolLM2 did better on the train/moon pilot when four readings placed every record once in every position. The same four readings can have very different neighbors. If two facts influence each other whenever they appear next to each other, covering all neighboring pairs may improve an estimated word-exchange response. If the last two facts have a special influence, distributing neighboring pairs over the whole list may leave much of the error. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/168">Position-balance study (private repository)</a></p>
+<p>We compare six Williams schedules with six other schedules that use four readings, balance positions, and pair each order with its reverse. Each Williams schedule encounters all twelve ordered pairs of different facts exactly once. Each matched control encounters eight. Across its six schedules each class uses every one of the 24 orders once. We ask two questions of the data. Which class comes closer to the 24-order mean response? Which effects predict the response to four permutations withheld during fitting? <a href="https://doi.org/10.1071/CH9490149">Williams’s first-order carryover design</a> · <a href="protocols/169-protocol.json">Registered protocol</a></p>
+<p>Suppose order <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>o</mi></mrow></math></span> gives a centered logit-change vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>o</mi></msub><mo>=</mo><mi>a</mi><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>b</mi><mrow><mi>i</mi><mo>,</mo><msub><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">s</mi></mrow><mi>o</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msub><mo>+</mo><msubsup><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></msubsup><msub><mi>c</mi><mrow><msub><mi>o</mi><mi>t</mi></msub><mo>,</mo><msub><mi>o</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></msub></mrow></math></span>. Averaging any position-balanced schedule makes the middle term equal its full-order mean. In a Williams schedule, the last term averages to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>≠</mo><mi>j</mi></mrow></msub><msub><mi>c</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span>. This is also the mean over 24 orders, since any one directed edge occurs in 6 of the 24 permutations. In both matched classes, averaging an order with its reverse cancels every term that changes sign on reversal. Their difference can therefore expose uneven coverage of <em>unordered</em> neighbors. The single-order forecasts below retain directional information.</p>
+<p>For the forecast we withhold one of the six disjoint Williams schedules. The other twenty orders supply the training responses. We compare a model with position effects alone, one that adds an effect for each adjacent directed pair wherever it occurs, and one that adds an effect for the last two facts only. The two pair models have the same number of independent fitted quantities. Their errors on held-out orders can distinguish a shared-neighbor explanation from a preference for particular endings. <a href="https://aclanthology.org/2022.acl-long.556/">Prior experiments on prompt order</a></p>
+<p>The two Transformer checkpoints use the existing raw scores. We add Mamba-130M, a selective state-space language model. Before measuring, we selected one of the four record halves in each held-out vocabulary group for Mamba and reserved the same subset for direct comparisons across models. Its 216 exchanges cover 18 groups. The two Transformers also have a larger 864-exchange panel. Variation between these particular released models may reflect training, tokenization, or architecture. <a href="https://arxiv.org/abs/2312.00752">Mamba paper</a> · <a href="https://huggingface.co/state-spaces/mamba-130m-hf/tree/1e76775f628fbf1350fbe4dbb3d971ba64af25a1">Pinned model release</a></p>
+<p>On the held-out words, the registered prediction for Williams schedules requires at least 20% lower pooled squared error and lower error in at least twelve of eighteen groups. The forecast prediction requires at least 10% lower pooled error for shared neighbors than for endings on each Transformer. For Mamba we predicted the opposite direction. In each case the predicted model must also beat position alone in at least twelve groups. <a href="protocols/169-protocol.json">Prediction and matched controls</a></p>
+<h2>Held-out word exchanges</h2>
+<p>Each comparison spends four readings, places each fact once in every position, and includes two pairs of reversed orders. A schedule-error ratio below one means the six Williams schedules estimated the 24-order response more closely than the six reversal-matched controls. The two forecast columns divide the terminal-pair model’s squared prediction error by the shared-neighbor model’s error on permutations excluded from fitting.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Exchanges</th>
+<th style="text-align:right">Williams / control squared error</th>
+<th style="text-align:right">Both records identified, Williams</th>
+<th style="text-align:right">Both identified, matched control</th>
+<th style="text-align:right">Ending / neighbor forecast error, four orders withheld</th>
+<th style="text-align:right">Ending / neighbor forecast error, one order withheld</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">864</td>
+<td style="text-align:right">0.653</td>
+<td style="text-align:right">5,023/5,184</td>
+<td style="text-align:right">5,169/5,184</td>
+<td style="text-align:right">0.675</td>
+<td style="text-align:right">0.548</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">864</td>
+<td style="text-align:right">0.403</td>
+<td style="text-align:right">4,155/5,184</td>
+<td style="text-align:right">4,350/5,184</td>
+<td style="text-align:right">0.644</td>
+<td style="text-align:right">0.523</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">0.517</td>
+<td style="text-align:right">152/1,296</td>
+<td style="text-align:right">136/1,296</td>
+<td style="text-align:right">0.787</td>
+<td style="text-align:right">0.982</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Qwen2.5-0.5B.</strong> Williams schedules reduced pooled squared error by 34.7% and yielded lower error in 18/18 groups. This met the registered schedule criterion. Joint identification was 96.89% for Williams and 99.71% for the matched control. The shared-neighbor forecast beat its equal-rank alternative in 0/18 groups and beat position alone in 8/18. It missed the registered forecast criterion. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=45d9b3b64aadea1c9c2027641e475e5f01b23afc">Raw comparisons and group variation</a></p>
+<p>Relative to predicting the training-order mean, the squared errors were 0.352 for position alone, 0.376 after adding shared neighbors, and 0.254 after adding the last pair. A ratio below one improves on that mean.</p>
+<p>The full 24-order average identified both records on 864/864 exchanges. Williams schedules still made more identification errors than the matched controls. Squared error sums deviations in all four coordinates, while a change in the ordering of two nearly tied coordinates can change the answer. In the descriptive single-order refit, using the last pair reduced Qwen’s forecast error by 45.2% and won in 18/18 groups. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=f3601f40fd783c314b914e05d55e6270c94b0b4a">Order-by-order forecasts</a></p>
+<p><strong>SmolLM2-135M base.</strong> Williams schedules reduced pooled squared error by 59.7% and yielded lower error in 18/18 groups. This met the registered schedule criterion. Joint identification was 80.15% for Williams and 83.91% for the matched control. The shared-neighbor forecast beat its equal-rank alternative in 0/18 groups and beat position alone in 15/18. It missed the registered forecast criterion. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=c670c344fb82c5246cf2e98a57ac5e60f46acfe1">Raw comparisons and group variation</a></p>
+<p>Relative to predicting the training-order mean, the squared errors were 1.023 for position alone, 0.662 after adding shared neighbors, and 0.427 after adding the last pair. A ratio below one improves on that mean.</p>
+<p>With one order withheld, the ending predictor reduced SmolLM2’s error by 47.7% relative to the shared-neighbor predictor and won in 18/18 groups. This met the separate ten-percent prediction registered after the four-order SmolLM2 result was known. Both predictors have the same leverage in the single-order comparison. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=dbab6044d0f8d0d0ebae2600fa4a87d9413f1be5">Supplemental forecasts and direct refit check</a></p>
+<p><strong>Mamba-130M.</strong> Williams schedules reduced pooled squared error by 48.3% and yielded lower error in 17/18 groups. This met the registered schedule criterion. Joint identification was 11.73% for Williams and 10.49% for the matched control. The terminal-pair forecast beat its equal-rank alternative in 13/18 groups and beat position alone in 15/18. It met the registered forecast criterion. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=61485798ef10195b518a5b27551ca486f1cc7f56">Raw comparisons and group variation</a></p>
+<p>Relative to predicting the training-order mean, the squared errors were 0.737 for position alone, 0.820 after adding shared neighbors, and 0.646 after adding the last pair. A ratio below one improves on that mean.</p>
+<p>Mamba’s 24-order reference identified the edited pair on 30/216 exchanges. With one order withheld, the ending/shared-neighbor squared-error ratio was 0.982, and the ending fit had lower error in 11/18 groups. We scored 10,368 fresh texts and independently repeated 576 of them. The following matched comparison uses these same 216 exchanges for all three checkpoints. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=41ce02df8373483019ad51c691e330e37610f7bb">Token IDs, logits and pinned model files</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=eb8abff43b57e5398ac9a32831448578b9391c0d">Single-order refits</a></p>
+<h3>Comparing checkpoints on identical held-out records</h3>
+<p>These results use one prespecified record half per group, with 216 identical exchanges and 1,296 trials per class for each model.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Williams / control squared error</th>
+<th style="text-align:right">Both identified, Williams</th>
+<th style="text-align:right">Both identified, control</th>
+<th style="text-align:right">Four-order ending / neighbor error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">0.630</td>
+<td style="text-align:right">1,253/1,296</td>
+<td style="text-align:right">1,293/1,296</td>
+<td style="text-align:right">0.670</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">0.399</td>
+<td style="text-align:right">1,016/1,296</td>
+<td style="text-align:right">1,073/1,296</td>
+<td style="text-align:right">0.638</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">0.517</td>
+<td style="text-align:right">152/1,296</td>
+<td style="text-align:right">136/1,296</td>
+<td style="text-align:right">0.787</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Neighbor coverage and held-out order forecasts on matched reserved records" loading="lazy" src="figures/231e778238a68dd564d8432bf616e1fd19366a18.webp"/><figcaption><a href="mean-field-results.html#study=169&amp;view=figures&amp;figure=1">Neighbor coverage and held-out order forecasts on matched reserved records</a></figcaption></figure></p>
+<p>Each panel uses the same 216 exchanges per checkpoint. The left and middle panels measure the effect of complete neighbor coverage relative to the reversal-matched controls. The right panel compares two equal-rank forecasts. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/75948d76e1252ff90f53b6f7a195f03db9ff3852/scripts/language/plot_adjacent_record_orders.py">Figure code (private repository)</a></p>
+<p>Independent single-prompt replays for Qwen2.5-0.5B changed 0 of 216 Williams decisions and 0 of 216 matched-control decisions. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=45d9b3b64aadea1c9c2027641e475e5f01b23afc">All replay denominators</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=f3601f40fd783c314b914e05d55e6270c94b0b4a">Single-order forecast errors</a></p>
+<p>Independent single-prompt replays for SmolLM2-135M base changed 0 of 216 Williams decisions and 0 of 216 matched-control decisions. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=c670c344fb82c5246cf2e98a57ac5e60f46acfe1">All replay denominators</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=dbab6044d0f8d0d0ebae2600fa4a87d9413f1be5">Single-order forecast errors</a></p>
+<p>Independent single-prompt replays for Mamba-130M changed 0 of 18 Williams decisions and 0 of 18 matched-control decisions. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=61485798ef10195b518a5b27551ca486f1cc7f56">All replay denominators</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=eb8abff43b57e5398ac9a32831448578b9391c0d">Single-order forecast errors</a></p>
+<h2>Train/moon pilot</h2>
+<p>The pilot contains 48 exchanges of <em>train</em> and <em>moon</em>. Each schedule class contributes 288 schedule/exchange decisions per checkpoint. The held-out comparison uses different word pairs and contexts.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Exchanges</th>
+<th style="text-align:right">Williams / control squared error</th>
+<th style="text-align:right">Both records identified, Williams</th>
+<th style="text-align:right">Both identified, matched control</th>
+<th style="text-align:right">Ending / neighbor forecast error, four orders withheld</th>
+<th style="text-align:right">Ending / neighbor forecast error, one order withheld</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5-0.5B</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">0.719</td>
+<td style="text-align:right">282/288</td>
+<td style="text-align:right">288/288</td>
+<td style="text-align:right">0.969</td>
+<td style="text-align:right">0.608</td>
+</tr>
+<tr>
+<td>SmolLM2-135M base</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">0.523</td>
+<td style="text-align:right">207/288</td>
+<td style="text-align:right">212/288</td>
+<td style="text-align:right">0.717</td>
+<td style="text-align:right">0.829</td>
+</tr>
+<tr>
+<td>Mamba-130M</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">0.867</td>
+<td style="text-align:right">21/288</td>
+<td style="text-align:right">26/288</td>
+<td style="text-align:right">0.967</td>
+<td style="text-align:right">1.020</td>
+</tr>
+</tbody>
+</table></div>
+<p>For both Transformers, covering every neighbor reduced squared error on the pilot. Each identified both records slightly less often with Williams schedules than with the matched controls. Lower squared error measures closeness of four numerical responses, whereas identification depends on which two responses are largest and smallest.</p>
+<p>Mamba used 2,304 distinct prompts and 192 independent single-prompt repeats. Covering every neighbor reduced its squared error by 13.3%. Both-record identification fell from 26/288 to 21/288. Even the 24-order average identified only 10/48 exchanges, so a better estimate of that average can still miss the two edited records. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=aaab3e7b4e5cf5da52493f745b859e72cff3a6ab">Mamba scores, token IDs, and pinned weights</a></p>
+<p><figure><img alt="Neighbor coverage and held-out order forecasts on the train/moon pilot" loading="lazy" src="figures/8d86f6ac0554d8101a014325263355dcd7000567.webp"/><figcaption><a href="mean-field-results.html#study=169&amp;view=figures&amp;figure=0">Neighbor coverage and held-out order forecasts on the train/moon pilot</a></figcaption></figure></p>
+<p>The left and middle panels compare Williams schedules with the position- and reversal-matched controls. The right panel compares the ending forecast with the shared-neighbor forecast using the same test orders. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/75948d76e1252ff90f53b6f7a195f03db9ff3852/scripts/language/plot_adjacent_record_orders.py">Figure code (private repository)</a></p>
+<p>Independent single-prompt replays for Qwen2.5-0.5B changed 0 of 72 Williams decisions and 0 of 72 matched-control decisions. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=aab86d35429d0d5c148fe2b8372f8e438cb8ed2b">All replay denominators</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=4ecea0bb0075a77d6a4ba596442bae5da726f7db">Single-order forecast errors</a></p>
+<p>Independent single-prompt replays for SmolLM2-135M base changed 0 of 72 Williams decisions and 0 of 72 matched-control decisions. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=af034a24cccc77fa79886329f5e9d7c98523d1d5">All replay denominators</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=c55ddb97c5f1f432f4109e04474059289baae08c">Single-order forecast errors</a></p>
+<p>Independent single-prompt replays for Mamba-130M changed 0 of 6 Williams decisions and 0 of 6 matched-control decisions. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=53aafe675c58af36c5ae0c90a1ba13abfee50a7d">All replay denominators</a> · <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=093bb08f53d450c768c0be78ce86695a5fcdb139">Single-order forecast errors</a></p>
+<h2>Why repeat the forecasts with one order withheld?</h2>
+<p>In the original four-order holdouts, the terminal-pair model forecast SmolLM2’s held-out responses more accurately than the shared-neighbor model. The two fits have the same rank, but their extrapolation weights differ. If a held-out order is predicted as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub><msub><mi>y</mi><mi>j</mi></msub></mrow></math></span> from independent unit-variance errors, its expected squared prediction error is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>+</mo><msub><mo>∑</mo><mi>j</mi></msub><msubsup><mi>w</mi><mi>j</mi><mn>2</mn></msubsup></mrow></math></span>. The four-order folds give <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>19</mn><mo>/</mo><mn>5</mn></mrow></math></span> for shared neighbors and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>17</mn><mo>/</mo><mn>6</mn></mrow></math></span> for endings. A difference in prediction error can partly reflect how the folds amplify residual variation.</p>
+<p>For a second test, we withhold just one order and fit on the other 23. Relabeling the four records permutes the 24 rows and preserves either rank-15 feature space. Every diagonal entry of the projection matrix therefore equals <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>15</mn><mo>/</mo><mn>24</mn></mrow></math></span>, its trace divided by 24. Both fits have the same expected error multiplier <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>15</mn><mo>/</mo><mn>24</mn><mo stretchy="false">)</mo><mo>=</mo><mn>8</mn><mo>/</mo><mn>3</mn></mrow></math></span> under this reference calculation. We registered a separate prediction that SmolLM2’s ending fit would retain a ten-percent error advantage in the pooled data and lower error in at least twelve groups. The original four-order prediction remains evaluated on its original training budget. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=ddffde812731e711ec5b0aa4a13942d9efc66806">Prospective supplemental test</a> · <a href="https://doi.org/10.1080/00401706.1979.10489751">Deleted-observation prediction formula</a></p>
+<h2>Reproduction</h2>
+<p>From the repository root, the first command numerically verifies the order designs and ranks using planted data. The next two reproduce a Transformer result directly from study 168’s raw logits, then independently refit the single-order forecasts. An explicit least-squares solution on the training orders checks every forecast made with the precomputed linear weights.</p>
+<pre><code class="language-sh">out=$(mktemp -d)
+python scripts/language/adjacent_record_orders.py --output "$out"
+python scripts/language/measure_adjacent_record_orders.py --model smollm2-135m --split pilot --output "$out"
+python scripts/language/verify_single_order_forecasts.py --model smollm2-135m --split pilot --directory "$out" --output "$out"
+cmp "$out/pilot/smollm2-135m/single-order.json" data/language/adjacent-record-order-balance/pilot/smollm2-135m/single-order.json
+</code></pre>
+<p>For a fresh Mamba run, the capture script checks the pinned files and candidate token IDs, records all scores, and repeats designated prompts one at a time. The other checkpoints reuse the token-verified scores of study 168. All tools accept the reserved split for the held-out comparisons. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/75948d76e1252ff90f53b6f7a195f03db9ff3852/scripts/language/capture_mamba_record_orders.py">Mamba inference (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/75948d76e1252ff90f53b6f7a195f03db9ff3852/scripts/language/measure_adjacent_record_orders.py">Schedule and forecast measurements (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/75948d76e1252ff90f53b6f7a195f03db9ff3852/scripts/language/verify_single_order_forecasts.py">Single-order refits (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/capture_mamba_record_orders.py --split pilot --directory "$out"
+python scripts/language/measure_adjacent_record_orders.py --model mamba-130m --split pilot --capture-directory "$out" --output "$out"
+</code></pre>
+<p>One example of a Williams schedule is ABCD, BDAC, CADB, DCBA. A matched control is ABCD, BADC, CDAB, DCBA. Relabeling the letters in each example generates exactly its six schedules. A unit indicator for a particular <em>last</em> pair can differ from its 24-order mean by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>6</mn></mrow></math></span> even in a Williams schedule. The numerical checks include both planted interaction models, every training-fold rank and the complete order lists. <a href="mean-field-results.html#study=169&amp;view=runs&amp;file=9ef919bdf1c0998832638a242d210eb837d1008f">Order verification</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/75948d76e1252ff90f53b6f7a195f03db9ff3852/scripts/language/adjacent_record_orders.py">Enumeration and prediction weights (private repository)</a></p>
+</article><footer><p>Archived at <code>75948d76e1252ff90f53b6f7a195f03db9ff3852</code> · <code>reports/adjacent-record-order-balance/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,68 @@
+{
+  "study": 207,
+  "model": "lfm2-350m",
+  "question": "Does negating one coordinate of a printed address reduce the causal contribution of that coordinate to a record-label edit? When both coordinates are negated, does the printed address still dominate, and can the two separate changes predict its four-address response?",
+  "design": "Complete a 2 × 2 factorial in query polarity for the exact record and context interventions in study 206. The Set word and Zone word in each question always name the same physical address. Within each four-record text and question order, compare affirmative/affirmative, affirmative Set/negated Zone, negated Set/affirmative Zone, and negated/negated questions. Source the two mixed forms from study 206. Reach each new form from either mixed form with precisely one different token substitution in the query (located ↔ not). Hold length, the fact table, its physical line arrangement, clause order, address names, candidate IDs and all four record/context word assignments fixed. Query order and physical line layout are repeated measurements on each pair.",
+  "response": "Y is log P(u)−log P(v) for the same two one-token words throughout. R_m(q) is the change Y(record=u)−Y(record=v) averaged over both fixed settings of the header-plus-note word, for polarity mask m and printed address q. Set is bit 2, Zone bit 1, with 1 denoting negation of that coordinate. Index addresses relative to the focal record as [same, other Zone, other Set, both other]. Log units throughout. The record edits and the polarity edits are controlled interventions on the input text.",
+  "measurements": {
+    "selective_suppression": "For each field f compute A_f as the mean of R at the two printed addresses that match the focal field minus the mean for the two that differ. Toggle negation only on f, measure D_f = A_f(before) − A_f(after) and K_f = A_other(before) − A_other(after), and average over the two polarities of the untouched field. This compares the same token edit and same four response values on the target and control coordinates.",
+    "direction": "A=R_0(same)−R_0(both other) is an affirmative control. B=R_3(same)−R_3(both other) compares the query printing the focal address with the query requesting that record under double negation. Also compute B with each of the two context choices fixed. Positive B favors the printed address, negative B favors the logically requested address.",
+    "composition": "Within each pair, layout and wording center the vector r_m of four R_m values over printed addresses. Predict the held-out response r_3 by r_1+r_2−r_0 without fitting a coefficient. Compare full-vector squared error with copying r_0, r_1, r_2 or their single-negation mean (r_1+r_2)/2. Three additional controls use r_1+r_2−permute(r_0), XOR-permuting only the affirmative address vector by 1, 2 or 3 while retaining its norm and all coefficients. Report the sign of the predicted same-minus-opposite difference and exact ties as well as summed squared error. Response withholding is within each case, with distinct held-out case rosters."
+  },
+  "predictions": {
+    "selective_suppression": "Both fields on each physical layout must have D_f ≥ 0.25 and D_f − |K_f| ≥ 0.10. The pooled own-coordinate drop must be positive for each of the two fixed polarities of the untouched field. At least five of six held groups on each layout must give both D_f > 1e-7 and D_f − |K_f| > 1e-7 for each field. Failure qualifies any claim of field-specific suppression.",
+    "printed_persistence": "Both layouts must have A ≥ 0.25 and B ≥ 0.25, B positive on at least 60% of the 144 pairs (87), and pooled B positive under each fixed context word. At least five of six groups per layout must have both A and B positive. The semantic-reversal alternative uses −B everywhere B appears, with the same affirmative requirement. Neither gate passing leaves the direction below the registered standard.",
+    "additive_composition": "On each layout the additive prediction must reduce total squared error by at least 10% relative to the best of the four simple controls, whose error must be positive, and beat all three address-permuted forecasts. In at least five of six groups per layout it must strictly beat both the best simple and best permuted control chosen within that group. Report all controls including ties and the counts of same-minus-opposite signs recovered."
+  },
+  "units": "Use pilot only descriptively. Average both query clause orders within pair before counting signs. Each held layout has 144 paired cases in six groups of 24, from three word rosters and two factual field orders. The 72 matched cross-order structures, two wordings and two physical layouts are repeated observations. Both fields and layouts must qualify for the global suppression claim. Positive means strictly greater than 1e-7 for signed contrasts. SSE comparisons use the literal inequalities above. Keep all cases and ties; no stochastic inference or extrapolation to model families, sizes or population-level retrieval accuracy.",
+  "verification": "Check literal query meaning, printed coordinates, unchanged prompts, candidate encodings, two distinct one-token paths into each new row, split and 12-family overlap, and row hashes. Run deterministic CPU float32 inference with no sampling on the pinned release. Replay all four questions in both lexical orientations for every twelfth pair in each group. Independently rebuild the full 64-cell polarity, record, context and printed-address table from literal questions, normalize the two token logits from raw model readouts, recover both ranks and full-vocabulary winners, solve the physical-address factorial and compare all contrasts, forecasts, group thresholds and replay differences. Test the calculations on planted suppression, persistence, reversal and constant cases. The design uses fixed stored pair and replay IDs and has no random split or fitted coefficients. A dense synthetic cube uses NumPy seed 207 to check both implementations per cell.",
+  "counts": {
+    "pilot": {
+      "pairs": 24,
+      "groups": 1,
+      "matched_factual_order_pairs": 0,
+      "archived_mixed_questions": 3072,
+      "new_questions": 3072,
+      "new_single_replays": 256,
+      "complete_factorial_questions": 6144,
+      "distinct_historical_questions": 9696
+    },
+    "reserved": {
+      "pairs": 144,
+      "groups": 6,
+      "matched_factual_order_pairs": 72,
+      "archived_mixed_questions": 18432,
+      "new_questions": 18432,
+      "new_single_replays": 1536,
+      "complete_factorial_questions": 36864,
+      "distinct_historical_questions": 58176
+    }
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d91eeef5abc00df1475d9d048873bd589b54b32b/reports/record-role-factorial/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/bbfee4019e6f1da5c0d2751369a19cafb75eef43/reports/clause-polarity-swap/README.md",
+    "https://aclanthology.org/2020.acl-main.698/",
+    "https://aclanthology.org/2020.tacl-1.3/",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "release": {
+    "repository": "LiquidAI/LFM2-350M",
+    "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "files": {
+      "config.json": "fd3b3fba4e50e7b9a22bd41cbab59e9b28e319b2de19668d7fd9777c8d1a9ba1",
+      "model.safetensors": "387638dc889ff1a1395c3c2ab9605211e4c7e16f2d375361dd4e423b909a254e",
+      "tokenizer.json": "98cff83b4f6d7e9d8929bebc62b07e92cf1b3f99c80d16bafe8b84a75448f40b",
+      "tokenizer_config.json": "63ced8ee8627fa4b0638c4c057351f00fb4e332ca2327a9a00eecc5978e84835",
+      "special_tokens_map.json": "742aefe2b7dec496e8caffdba03a75d0c1a9925d53bd3f3e0d388c96b591b6f4"
+    },
+    "model_type": "lfm2",
+    "width": 1024,
+    "blocks": 16
+  },
+  "source_revision": "d91eeef5abc00df1475d9d048873bd589b54b32b",
+  "source_results_sha256": {
+    "pilot": "9a204abf5808e4b9bbc56c69c4269807c5c256740fb75e7317fa584e8037dda2",
+    "reserved": "4aa4a29c2411c4b091cdaad36b5a5314a5f6803e66b9c3d2190473bcf1f18baf"
+  },
+  "motivation": "In study 206, changing a single record label affected the two candidates’ log odds more when the question printed that record’s address than when the question logically requested the record. The excess averaged +2.159 and +1.898 log units on the two held layouts and was positive in 130/144 and 135/144 cases. One wording on exchanged lines had an excess of just +0.035. The joint Set-Zone prediction met its directional criteria in four of six groups per layout."
+}

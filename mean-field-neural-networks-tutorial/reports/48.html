@@ -1,0 +1,82 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do scores from the same request explain a sampled token?">
+<title>Study 48 · Can the scores reported with a sampled token explain the full-vocabulary misses in Ministral? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 48 · Sampling and reproducibility · Completed</p><h1>Can the scores reported with a sampled token explain the full-vocabulary misses in Ministral?</h1>
+<p class="lede">The 64 forecasts made with earlier scores recovered 38 tokens. Scores from the very same request recovered 63, including all 63 with a complete vector. The server omitted one vector. Scored and plain repeats returned the same ID on 37/64 trials and agreed on stopping on 63/64. Two of three registered tests passed.</p><p><a href="mean-field-results.html#study=48&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Ministral’s earlier scores predicted 38 of 64 fresh tokens. Scores returned in the same request reconstructed 63 of 64.</strong> The server supplied a complete score vector for 63 draws, and every one reconstructed the observed token. On the remaining draw, it returned the token ID with no probability entries. We counted that case as a miss, as registered. <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=662ec30b2a06270ee7958365bdf09616e02e7e9f">Paired results for all 64 seeds</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;prefix=data%2Flanguage%2Fministral-same-request-scores%2F">Protocol and forecasts published before sampling</a></p>
+<p><figure><img alt="Two grids showing exact-token agreement for each of 16 records and four fresh seeds" loading="lazy" src="figures/67c92669230d7add6bcb97ac5d02b9fd62c2f916.webp"/><figcaption><a href="mean-field-results.html#study=48&amp;view=figures&amp;figure=0">Two grids showing exact-token agreement for each of 16 records and four fresh seeds</a></figcaption></figure></p>
+<p>Each column is one pickup record. Each row uses a different fresh seed for that record. In the upper grid, the <strong>same sampled token</strong> is judged twice, once against the earlier scores and once against the scores returned alongside it. In the lower grid, <strong>two actual requests</strong> are compared. They had the same prompt, seed, temperature and sampling policy, and only one asked the server to report scores. They returned identical token IDs on <strong>37/64</strong> trials. <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=4f0e7da9cc2e35c583090f5b53fe7fb7a5af91aa">Counts and registered predictions</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/e05536c546aa13d2089f5432d936608b23401f9b/scripts/language/plot_same_request_scores.py">Figure code (private repository)</a></p>
+<h2>What changed between the two measurements?</h2>
+<p>The previous study found that an explicit seed and earlier scores recovered only 254/512 full-vocabulary Ministral tokens on its validation prompts. Here we selected the lowest source ID from each of the 16 matched groups and published four fresh seeds and their earlier-score forecasts per record. We ran the quantized Ministral 3 8B Instruct model on the same Metal server build. Each prompt ended immediately after a supplied answer and period. We sampled the next token from all <strong>131,072</strong> possible token IDs at temperature <strong>1.4</strong>, with prompt reuse enabled and four concurrent request slots. <a href="reports/47.html">Previous experiment</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=f624eace85d97cda4423dbcf6c4820edad80e6d0">Model and request settings</a> · <a href="https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512">Original model card</a></p>
+<p>A <strong>scored request</strong> asks the server for the pre-sampling log probability of every vocabulary token, along with the sampled ID. A <strong>plain request</strong> asks for the sampled ID and text with probability reporting turned off. We sent each pair sequentially and balanced which request came first, giving 32 trials in each order. Other prompts could run concurrently. The scored request’s own probabilities become available after the response, so recovering its token is a reconstruction. The earlier-score token IDs were forecasts published before the requests. <a href="https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md">Server probability reporting</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/e05536c546aa13d2089f5432d936608b23401f9b/scripts/language/measure_same_request_scores.py">Capture code (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Which trials?</th>
+<th style="text-align:right">Scored draws</th>
+<th style="text-align:right">Earlier scores recovered the scored ID</th>
+<th style="text-align:right">Same-request scores recovered it</th>
+<th style="text-align:right">The two requests returned the same ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">37</td>
+</tr>
+<tr>
+<td>Scored request first</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">22</td>
+</tr>
+<tr>
+<td>Plain request first</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td>Scored request continued</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>Scored request stopped</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">19</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two of three registered predictions passed. Same-request accuracy reached <strong>98.44%</strong>, above 95%. The improvement over the earlier-score forecast was <strong>25/64</strong>, or <strong>39.06 percentage points</strong>, above 20 points. The scored and plain requests agreed on <strong>57.81%</strong> of token IDs, below the predicted 80%. Their stop-or-continue decisions agreed on <strong>63/64</strong>. All 25 extra exact reconstructions came from continuations. The 64 seeds are clustered within 16 templated prompts. <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=4f0e7da9cc2e35c583090f5b53fe7fb7a5af91aa">Tests, denominators and subgroups</a></p>
+<h2>How can a small change move the sampled token?</h2>
+<p>The seed fixes a number <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span> between zero and one. Put the tokens in increasing ID order, assigning each an interval as wide as its temperature-adjusted probability. The sampler selects the token whose interval contains <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. A token deep in the vocabulary can have a narrow interval. Its location depends on all the probabilities before it. <a href="reports/47.html">Seed-to-token rule and independent implementation</a> · <a href="https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp#L1157-L1222">Pinned sampler source</a></p>
+<p>Take the first registered draw. Its seed gave <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi><mo>=</mo><mn>0.779667235</mn></mrow></math></span>. In the earlier scores, token <strong>72912</strong> occupied the interval from <strong>0.777449722 to 0.777454876</strong>, and the forecast selected ID <strong>73492</strong>. In the scored request, token 72912 occupied <strong>0.779666505 to 0.779671460</strong>, which contains <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>u</mi></mrow></math></span>. Both actual requests returned 72912. Across the 63 available vectors, the median largest movement of an interval boundary was <strong>0.000296</strong> on the unit strip. This explains how a small change in scores can alter which rare token a fixed seed selects. <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=662ec30b2a06270ee7958365bdf09616e02e7e9f">All observed-token intervals and boundary shifts</a></p>
+<p>On one draw the server returned token <strong>42851</strong>, a continuation, and supplied zero probability entries. Its seed was <strong>809971215</strong>. The raw journal preserves the token, stop reason, request order and missing scores. The cause of the omission is unresolved. <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=c48ded5d93c60b7550f924f9f7f539be9817daaa">Original fourth-round journal</a></p>
+<h2>What can a safety evaluation reproduce?</h2>
+<p>A saved seed and the probabilities from the original request allowed an exact audit whenever the full vector was available here. Reissuing the prompt with that seed was less reliable at reproducing the particular continuation. A safety evaluation that reviews text generated in a specific trial can preserve the original token IDs alongside its verdict. These measurements apply to one-token replies from this quantized deployment under a specific serving schedule.</p>
+<p>One question remains open. The 27 differing pairs contained one scored and one plain request each. Ordinary run-to-run variation, prompt reuse, concurrency and the probability-reporting option could all contribute. Repeating each request type twice for the same seed would let us compare disagreement within the same setting with disagreement across settings.</p>
+<h2>Reproduce and verify</h2>
+<p>From this branch, the following commands read the returned token IDs and archived vectors, verify every earlier forecast and regenerate the figure. They require NumPy, Matplotlib, the project’s existing language-analysis dependencies and a C++17 compiler.</p>
+<pre><code class="language-sh">python scripts/language/analyze_same_request_scores.py
+python scripts/language/plot_same_request_scores.py
+</code></pre>
+<p>The independent C++ implementation reconstructed 64 earlier forecasts and all 63 available same-request tokens using the standard library’s random generator and categorical distribution. A second calculation checked whether the observed ID’s interval contained the seed’s random number. We archived all 64 pairs and all 58 distinct complete vectors. Identical vectors share a file. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/e05536c546aa13d2089f5432d936608b23401f9b/scripts/language/analyze_same_request_scores.py">Verification code (private repository)</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=62f78b06276d53930491535b3100d3998b18d6af">Round 1</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=eb8f43643c77c5a5d1c6c577939b63917520f951">Round 2</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=6be06f9d1a2d0d16ac006c604da227ad643a9ecb">Round 3</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;file=c48ded5d93c60b7550f924f9f7f539be9817daaa">Round 4</a> · <a href="mean-field-results.html#study=48&amp;view=runs&amp;prefix=data%2Flanguage%2Fministral-same-request-scores%2Fscores%2F">Full vectors</a></p>
+<p>To run the model again in a separate checkout, start from the registration commit linked above and use the same four-slot server build and GGUF weights listed in the protocol. The capture command resumes completed records from its four round journals.</p>
+<pre><code class="language-sh">python scripts/language/measure_same_request_scores.py prepare
+python scripts/language/measure_same_request_scores.py capture \
+  --api http://127.0.0.1:8080 --weights /path/to/ministral-3-8b.gguf --device metal
+</code></pre>
+</article><footer><p>Archived at <code>e05536c546aa13d2089f5432d936608b23401f9b</code> · <code>reports/ministral-same-request-scores/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

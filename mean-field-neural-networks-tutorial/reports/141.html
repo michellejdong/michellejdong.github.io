@@ -1,0 +1,455 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a derivative predict how punctuation changes a score?">
+<title>Study 141 · When punctuation changes the relative influence of a word and its neighbor, can local gradients predict the shift, and does direction alignment contribute more than overall sensitivity? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 141 · Tracing word interactions · Completed</p><h1>When punctuation changes the relative influence of a word and its neighbor, can local gradients predict the shift, and does direction alignment contribute more than overall sensitivity?</h1>
+<p class="lede">On five held-out word substitutions, gradients predicted the direction of the nearby punctuation shift in 140/145 detectable Qwen, 144/149 LFM2 and 96/96 SmolLM2 opening-quote cases. The stricter 25% magnitude test yielded 101/145, 96/149 and 94/96. SmolLM2 alone met the 75% target. Alignment exceeded sensitivity in 122/145, 119/149 and 77/96, clearing the separate two-thirds threshold in every checkpoint. Ninety independent gradient replays agreed on the checked decisions.</p><p><a href="mean-field-results.html#study=141&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across five held-out word substitutions, the local gradient predicted the <strong>direction</strong> of the punctuation-induced shift in <strong>140/145</strong> detectable Qwen, <strong>144/149</strong> LFM2 and <strong>96/96</strong> SmolLM2 opening-quote prompts. Predicting the <strong>size</strong> within 25% was harder. Qwen recovered <strong>101/145</strong> and LFM2 <strong>96/149</strong>, both below the registered 75% target. SmolLM2 recovered <strong>94/96</strong>. A change in the edit direction’s alignment with the gradient contributed more than the change in overall sensitivity in at least two-thirds of detectable prompts in each model.</p>
+<p><figure><img alt="The measured and predicted shifts generally agree in sign. SmolLM2 meets the held-out 75% accuracy target for the size of the shift." loading="lazy" src="figures/4170a6278285ae038e709c0e176628a3b20685d7.webp"/><figcaption><a href="mean-field-results.html#study=141&amp;view=figures&amp;figure=1">The measured and predicted shifts generally agree in sign. SmolLM2 meets the held-out 75% accuracy target for the size of the shift.</a></figcaption></figure></p>
+<h2>What the gradient measures</h2>
+<p>A prompt assigns <em>yard</em> to a red box and <em>rust</em> to a blue box, then asks for the green box’s label. The score <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> is the <strong>logit margin</strong>, the model’s raw score for <em>yard</em> minus its score for <em>rust</em>. We compare three versions of the prompt. The original ends both statements with a period. The second replaces the period beside the later label with an exclamation mark. The third makes the same one-token change one sentence earlier. The location, question and answer marker stay fixed. <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=48f547c0b47197064aabff6dbf7895c77db6bc6d">Exact texts, token IDs and candidate words</a></p>
+<p>The vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> comes from the joint effect of replacing two labels, <em>shore / clip</em> with <em>yard / rust</em>, at the later word. For each text, study 140 measured how subtracting this fixed vector at the later word (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>w</mi></mrow></math></span>) or the following punctuation (<span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>p</mi></mrow></math></span>) changed the margin. Here we differentiate the unedited model at the same block boundary, block 1 in Qwen2.5 and SmolLM2, and block 3 in LFM2. Each is the first block with full causal attention in its checkpoint. <a href="reports/140.html">Source intervention and validation</a> · <a href="https://arxiv.org/abs/2412.15115">Qwen2.5</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2</a></p>
+<p>At site <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>s</mi></mrow></math></span>, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>s</mi></msub></mrow></math></span> be the gradient of the margin with respect to the outgoing hidden state <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>h</mi><mi>s</mi></msub></mrow></math></span>, with all other block outputs held fixed. The finite effect of the subtraction and its first-order prediction are</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>Δ</mi><mi>s</mi></msub><mo>=</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>s</mi></msub><mo>−</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mo>∇</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>s</mi></msub><mo>−</mo><mi>t</mi><mi>v</mi><mo stretchy="false">)</mo><mi>·</mi><mi>v</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi><mo>,</mo><mspace width="2em"></mspace><msub><mover><mi>Δ</mi><mo>^</mo></mover><mi>s</mi></msub><mo>=</mo><msub><mi>g</mi><mi>s</mi></msub><mi>·</mi><mi>v</mi><mo>.</mo></mrow></math>
+</div>
+<p>The integral shows how a derivative taken only at the start can miss a large edit. The downstream network may have different slopes along the finite displacement. The <strong>punctuation advantage</strong> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mo stretchy="false">|</mo><msub><mi>Δ</mi><mi>p</mi></msub><mo stretchy="false">|</mo><mo>−</mo><mo stretchy="false">|</mo><msub><mi>Δ</mi><mi>w</mi></msub><mo stretchy="false">|</mo></mrow></math></span>. A positive value means the same edit moved the answer margin farther at punctuation. Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mo stretchy="false">|</mo><msub><mi>g</mi><mi>p</mi></msub><mi>·</mi><mi>v</mi><mo stretchy="false">|</mo><mo>−</mo><mo stretchy="false">|</mo><msub><mi>g</mi><mi>w</mi></msub><mi>·</mi><mi>v</mi><mo stretchy="false">|</mo></mrow></math></span> for its linear prediction. After changing one punctuation mark, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><msub><mi>D</mi><mn>1</mn></msub><mo>−</mo><msub><mi>D</mi><mn>0</mn></msub></mrow></math></span> is the measured shift and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><msub><mi>P</mi><mn>1</mn></msub><mo>−</mo><msub><mi>P</mi><mn>0</mn></msub></mrow></math></span> is its prediction. The subscript 0 refers to the original text and 1 to the chosen substitution. <a href="https://arxiv.org/abs/1703.01365">Path integrals for attribution</a> · <a href="https://arxiv.org/abs/2403.00745">Evaluating gradient approximations to activation patching</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methodology</a></p>
+<h2>Sensitivity and direction alignment</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>=</mo><mo>‖</mo><mi>v</mi><msub><mo>‖</mo><mn>2</mn></msub></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi><mo>=</mo><mo>‖</mo><msub><mi>g</mi><mi>s</mi></msub><msub><mo>‖</mo><mn>2</mn></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><mo stretchy="false">|</mo><mi>cos</mi><mo stretchy="false">(</mo><msub><mi>g</mi><mi>s</mi></msub><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></math></span>. Then <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><msub><mi>g</mi><mi>s</mi></msub><mi>·</mi><mi>v</mi><mo stretchy="false">|</mo><mo>=</mo><mi>r</mi><mi>A</mi><mi>C</mi></mrow></math></span>. The norm <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>A</mi></mrow></math></span> measures the largest possible response to a unit-length edit in any direction at this site. The absolute cosine <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> measures how closely the particular edit points along or against the gradient. A punctuation change can affect either factor. Averaging the two orders in which the factors can change gives</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>s</mi></msub><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><msub><mi>A</mi><mn>1</mn></msub><mo>−</mo><msub><mi>A</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mfrac><mrow><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>0</mn></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><mspace width="2em"></mspace><msub><mi>B</mi><mi>s</mi></msub><mo>=</mo><mi>r</mi><mo stretchy="false">(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>−</mo><msub><mi>C</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mfrac><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>+</mo><msub><mi>A</mi><mn>0</mn></msub></mrow><mrow><mn>2</mn></mrow></mfrac><mo>.</mo></mrow></math>
+</div>
+<p>The change in the predicted advantage is exactly <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi><mo>=</mo><mi>G</mi><mo>+</mo><mi>B</mi></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>=</mo><msub><mi>G</mi><mi>p</mi></msub><mo>−</mo><msub><mi>G</mi><mi>w</mi></msub></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>B</mi><mo>=</mo><msub><mi>B</mi><mi>p</mi></msub><mo>−</mo><msub><mi>B</mi><mi>w</mi></msub></mrow></math></span>. The two contributions measure the change in overall sensitivity and direction alignment, respectively. They can reinforce or cancel each other. Using this identity to explain the measured effect also requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>U</mi></mrow></math></span> to track <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi></mrow></math></span>.</p>
+<p>Before measuring gradients, we specified two tests for the five held-out word combinations, separately for each checkpoint. Both use opening-quote prompts where the later punctuation shift exceeds 0.005 logit in absolute value.</p>
+<ol>
+<li>The signed gradient prediction must be within 25% of the finite shift in at least 75% of detectable cases.</li>
+<li>The alignment contribution must exceed the sensitivity contribution in absolute value by more than 0.001 logit in at least two-thirds of those same cases. We also count cases satisfying both conditions.</li>
+</ol>
+<p>The finite effects in the pilot and five follow-up combinations had already been measured when we registered the gradient tests. The reserved comparison tests these predictions on five additional word substitutions using the same templates. <a href="protocols/141-protocol.json">Frozen gradient predictions, controls and seeds</a></p>
+<h2>Results on five held-out word substitutions</h2>
+<p>Each checkpoint contributed 160 eligible prompts per answer marker across five word substitutions, 16 templates and two questions. “Detectable” means the absolute measured shift exceeded 0.005 logit. The remaining columns use that denominator. The opening quote and later punctuation change are the registered primary comparison. “Both” requires accuracy within 25% and the alignment contribution to exceed the sensitivity contribution by more than 0.001 logit.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Punctuation changed</th>
+<th>Answer marker</th>
+<th style="text-align:right">Detectable / eligible</th>
+<th style="text-align:right">Within 25%</th>
+<th style="text-align:right">Correct sign</th>
+<th style="text-align:right">Alignment larger</th>
+<th style="text-align:right">Sensitivity larger</th>
+<th style="text-align:right">Within 0.001</th>
+<th style="text-align:right">Both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">145/160</td>
+<td style="text-align:right">101/145</td>
+<td style="text-align:right">140/145</td>
+<td style="text-align:right">122/145</td>
+<td style="text-align:right">19/145</td>
+<td style="text-align:right">4/145</td>
+<td style="text-align:right">89/145</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">149/160</td>
+<td style="text-align:right">96/149</td>
+<td style="text-align:right">144/149</td>
+<td style="text-align:right">119/149</td>
+<td style="text-align:right">28/149</td>
+<td style="text-align:right">2/149</td>
+<td style="text-align:right">87/149</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Quote</td>
+<td style="text-align:right">96/160</td>
+<td style="text-align:right">94/96</td>
+<td style="text-align:right">96/96</td>
+<td style="text-align:right">77/96</td>
+<td style="text-align:right">15/96</td>
+<td style="text-align:right">4/96</td>
+<td style="text-align:right">77/96</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">141/160</td>
+<td style="text-align:right">94/141</td>
+<td style="text-align:right">140/141</td>
+<td style="text-align:right">101/141</td>
+<td style="text-align:right">35/141</td>
+<td style="text-align:right">5/141</td>
+<td style="text-align:right">74/141</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">153/160</td>
+<td style="text-align:right">99/153</td>
+<td style="text-align:right">147/153</td>
+<td style="text-align:right">121/153</td>
+<td style="text-align:right">27/153</td>
+<td style="text-align:right">5/153</td>
+<td style="text-align:right">85/153</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">30/160</td>
+<td style="text-align:right">29/30</td>
+<td style="text-align:right">30/30</td>
+<td style="text-align:right">30/30</td>
+<td style="text-align:right">0/30</td>
+<td style="text-align:right">0/30</td>
+<td style="text-align:right">29/30</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">135/160</td>
+<td style="text-align:right">102/135</td>
+<td style="text-align:right">132/135</td>
+<td style="text-align:right">105/135</td>
+<td style="text-align:right">26/135</td>
+<td style="text-align:right">4/135</td>
+<td style="text-align:right">85/135</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">152/160</td>
+<td style="text-align:right">92/152</td>
+<td style="text-align:right">145/152</td>
+<td style="text-align:right">118/152</td>
+<td style="text-align:right">32/152</td>
+<td style="text-align:right">2/152</td>
+<td style="text-align:right">72/152</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">59/160</td>
+<td style="text-align:right">56/59</td>
+<td style="text-align:right">59/59</td>
+<td style="text-align:right">54/59</td>
+<td style="text-align:right">3/59</td>
+<td style="text-align:right">2/59</td>
+<td style="text-align:right">54/59</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">146/160</td>
+<td style="text-align:right">111/146</td>
+<td style="text-align:right">143/146</td>
+<td style="text-align:right">111/146</td>
+<td style="text-align:right">30/146</td>
+<td style="text-align:right">5/146</td>
+<td style="text-align:right">90/146</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">143/160</td>
+<td style="text-align:right">107/143</td>
+<td style="text-align:right">139/143</td>
+<td style="text-align:right">106/143</td>
+<td style="text-align:right">33/143</td>
+<td style="text-align:right">4/143</td>
+<td style="text-align:right">82/143</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">43/160</td>
+<td style="text-align:right">43/43</td>
+<td style="text-align:right">43/43</td>
+<td style="text-align:right">42/43</td>
+<td style="text-align:right">0/43</td>
+<td style="text-align:right">1/43</td>
+<td style="text-align:right">42/43</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen and LFM2 often recovered the sign while missing the magnitude. In Qwen, five of the 44 misses had the wrong sign. In LFM2, five of the 53 misses had the wrong sign. SmolLM2’s held-out panel contributed 96 detectable cases, compared with one in its pilot. Its median absolute finite shift was 0.00943 logit, compared with 0.02999 for Qwen and 0.05944 for LFM2. The difference in typical edit size matters when comparing the accuracy of a local approximation across models.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out donor → target</th>
+<th style="text-align:right">Qwen</th>
+<th style="text-align:right">LFM2</th>
+<th style="text-align:right">SmolLM2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur / loop → shore / clip</td>
+<td style="text-align:right">27/32, 32/32</td>
+<td style="text-align:right">20/29, 24/29</td>
+<td style="text-align:right">16/18, 10/18</td>
+</tr>
+<tr>
+<td>van / wash → fur / loop</td>
+<td style="text-align:right">16/27, 15/27</td>
+<td style="text-align:right">18/31, 25/31</td>
+<td style="text-align:right">24/24, 16/24</td>
+</tr>
+<tr>
+<td>yard / rust → van / wash</td>
+<td style="text-align:right">23/28, 21/28</td>
+<td style="text-align:right">15/30, 20/30</td>
+<td style="text-align:right">22/22, 19/22</td>
+</tr>
+<tr>
+<td>fur / loop → yard / rust</td>
+<td style="text-align:right">12/29, 25/29</td>
+<td style="text-align:right">25/29, 25/29</td>
+<td style="text-align:right">11/11, 11/11</td>
+</tr>
+<tr>
+<td>van / wash → shore / clip</td>
+<td style="text-align:right">23/29, 29/29</td>
+<td style="text-align:right">18/30, 25/30</td>
+<td style="text-align:right">21/21, 21/21</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each cell gives the fraction within the 25% tolerance, followed by the fraction favoring alignment, for opening quotes and a nearby punctuation change. Qwen’s accuracy ranged from 12/29 for <em>fur / loop</em> → <em>yard / rust</em> to 27/32 for <em>fur / loop</em> → <em>shore / clip</em>. The same templates recur across word substitutions. The alignment decomposition is exact for the gradient prediction. Its agreement with the measured finite shift is an empirical question, and an equally long edit in a different direction might also respond strongly to punctuation. <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=92737827bc30d2d29c25b83e8a3bdb038ecca029">Qwen held-out results</a> · <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=c9a90eb1247f1230b6bdaf31423711288da695e6">LFM2 held-out results</a> · <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=29f7ec4ef4b8410f35a87fb2076a603c5e64ce6a">SmolLM2 held-out results</a></p>
+<h2>Pilot on one word combination</h2>
+<p>On the pilot word substitution, a local gradient predicted the change in relative influence of the word and punctuation to within 25% in <strong>16/20 detectable Qwen</strong> and <strong>21/27 detectable LFM2</strong> opening-quote prompts. The edit direction’s alignment with the gradient contributed more than the change in overall sensitivity in 19/20 and 27/27 cases, respectively. Both conditions held together in 15/20 and 21/27 cases. SmolLM2 had one detectable change in 32 eligible prompts.</p>
+<p><figure><img alt="Measured shifts in the punctuation advantage plotted against gradient predictions for all 32 opening-quote prompts in each checkpoint. The shaded tolerance band contains 16 of 20 detectable Qwen shifts, 21 of 27 LFM2 shifts and one of one SmolLM2 shifts." loading="lazy" src="figures/3434215e7cbf76e0299d3eac9b9344c4553d48b2.webp"/><figcaption><a href="mean-field-results.html#study=141&amp;view=figures&amp;figure=0">Measured shifts in the punctuation advantage plotted against gradient predictions for all 32 opening-quote prompts in each checkpoint. The shaded tolerance band contains 16 of 20 detectable Qwen shifts, 21 of 27 LFM2 shifts and one of one SmolLM2 shifts.</a></figcaption></figure></p>
+<p>All 32 quote prompts per checkpoint passed the eligibility checks. “Detectable” counts shifts larger than 0.005 logit. All columns after it use that smaller denominator. “Within 25%” requires both the correct sign and the specified accuracy. “Both” counts cases where the prediction was accurate and alignment had the larger contribution.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Later punctuation change, opening quote</th>
+<th style="text-align:right">Detectable / eligible</th>
+<th style="text-align:right">Within 25%</th>
+<th style="text-align:right">Correct sign</th>
+<th style="text-align:right">Alignment larger</th>
+<th style="text-align:right">Sensitivity larger</th>
+<th style="text-align:right">Within 0.001</th>
+<th style="text-align:right">Both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td style="text-align:right">20/32</td>
+<td style="text-align:right">16/20</td>
+<td style="text-align:right">20/20</td>
+<td style="text-align:right">19/20</td>
+<td style="text-align:right">1/20</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">15/20</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td style="text-align:right">27/32</td>
+<td style="text-align:right">21/27</td>
+<td style="text-align:right">27/27</td>
+<td style="text-align:right">27/27</td>
+<td style="text-align:right">0/27</td>
+<td style="text-align:right">0/27</td>
+<td style="text-align:right">21/27</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td style="text-align:right">1/32</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">1/1</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">0/1</td>
+<td style="text-align:right">1/1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Among detectable cases the median absolute shift was 0.0170 logit in Qwen and 0.0338 in LFM2. Their median absolute prediction errors were 0.00126 and 0.00266 logit, respectively. Even with the direction correct, four Qwen and six LFM2 predictions missed the 25% tolerance. In SmolLM2, 31/32 eligible shifts fell below the detection cutoff. <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=b93e14b154e3b4cfb436f6f9105df4d753cb8a3b">Qwen summaries</a> · <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=ed535c5395c16902ff4d4dbdda43c99af21a6029">LFM2 summaries</a> · <a href="mean-field-results.html#study=141&amp;view=runs&amp;file=b15cfdcd02913e999a33e3844443dc62713313ad">SmolLM2 summaries</a></p>
+<p><strong>One checked example.</strong> In LFM2, take the red-box/blue-box prompt above, the green-box question and the opening quote. The punctuation advantage changed from +0.05613 logit with a period beside the later label to −0.01830 with an exclamation mark. The measured shift was −0.07443. The gradient predicted −0.07447, with −0.05868 from alignment and −0.01578 from sensitivity. The finite edit moved the margin farther at punctuation before the substitution and farther at the word afterward. This is one of the two prompts per model selected in advance for independent gradient checks.</p>
+<h2>Earlier punctuation and the other answer marker</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Punctuation changed</th>
+<th>Answer marker</th>
+<th style="text-align:right">Detectable / eligible</th>
+<th style="text-align:right">Within 25%</th>
+<th style="text-align:right">Alignment larger</th>
+<th style="text-align:right">Sensitivity larger</th>
+<th style="text-align:right">Within 0.001</th>
+<th style="text-align:right">Both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">21/32</td>
+<td style="text-align:right">21/21</td>
+<td style="text-align:right">19/21</td>
+<td style="text-align:right">1/21</td>
+<td style="text-align:right">1/21</td>
+<td style="text-align:right">19/21</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">26/32</td>
+<td style="text-align:right">25/26</td>
+<td style="text-align:right">16/26</td>
+<td style="text-align:right">10/26</td>
+<td style="text-align:right">0/26</td>
+<td style="text-align:right">16/26</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Quote</td>
+<td style="text-align:right">6/32</td>
+<td style="text-align:right">6/6</td>
+<td style="text-align:right">6/6</td>
+<td style="text-align:right">0/6</td>
+<td style="text-align:right">0/6</td>
+<td style="text-align:right">6/6</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">24/32</td>
+<td style="text-align:right">23/24</td>
+<td style="text-align:right">19/24</td>
+<td style="text-align:right">3/24</td>
+<td style="text-align:right">2/24</td>
+<td style="text-align:right">18/24</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">30/32</td>
+<td style="text-align:right">27/30</td>
+<td style="text-align:right">28/30</td>
+<td style="text-align:right">1/30</td>
+<td style="text-align:right">1/30</td>
+<td style="text-align:right">26/30</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Later</td>
+<td>Parenthesis</td>
+<td style="text-align:right">4/32</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">4/4</td>
+<td style="text-align:right">0/4</td>
+<td style="text-align:right">0/4</td>
+</tr>
+<tr>
+<td>Qwen</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">19/32</td>
+<td style="text-align:right">17/19</td>
+<td style="text-align:right">14/19</td>
+<td style="text-align:right">3/19</td>
+<td style="text-align:right">2/19</td>
+<td style="text-align:right">12/19</td>
+</tr>
+<tr>
+<td>LFM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">28/32</td>
+<td style="text-align:right">26/28</td>
+<td style="text-align:right">19/28</td>
+<td style="text-align:right">9/28</td>
+<td style="text-align:right">0/28</td>
+<td style="text-align:right">17/28</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td>Earlier</td>
+<td>Parenthesis</td>
+<td style="text-align:right">0/32</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>The earlier one-token change helps distinguish a local punctuation effect from sensitivity to the sentence as a whole. In LFM2’s quote prompts, alignment had the larger contribution in 27/27 detectable nearby changes and 16/26 earlier changes. The other ten detectable earlier changes favored sensitivity. In SmolLM2 the four detectable nearby changes with a parenthesis all favored sensitivity. Its earlier-parenthesis comparison had zero detectable changes, so its conditional rates are undefined. The five held-out word combinations above show which of these patterns transferred.</p>
+<h2>Independent checks and reproduction</h2>
+<p>The pilot contains 192 template-question-marker records across three checkpoints. For each record we differentiated three texts, giving 576 model-input sequences and 1,152 site-gradient vectors. The raw files also contain 18 independent single-text reverse-mode calculations. These intercept the input to the next block and use both scores from the full vocabulary head. The largest relative gradient discrepancy was 0.00001534. The independently computed scores agreed with the primary gradient run within 0.0000173 logit. The primary native logits reproduced the archived study 140 baselines within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> logit. All checked decisions agreed.</p>
+<p>We also took finite differences on the two prespecified records per checkpoint. At each of the two edit sites we scored positive and negative displacements in the true edit direction and in a seeded perpendicular direction of equal length. A perpendicular vector checks a second direction of the derivative and can have a nonzero projection on the gradient. The archive includes both candidate logits for all 306 control sequences, including the 18 unperturbed sequences. At both step sizes all 36 edit-direction slopes and all 36 perpendicular slopes agreed with the independent gradients to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>0.002</mn><mo>+</mo><mn>0.05</mn><mo stretchy="false">|</mo><mi>g</mi><mi>·</mi><msub><mi>v</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false">|</mo></mrow></math></span>. The largest absolute discrepancy was 0.00027034 at step 1/8 and 0.00074933 at step 1/16. These checks concern small displacements. The prediction about the full edit uses the separate finite measurements above.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="mean-field-results.html#study=141&amp;view=runs&amp;file=932484730443068522919bca3f91e0f6a3bf4c90">Frozen protocol</a></td>
+<td>Checkpoint revisions, source hashes, prespecified cutoffs, prompt choices and random seeds</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2Fqwen2.5-0.5b-instruct%2Fedge-2-3%2F">Qwen raw gradients</a> · <a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2Flfm2-350m%2Fedge-2-3%2F">LFM2 raw gradients</a> · <a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2Fsmollm2-135m-instruct%2Fedge-2-3%2F">SmolLM2 raw gradients</a></td>
+<td>The derivative arrays, central-difference scores and capture metadata for each checkpoint</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-site-transfer%2F">Original interventions and prompts</a></td>
+<td>Exact text, token IDs, word vectors, edited scores and sample keys for all six word combinations</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2Fpilot%2F">Per-model pilot summaries</a></td>
+<td>Counts and medians for both markers, for both substitutions and for all three site-winner comparisons</td>
+</tr>
+<tr>
+<td><a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2Freserved%2F">Held-out summaries by model</a></td>
+<td>All five word combinations, both answer markers, the matched text controls and independent checks</td>
+</tr>
+<tr>
+<td><a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0d13bd7be0fa37434595db2d14cfd85b222f931f/scripts/language/punctuation_gradient_alignment.py">Capture and analysis (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0d13bd7be0fa37434595db2d14cfd85b222f931f/scripts/language/audit_punctuation_gradient_alignment.py">Independent numerical audit (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/0d13bd7be0fa37434595db2d14cfd85b222f931f/scripts/language/plot_punctuation_gradient_alignment.py">Plot (private repository)</a></td>
+<td>Differentiate the models, replay the checks, recompute outcomes and draw the figure</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run from the repository root. The first three commands read the archived measurements. The audit uses double-precision scalar sums and averages both orders of changing the two factors. It checks all 12 model-marker-substitution summaries directly from the raw arrays and the parent study’s word scores.</p>
+<pre><code class="language-sh">python scripts/language/punctuation_gradient_alignment.py check --split pilot
+python scripts/language/audit_punctuation_gradient_alignment.py --split pilot
+python scripts/language/plot_punctuation_gradient_alignment.py --split pilot
+python scripts/language/punctuation_gradient_alignment.py capture --split pilot --weights-dir /path/to/weights --output-dir /path/to/fresh-results
+python scripts/language/punctuation_gradient_alignment.py check --split pilot --output-dir /path/to/fresh-results
+</code></pre>
+<p><strong>Held-out verification.</strong> Across 960 records we computed 5,760 site-gradient vectors from 2,880 model inputs. Ninety independent single-text gradient replays agreed on every checked threshold decision. The largest relative gradient discrepancy was 0.0000240. The primary native word scores reproduced the archived baselines within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math></span> logit, and the single-text scores agreed with the primary run within 0.0000290. The finite-difference checks used 1,530 control sequences. All 180 edit-direction and 180 perpendicular-direction slopes passed the specified tolerance at each of the two step sizes. The absolute slope discrepancies stayed below 0.000404 at step 1/8 and 0.000675 at step 1/16. A separate scalar audit reproduced the counts for every model, answer marker and punctuation substitution. <a href="mean-field-results.html#study=141&amp;view=runs&amp;prefix=data%2Flanguage%2Fpunctuation-gradient-alignment%2Freserved%2F">Held-out checks and results</a></p>
+<p>Use <code>--split reserved</code> in the same commands to reproduce the five held-out substitutions. For a fresh capture, place the pinned checkpoint files in the per-model subdirectories recorded in the protocol. The capture script verifies the model files and parent data, and resumes at completed combinations. This run used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1 and NumPy 1.26.4 on CPU with three threads and eager attention. The graph uses Matplotlib 3.9.2.</p>
+</article><footer><p>Archived at <code>0d13bd7be0fa37434595db2d14cfd85b222f931f</code> · <code>reports/punctuation-gradient-alignment/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

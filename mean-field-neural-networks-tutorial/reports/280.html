@@ -1,0 +1,326 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can individual word effects forecast a two-word header change?">
+<title>Study 280 · Can the measured single-word responses predict a new two-word header’s calibrated answer margins? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 280 · Headers, facts and literal answers · Completed</p><h1>Can the measured single-word responses predict a new two-word header’s calibrated answer margins?</h1>
+<p class="lede">Across 9,216 margins on rotated tuned tables, the word identities lowered mean squared error from 0.01772 to 0.00868 squared logits, a 51.0% reduction. Both families and 16/16 block omissions favored the identities. Relative advantages were 51.3% on original tuned, 60.9% on rotated base and 58.4% on original base tables. Across two checkpoints the experiment archived 92,160 prompt evaluations, 2,880 individual reruns and 720 independent projections.</p><p><a href="mean-field-results.html#study=280&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p><strong>Prospective result.</strong> On the rotated instruction-tuned checkpoint, the forecast using the identities of the changed words had a mean squared error of 0.00868 squared logits. Giving all six word pairs the same forecast yielded 0.01772. The identities met the registered accuracy criterion. Each forecast was frozen before measurement and scored on the same 9,216 corrected target margins.</p>
+<p>Changing <em>glass</em> to <em>bean</em> can put a correct answer in the header. Changing <em>cloud</em> to <em>brick</em> in the same prompt can replace a word that appears nowhere in the records. On the rotated instruction-tuned panel in Study 279, the same lexical substitutions gained 8.20 percentage points more when they replaced an off-target answer with a target answer than when both words were unused. The four single-word changes summed to +24.22 points. Changing all four words together gave +13.67. With the records in their original order, the linked-minus-unused difference was exactly zero even though changing the whole header gave +7.23 points. <a href="reports/279.html">Single-word experiment</a></p>
+<p>Does the response to each individual substitution tell me what will happen if I make two of them together? My prediction is that I will forecast the model’s answer margins more accurately if I know which two words changed. I can test this without fitting any parameters. For each natural header, I hold out all six possible two-word changes. The factual records and the target answers stay fixed.</p>
+<h2>Forecasts tested on new two-word headers</h2>
+<p>Each target margin is its two-candidate logit gap minus the mean gap on the two off-target questions about the same records. Every entry averages 128 matched groups, including all six word pairs in each group. The relative advantage is positive when using the identities lowers the error. Its denominator is the larger of the two mean squared errors.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and order</th>
+<th style="text-align:right">Word identities</th>
+<th style="text-align:right">Count alone</th>
+<th style="text-align:right">Endpoint midpoint</th>
+<th style="text-align:right">Natural header</th>
+<th style="text-align:right">Relative advantage</th>
+<th style="text-align:right">Favoring identities after block omission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned, rotated</td>
+<td style="text-align:right">0.00868</td>
+<td style="text-align:right">0.01772</td>
+<td style="text-align:right">0.01895</td>
+<td style="text-align:right">0.03006</td>
+<td style="text-align:right">+51.02%</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Tuned, original</td>
+<td style="text-align:right">0.00830</td>
+<td style="text-align:right">0.01703</td>
+<td style="text-align:right">0.01797</td>
+<td style="text-align:right">0.02810</td>
+<td style="text-align:right">+51.28%</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Base, rotated</td>
+<td style="text-align:right">0.00537</td>
+<td style="text-align:right">0.01373</td>
+<td style="text-align:right">0.01469</td>
+<td style="text-align:right">0.02363</td>
+<td style="text-align:right">+60.88%</td>
+<td style="text-align:right">16/16</td>
+</tr>
+<tr>
+<td>Base, original</td>
+<td style="text-align:right">0.00576</td>
+<td style="text-align:right">0.01385</td>
+<td style="text-align:right">0.01479</td>
+<td style="text-align:right">0.02362</td>
+<td style="text-align:right">+58.45%</td>
+<td style="text-align:right">16/16</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the primary panel, using word identities changed the squared error by -0.00904 squared logits. Its relative advantage was +53.50% in the cloud family and +48.16% in the brick family. The 16 paired block omissions ranged from +49.59% to +52.76%. Among the 128 group averages, identities won in 124, count alone won in 4, and 0 tied. Each omission retains 96 groups and 6,912 margins.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and order</th>
+<th style="text-align:right">Raw target margin, identities / count</th>
+<th style="text-align:right">Generic-corrected margin, identities / count</th>
+<th>Registered same-table outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned, rotated</td>
+<td style="text-align:right">0.84933 / 1.92217</td>
+<td style="text-align:right">0.43693 / 1.04351</td>
+<td>Lower error with the identities of the two changed words</td>
+</tr>
+<tr>
+<td>Tuned, original</td>
+<td style="text-align:right">0.79649 / 1.94575</td>
+<td style="text-align:right">0.50189 / 1.05686</td>
+<td>Lower error with the identities of the two changed words</td>
+</tr>
+<tr>
+<td>Base, rotated</td>
+<td style="text-align:right">0.84038 / 1.96511</td>
+<td style="text-align:right">0.38043 / 1.26853</td>
+<td>Lower error with the identities of the two changed words</td>
+</tr>
+<tr>
+<td>Base, original</td>
+<td style="text-align:right">0.78726 / 2.00286</td>
+<td style="text-align:right">0.37843 / 1.24487</td>
+<td>Lower error with the identities of the two changed words</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Forecast errors and contributions to joint-switch effects" loading="lazy" src="figures/00bf4a794daac5ec126f1944c2fb9efc0c3bd06a.webp"/><figcaption><a href="mean-field-results.html#study=280&amp;view=figures&amp;figure=0">Forecast errors and contributions to joint-switch effects</a></figcaption></figure></p>
+<h2>Where joint switches departed from a sum of single-word effects</h2>
+<p>Each value is a percentage-point change in same-table calibration gain relative to the generic cue, oriented toward the brick vocabulary. The observed departure equals the measured two-word effect minus the sum of the two constituent one-word effects. I separate this into the change caused by departures from additive logits and the change produced by applying the switch rule to exactly additive logits.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and order</th>
+<th style="text-align:right">Observed departure</th>
+<th style="text-align:right">Score interaction</th>
+<th style="text-align:right">Switch rule on additive scores</th>
+<th style="text-align:right">Mean absolute score contribution</th>
+<th style="text-align:right">Mean absolute switch-rule contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned, rotated</td>
+<td style="text-align:right">−2.54</td>
+<td style="text-align:right">+0.46</td>
+<td style="text-align:right">−2.99</td>
+<td style="text-align:right">20.12</td>
+<td style="text-align:right">28.65</td>
+</tr>
+<tr>
+<td>Tuned, original</td>
+<td style="text-align:right">−3.45</td>
+<td style="text-align:right">−0.59</td>
+<td style="text-align:right">−2.86</td>
+<td style="text-align:right">19.99</td>
+<td style="text-align:right">27.08</td>
+</tr>
+<tr>
+<td>Base, rotated</td>
+<td style="text-align:right">−0.91</td>
+<td style="text-align:right">+1.56</td>
+<td style="text-align:right">−2.47</td>
+<td style="text-align:right">16.15</td>
+<td style="text-align:right">20.18</td>
+</tr>
+<tr>
+<td>Base, original</td>
+<td style="text-align:right">+0.07</td>
+<td style="text-align:right">+1.43</td>
+<td style="text-align:right">−1.37</td>
+<td style="text-align:right">16.54</td>
+<td style="text-align:right">24.28</td>
+</tr>
+</tbody>
+</table></div>
+<p>On rotated tuned tables, applying the switch rule to additive logits contributed −2.99 percentage points. The model’s score interaction contributed +0.46 points in the opposite direction. On base tables in their original order the two-word switch effect almost exactly matched the sum of the one-word effects. Its +0.07-point departure combined a +1.43-point score interaction with a −1.37-point contribution from the switch rule.</p>
+<p>Positive and negative contributions can cancel across the 1,536 group, factual-assignment and word-pair combinations per row. Each combination has two targets measured before and after the focal and sham changes. The next table gives event counts on the primary panel for the measured logits and the four premeasurement forecasts. A focal switch requires both neutral answers to be right and both edited answers to match the new facts. A sham switch applies the same counterfactual rule after changing the off-target records.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Source of logits</th>
+<th style="text-align:right">Same-table focal</th>
+<th style="text-align:right">Same-table sham</th>
+<th style="text-align:right">Generic focal</th>
+<th style="text-align:right">Generic sham</th>
+<th style="text-align:right">Groups per count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Measured</td>
+<td style="text-align:right">424</td>
+<td style="text-align:right">250</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1,536</td>
+</tr>
+<tr>
+<td>Word identities</td>
+<td style="text-align:right">393</td>
+<td style="text-align:right">248</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">1,536</td>
+</tr>
+<tr>
+<td>Count alone</td>
+<td style="text-align:right">528</td>
+<td style="text-align:right">222</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">1,536</td>
+</tr>
+<tr>
+<td>Endpoint midpoint</td>
+<td style="text-align:right">534</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1,536</td>
+</tr>
+<tr>
+<td>Natural header</td>
+<td style="text-align:right">444</td>
+<td style="text-align:right">282</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1,536</td>
+</tr>
+</tbody>
+</table></div>
+<p>The archived arrays include all five decoding rules, individual forecast errors and the signed event components. <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=370a89a15c87c9c768ad3bd46a2c96077abb232e">Tuned, rotated</a> · <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=0ca75612662e207a8bd036e514ba9b0d8c23d293">Tuned, original</a> · <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=9eb5fea6fd8ab1652f464ec1bd3d2bba8e85fc2e">Base, rotated</a> · <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=38035e73993008dab806948153b55c6ccf3a91b7">Base, original</a></p>
+<h2>Native measurements and independent replay</h2>
+<p>The measured panel contains 92,160 checkpoint-prompt evaluations and 737,280 word logits. I reran 2,880 inputs individually and independently re-tokenized and projected another 720. The largest absolute discrepancy was 0.00002480 logits, with 0 roster-winner changes and 0 unrestricted-winner changes. A separate implementation reconstructed all 307,200 event indicators and all four margin-error forecasts in each correction mode from literal target words and saved logits. <a href="mean-field-results.html#study=280&amp;view=runs&amp;prefix=data%2Flanguage%2Fpredicting-two-word-header-changes%2Fcaptures%2F">Native batches</a> · <a href="mean-field-results.html#study=280&amp;view=runs&amp;prefix=data%2Flanguage%2Fpredicting-two-word-header-changes%2Freplays%2F">Independent output projections</a></p>
+<h2>What I predict before measuring</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mn>0</mn></msub></mrow></math></span> be the logit of the higher-ID of the two target words minus the logit of the lower-ID word on the natural header. I use the same two words for the target questions, the two off-target questions and the generic cue. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>i</mi></msub></mrow></math></span> be the gap when I change only header word <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mi>F</mi></msub></mrow></math></span> the gap after changing all four.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Forecast</th>
+<th>Value for changing words <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>j</mi></mrow></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identities of the two changed words</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>d</mi><mn>0</mn></msub><mo>+</mo><mo stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>d</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>d</mi><mi>j</mi></msub><mo>−</mo><msub><mi>d</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math></span></td>
+</tr>
+<tr>
+<td>Number of changes alone</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><msub><mi>d</mi><mn>0</mn></msub><mo>+</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><msub><mi>d</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math></span></td>
+</tr>
+<tr>
+<td>Halfway between the measured endpoints</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>d</mi><mn>0</mn></msub><mo>+</mo><msub><mi>d</mi><mi>F</mi></msub><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span></td>
+</tr>
+<tr>
+<td>Natural header</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>d</mi><mn>0</mn></msub></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each of the four words belongs to three of the six pairs. Averaging the six <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span> therefore gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></span> exactly for every question. This control uses the same starting table, the same measured single-word responses, and the same number of changed words. The difference between the two forecasts is the information about which two substitutions the prompt contains.</p>
+<p>For each target, I subtract the average gap on the two off-target questions from its own gap. I make that correction in both the forecast and the measured response. My primary outcome is mean squared error in this corrected margin on the rotated instruction-tuned checkpoint. I also measure error in the raw and generic-corrected margins.</p>
+<p>I call one forecast more accurate when its pooled error is at least 15% lower than the other’s, both template families favor it, and at least 12 of the 16 paired block deletions favor it. The count-only forecast can win under the same rule. Smaller differences and inconsistent signs leave the primary comparison unresolved. I report all four errors in squared logit units.</p>
+<h2>What can make switch counts fail to add?</h2>
+<p>For each header I count a focal switch when both neutral answers were right and both edited answers switch to the new target words. The sham changes two off-target addresses. I subtract false sham switches from focal switches, then compare that net rate under same-table calibration with the rate under generic calibration. As in Study 279, I orient each change toward the brick vocabulary.</p>
+<p>I can run exactly the same switch calculation on predicted logits. For a pair of substitutions, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></span> be the measured change in event gain, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>P</mi></msub></mrow></math></span> the change under predicted additive logits, and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mi>i</mi></msub><mo>,</mo><msub><mi>E</mi><mi>j</mi></msub></mrow></math></span> the changes measured separately. Then</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mi>j</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>E</mi><mi>P</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mi>P</mi></msub><mo>−</mo><msub><mi>E</mi><mi>i</mi></msub><mo>−</mo><msub><mi>E</mi><mi>j</mi></msub><mo stretchy="false">)</mo><mo>.</mo></mrow></math>
+</div>
+<p>The first term counts the effect of departures from additive logits on the joint-switch measure. The second captures what the decision thresholds and the requirement that both targets switch can produce even with exactly additive logits. I retain the signed and absolute components because effects on different groups can cancel. I also apply this calculation to the previously measured four-word endpoint on the selected groups. Its observed aggregate helped motivate this study.</p>
+<h2>Matched inputs and checks</h2>
+<p>I keep 128 of the preceding study’s 256 factual groups in each record order by a rule based on the printed header order and factual-pair index. This keeps both partner tables, eight groups from each of 16 factual pairs, and 32 groups in each combination of question form and answer assignment. Each group supplies two factual assignments, six header pairs, three record interventions and two target margins. That gives 9,216 margins per forecast for each checkpoint and order. A paired deletion leaves 48 groups in each family. Each new header is two token substitutions from either endpoint. The full design has 46,080 new strings, evaluated on the base and instruction-tuned SmolLM2-135M checkpoints. <a href="protocols/280-protocol.json">Registered protocol</a> · <a href="https://arxiv.org/abs/2502.02737">Model report</a></p>
+<p>The two calibration cues follow earlier work estimating answer preferences from content-free inputs and from task-domain words. Here the same-table cue comes from pointing to two records whose answers differ from both target words. <a href="https://proceedings.mlr.press/v139/zhao21c.html">Zhao et al., 2021</a> · <a href="https://aclanthology.org/2023.acl-long.783/">Fei et al., 2023</a></p>
+<p>I registered these predictions before measuring a two-word header. The original record order and the base checkpoint are sensitivity checks. The joint-switch results and squared errors describe these word pairs, tables and checkpoints.</p>
+<h2>Frozen two-word forecasts</h2>
+<p>The input check verified all 46,080 headers against both endpoints, their one-word constituents, the four printed roles and the tokenizer. A search of 1,462 archived prompt files (1,104 distinct blobs) found zero exact matches. Both checkpoints have a frozen forecast for every new question. Reconstructing the natural, one-word and full-header choices from their signed word gaps recovered all 92,160 reference choices per checkpoint. <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=3d18e8e230ea69198cc846518e458fedb472e7f1">Design and exact prompts</a> · <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=69fdf26f187f870589670cbd750a3f0dfd217c13">Tuned forecasts and source hashes</a> · <a href="mean-field-results.html#study=280&amp;view=runs&amp;file=ddfca5324e7cde93fb0032e67a6f3e82593642bd">Base forecasts and source hashes</a></p>
+<h2>What the four-word endpoint shows</h2>
+<p>The previously measured four-word header provides a check on the same 128 groups used for the new two-word predictions. I compared its actual switch outcomes with the ones produced by adding all four one-word changes in logit space and then applying the decoding rule. Entries in the first five numeric columns are percentage points of calibration gain. The last column is the mean squared error of the four-word corrected target margin, in squared logit units.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint and record order</th>
+<th style="text-align:right">Measured four-word effect</th>
+<th style="text-align:right">Single-word sum</th>
+<th style="text-align:right">Measured minus sum</th>
+<th style="text-align:right">Contribution from score departures</th>
+<th style="text-align:right">Contribution from applying the switch rule to additive logits</th>
+<th style="text-align:right">Margin MSE</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tuned, rotated</td>
+<td style="text-align:right">+13.281</td>
+<td style="text-align:right">+21.484</td>
+<td style="text-align:right">−8.203</td>
+<td style="text-align:right">+4.297</td>
+<td style="text-align:right">−12.500</td>
+<td style="text-align:right">0.0324</td>
+</tr>
+<tr>
+<td>Tuned, original</td>
+<td style="text-align:right">+7.812</td>
+<td style="text-align:right">+14.062</td>
+<td style="text-align:right">−6.250</td>
+<td style="text-align:right">+2.734</td>
+<td style="text-align:right">−8.984</td>
+<td style="text-align:right">0.0359</td>
+</tr>
+<tr>
+<td>Base, rotated</td>
+<td style="text-align:right">+6.641</td>
+<td style="text-align:right">+9.766</td>
+<td style="text-align:right">−3.125</td>
+<td style="text-align:right">+7.812</td>
+<td style="text-align:right">−10.938</td>
+<td style="text-align:right">0.0226</td>
+</tr>
+<tr>
+<td>Base, original</td>
+<td style="text-align:right">+6.641</td>
+<td style="text-align:right">+3.125</td>
+<td style="text-align:right">+3.516</td>
+<td style="text-align:right">+6.250</td>
+<td style="text-align:right">−2.734</td>
+<td style="text-align:right">0.0211</td>
+</tr>
+</tbody>
+</table></div>
+<p>On rotated tuned tables, departures in the model’s word scores contributed +4.297 points to the signed four-word residual. Applying the switch rule to additive logits contributed −12.500 points. Averaging absolute contributions across the 256 group and factual-assignment combinations gives 32.42 and 78.12 points, respectively. Each group-level gain is a difference of focal and sham indicators under two decoders. The signed contributions can cancel across assignments.</p>
+<p>The four checks used 1,536 corrected target margins per checkpoint and order. The literal replay reconstructed all 71,680 condition-by-decoder event indicators. The archive includes individual group components, the two template families and every matched block omission. <a href="mean-field-results.html#study=280&amp;view=runs&amp;prefix=data%2Flanguage%2Fpredicting-two-word-header-changes%2Fendpoints%2F">Endpoint measurements and independent checks</a></p>
+<h2>Reproduction</h2>
+<p>Use the pinned base and instruction-tuned model directories under <code>weights</code>. Run from the repository root.</p>
+<pre><code class="language-sh">git fetch origin study/changing-one-header-word-at-a-time
+python scripts/language/make_paired_header_changes.py freeze --weights-root weights
+python scripts/language/make_paired_header_changes.py verify --weights-root weights
+python scripts/language/predict_paired_header_gaps.py
+python scripts/language/score_paired_header_gaps.py check
+python scripts/language/score_paired_header_gaps.py endpoint
+python scripts/language/replay_paired_header_forecasts.py --endpoint
+python scripts/language/capture_paired_header_changes.py capture --weights-root weights
+python scripts/language/capture_paired_header_changes.py verify --weights-root weights
+python scripts/language/capture_paired_header_changes.py project --weights-root weights
+python scripts/language/capture_paired_header_changes.py project --weights-root weights --model instruct --through 512
+python scripts/language/score_paired_header_gaps.py score
+python scripts/language/replay_paired_header_forecasts.py
+python scripts/language/plot_paired_header_forecasts.py
+</code></pre>
+</article><footer><p>Archived at <code>ee58e99365496d766ebd85f9109d20346d06489d</code> · <code>reports/predicting-two-word-header-changes/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

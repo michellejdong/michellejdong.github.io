@@ -1,0 +1,93 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Will a Set edit transfer across Zones and a Zone edit across Sets?">
+<title>Study 229 · Do separate changes to Set and Zone predict the assignment-specific shift when both query coordinates change? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 229 · Notes, wording and score transfer · Completed</p><h1>Do separate changes to Set and Zone predict the assignment-specific shift when both query coordinates change?</h1>
+<p class="lede">Across 128 matched four-address comparisons, the full Set and Zone edits reduced pooled word-pair error by 35.57% and 23.46%. At half strength the reductions were 42.61% and 35.07%. Both unit forecasts had the same absolute interaction error (0.36998) and beat both controls on each printed table. An independent replay checked 131,072 logits.</p><p><a href="mean-field-results.html#study=229&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Changing the Zone preserved enough assignment-specific information to reduce error by 55.01% when I carried the whole original deviation forward. An assignment could produce much the same response at all addresses even if the <em>change</em> produced by one coordinate depends on the other. I can distinguish these possibilities by measuring all four queries on exactly the same records. <a href="reports/228.html">Held single-Zone result</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Query</th>
+<th>Original Zone</th>
+<th>Changed Zone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original Set</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>Changed Set</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span></td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>11</mn></mrow></msub></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi></mrow></math></span> is the clause-order shift for one assignment minus the average for the eight assignments at that address. I score the 1,024 unprinted B words from study 227 on the fixed output projection. The same four sets of matched records also supply a full-output comparison. <a href="reports/227.html">Word sample and projection</a> · <a href="reports/221.html">Single-token query construction</a></p>
+<h2>Prediction and control</h2>
+<p>I predict the Set edit <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> will carry over to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>01</mn></mrow></msub></mrow></math></span>, and the Zone edit <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> will carry over to <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>10</mn></mrow></msub></mrow></math></span>. The unit forecast must reduce pooled squared log-odds error by at least 5% on each route. It must also beat zero and all seven wrong assignments <em>on average</em> separately on each printed table. I score half the edit as a second fixed forecast. <a href="protocols/229-protocol.json">Registered scales, controls and denominators</a></p>
+<p>At unit strength both routes predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>y</mi><mrow><mn>10</mn></mrow></msub><mo>+</mo><msub><mi>y</mi><mrow><mn>01</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>00</mn></mrow></msub></mrow></math></span> for the double edit. Their residual is the same mixed difference,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>I</mi><mo>=</mo><msub><mi>y</mi><mrow><mn>11</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>10</mn></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mn>01</mn></mrow></msub><mo>+</mo><msub><mi>y</mi><mrow><mn>00</mn></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>Their percentage gains can differ because the Set and Zone edits have different energies. Averaging wrong donors holds the recipient's neighboring address fixed and changes only the source assignment. Large common responses to the records cancel when taking the edit differences.</p>
+<p>I choose one starting orientation per table, fact order and rotation, balancing the two diagonal orientations. There are 16 blocks and 128 four-address comparisons, with eight word assignments per block. I will identify every literal and tokenized prompt first, reuse prior hidden states wherever the full input matches, and collect the missing Set-only states. I will freeze the three-corner forecasts before evaluating the double edit. This study uses one LFM2-350M checkpoint. <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Checkpoint</a> · <a href="https://arxiv.org/abs/2511.23404">LFM2 technical report</a></p>
+<h2>Matched input inventory</h2>
+<p>All 128 quartets matched in each of the 16 layouts. I verified 8,192 one-token edges around the four-address squares. Every diagonal changed two tokens and kept the record text and length fixed. A separate join on the literal records and the printed address recovered the same row IDs. <a href="mean-field-results.html#study=229&amp;view=runs&amp;file=5379802a798ebf320d8cb43980f6c74812a55849">Input and source hashes</a> · <a href="mean-field-results.html#study=229&amp;view=runs&amp;file=c8391b445f55b81eba03f908f63da2d024db070e">Rows, orientations and replay positions</a></p>
+<p>Of the 8,192 required hidden states, 5,120 were already measured. Each layout needs 96 additional Set-only states and 96 additional double-edit states. At each of those two corners, 32 of 128 assignments already have an archived state. The disjoint token sample and the projection were fixed in study 227. Four new prompts per stage and layout are designated for unbatched logit checks.</p>
+<h2>Frozen predictions for the double edit</h2>
+<p>I collected the 1,536 missing Set-only states. All 6,144 previously measured displayed-word logits on those prompts agreed exactly. Across 64 unbatched replays, the largest absolute error on 65,536 B logits was 0.00000160, and all 64 unrestricted winners agreed. The other 512 Set-only states came from the earlier capture. <a href="mean-field-results.html#study=229&amp;view=runs&amp;prefix=data%2Flanguage%2Fquery-address-square%2Fcaptures%2Fset%2F">Set-only states and direct replays</a></p>
+<p>I combined the original, Zone-only and Set-only profiles for all 128 quartets and froze the two edit forecasts before evaluating the double edit. An independent calculation matched the original row IDs, reconstructed the hidden contrasts in a different order, and applied the projection to the output weights. It recovered every frozen profile and additive prediction. <a href="mean-field-results.html#study=229&amp;view=runs&amp;file=3a78d083b6a65af92d400f4f9786f4fb550a6277">Frozen forecasts</a> · <a href="mean-field-results.html#study=229&amp;view=runs&amp;file=79377adc89b045dce7368d2ee889937ef822463c">Input hashes for all three corners</a></p>
+<h2>Held double-edit results</h2>
+<p>The unit Set edit learned with the original Zone reduced error by <strong>35.57%</strong> at the other Zone. The unit Zone edit reduced error by <strong>23.46%</strong> at the other Set. Both passed the 5% pooled rule and beat both controls on each printed table. The forecast that adds the two edits has the same mean squared error, <strong>0.36998</strong>, on either route. The percentages differ because the zero-edit errors were 0.57420 for Set and 0.48338 for Zone. <a href="mean-field-results.html#study=229&amp;view=runs&amp;file=b085cdf2f7e64e6d9375a9ce4205e7b7de2e8b05">Held losses, denominators and decision rules</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edit carried to the other coordinate</th>
+<th style="text-align:right">Unit gain, cloud</th>
+<th style="text-align:right">Unit gain, brick</th>
+<th style="text-align:right">Unit gain, pooled</th>
+<th style="text-align:right">Half-strength gain, pooled</th>
+<th style="text-align:right">Unit gain with wrong assignments, pooled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set</td>
+<td style="text-align:right">42.63%</td>
+<td style="text-align:right">29.25%</td>
+<td style="text-align:right">35.57%</td>
+<td style="text-align:right">42.61%</td>
+<td style="text-align:right">−118.55%</td>
+</tr>
+<tr>
+<td>Zone</td>
+<td style="text-align:right">19.94%</td>
+<td style="text-align:right">25.82%</td>
+<td style="text-align:right">23.46%</td>
+<td style="text-align:right">35.07%</td>
+<td style="text-align:right">−110.04%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The half-strength Set and Zone forecasts had mean squared errors of 0.32956 and 0.31387. Each improved on using the full edit. The descriptive slopes were 0.679 and 0.626. On the full output readout, unit gains were 34.98% and 23.77%, with half-strength gains of 42.60% and 35.15%. Separate edit effects therefore transferred across the other coordinate, with a measurable interaction left over. These measurements concern assignment deviations across 128 matched groups of four queries on one checkpoint. <a href="mean-field-results.html#study=229&amp;view=runs&amp;file=fa37be1bae6390b8e903ec6746401fe60af64486">Per-assignment errors and held word profiles</a></p>
+<p>I acquired all 1,536 missing double-edit states after freezing the forecasts. Across both capture stages, 3,072 new states and 5,120 reused states supplied all 8,192 lookups. All 12,288 comparisons against archived displayed-word logits agreed exactly. On 128 unbatched prompts, all unrestricted winners agreed, and all 131,072 direct B logits agreed within 0.00000160. The independent scorer recovered both mixed differences, checked the seven wrong-donor losses, and explicitly enumerated all 523,776 token pairs on one assignment per block for each route and scale. <a href="mean-field-results.html#study=229&amp;view=runs&amp;prefix=data%2Flanguage%2Fquery-address-square%2Fcaptures%2Fboth%2F">Double-edit states and replay manifests</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ad8bd5afba73ba139d396ddc61cc8354fa0c92cc/scripts/language/verify_query_address_square.py">Independent score reconstruction (private repository)</a></p>
+<p>The four addresses share the same records, and the two directions share the same mixed difference. Whether the edit effects also transfer in a different checkpoint can be tested using the same prompt strings and output words that both tokenizers encode individually.</p>
+<h2>Checks with known answers</h2>
+<p>I ran the scoring code on squares with prescribed edit effects. When the two edits added exactly, the unit forecast removed 100% of the error and the half-strength forecast removed 75%. When each single edit added the same vector and the double edit returned to baseline, the unit forecast increased error by 300%. A common assignment profile at all four addresses produced zero edit energy and an undefined relative gain. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/ad8bd5afba73ba139d396ddc61cc8354fa0c92cc/scripts/language/verify_query_address_square.py">Executable checks (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Point each study variable to its data directory and use the pinned model weights. The capture command resumes by layout and batch. It freezes the three-corner forecast after the Set stage and checks it before scoring the double edit.</p>
+<pre><code class="language-sh">set -- --study-228 "$STUDY228" --study-227 "$STUDY227" --study-224 "$STUDY224" --study-221 "$STUDY221" --study-219 "$STUDY219" --study-220 "$STUDY220" --weights-root "$WEIGHTS_ROOT"
+python scripts/language/query_address_square.py prepare "$@"
+python scripts/language/verify_query_address_square.py inputs "$@"
+python scripts/language/verify_query_address_square.py known-cases "$@"
+python scripts/language/capture_query_address_square.py capture "$@"
+python scripts/language/verify_query_address_square.py forecast "$@"
+python scripts/language/verify_query_address_square.py results "$@"
+</code></pre>
+</article><footer><p>Archived at <code>ad8bd5afba73ba139d396ddc61cc8354fa0c92cc</code> · <code>reports/query-address-square/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

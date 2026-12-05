@@ -1,0 +1,150 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the rank forecast transfer to SmolLM2&#x27;s ending markers?">
+<title>Study 77 · Does the Qwen readout reversal transfer to SmolLM2-135M or depend on the ending token? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 77 · Hidden edits and decision boundaries · Completed</p><h1>Does the Qwen readout reversal transfer to SmolLM2-135M or depend on the ending token?</h1>
+<p class="lede">All eight held-out changes in marker rank agreed with the frozen map within 0.90 paired standard errors. On 8,192 full-length edits in the native Instruct checkpoint, the configured chat ending won 1,083 times and the text ending never won. Qwen&#x27;s sign reversal was absent at the six sampled lengths. Three of five registered predictions held. Complete checkpoint replay reproduced 32/32 winning IDs and 64/64 ranks.</p><p><a href="mean-field-results.html#study=77&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In Qwen, the same change of readout raised the average rank of an ending on some states and lowered it on others. That could reflect how an instruction-tuned readout uses its own model's hidden states. It could also be specific to one model family or one ending marker. We are testing a second pair of openly released language models on the same 32 texts. <a href="reports/76.html">Qwen sign diagram and fresh measurements</a></p>
+<h2>Two meanings of an ending</h2>
+<p>SmolLM2-135M and SmolLM2-135M-Instruct each have 30 Transformer blocks, 576 coordinates in their hidden state and 49,152 possible output tokens. The <strong>base</strong> model predicts the next token after pretraining. The <strong>Instruct</strong> release also received instruction training. Their published configurations make a particularly useful distinction. The base model uses token 0, <code>&lt;|endoftext|&gt;</code>, to stop generation. Instruct uses token 2, <code>&lt;|im_end|&gt;</code>. Tracking the same token measures a common output across the two models. Tracking the configured ending measures a different aspect of generation. We keep both markers in every comparison. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base release</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruct release</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 research paper</a></p>
+<h2>What would count as transfer?</h2>
+<p>The <strong>readout</strong> converts the final hidden state into a score for every token. We hold each state fixed and score it with both released readouts. On the earlier Qwen panel, switching to the Instruct readout at full edit length moved the text ending up on base states and down on Instruct states. Our primary prediction is the same pair of signs for SmolLM2 token 0. The rank counts every token ahead of the target. A greedy ending requires the configured ending to come first.</p>
+<p>We recover the plain text of the original Qwen filler inputs and tokenize it for SmolLM2. Both SmolLM2 releases receive identical token IDs. We borrow the ratio of edit length to state norm from each Qwen prompt. This matches relative length across families while allowing the distance to a model's decision boundaries to differ. Token 2 is a control measured on the very same edited states, along the very same axis. A reversal confined to token 0 would narrow the interpretation. A different sign on token 0 would limit how far the Qwen result transfers. <a href="protocols/77-protocol.json">Frozen predictions, matched controls, checkpoints, and replay plan</a></p>
+<h2>The unedited models already use the two markers differently</h2>
+<p>All 32 distinct texts round-tripped exactly through both SmolLM2 tokenizers, and the two releases received identical IDs. The same texts take 66 tokens in Qwen and 42 in SmolLM2. In the original SmolLM2 Instruct model the <strong>chat ending won on 32/32 prompts</strong>. In the original base model the <strong>text ending won on 0/32</strong>. These prompts end with a short run of periods after a synthetic yes-or-no question. The counts describe that specific input format. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=ab42c0a9b8b527c85d240fbe99c06b932b96cd77">Exact texts, token IDs, and relative edit lengths</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hidden-state source</th>
+<th>Readout</th>
+<th style="text-align:right">Median text-ending rank, ID 0</th>
+<th style="text-align:right">Median chat-ending rank, ID 2</th>
+<th style="text-align:right">Chat-ending wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base</td>
+<td>Base</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">49,088</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Instruct</td>
+<td style="text-align:right">324.5</td>
+<td style="text-align:right">46,186.5</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Base</td>
+<td style="text-align:right">56.5</td>
+<td style="text-align:right">141</td>
+<td style="text-align:right">0/32</td>
+</tr>
+<tr>
+<td>Instruct</td>
+<td>Instruct</td>
+<td style="text-align:right">3,910</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">32/32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rank 1 means the token had the highest score. A fractional median is the average of the two middle ranks among 32 prompts. Token 0 never won in any of the four combinations. Pairing the Instruct readout with base states was also insufficient for token 2 to win on any clean prompt. The length sweep tests how those relationships change as we move away from the clean state. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=a779c0204051fc1ae235fb90bd8a66b31fa6af6b">Every prompt and both marker ranks</a></p>
+<p>Both checkpoints’ full forward passes agreed with their own output layers on all 64 winners and all 128 marker ranks. Across all four combinations, a separate double-precision calculation reproduced 128/128 winners and 255/256 ranks. On prompt 43, rival ID 9042 scored within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>7</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></span> of token 0. Rounding to the release's float32 evaluation moved that rival above the target, shifting token 0 from rank 4,185 to 4,186. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=c98fa7de640c5bd4a4f30b63a4864d9ae464db8d">Checkpoint and state checksums, software inputs, and score gaps</a></p>
+<h3>Reproduce the input and clean-rank checks</h3>
+<p>From the repository root, download the pinned releases to a local weights directory. Only the tokenizer file is needed from Qwen to decode these inputs. The same weights directory works with the earlier Qwen scripts.</p>
+<pre><code class="language-python">import json
+from pathlib import Path
+from huggingface_hub import hf_hub_download, snapshot_download
+
+weights = Path("weights")
+design = json.loads(Path("data/language/smollm2-ending-transfer/protocol.json").read_text())
+files = ["config.json", "generation_config.json", "special_tokens_map.json",
+         "model.safetensors", "tokenizer.json", "tokenizer_config.json"]
+for name, spec in design["models"].items():
+    snapshot_download(spec["repository"], revision=spec["revision"],
+                      allow_patterns=files, local_dir=weights / name)
+hf_hub_download("Qwen/Qwen2.5-0.5B", "tokenizer.json",
+                revision="060db6499f32faf8b98477b0a26969ef7d8b9987",
+                local_dir=weights / "qwen2.5-0.5b")
+</code></pre>
+<pre><code class="language-sh">python scripts/language/smollm2_ending_transfer_states.py --weights-root weights
+</code></pre>
+<h2>The Qwen reversal did not transfer on this grid</h2>
+<p>Switching to the SmolLM2 Instruct readout pushed <strong>end-of-text down</strong> and <strong>end-of-message up</strong> on both kinds of hidden state at all six tested lengths. For end-of-text at full length, the expected number of rivals above it rose by <strong>3,419.17</strong> on base states and <strong>11,106.88</strong> on Instruct states. In Qwen, the same comparison reduced the count by 1,400.46 on base states and increased it by 670.01 on Instruct states. The models read the same text. Each family's scores, tokenizer, number of rivals, and hidden-state dimension are its own. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=e3569fa20980fdd0be421a0a43f46d5acdf2032c">Full and split-panel sign map</a> · <a href="reports/76.html">Qwen comparison</a></p>
+<p><figure><img alt="At all six sampled lengths both state curves lie above zero for end-of-text and below zero for end-of-message." loading="lazy" src="figures/5f8dd9dd8c4bb9ff44507258c1d67a54992b6a9d.webp"/><figcaption><a href="mean-field-results.html#study=77&amp;view=figures&amp;figure=0">At all six sampled lengths both state curves lie above zero for end-of-text and below zero for end-of-message.</a></figcaption></figure></p>
+<p>Each line tracks a fixed source of hidden states. Positive values mean the Instruct readout puts more tokens ahead of the marker. The vertical axis is linear near zero and logarithmic farther away. The axis and random-edit distribution are identical in the two panels, so changing panels changes only which token we score. For this calculation we use the fraction of possible edit directions in which each rival wins its comparison with the target. Adding these fractions gives the expected rival count across the full vocabulary. <a href="reports/76.html">Geometric derivation</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Marker</th>
+<th style="text-align:right">Base-state change at half length</th>
+<th style="text-align:right">Instruct-state change at half length</th>
+<th style="text-align:right">Base-state change at full length</th>
+<th style="text-align:right">Instruct-state change at full length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End of text, ID 0</td>
+<td style="text-align:right">+2,493.79</td>
+<td style="text-align:right">+10,849.61</td>
+<td style="text-align:right">+3,419.17</td>
+<td style="text-align:right">+11,106.88</td>
+</tr>
+<tr>
+<td>End of message, ID 2</td>
+<td style="text-align:right">−7,435.50</td>
+<td style="text-align:right">−2,687.24</td>
+<td style="text-align:right">−7,624.52</td>
+<td style="text-align:right">−5,250.12</td>
+</tr>
+</tbody>
+</table></div>
+<p>One of three registered geometric predictions held. Neither the opposing signs at full length nor the predicted base-state crossover appeared. No sampled sign changes appeared on either 16-prompt half. The <strong>interaction</strong> measures how much the effect of switching readouts changes when we switch the source of hidden states. At full length its magnitude for the chat ending was 2,374.40 rivals, or <strong>30.89%</strong> of the 7,687.71 measured for the text ending, below the registered 50% threshold. The panel establishes a difference between these two release pairs at the sampled lengths. It cannot resolve behavior between samples or on other prompt formats. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=90e8a6606c0213f8faae01fc14c7fc9e9c5f9e26">All 1,536 per-prompt forecasts</a></p>
+<p>An independent Student's <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> calculation reproduced 1,966,040 rival probabilities on prompt 49 to within <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4.45</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></span>. The unedited entries reproduced all 256 double-precision marker ranks. We froze these geometric results before drawing the separate bank of 256 directions. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=7564d1e7730ae6ba6fc60d9a530643bfe3b3c98f">Frozen forecasts and numerical checks</a></p>
+<pre><code class="language-sh">python scripts/language/smollm2_ending_transfer.py --weights-root weights
+python scripts/language/plot_smollm2_ending_transfer.py
+</code></pre>
+<h2>What the models chose on fresh edits</h2>
+<p>We drew 256 new directions and applied each to the same 32 prompts at two edit lengths. We paired the directions across both hidden states, both readouts, and both ending markers. Each state, readout, and length therefore has <strong>8,192 decisions</strong>. At half length the original Instruct model chose its configured end-of-message token on <strong>3,313/8,192</strong> edits. At full length it chose it on <strong>1,083/8,192</strong>. The common end-of-text token won <strong>zero</strong> times in every combination. The observed full-length advantage for the configured marker was <strong>13.22 ± 0.61 percentage points</strong>, exceeding the registered one-point threshold. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=fad61ce4991ec3842c6cb167d6a6ea73c812a9e2">Ending counts for every arm</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Held-out change after switching to the Instruct readout</th>
+<th style="text-align:right">Half length, base states</th>
+<th style="text-align:right">Half length, Instruct states</th>
+<th style="text-align:right">Full length, base states</th>
+<th style="text-align:right">Full length, Instruct states</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tokens ahead of end-of-text</td>
+<td style="text-align:right">+2,523 ± 33</td>
+<td style="text-align:right">+10,876 ± 41</td>
+<td style="text-align:right">+3,476 ± 88</td>
+<td style="text-align:right">+11,149 ± 96</td>
+</tr>
+<tr>
+<td>Tokens ahead of end-of-message</td>
+<td style="text-align:right">−7,493 ± 269</td>
+<td style="text-align:right">−2,550 ± 161</td>
+<td style="text-align:right">−7,694 ± 244</td>
+<td style="text-align:right">−5,076 ± 232</td>
+</tr>
+</tbody>
+</table></div>
+<p>All eight held-out differences agreed with the frozen forecasts within <strong>0.90 paired standard errors</strong>. Each standard error treats a direction as one draw and averages across the fixed prompts first. <strong>Three of five registered predictions held.</strong> The two misses were the proposed transfer of Qwen's sign pattern and the associated crossover interval. An ending can move up thousands of places and still never win. For example, on base states at full length the Instruct readout moved the chat ending up by 7,694 places on average, with zero first-place finishes under either readout. Counting only the shared text-ending token would also miss every actual stop in the edited Instruct checkpoint. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=6fb4303915fb34a18d27d28d0f6eca4d8e984eaa">Forecasts, observed changes, and uncertainty</a> · <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=6c67d143b19033e9d3e90ce7190466dd8b2d8347">All registered outcomes</a></p>
+<p>We archived all 65,536 winning tokens and 131,072 marker ranks. As a separate check we rebuilt the first four directions, ran both complete models on prompt 49, and inserted the edited state just before the final normalization. The fresh forward passes reproduced the original unedited states exactly, all <strong>32/32</strong> audited winning tokens, and all <strong>64/64</strong> audited target ranks. These experiments use synthetic prompts and final-state edits. The clean Instruct model's 32 immediate stops leave a separate question about the punctuation at the end of the prompt. <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=e608b14468ce3a03c4ad84510ac9c2fc379a9041">Full-model replay</a> · <a href="mean-field-results.html#study=77&amp;view=runs&amp;file=99a539532e8c3333298f8edb0e68d57f80a59f1b">Batch checksums</a> · <a href="mean-field-results.html#study=77&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-ending-transfer%2Fbatches%2Fsmollm2-135m%2F">Base readout batches</a> · <a href="mean-field-results.html#study=77&amp;view=runs&amp;prefix=data%2Flanguage%2Fsmollm2-ending-transfer%2Fbatches%2Fsmollm2-135m-instruct%2F">Instruct readout batches</a></p>
+<pre><code class="language-sh">python scripts/language/measure_smollm2_ending_transfer.py --weights-root weights
+python scripts/language/analyze_smollm2_ending_transfer.py
+python scripts/language/verify_smollm2_ending_transfer.py --weights-root weights
+</code></pre>
+</article><footer><p>Archived at <code>7ba839285db27d4887fc418a5e97330459cfba7c</code> · <code>reports/smollm2-ending-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

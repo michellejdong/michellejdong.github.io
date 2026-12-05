@@ -1,0 +1,51 @@
+{
+  "study": 274,
+  "question": "Can an address-free cue on the same table recover address-sensitive single-question choices?",
+  "prediction": "I predict that subtracting the same table's address-free word preference will improve the tuned model's forward focal-over-sham switch excess by at least five percentage points over both no correction and the matched partner table's correction on rotated records. If the partner performs similarly or neither restores switches, the shared word preference may depend on the form of the addressed question.",
+  "cue": "One of the four records has the label",
+  "intervention": "Replace the entire final addressed question with the exact registered cue, preserving the header, all four record statements, their order, distractors, and the final answer cue 'has the label'. Do this once per distinct resulting string. Both complementary questions and both negative-last wordings point to the same calibration text for each table and intervention. Neither target choice nor the addressed test logits can affect this prompt.",
+  "decoding": "For each checkpoint and each addressed test question, take the raw logit of the higher-ID filler minus that of the lower-ID filler. Subtract the same fixed-ID gap from the generic cue. Choose the higher-ID word if the corrected gap is positive and the lower-ID word if negative. Apply separately in neutral, focal and sham, using the corresponding physical record state. A tie is an abstention and remains in all unconditional denominators.",
+  "matched_control": "Use the same generic cue and the same two token IDs on the paired alternative factual table, at the same printed header, record order, filler pair, physical word assignment and intervention. Freeze the bidirectional partner map from the existing 16 factual pairs. Compare with zero correction and the constrained two-query benchmark as well. The focal edit exchanges the two filler-bearing addresses and sham exchanges the other two.",
+  "primary": "On the tuned rotated-order eligible panel let E be the focal forward-switch rate minus its sham rate. Define the table-specific gain D = E(same) - E(partner). Also measure absolute recovery G = E(same) - E(zero). First average within factual pair, then average the 16 pairs equally. Incorrect reverse switches swap the roles of the old and new assignments.",
+  "decision": "A substantial table-specific recovery requires D >= 0.05 and G >= 0.05, positive D on both printed lists and at least six of eight blocks, and positive forward excess minus reverse excess under the same-table rule. A small table-specific difference requires D < 0.05 and at least six blocks individually below 0.05. Otherwise the primary test is unresolved. Report G and its sign even if only the small-D rule holds, since both generic cues may help equally. Score the base checkpoint separately. The original record order and the full grid are sensitivity checks.",
+  "diagnostics": "For zero, same and partner report complete corrected neutral pairs, forward/reverse focal and sham counts, all denominators and ties, equal-pair effects, and the joint benchmark. Assess whether the generic cue estimates the higher-minus-lower word preference shared by the two addressed questions: their arithmetic mean in the same condition. Report the equal-pair mean absolute error in logits for same table, partner and zero, pooled across the three conditions and separately by condition. This paired diagnostic uses both test questions after scoring.",
+  "denominators": {
+    "record_orders": 2,
+    "headers": 4,
+    "tables": 32,
+    "filler_pairs_per_table": 4,
+    "physical_assignments": 2,
+    "interventions": 3,
+    "logical_generic_contexts": 6144,
+    "forms_reusing_each_context": 2,
+    "complementary_queries_reusing_each_context": 2,
+    "unique_generic_prompts": "Freeze and publish exact count and all duplicates before inference.",
+    "checkpoints": 2,
+    "eligible_groups_per_checkpoint_order": 1536,
+    "full_groups_per_checkpoint_order": 2048,
+    "factual_pairs": 16,
+    "template_blocks": 8,
+    "printed_lists": 2
+  },
+  "verification": "Reconstruct each cue from the literal source text in both wordings and verify the records, physical filler candidates, and partner mappings before inference. Store distinct texts, token IDs, mapping, capture hashes and actual model revisions. Replay every 32nd distinct prompt separately, compare all eight roster scores and record top-token changes. Independently check the final choices and counts against the original raw logits and the generic scores normalized in fixed token-ID order.",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "rotated_native": "56a08232b2323111b4918f445086ddf1a1019c02",
+    "parent_evaluation": "6f84e203ad7efb089a32f7667f0f372894bbf45b",
+    "assignment_benchmark": "d17b492ce39f48bf865dbb70b4690eec42eb4b61",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "row_seed": 248021,
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/6f84e203ad7efb089a32f7667f0f372894bbf45b/reports/calibrating-one-question-at-a-time/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://arxiv.org/abs/2502.02737",
+    "https://proceedings.mlr.press/v139/zhao21c.html"
+  ]
+}

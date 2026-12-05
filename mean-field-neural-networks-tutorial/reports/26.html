@@ -1,0 +1,103 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Is formatting carried by the length or direction of a hidden state?">
+<title>Study 26 · Does the length or direction of LFM2’s hidden state carry the layout effect? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 26 · Formatting and hidden directions · Completed</p><h1>Does the length or direction of LFM2’s hidden state carry the layout effect?</h1>
+<p class="lede">At block 12, exchanging the last token’s entire hidden vector transferred 49.0% of the layout effect in plain text and 75.8% in chat. Direction alone transferred 48.9% and 75.8%. The natural direction edits moved the state about 24 times farther than length edits. Seven of eight registered checks passed, and 80 independent CPU interventions matched the winning token.</p><p><a href="mean-field-results.html#study=26&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Study 25 found that wrapping the second person’s own record increased the model’s sensitivity to their time in all 16 comparisons, in plain text and in chat. LFM2 nevertheless failed all four-assignment second-person tests with its freely generated answers. Here we test a mechanism for the score shift after supplying a name. Does the effect already reside at the last token halfway through the network? If so, does the length of its hidden vector carry it, or its direction? Other positions in the prompt could continue to supply the information in later blocks. <a href="reports/25.html">Previous evidence</a></p>
+<h2>What carried the layout effect?</h2>
+<p><strong>By block 12, changing the last token’s direction transferred almost exactly as much of the layout effect as replacing its whole vector.</strong> For plain text the full vector transferred 49.0% and direction alone transferred 48.9%. For chat the corresponding values were 75.8% and 75.8%. Changing only the vector length transferred 0.09% and 0.03%, respectively. Seven of the eight registered checks passed. The plain-text result of 49.0% fell short of the predicted 50% at block 12. <a href="mean-field-results.html#study=26&amp;view=runs&amp;file=7f0f772171028c0eb16df8a4f433b17e89ce634b">All eight checks</a></p>
+<p><figure><img alt="Two depth plots comparing exchanges of the full hidden state, its direction, and its length on plain text and chat" loading="lazy" src="figures/248c35fa7e69c58e872fc4368a4049f9c45ea926.webp"/><figcaption><a href="mean-field-results.html#study=26&amp;view=figures&amp;figure=0">Two depth plots comparing exchanges of the full hidden state, its direction, and its length on plain text and chat</a></figcaption></figure></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th style="text-align:right">After block</th>
+<th style="text-align:right">Full last-token exchange, plain text</th>
+<th style="text-align:right">Full last-token exchange, chat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0.4%</td>
+<td style="text-align:right">−2.1%</td>
+</tr>
+<tr>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1.1%</td>
+<td style="text-align:right">4.2%</td>
+</tr>
+<tr>
+<td style="text-align:right">11</td>
+<td style="text-align:right">47.8%</td>
+<td style="text-align:right">71.8%</td>
+</tr>
+<tr>
+<td style="text-align:right">12</td>
+<td style="text-align:right">49.0%</td>
+<td style="text-align:right">75.8%</td>
+</tr>
+<tr>
+<td style="text-align:right">13</td>
+<td style="text-align:right">51.9%</td>
+<td style="text-align:right">58.0%</td>
+</tr>
+<tr>
+<td style="text-align:right">15</td>
+<td style="text-align:right">99.8%</td>
+<td style="text-align:right">100.2%</td>
+</tr>
+</tbody>
+</table></div>
+<p>A value of <strong>50%</strong> means exchanging the two layouts’ last-token states erases their original score difference. <strong>100%</strong> means the difference reverses completely. For example, in plain text the original layout gain was 3.393 logits. Exchanging the last token after block 12 left a gain of 0.066 logit, almost erasing the difference. In chat the original gain was 0.958 logit and the same exchange reversed it to −0.494 logit. These signed differences also explain why a result can fall slightly below zero or exceed 100%. They measure the effect on the model’s morning-versus-evening score after supplying the requested name. The freely generated answers were scored separately in study 25. <a href="mean-field-results.html#study=26&amp;view=runs&amp;file=e4c8dd037e404f0fb1b6b4cb05bbcef67216c47d">Absolute scores and transfer fractions</a> · <a href="reports/25.html">Free-answer results</a></p>
+<p>The largest upward steps in both formats occur after blocks 11 and 15. Both blocks contain attention, through which the last token can draw information from earlier positions. The intervention covers the entire block, so the observed steps locate where the effect becomes accessible at the last token. Individual attention heads, the carried-forward state, and the feed-forward update each remain possible contributors. Chat transfer also <strong>falls</strong> between blocks 12 and 13. These are measurements in one trained network at fixed weights and width. They do not establish a phase boundary or a critical exponent. <a href="https://huggingface.co/LiquidAI/LFM2-350M/blob/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e/config.json">Checkpoint configuration</a></p>
+<p>Each format includes 16 tests using the same four names. At block 12, the eight Rose/Noah tests transferred 43.0% in plain text and 76.7% in chat. The eight Maya/Leo tests transferred 54.6% and 74.7%. The plain-text subgroups lie on opposite sides of the chosen threshold. This is why we retain the continuous score and both denominators. <a href="mean-field-results.html#study=26&amp;view=runs&amp;file=f49e69d7bf22c7d96569c10e0a6d5954b633d413">Per-test contrasts</a></p>
+<p><strong>The length and direction edits differed in size.</strong> In plain text the median angle between the two last-token vectors at block 12 was 7.75°, while their lengths differed by a median of just 0.57% relative to the first layout. In chat the corresponding values were 5.57° and 0.37%. For every one of the 64 recipient states in each format, the direction exchange moved the vector farther than the length exchange. The median distance ratio was 24.5 in plain text and 23.7 in chat. We calculated the angular displacement as twice the recipient length times the sine of half the angle. The experiment establishes which part of the <em>observed</em> layout change carried the score effect. Comparing equal-size edits is the next test of the model’s sensitivity to length and direction. <a href="mean-field-results.html#study=26&amp;view=runs&amp;file=b0b482fce30d72a271c31927f76810e4ce7cde65">State geometry at every block</a></p>
+<h2>How the experiment works</h2>
+<p>Start with the same records and question in two layouts. One has the first row wrapped, the other the second row wrapped. An input ends in an opening such as “Noah's pickup window is”. The two token sequences have the same length and identical token counts, and the last token is identical. At one depth, take a hidden vector from the other layout, called the donor. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi></mrow></math></span> be the recipient's last-token vector and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi></mrow></math></span> the donor's. We run five conditions. <a href="https://arxiv.org/abs/2202.05262">Activation interventions in language models</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Hidden state used for the rest of the network</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Self</td>
+<td>Keep the recipient’s whole sequence.</td>
+</tr>
+<tr>
+<td>Radius</td>
+<td>Give the last token the donor’s length and the recipient’s direction, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>‖</mo><mi>d</mi><mo>‖</mo><mo>/</mo><mo>‖</mo><mi>h</mi><mo>‖</mo></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Give the last token the donor’s direction and the recipient’s length, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>d</mi><mo>‖</mo><mi>h</mi><mo>‖</mo><mo>/</mo><mo>‖</mo><mi>d</mi><mo>‖</mo></mrow></math></span>.</td>
+</tr>
+<tr>
+<td>Full last token</td>
+<td>Give the last token the donor’s entire vector.</td>
+</tr>
+<tr>
+<td>All tokens</td>
+<td>Give every token the hidden state from the same position of the donor.</td>
+</tr>
+</tbody>
+</table></div>
+<p>We exchange the two layouts in both directions after each of LFM2’s 16 blocks and at the input embedding. Keep the other tokens fixed for every last-token intervention. The output measure is the evening-minus-morning logit margin under the supplied name. Existing captures give us the normal outputs. There are 16 four-assignment tests per input format. The two opposite-time assignments suffice for the selectivity difference, giving 32 matched input pairs per format. We report both name sets separately as a sensitivity check. All names and prompts have appeared in the precursor study. <a href="protocols/26-protocol.json">Input contrasts and pinned checkpoint</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M">LFM2 model card</a></p>
+<p>For any intervention, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi></mrow></math></span> be the mean layout gain calculated exactly as in study 25. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mn>0</mn></msub></mrow></math></span> be the clean gain in the same format. The <strong>fraction transferred</strong> is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>G</mi><mn>0</mn></msub><mo>−</mo><mi>G</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>G</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math></span>. Keeping the original gain gives zero. A complete exchange gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>G</mi><mo>=</mo><mo>−</mo><msub><mi>G</mi><mn>0</mn></msub></mrow></math></span> and fraction one. We take the ratio of the two panel means. Intermediate fractions can be negative or larger than one. This measurement asks how much exchanging information changes output in a fixed network. A single fraction does not identify a general law for depth.</p>
+<p><strong>Predictions fixed before collecting the intermediate states.</strong> In each of plain text and chat we predict that the full last token transfers less than half the clean effect at block 8, and at least half at block 12. At block 12 the fraction for direction alone should be within 0.15 of that for the full last token, and the absolute fraction for radius alone should be at most 0.10. These are eight prospective checks. A substantial radius effect would favor an amplitude-sensitive mechanism at that depth. Weak transfer even at block 12 would leave later integration across tokens as a competing explanation. We retain all 17 depth measurements if the predicted boundary fails.</p>
+<p><strong>Matched controls.</strong> At the input the two last-token embeddings coincide. Every last-token intervention must therefore reproduce the recipient. A whole-sequence exchange must reproduce the donor at every depth, and the self control must reproduce the original scores. At the final layer RMS normalization largely cancels a common positive rescaling of the last vector. Radius alone should reproduce the recipient’s scores and direction alone the donor’s to within 0.005 logit on this panel. We check these controls on each of the three candidate scores, allowing for the normalization epsilon and numerical precision. A separate CPU implementation applies the intervention to one recipient at a time at blocks 8 and 12. <a href="https://arxiv.org/abs/1910.07467">Root mean square normalization</a></p>
+<h2>Reproduce the measurement</h2>
+<p>From this study branch, run the commands below. The script verifies the checkpoint and the archived study 25 token sequences and baseline logits, then resumes after the last fully measured layout pair. Use the optional snapshot argument to point to an existing copy of the pinned weights. Each mode covers 32 pairs, 17 depths, five interventions, and two exchange directions, yielding 5,440 sets of candidate scores per mode. The raw archive also records the original vector lengths and the cosine of the angle between the two last-token states. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/354a5409147e8b1dca1f3190e74f0808a38c1e3e/scripts/language/measure_layout_state_transfer.py">Measurement and CPU replay code (private repository)</a></p>
+<pre><code class="language-sh">python scripts/language/measure_layout_state_transfer.py --mode raw --device mps
+python scripts/language/measure_layout_state_transfer.py --mode native --device mps
+python scripts/language/analyze_layout_state_transfer.py
+python scripts/language/verify_layout_state_transfer.py
+python scripts/language/plot_layout_state_transfer.py
+</code></pre>
+<p>The archived sweep contains 10,880 candidate-score vectors, each with morning, evening, and unknown logits plus the full-vocabulary winning token. All self, whole-sequence, input, and output controls stayed within 0.000319 logit of their expected scores (tolerance 0.005). The 80 single-recipient CPU interventions at blocks 8 and 12 reproduced all 80 winning tokens, with maximum candidate-score disagreement of 0.000059 logit. A separate SQL calculation read the people and times from the printed records and reproduced 2,720 per-test contrasts, 510 depth means, and all eight threshold decisions. <a href="mean-field-results.html#study=26&amp;view=runs&amp;file=3c1eb1acc9f18d0d1cbb9e31f9c4667d42fd3751">CPU comparison</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/354a5409147e8b1dca1f3190e74f0808a38c1e3e/scripts/language/verify_layout_state_transfer.py">Independent verification (private repository)</a></p>
+</article><footer><p>Archived at <code>354a5409147e8b1dca1f3190e74f0808a38c1e3e</code> · <code>reports/layout-state-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

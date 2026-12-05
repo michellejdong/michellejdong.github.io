@@ -1,0 +1,78 @@
+{
+  "study": 244,
+  "question": "On fresh header swaps, does choosing a starting word by header position improve a quadratic forecast beyond always restoring the candidate whose margin is being forecast?",
+  "motivation": "On the three double-swap references in study 243, position beat word identity by 11.72 percentage points of the uniform squared error. The two-place rotation was effectively tied and most of the difference came from reversing the original order. Both learned rules can recommend the focal word. The position-versus-identity comparison did not measure the performance of a rule that always does so.",
+  "base_revision": "49c1a28aa96867292aae33b055d63efc0469913f",
+  "study_243": {
+    "protocol.json": "bade4154af73619305c2bcec9391a30e8836b7187464ba43571345626dccccc4",
+    "inputs.json": "658cc4f1047aef939eb5e711cf65890f2b89159c3dbd85116024f331b4848581",
+    "choices.npz": "4de0d51c649dfde1ca959f694d6a312af1a16700b888be2cf53c1e58a7635709",
+    "design.npz": "9eb3884f6887ef9fb97794650eb0a142e3a2e6a24b3ae1168cd338d108c1b787",
+    "results.json": "903a8133a2b0585b59cdea0689296ccb4ea7cae9686dc70c9a51674bb4c9f2b2",
+    "errors.npz": "54797f45a6d3725ac34c9fb05b9aa0a7264258b439be5c1d8c5c9329e165d978"
+  },
+  "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+  "reference_orders": [
+    9,
+    10,
+    13,
+    17,
+    18,
+    22
+  ],
+  "new_headers": [
+    3,
+    4,
+    8,
+    11,
+    12,
+    15,
+    19,
+    20
+  ],
+  "masks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "row_seed": 243021,
+  "design": "Keep the third panel of 32 physical tables and its 128 questions. Use all six four-cycles as reference headers, so every word moves from its canonical position. Interchange two slots and retain every resulting header that fixes exactly one original slot (a three-cycle). There are four such swaps per reference and two candidates left in place by each swap. These 24 directed reference-to-changed-header pairs share no edge, even in reverse, with the 36 swaps from the three double-swap references in study 243. The eight new three-cycle headers have no prior partial-restoration observations. Reuse the study-243 design, row order and direct-replay sample to match wording, tables and masks. The full targets on all orders were observed earlier.",
+  "methods": "Use the existing 24 choices from study 242 for the word-identity and position rules, transported exactly as in study 243. Compare with two training-free rules. The focal rule anchors on the word whose margin is being forecast. The other-fixed rule anchors on the other candidate that also stays in place during the swap. When both focal candidates are scored, the two training-free rules use each anchor exactly once per question and swap. The uniform control averages four squared errors individually. Every selected forecast uses one singleton, three pairs, and three triples.",
+  "predictions": "Predict (1) that the position rule beats word identity by at least five percentage points of the uniform squared error pooled and has a positive advantage on both vocabularies, and (2) that position also beats the focal rule by at least five points pooled with a positive advantage on both. If only the first passes, the reversal between the two trained rules generalizes but the predeclared added benefit beyond restoring the focal word is unsupported. A pooled focal advantage of five points with the same direction on both lists counts as a reversal of the second prediction. Also report the focal-versus-other-fixed contrast to isolate matching an anchor to its output candidate. It uses the same two anchors equally often under each rule. The registered denominator for each percentage-point contrast is the uniform single-anchor SSE on the same rows.",
+  "reporting": "Report absolute sums and denominator counts pooled, by vocabulary, by reference and on position-versus-focal disagreements. Retain ties and mixed results. Compute an explicitly retrospective comparison with the study-243 errors on its three reordered references after registration, without fitting or changing a rule. Check that the retrospective identity and position sums match the published values. This is prospective evidence over new header contrasts on the same 32 tables and one model checkpoint.",
+  "checks": "Reconstruct each eligible edge by swapping actual words in the reference header and check its disjointness from all earlier edges. Independently check literal rule choices, token identities and factual bodies. Verify all batched captures against their direct replays. Independently rebuild the held-out relative errors from raw logits and direct seven-term forecasts and verify every control and denominator.",
+  "denominators": {
+    "physical_tables": 32,
+    "queries": 128,
+    "reference_headers": 6,
+    "changed_headers": 8,
+    "swaps": 24,
+    "edge_candidate_pairs": 48,
+    "prospective_margins": 6144,
+    "uniform_anchor_comparisons": 24576,
+    "per_vocabulary": 3072,
+    "per_reference": 1024,
+    "new_prompts": 14336,
+    "new_candidate_logits": 57344,
+    "single_replays": 448,
+    "single_candidate_logits": 1792,
+    "reused_full_prompts_for_four_cycles_and_three_cycles": 1792,
+    "archived_margins": 4608
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/49c1a28aa96867292aae33b055d63efc0469913f/reports/starting-word-after-header-reordering/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://aclanthology.org/2024.findings-naacl.130/"
+  ]
+}

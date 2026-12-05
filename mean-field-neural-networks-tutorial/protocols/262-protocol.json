@@ -1,0 +1,70 @@
+{
+  "study": 262,
+  "title": "Do smaller address effects transfer across wording-matched tables?",
+  "source_commits": {
+    "address_exchanges": "66e03ca38775f76aca917009b1322d898dc9ac79",
+    "matching": "f470252e2fd94fd3b78c072662053116ce3403f3"
+  },
+  "model_revisions": {
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  },
+  "row_seed": 246021,
+  "scope": "Secondary analysis of study 261. Its pooled results were known when I registered this analysis. The matched differences and held-out predictions are new. I use the held_out panel recorded in study 260 and all 32 tables. The folds are deterministic.",
+  "contrast": "For each intervention A, C_A is half the difference between the two addressed questions in the effect of exchanging the filler words on their fixed lines. The word effect is the ab minus ba change in the logit margin of filler a against filler b. Pair factual tables with identical literal questions in identical answer order, printed list and template block. Orient each of the 16 matched pairs by ascending table ID. For each header and word pair, x is C_untreated(first) minus C_untreated(second). y_A is the analogous difference under the focal or sham address exchange.",
+  "prediction": "I predict a positive attenuated multiplier for the sham, where the questions still point to their original filler-bearing lines, on both checkpoints. I predict that the focal exchange will fail the registered accuracy threshold. A transferable negative focal slope together with positive sham transfer on both checkpoints would support address-dependent reversal of between-table differences. Positive transfer on both arms instead supports preservation. A failed sham leaves that distinction unresolved.",
+  "matched_controls": "Zero predicts the matched tables have equal contrasts. Exchanging their untreated predictors within the pair predicts minus the fitted difference with identical magnitude and header, question strings, printed list and filler pair. The unit slopes +1 and -1 reproduce the unattenuated forecasts. Swapping addresses on the other two records is the matched intervention control.",
+  "estimator": "Leave out each entire template block in turn. Fit one signed least-squares slope through the origin separately per checkpoint and intervention to the other seven blocks. With calibration differences x and y, beta=sum(x*y)/sum(x*x). Predict beta*x on the held-out block. For zero calibration energy set beta=0 and flag it. Publish eight held-out slopes, the full-panel slope for future use, every pair's errors and all cross-fitted predictions. No tuning or sign constraint.",
+  "decision": {
+    "minimum_fractional_mse_gain": 0.15,
+    "minimum_positive_blocks": 6,
+    "criteria": "Pool equally across table pairs, headers and word pairs. Require gain over zero of at least 15%, lower error than the sign-flipped paired forecast, positive error reductions on both printed lists and in at least six of eight blocks. Positive attenuation requires every fold slope strictly between 0 and 1. Negative attenuation requires every fold slope strictly between -1 and 0. A zero held-out energy denominator yields no decision. Report both checkpoints and both arms regardless of outcome."
+  },
+  "denominators": {
+    "tables": 32,
+    "matched_table_pairs": 16,
+    "template_blocks": 8,
+    "printed_lists": 2,
+    "headers": [
+      12,
+      20,
+      3,
+      11
+    ],
+    "word_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "differences_per_checkpoint_and_intervention": 256,
+    "calibration_differences_per_fold": 224,
+    "held_out_differences_per_fold": 32,
+    "checkpoints": 2,
+    "interventions": [
+      "focal",
+      "sham"
+    ],
+    "new_checkpoint_calls": 0
+  },
+  "verification": "An independent calculation will reconstruct the two arms from the archived ab/ba word margins and untreated per-question changes, infer the pairs from question strings, and fit with a separate least-squares implementation. Check the error-gain identity 2*beta*sum(x*y)-beta^2*sum(x*x), the sign-swapped control, grouping, counts and constant or zero-energy limits.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/66e03ca38775f76aca917009b1322d898dc9ac79/reports/exchanging-addresses-on-filler-records/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/f470252e2fd94fd3b78c072662053116ce3403f3/reports/matching-swap-forecasts-to-factual-tables/README.md",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ]
+}

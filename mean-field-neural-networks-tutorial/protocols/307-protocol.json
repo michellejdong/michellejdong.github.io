@@ -1,0 +1,47 @@
+{
+  "study": 307,
+  "question": "Can gradients from donor prompts that contain none of the four scored words predict the target’s block-24 word response?",
+  "prediction": "I predict accurate transfer after removing all four scored words from the donors. A word-specific sensitivity shared across contexts could be available even when the donor text never mentions the words. The competing explanation is that printing the words in each donor prepares the downstream response. A loss of transfer in the paired lexical substitution would favor dependence on the donor’s factual vocabulary.",
+  "matching": "Keep the target prompt, update, two output-word differences, target inverse RMS and four donor assignments from Study 306. In each donor replace just the four factual label tokens by their alternate vocabulary. All four scored words occur once apiece in the mentioned donor and zero times in its replacement. Verify both token IDs and whole printed words, unchanged length, and identical tokens everywhere else. Keep the donor header, query, row order, factorial signs and all four label positions fixed. Score the original, now unmentioned, output words. The mentioned donor forecast is the positive matched control. Within the unmentioned condition compare the other original word pair and a sign-balanced same-word donor mean. Both original word readouts have zero direct response to the target intervention.",
+  "estimand": "Take the target orthogonal write c=(native-reflection)/2. For each replaced donor compute the mean of the two raw word gradients with respect to the last-token block-24 attention output, holding the final RMS readout fixed. Each donor predicts a_t * mean_gradient dot c / norm(w), using the recipient scale a_t and the same physical word norm as its mentioned control. No fitted parameters or target gradients enter either forecast. Average the four matched and four unmentioned donors separately to give P and U. Compare to the target response O=(J-R)/2 in physical unit-word coordinates, and retain each paired donor change before averaging.",
+  "decision": "The primary cell is the instruction-tuned other-record edit and edited word. Let E_U and E_P be normalized RMS errors against O, A=<O,U>/sum(O^2), M=RMS(U-P)/RMS(O), and I=sqrt(sum_t,b(u_tb-p_tb)^2/(4*sum_t O_t^2)). A zero forecast has error one. Flag undefined denominators, pooled RMS(O)/RMS(D)<0.25 or E_P>0.25 before interpreting the change. Transfer survives the substitution when E_U<=0.25, 0.8<=A<=1.2 and M<=0.10 pooled, with E_U<=0.40, A>0 and M<=0.20 on all eight registered halves and at least 12 of 16 paired block omissions. Mark individual donors stable if I<=0.15 pooled and I<=0.25 on the same split criterion. Exposure-dependent loss requires E_U-E_P>=0.25 and M>=0.30 pooled, with E_U-E_P>=0.15 and M>=0.20 on all halves and at least 12 omissions. Otherwise report an intermediate outcome. On surviving transfer, word specificity requires both unmentioned sign-optimized control errors to exceed E_U by at least 0.25 pooled. Report all outcomes on both checkpoints, edit arms and scored word roles. Treat a failed independent numerical check as unresolved.",
+  "design": "Use all 512 target rectangles per checkpoint, 256 per edit arm. The pilot covers the 32 target rectangles in layout group zero on tuned. Four matched donors per target can recur across predictions. Cache each donor tuple once and reuse it across arms and targets. Reserve a fixed pilot tuple [0,0,0,0] and eight full validation tuples drawn using seed 307, one per source block and two per vocabulary panel. Exclude the entire pilot recipient panel and both Study 305 and Study 306 full validation recipients from the full validation recipient set. Archive unique input and paired-use counts.",
+  "verification": "Recompute the target write and its orthogonal component from singleton full-model attention outputs and least squares on the actual unembedding. Retokenize each recipient and both versions of all four donors. In the recipient and eight donor contexts perturb the final-token block-24 attention output by ±h*s_i*c at h=1/8 and 1/16. Evaluate the original four output words using the target fixed scale and the full vocabulary head. Rebuild the factorial contrasts separately from the saved scores. At the smaller step require single-context maximum absolute errors <=0.002 raw logits per unit dose. In each arm and word direction require the RMS error of the target, mentioned mean, unmentioned mean and paired change to be <=0.02 times target direct RMS. A full checkpoint check comprises 224 native singleton passes plus 16 rectangles times 9 contexts times 16 prompts times 4 interventions, or 9,440 sequences. Record the signed and squared denominators.",
+  "seed": 307,
+  "pilot_case": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "steps": [
+    0.125,
+    0.0625
+  ],
+  "control_weights": [
+    0.25,
+    -0.25,
+    -0.25,
+    0.25
+  ],
+  "derivative_tolerance": 0.002,
+  "relative_derivative_tolerance": 0.02,
+  "state_tolerance": 0.0001,
+  "logit_tolerance": 0.0008,
+  "primary_sources": [
+    "https://proceedings.iclr.cc/paper_files/paper/2024/file/2b6d7285306fe896fca9b2e9a02ff6ec-Paper-Conference.pdf",
+    "https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html",
+    "https://arxiv.org/abs/2403.00745",
+    "https://arxiv.org/abs/2502.02737"
+  ],
+  "parent": "26beb0c2cb939be5f2f2b93c69b2440ddf65e50e",
+  "source_panel": "data/language/transferring-the-block-24-word-gradient-across-contexts",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  }
+}

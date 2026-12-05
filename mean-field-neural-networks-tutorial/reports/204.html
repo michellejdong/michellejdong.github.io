@@ -1,0 +1,164 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a residual correction belong to a word, an address, or a line?">
+<title>Study 204 · Does the missing part of the additive forecast transfer by the word’s identity, current address, or physical record line? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 204 · Lists, negation and record addresses · Completed</p><h1>Does the missing part of the additive forecast transfer by the word’s identity, current address, or physical record line?</h1>
+<p class="lede">The word rule had the lowest unit-gain error in 4/8 comparisons. Three cleared the 5% margin and none met the five-group requirement. The frozen correction saved 0.109% of pooled squared error and recovered 7,942/9,216 winners against 7,944 for additive completion. All 768 single replays retained their unrestricted winners.</p><p><a href="mean-field-results.html#study=204&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>The preceding study recovered 84.2–86.5% of LFM2's four-record choices by predicting one question from the other three. Its remaining error can differ across the four words. The measured component that favored the printed diagonal survived all four table arrangements on only 47/288 and 49/288 affirmative-first exchanges. Here we ask whether the full pattern of word-specific errors can predict a missing question after rearranging the table. <a href="reports/203.html">Study 203 measurements and derivation</a></p>
+<h2>Three different predictions for the same word</h2>
+<p>We start from the same four records. First exchange the two Zone words within each Set. Then carry each complete record to the line formerly occupied by the other Set in the same Zone. Leave the header, note, and all four questions fixed. Consider the word now printed at A,X. Its current address is A,X, its identity came from A,Y, and it now sits on the line that formerly held B,X. These three rules select different records at every address.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Rule for choosing the source record</th>
+<th>Source for target A,X</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same printed address</td>
+<td>A,X</td>
+</tr>
+<tr>
+<td>Same word</td>
+<td>A,Y</td>
+</tr>
+<tr>
+<td>Same physical line</td>
+<td>B,X</td>
+</tr>
+<tr>
+<td>Remaining matched control</td>
+<td>B,Y</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each rule reuses exactly the same four source scores once. We also reverse which word placement supplies the source. Controls that move words alone or lines alone establish which rules coincide under a single edit. Each condition uses all 48 pilot or 288 held-out exchange IDs. There are eight newly captured panels per split, with 1,536 pilot and 9,216 held-out questions. Position effects in key-value retrieval motivate testing the physical line explicitly. <a href="protocols/204-protocol.json">Registered protocol and model fingerprints</a> · <a href="https://aclanthology.org/2024.tacl-1.9/">Liu et al., 2024</a></p>
+<h2>How to predict the missing scores</h2>
+<p>Order both the printed questions and word addresses as A,X · A,Y · B,X · B,Y. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mrow><mi>q</mi><mo>,</mo><mi>k</mi></mrow></msub></mrow></math></span> be the full-vocabulary log probability of the word at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> after question <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>, centered by the mean across its four record words. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span> and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>r</mi><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∑</mo><mi>q</mi></msub><msub><mi>h</mi><mi>q</mi></msub><msub><mi>M</mi><mrow><mi>q</mi><mo>,</mo><mi>k</mi></mrow></msub></mrow></math></span>. The four entries of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></span> sum to zero. They describe the part of each word's score that requires both printed coordinates. A fixed word preference and separate Set and Zone effects cancel.</p>
+<p>For question <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>, the additive prediction takes the two neighboring rows and subtracts the opposite row. Its centered error obeys the exact identity</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mrow><mi>q</mi><mo>,</mo><mi>·</mi></mrow></msub><mo>−</mo><msub><mover><mi>M</mi><mo>^</mo></mover><mrow><mi>q</mi><mo>,</mo><mi>·</mi></mrow></msub><mo>=</mo><mn>4</mn><msub><mi>h</mi><mi>q</mi></msub><mspace width="0.167em"></mspace><mi>r</mi><mo>.</mo></mrow></math>
+</div>
+<p>Thus a single contrast vector determines all four missing-row errors. For each held-out question we form the additive prediction from its other three rows. We then try correcting it with <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>4</mn><msub><mi>h</mi><mi>q</mi></msub></mrow></math></span> times the measured source vector, reordered by each rule. The source uses the opposite word placement and the original line arrangement. Computing squared errors on the four withheld rows and all their words gives 64 times the squared distance between the predicted and measured target vectors. We count one error per exchange, wording and direction. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/scripts/language/record_interaction_frames_panels.py">Input construction (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/scripts/language/record_interaction_frames_scores.py">Transfer and scoring (private repository)</a></p>
+<h2>Predictions recorded before inference</h2>
+<ol>
+<li>At unit gain, the same-word rule will beat the best of the three alternatives by at least 5% of the additive prediction's squared error. We sum losses over exchanges before ranking the alternatives. The same-word advantage must also be positive in at least five of six groups for each wording and direction.</li>
+<li>A correction can point in the right direction and still be too large. We fit one gain between zero and one on the pilot, minimizing the word rule's squared error across both directions and all four wordings. We freeze that gain before capturing the held-out questions. We predict a reduction of at least 10% in held-out squared error against the additive forecast, with improvement in five groups for every wording and direction.</li>
+</ol>
+<p>Both tests retain every exchange. We additionally track the number of individual four-record winners recovered by each correction, including choices gained and lost by pilot calibration. A tied forecast or measured winner counts as a miss. These measurements concern LFM2's own scores and choices under the specified edits. <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=9f8fe02ea27e1a943793d9b60f191e8d44c75f7a">Pilot inputs</a> · <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=1bde77842c6c48279aaef3f707875d0aceaae8ca">Held-out inputs</a></p>
+<h2>Pilot outcome and frozen gain</h2>
+<p>The same-word rule had the lowest unit-gain error in <strong>one of eight</strong> wording-by-direction comparisons. In that case, with Zone affirmative first and the original words in the target table, its lead over the physical-line rule was 1.47% of the additive forecast's error. Across 48 pilot exchanges, the least-squares fit gave a common same-word gain of <strong>0.02939039571523174</strong>. The numerator was 1.8999519127484166 and the donor energy was 64.64533282087643 across 384 table comparisons. We froze this coefficient before the held-out capture. <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=8e5eaa2a4dd1516fe117782531bf7bafd18b9dd4">Frozen pilot calibration</a> · <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=066fcc9d13f556e02189b1a1fd8d32c8a11917fc">Pilot results and single-edit controls</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>First clue</th>
+<th>Second clue</th>
+<th>Lowest unit-gain error with original target words</th>
+<th>Lowest unit-gain error with exchanged target words</th>
+<th style="text-align:right">Error reduction from calibrated word correction, original / exchanged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set affirmative</td>
+<td>Zone negated</td>
+<td>Remaining control</td>
+<td>Address</td>
+<td style="text-align:right">−1.20% / −1.21%</td>
+</tr>
+<tr>
+<td>Zone affirmative</td>
+<td>Set negated</td>
+<td>Word</td>
+<td>Line</td>
+<td style="text-align:right">+0.88% / +0.41%</td>
+</tr>
+<tr>
+<td>Set negated</td>
+<td>Zone affirmative</td>
+<td>Line</td>
+<td>Line</td>
+<td style="text-align:right">+0.85% / +0.80%</td>
+</tr>
+<tr>
+<td>Zone negated</td>
+<td>Set affirmative</td>
+<td>Remaining control</td>
+<td>Remaining control</td>
+<td style="text-align:right">+0.49% / +1.29%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The calibrated correction reduced squared error from 69.4862 to 69.4304 when pooled over the same pilot data used to fit it, a reduction of 0.0804%. The additive and calibrated forecasts each recovered 1,315/1,536 four-record winners. Calibration gained three recoveries and lost three others. Across 128 individual replays, all unrestricted winners and all 640 tested candidate ranks were stable. The largest change in any centered word interaction was 0.00000325 log units. A second calculation located the donor records from their words and literal line positions, fitted every withheld score row, and independently recovered the pilot coefficient and all loss comparisons. <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=d588c2450bfca71a3ea5eec89a33eeea2139098c">Pilot measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/scripts/language/verify_record_interaction_frames.py">Independent calculation (private repository)</a></p>
+<h2>Held-out result</h2>
+<p>The common same-word correction saved <strong>0.109%</strong> of pooled squared error, from 609.6626 to 608.9987. The additive forecast alone recovered <strong>7,944/9,216</strong> four-record winners. The calibrated forecast recovered <strong>7,942/9,216</strong>, gaining eight choices and losing ten. The 9,216 questions reuse 288 held-out exchanges across four wordings, two target word placements and four questions per table. <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=8b350d07bcf7f25f804133972b50322923b17904">Held-out results and group counts</a> · <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=dfee1453ef7cedc4451f01eaa18082f105bb0573">Per-exchange measurements</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>First clue</th>
+<th>Second clue</th>
+<th>Lowest unit-gain error, original / exchanged target words</th>
+<th style="text-align:right">Word advantage over best alternative, original / exchanged</th>
+<th style="text-align:right">Error saved by pilot gain, original / exchanged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set affirmative</td>
+<td>Zone negated</td>
+<td>Line / Line</td>
+<td style="text-align:right">−52.99% / −76.42%</td>
+<td style="text-align:right">−0.99% / −0.86%</td>
+</tr>
+<tr>
+<td>Zone affirmative</td>
+<td>Set negated</td>
+<td>Address / Word</td>
+<td style="text-align:right">−6.64% / +4.57%</td>
+<td style="text-align:right">+0.27% / +0.31%</td>
+</tr>
+<tr>
+<td>Set negated</td>
+<td>Zone affirmative</td>
+<td>Word / Word</td>
+<td style="text-align:right">+12.49% / +5.33%</td>
+<td style="text-align:right">+0.87% / +1.27%</td>
+</tr>
+<tr>
+<td>Zone negated</td>
+<td>Set affirmative</td>
+<td>Word / Line</td>
+<td style="text-align:right">+12.79% / −3.76%</td>
+<td style="text-align:right">+0.42% / −0.04%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both percentage columns use the additive forecast's error for that wording and placement as their denominator. The unit-gain word rule had the lowest error in four of eight comparisons. Three crossed the registered 5% margin, with positive advantages in four, four and two of the six groups. None reached the required five groups. <strong>In every comparison, even the best unit-gain rule had more squared error than the additive forecast alone.</strong> At the frozen gain of 0.02939, none reached the 10% error-reduction threshold. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/scripts/language/plot_record_interaction_frames.py">Figure code (private repository)</a></p>
+<p><figure><img alt="Same-word advantage and calibrated error reduction for both target word placements in each wording" loading="lazy" src="figures/5b53757710975d024ae2d05be2ffbf32fe0aadb7.webp"/><figcaption><a href="mean-field-results.html#study=204&amp;view=figures&amp;figure=0">Same-word advantage and calibrated error reduction for both target word placements in each wording</a></figcaption></figure></p>
+<p>The single-edit controls help explain why one alignment fails to predict all the scores. When only the words moved, keeping the same address and line gave less error than following the word, both on the old lines (355.678 vs. 679.382) and the new ones (373.053 vs. 675.586). When only the lines moved, tracking the physical line gave less pooled error than tracking the word and address together, for both original words (609.452 vs. 667.755) and exchanged words (498.085 vs. 571.608). Each sum covers four wordings and 288 exchange IDs for one comparison. The effects depend on the particular edits and wording of this four-record task at one checkpoint.</p>
+<p>All 768 single-question replays preserved the unrestricted next-token winner. Three of 3,840 tested candidate ranks shifted by one place. Lamp from 5,590 to 5,591, bread from 121 to 122, and bell from 619 to 618. The largest replay difference in a centered word interaction was 0.00000595 log units. An independent calculation located each donor in the literal prompt, fitted each withheld row from the other three, and reproduced the squared errors, winner counts and group decisions. <a href="mean-field-results.html#study=204&amp;view=runs&amp;file=8b350d07bcf7f25f804133972b50322923b17904">Replay details</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/scripts/language/verify_record_interaction_frames.py">Independent calculation (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Set WEIGHTS_ROOT to the directory containing the pinned LFM2-350M release. Completing the pilot first writes the coefficient used for held-out prediction.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/record_interaction_frames_panels.py --split "$split" --weights-root "$WEIGHTS_ROOT"
+  for order in set_first zone_first
+  do
+    for form in set zone
+    do
+      for binding in original_words exchanged_words
+      do
+        python scripts/language/record_interaction_frames_panels.py --split "$split" --capture "${order}_${form}_${binding}" --weights-root "$WEIGHTS_ROOT"
+      done
+    done
+  done
+  python scripts/language/record_interaction_frames_scores.py --split "$split"
+  python scripts/language/verify_record_interaction_frames.py --split "$split"
+done
+python scripts/language/plot_record_interaction_frames.py
+</code></pre>
+<p>The independent calculation fits each withheld row on three questions and rebuilds all four source alignments from the literal record lines. Scoring and verification use archived readouts and run without weights. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/b1430e6219abe7637f71b9abc97511696ebe0503/scripts/language/verify_record_interaction_frames.py">Independent calculation (private repository)</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned checkpoint</a></p>
+</article><footer><p>Archived at <code>b1430e6219abe7637f71b9abc97511696ebe0503</code> · <code>reports/record-interaction-frames/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

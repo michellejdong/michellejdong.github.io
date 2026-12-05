@@ -1,0 +1,391 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does a word&#x27;s own edit beat the other word&#x27;s edit?">
+<title>Study 143 · Does an edit derived from the prompt’s own words respond more strongly to punctuation than an equally long edit derived from disjoint words, and do base and Instruct checkpoints agree? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 143 · Tracing word interactions · Completed</p><h1>Does an edit derived from the prompt’s own words respond more strongly to punctuation than an equally long edit derived from disjoint words, and do base and Instruct checkpoints agree?</h1>
+<p class="lede">On five held-out substitutions, own-word edits won in 72/160 Qwen2.5 base, 89/160 Qwen2.5 Instruct, 54/160 SmolLM2 base and 57/160 SmolLM2 Instruct opening-quote prompts. All missed the two-thirds target. Word choice exceeded the source-container effect in 143, 156, 84 and 145 of 160 prompts, respectively. The base/Instruct checkpoints agreed in 62/148 decisive Qwen and 43/83 decisive SmolLM2 cases. Independent replay reproduced all 160 checked decisions.</p><p><a href="mean-field-results.html#study=143&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>On five held-out word substitutions, an edit derived from the prompt’s own words produced the larger punctuation response on <strong>72/160 Qwen2.5 base, 89/160 Qwen2.5 Instruct, 54/160 SmolLM2 base, and 57/160 SmolLM2 Instruct</strong> opening-quote prompts. All four checkpoints missed the registered two-thirds target. Changing the source words had a larger effect than changing the source container on <strong>143, 156, 84, and 145 of 160 prompts</strong>, respectively. This met the separate two-thirds target in both Qwen checkpoints and SmolLM2 Instruct. <a href="mean-field-results.html#study=143&amp;view=runs&amp;prefix=data%2Flanguage%2Flexical-direction-transfer%2Freserved%2F">Held-out measurements and paired comparisons</a></p>
+<p>The response measures how much changing a period to an exclamation mark alters the relative influence of edits at two sites, the second label word and the token immediately after it. We read out the model’s preference between the prompt’s two target labels after each edit.</p>
+<p><figure><img alt="Held-out counts for the own-word, disjoint-word and source-container comparisons in four checkpoints" loading="lazy" src="figures/388fc21cb9663beed73618a54930114d456d57af.webp"/><figcaption><a href="mean-field-results.html#study=143&amp;view=figures&amp;figure=1">Held-out counts for the own-word, disjoint-word and source-container comparisons in four checkpoints</a></figcaption></figure></p>
+<h2>What changes in the prompt</h2>
+<p>The original template gives two facts, such as “The label on the red box is yard” and “The label on the blue box is rust,” then asks about a third color. The measured output is the difference between the next-token logits for <em>yard</em> and <em>rust</em>. Either fact can end in a period or an exclamation mark. Our primary comparison changes the second period to an exclamation mark and ends the question with an opening quotation mark. We also change the earlier period alone and repeat both comparisons with an opening parenthesis. The tokenizer check verifies that each punctuation change replaces one token and that each candidate is one token after the answer marker. <a href="mean-field-results.html#study=143&amp;view=runs&amp;file=085609cb7562e5a8e8a95d03834037d6aabd4471">Exact texts and token IDs</a></p>
+<p>The pilot derives the original edit from the change between <em>shore / clip</em> and <em>yard / rust</em>. It derives the second edit from <em>van / wash</em> and <em>fur / loop</em>. For each pair of word lists we derive a vector from a template using the recipient’s container and one using the other container, swapping only <em>box</em> and <em>locker</em> in the source. This gives four vectors. We keep the original vector and scale the other three to its length. Every vector acts on the same recipient prompt, first at its second label word and separately at the following punctuation token. This separates what the source words contribute from what the source container contributes.</p>
+<p>Each vector captures how the first block’s feed-forward output responds jointly to two separated label changes. We run the two individual changes, add their hidden-state changes to the original state, evaluate the feed-forward function there, and subtract the two single-change outputs while adding back the original output. We subtract that vector after the first transformer block. Each checkpoint supplies its own vectors. Base and Instruct share the encoded texts within each family. A difference between their responses can arise during vector formation, during the subsequent computation, or both. <a href="https://github.com/michellejdong/mean-field-neural-networks/pull/140">Source intervention and numerical checks (private repository)</a></p>
+<h2>What would distinguish the explanations?</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> be the first candidate’s logit minus the second candidate’s logit. For a vector <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> and text <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>c</mi></mrow></math></span>, define <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>D</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></span> as the absolute change in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> from editing the punctuation minus the absolute change from editing the word. Positive values mean the punctuation site has the larger effect. The response to a changed punctuation mark is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">g</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></mrow></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></span>. We compare magnitudes for specificity and keep the signed responses when computing average effects.</p>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi></mrow></math></span> for the four signed responses in order. The four conditions are own words and same container, disjoint words and same container, own words and alternate container, disjoint words and alternate container. The average word-source effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi><mo>=</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>c</mi><mo>−</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and the average container effect is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo>=</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo><mo>+</mo><mo stretchy="false">(</mo><mi>b</mi><mo>−</mo><mi>d</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span>. The archive also reports the interaction <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mo>−</mo><mi>b</mi><mo>−</mo><mi>c</mi><mo>+</mo><mi>d</mi></mrow></math></span>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registered prediction</th>
+<th>Primary comparison on held-out opening-quote prompts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1. The prompt’s own words give a larger response</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mi>a</mi><mo>|</mo><mo>&gt;</mo><mo>|</mo><mi>b</mi><mo>|</mo><mo>+</mo><mn>0.001</mn></mrow></math></span> on at least two-thirds of eligible prompts, separately for each checkpoint</td>
+</tr>
+<tr>
+<td>H2. The choice of words matters more than the source container</td>
+<td><span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>|</mo><mi>L</mi><mo>|</mo><mo>&gt;</mo><mo>|</mo><mi>C</mi><mo>|</mo><mo>+</mo><mn>0.001</mn></mrow></math></span> on at least two-thirds of eligible prompts per checkpoint</td>
+</tr>
+<tr>
+<td>H3. Base and Instruct agree about which word source wins</td>
+<td>The same source wins in at least 75% of paired prompts where both checkpoints have a winner</td>
+</tr>
+</tbody>
+</table></div>
+<p>A win requires a difference strictly greater than 0.001 logit. H1 and H2 count all eligible prompts in their denominators. H3 has a smaller denominator when either checkpoint is within the buffer. The raw family tables retain every tie and both directions of disagreement. If different words often win H1 but changing words matters more than changing containers in H2, that supports sensitivity to the choice of words without showing a special advantage for the recipient’s own words. <a href="protocols/143-protocol.json">Prediction and matched controls registered before measurement</a></p>
+<h2>Five held-out word substitutions</h2>
+<p>Each checkpoint had 160 eligible opening-quote prompts for the nearby punctuation change, 32 per substitution. A two-thirds majority required at least 107 wins. H1 compares the two word edits. H2 compares the average effects of changing the source words and changing the source container.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Eligible / total</th>
+<th style="text-align:right">Own words win</th>
+<th style="text-align:right">Disjoint words win</th>
+<th style="text-align:right">Tied</th>
+<th style="text-align:right">Word effect larger</th>
+<th style="text-align:right">Container effect larger</th>
+<th style="text-align:right">Tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">160/160</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">143</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">160/160</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">156</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">160/160</td>
+<td style="text-align:right">54</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">84</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">71</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">160/160</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">89</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">145</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Qwen2.5 agreed in <strong>62/148</strong> jointly decisive cases (out of 160 paired prompts). SmolLM2 agreed in <strong>43/83</strong> jointly decisive cases (out of 160 paired prompts). Both families missed the registered 75% agreement target. In Qwen, 51 prompts switched from a disjoint-word win in base to an own-word win in Instruct, and 35 switched the other way. The transition tables include ties in either checkpoint and show which model favored the own-word edit. <a href="mean-field-results.html#study=143&amp;view=runs&amp;file=3f6f1f23885be6dac17a663655e1efa0471ff59e">All held-out paired transitions</a></p>
+<p>Median response magnitudes in logits show how far the typical case was from the 0.001-logit buffer.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Own-word response</th>
+<th style="text-align:right">Disjoint-word response</th>
+<th style="text-align:right">Absolute word-source effect</th>
+<th style="text-align:right">Absolute container effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">0.02063</td>
+<td style="text-align:right">0.02264</td>
+<td style="text-align:right">0.02201</td>
+<td style="text-align:right">0.00268</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">0.02684</td>
+<td style="text-align:right">0.02649</td>
+<td style="text-align:right">0.03923</td>
+<td style="text-align:right">0.00222</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">0.00206</td>
+<td style="text-align:right">0.00225</td>
+<td style="text-align:right">0.00173</td>
+<td style="text-align:right">0.00067</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">0.00615</td>
+<td style="text-align:right">0.00881</td>
+<td style="text-align:right">0.01129</td>
+<td style="text-align:right">0.00073</td>
+</tr>
+</tbody>
+</table></div>
+<h3>How much did the result depend on the words?</h3>
+<p>The table gives the number of own-word wins out of 32 prompts on each substitution. The arrow goes from donor labels to the recipient labels. The comparisons reuse four word lists and the same 16 templates. The five substitutions describe variation across this fixed design. For <em>fur / loop</em> → <em>shore / clip</em>, Qwen base favored the own-word edit in 6/32 prompts and Instruct in 32/32. For <em>van / wash</em> → <em>fur / loop</em> those counts were 12/32 and 10/32.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Word substitution</th>
+<th style="text-align:right">Qwen base</th>
+<th style="text-align:right">Qwen Instruct</th>
+<th style="text-align:right">SmolLM2 base</th>
+<th style="text-align:right">SmolLM2 Instruct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fur / loop → shore / clip</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>van / wash → fur / loop</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">15</td>
+</tr>
+<tr>
+<td>yard / rust → van / wash</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">14</td>
+</tr>
+<tr>
+<td>fur / loop → yard / rust</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>van / wash → shore / clip</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">11</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the three secondary comparisons, each cell gives the number of own-word wins followed by the number of prompts where the word-source effect exceeded the container effect. Each has 160 eligible prompts. <a href="mean-field-results.html#study=143&amp;view=runs&amp;prefix=data%2Flanguage%2Flexical-direction-transfer%2Freserved%2F">Held-out measurements by checkpoint and substitution</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Earlier punctuation, quote</th>
+<th style="text-align:right">Nearby punctuation, parenthesis</th>
+<th style="text-align:right">Earlier punctuation, parenthesis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">74 / 140</td>
+<td style="text-align:right">70 / 137</td>
+<td style="text-align:right">77 / 134</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">68 / 142</td>
+<td style="text-align:right">70 / 148</td>
+<td style="text-align:right">97 / 146</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">27 / 107</td>
+<td style="text-align:right">48 / 109</td>
+<td style="text-align:right">44 / 97</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">36 / 117</td>
+<td style="text-align:right">60 / 137</td>
+<td style="text-align:right">47 / 100</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Pilot results on the nearby punctuation</h2>
+<p>For the pilot substitution, a punctuation change produced a larger response to the prompt’s own word edit in <strong>9/32 Qwen2.5 base prompts and 24/32 Qwen2.5 Instruct prompts</strong>. The models saw the same tokens. A different word edit won in 17/32 and 5/32, respectively. Changing the words used to derive an edit had a larger effect than changing <em>box</em> to <em>locker</em> in its source on 27/32 and 28/32 prompts. The pilot used one recipient word substitution. <a href="mean-field-results.html#study=143&amp;view=runs&amp;prefix=data%2Flanguage%2Flexical-direction-transfer%2Fpilot%2F">Pilot counts and paired checkpoint comparisons</a></p>
+<p><figure><img alt="Prompt counts for the own versus disjoint word comparison and the source word versus container comparison in four checkpoints" loading="lazy" src="figures/d880945c2703e85bcdd4c970f67d884782ea36ac.webp"/><figcaption><a href="mean-field-results.html#study=143&amp;view=figures&amp;figure=0">Prompt counts for the own versus disjoint word comparison and the source word versus container comparison in four checkpoints</a></figcaption></figure></p>
+<p>Every checkpoint had 32 eligible opening-quote prompts from 16 templates and two questions. The shared recipient text contained <em>yard</em> and <em>rust</em>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Eligible / total</th>
+<th style="text-align:right">Own words win</th>
+<th style="text-align:right">Disjoint words win</th>
+<th style="text-align:right">Tied</th>
+<th style="text-align:right">Word effect larger</th>
+<th style="text-align:right">Container effect larger</th>
+<th style="text-align:right">Tied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">13</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">14</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">18</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">32/32</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">23</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">16</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two Qwen checkpoints gave the same winner on <strong>11/23</strong> prompts where both had a clear winner, out of 32 paired prompts. In 11 cases Qwen base favored the disjoint edit and Instruct favored the own-word edit. One case went the other way. SmolLM2 base and Instruct agreed on <strong>4/5</strong> jointly decisive prompts out of 32. The small denominator matters here. In the own-word comparison 17/32 base prompts and 23/32 Instruct prompts fell within the 0.001-logit buffer. <a href="mean-field-results.html#study=143&amp;view=runs&amp;file=9b792a7bcd6660a030f217dd1a42c89c68028f49">All paired outcomes, including ties</a></p>
+<p>The median response magnitudes show the scale of the effects, in logits. We took each median over all 32 prompts in that checkpoint.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Own-word response</th>
+<th style="text-align:right">Disjoint-word response</th>
+<th style="text-align:right">Average word-source effect, absolute</th>
+<th style="text-align:right">Average container effect, absolute</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">0.00534</td>
+<td style="text-align:right">0.00893</td>
+<td style="text-align:right">0.00731</td>
+<td style="text-align:right">0.00117</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">0.00988</td>
+<td style="text-align:right">0.00199</td>
+<td style="text-align:right">0.00605</td>
+<td style="text-align:right">0.00321</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">0.00134</td>
+<td style="text-align:right">0.00068</td>
+<td style="text-align:right">0.00120</td>
+<td style="text-align:right">0.00027</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">0.00154</td>
+<td style="text-align:right">0.00135</td>
+<td style="text-align:right">0.00139</td>
+<td style="text-align:right">0.00036</td>
+</tr>
+</tbody>
+</table></div>
+<p>The source vectors themselves give one reason to distinguish size from direction. Across checkpoints, median cosines between the own and disjoint vectors ranged from −0.005 to 0.041. Keeping the words and changing only the source container gave median cosines from 0.961 to 0.988. Equal-length vectors can still point in very different directions. These angles and the finite responses were measured in different checkpoint-specific coordinate systems.</p>
+<h2>Pilot on earlier punctuation and the alternate answer marker</h2>
+<p>Each cell gives the number of own-word wins followed by the number of prompts where the word-source effect exceeded the container effect. Each comparison has 32 eligible prompts. For example, the 24 Qwen Instruct own-word wins for nearby punctuation on opening quotes dropped to 17 when the earlier mark changed. All reverse outcomes, ties, medians and family transitions are in the archive. <a href="mean-field-results.html#study=143&amp;view=runs&amp;prefix=data%2Flanguage%2Flexical-direction-transfer%2Fpilot%2F">Results for all conditions</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Earlier punctuation, quote</th>
+<th style="text-align:right">Nearby punctuation, parenthesis</th>
+<th style="text-align:right">Earlier punctuation, parenthesis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen2.5 base</td>
+<td style="text-align:right">19 / 29</td>
+<td style="text-align:right">8 / 32</td>
+<td style="text-align:right">9 / 30</td>
+</tr>
+<tr>
+<td>Qwen2.5 Instruct</td>
+<td style="text-align:right">17 / 23</td>
+<td style="text-align:right">16 / 27</td>
+<td style="text-align:right">10 / 26</td>
+</tr>
+<tr>
+<td>SmolLM2 base</td>
+<td style="text-align:right">8 / 17</td>
+<td style="text-align:right">4 / 22</td>
+<td style="text-align:right">8 / 18</td>
+</tr>
+<tr>
+<td>SmolLM2 Instruct</td>
+<td style="text-align:right">8 / 19</td>
+<td style="text-align:right">10 / 16</td>
+<td style="text-align:right">1 / 13</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Independent checks</h2>
+<h3>Held-out verification</h3>
+<p>The 1,280 records used 38,400 batched readout sequences, 1,920 native prefix sequences and 640 local feed-forward evaluations. The 40 prespecified replay records used 640 full-prompt source sequences and 1,200 single-sequence readouts. The largest relative source-vector discrepancy was 3.827e-7, and the largest logit discrepancy was 0.0000477. The largest native-to-zero margin difference was 0.00 logit. The maximum difference from the earlier Instruct reference logits was 0.0000494 and the maximum relative difference between the stored source vectors was 0.00.</p>
+<p>Independent single-sequence replay reproduced <strong>160/160</strong> primary and secondary classification decisions across the two comparisons. Independent arithmetic on the archived batched logits reproduced every count, denominator and cross-checkpoint transition.</p>
+<h3>Pilot verification</h3>
+<p>The four checkpoints produced 256 records and 7,680 batched readout sequences. Deriving the source vectors used 384 native prefix sequences and 128 local feed-forward evaluations. For two prespecified prompts per checkpoint we independently generated all four source vectors from full prompts and read the full output vocabulary with an intervention at the next block’s input. Those replays used 128 source sequences and 240 readout sequences. The largest relative vector discrepancy was <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3.83</mn><mi>×</mi><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></span> and the largest logit discrepancy was 0.000036. Native and zero-edit margins agreed exactly in every batched case.</p>
+<p>Independent replay agreed on 31/32 classification decisions across the two punctuation changes and two comparisons. The one difference concerned SmolLM2 base at template 15, question 1 with the earlier punctuation change and an opening parenthesis. The difference favoring the disjoint edit measured 0.00099962 logit in the batch and 0.00100136 in replay, on opposite sides of the 0.001 buffer. The primary nearby opening-quote decisions all agreed. Both Instruct models reproduced the archived study 140 source vectors exactly. The largest difference from its native, zero and own-edit logits was 0.000055. A second script independently rebuilt the decisions, denominators and base/Instruct transitions from the archived raw logits for all 256 records. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bea816e89b5ad4237cdd9a05c755c6aa9bad2e05/scripts/language/audit_lexical_direction_transfer.py">Scalar audit (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/bea816e89b5ad4237cdd9a05c755c6aa9bad2e05/scripts/language/lexical_direction_transfer.py">Model replay and checks (private repository)</a></p>
+<h2>Reproduction and primary sources</h2>
+<p>The archive contains the two candidate logits for every intervention and reference, unscaled source vectors, edit positions, template matches, independent reconstructions and file digests. Each capture manifest records the exact checkpoint revision and hashes of the weights, configuration and tokenizer. All inputs and interventions are deterministic. Qwen2.5 has 896 hidden coordinates and SmolLM2 has 576 in these checkpoints. <a href="mean-field-results.html#study=143&amp;view=runs&amp;prefix=data%2Flanguage%2Flexical-direction-transfer%2F">Raw captures and manifest</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987">Qwen base</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen Instruct</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">SmolLM2 base</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">SmolLM2 Instruct</a></p>
+<p>Run from the repository root. Choose <code>--split reserved</code> in each command below to reproduce the five held-out substitutions, or use <code>--split pilot</code> for the original substitution. The weight directory contains a subdirectory named for each model in the protocol. The first three commands use archived captures. The final three reproduce and independently check the model interventions in a fresh directory.</p>
+<pre><code class="language-sh">python scripts/language/lexical_direction_transfer.py check --split pilot
+python scripts/language/audit_lexical_direction_transfer.py --split pilot
+python scripts/language/plot_lexical_direction_transfer.py --split pilot
+python scripts/language/lexical_direction_transfer.py capture --split pilot --weights-dir /path/to/weights --output-dir /path/to/fresh-results
+python scripts/language/lexical_direction_transfer.py check --split pilot --output-dir /path/to/fresh-results
+python scripts/language/audit_lexical_direction_transfer.py --split pilot --output-dir /path/to/fresh-results
+</code></pre>
+<p>The comparison grows out of the observed rank of each word edit among equal-length random directions. Those controls matched size and, in the stricter comparison, matched the original readout at both sites. Here we match size and use actual interactions produced by other words. A result describes the sampled templates, vocabulary, checkpoints and intervention size. The pilot used one recipient word substitution. Five others supplied the held-out recipients of these four-way interventions. One had served as the pilot’s disjoint source. The low agreement between base and Instruct motivates transferring directions between checkpoints at the same edit size. <a href="reports/142.html">Preceding held-out random-direction comparison</a></p>
+<p>This run used Python 3.12.7, PyTorch 2.13.0, Transformers 5.24.1, NumPy 1.26.4 and three CPU threads. The figure uses Matplotlib 3.9.2.</p>
+</article><footer><p>Archived at <code>bea816e89b5ad4237cdd9a05c755c6aa9bad2e05</code> · <code>reports/lexical-direction-transfer/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

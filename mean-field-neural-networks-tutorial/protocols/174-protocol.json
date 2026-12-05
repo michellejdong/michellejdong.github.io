@@ -1,0 +1,22 @@
+{
+  "study": 174,
+  "question": "Can two printed group tags redirect the order-dependent response to a different partner while all four facts keep their positions?",
+  "source_revision": "f73b1aa45bf524dc1ba409b1cae1bf0f174307ca",
+  "source_registration": "777f0236a15728b5cf1a87f421fb7114073520a002619ea8c1dd1c01c3a8dee1",
+  "corpus_registration": "9e8a25c583bcdf756b97372bec02b286f95499adc49bfb666385dcbefced8e5c",
+  "known_before_registration": "Adjacent-neighbor copying forecast some held-out order variation for Qwen and SmolLM2 in study 173. The interrupted-pair and opposite-pair templates became identical after removing additive position effects. No Set A/Set B texts or scores were generated or inspected before this registration.",
+  "models": {
+    "qwen2.5-0.5b": "060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "smollm2-135m": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "corpus": "Take the four original targets and identical query from each of the study 171 five-fact inputs, removing the stone fact. Cross every one of the 24 unchanged orders with all three unordered perfect matchings of the four key identities. Prefix two target facts with 'Set A. ' and the other two with 'Set B. ' according to the chosen matching. Include both name assignments to the two sets. Keep all positions, printed words, cell identities, assignments and questions fixed across tag conditions. Use each model's entire pilot (4 exchanges) and held-out set (18 groups, one exchange per group). This produces 4,608 and 20,736 distinct inputs per model. Verify from the printed text that every tag defines exactly two partners, both word assignments exchange the intended keys, and the token multiset is identical across tag conditions.",
+  "design": "For each exchange and unchanged target order, take the four query logit margins (first candidate word minus second) after minus before the exchange. Center across the four queries, average the two tag-name assignments, then subtract the mean across the three matchings at that exact order. This removes arbitrary effects common to the three tag conditions, including all position effects, question distance and the serial-neighbor forecast. Let s have entries +1, -1 and two zeros for the four keys. The tagged-partner template for query q is s at its tagged partner plus s_q/3. It has zero mean over matchings even conditional on the entire reading order. The matched controls cycle the three numbered matchings forward or backward with canonical numbering 01|23, 02|13, 03|12. They use the same scores, norms and number of fitted parameters. Verify their Gram matrix, independence of the labeled effect from serial position, and recovery of planted data with arbitrary position effects.",
+  "H1": "For each checkpoint separately, fit one signed coefficient for each of the true, forward-cycled and backward-cycled templates on four train/moon pilot exchanges (all orders and matchings), then freeze it. On the 18 held-out exchanges require at least 5% lower pooled squared error for the true template than each of zero and both shifted controls, and strictly smaller error than all three in at least 12/18 groups. A required ratio with denominator at or below 1e-12 is undefined and leaves the pooled test unresolved. Report group-level and absolute errors, baseline energy per query and the ratio of variation explained. An accurately reproduced null places a limit on this literal tagging intervention in these base models.",
+  "checks": "Single-prompt replay covers both word assignments, all four queries, orders 0 and 23, all three matchings and both tag names on the first exchange of each distinct context. This schedules 96 individual prompts for the pilot and 288 for the held-out set per model. Archive the full candidate logits, input IDs, revision and model file hashes. Validate every matched input from text and compare the mask computation with a literal partner lookup. Seed 174 applies only to planted controls. Separate the original untagged conclusion from the effect of adding explicit grouping words.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/pull/173",
+    "https://www.itl.nist.gov/div898/handbook/pri/section3/pri3331.htm",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B/tree/060db6499f32faf8b98477b0a26969ef7d8b9987",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  ]
+}

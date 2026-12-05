@@ -1,0 +1,177 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Can a tiny-step derivative predict deleting an entire attention update?">
+<title>Study 304 · Does the native derivative along the block-24 attention write explain the amplified loss from deleting the whole write? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 304 · Attention pathways and word scores · Completed</p><h1>Does the native derivative along the block-24 attention write explain the amplified loss from deleting the whole write?</h1>
+<p class="lede">Across 256 edits outside the question, native derivative gains were 1.547 on tuned and 1.482 on base. Their casewise RMS errors against full deletion were 0.052% and 0.066% of direct RMS. Both checkpoints passed two-step numerical checks over 2,272 independent full-vocabulary sequences apiece.</p><p><a href="mean-field-results.html#study=304&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Across 256 edits to records outside the question, the native derivative predicted a gain of 1.547 times the direct word projection on the instruction-tuned checkpoint and 1.482 times on base. The full-deletion gains were 1.546 and 1.482, respectively. Casewise RMS prediction errors were 0.052% and 0.066% of the direct RMS.</p>
+<p>Study 303 found that removing the last-token block-24 attention write changed the edited-word score more than its direct projection predicted. I test whether this gain is already present in the native derivative. A full deletion might also move later layers into a region with a steeper response. Both explanations can give the same loss at one dose. <a href="reports/303.html">Study 303 and its independent replays</a></p>
+<h2>From a single dose to a derivative</h2>
+<p>I use each 16-prompt factorial contrast from Study 303. On row <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span>, <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> is the sign of the full contrast and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math></span> omits the reciprocal-question sign. Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>A</mi><mi>i</mi></msub><mo>/</mo><mn>16</mn></mrow></math></span>, where <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>A</mi><mi>i</mi></msub></mrow></math></span> is the native last-token attention output in block 24. I perturb that output by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi></mrow></math></span> at dose <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> and let the block-24 MLP and all later layers respond. I hold the native mean inverse RMS, the learned normalization gain, the physical word difference and <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span> fixed as <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi></mrow></math></span> changes. This measures the response of the same readout at every dose. <a href="https://transformer-circuits.pub/2021/framework/index.html">Residual-stream decomposition</a> · <a href="https://arxiv.org/abs/2202.05262">Causal tracing</a></p>
+<p>Write <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math></span> for the fixed-scale word logit gap from row <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>i</mi></mrow></math></span> after adding <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>v</mi></mrow></math></span> at that site, divided by the physical word-difference norm. The signed gap is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>Y</mi><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>b</mi><msub><mi>s</mi><mi>i</mi></msub><mi>m</mi><mo stretchy="false">)</mo><mo>/</mo><mn>16</mn></mrow></math></span>. At the native state,</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>J</mi><mo>=</mo><msup><mi>Y</mi><mi>′</mi></msup><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>16</mn></mrow></mfrac><munder><mo>∑</mo><mi>i</mi></munder><mo>∇</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mi>·</mi><mi>m</mi><mo>,</mo></mrow></math>
+</div>
+<p>because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>s</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow></math></span>. For the equal-length sham I replace the inner sign by <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math></span>, giving <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>J</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">m</mi></mrow></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><msub><mi>t</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mo>∇</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mi>·</mi><mi>m</mi><mo>/</mo><mn>16</mn></mrow></math></span>. A final-only perturbation has derivative <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span>, the direct word projection of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>m</mi></mrow></math></span>, and its sham derivative is exactly zero. I compute two gradients for each native prompt, one per word pair. Gradient approximations to finite interventions have been studied in attribution patching. Here, measuring both doses tests the approximation on the same prompts and physical displacements. <a href="https://arxiv.org/abs/2403.00745">AtP*</a> · <a href="https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad.html">PyTorch gradient calculation</a></p>
+<p>The finite deletion loss is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>T</mi><mo>=</mo><mi>Y</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>−</mo><mi>Y</mi><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>. The equally large addition gives <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>=</mo><mi>Y</mi><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><mi>Y</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math></span>. On every prompt the two archived source shams already contain both displacements, because <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>t</mi><mi>i</mi></msub></mrow></math></span> is either <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span> or <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub></mrow></math></span>. I select the corresponding rows to reconstruct each signed dose and compare every negative-dose row with the dedicated deletion from Study 303. The central response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>P</mi><mo>+</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> and the even response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>P</mi><mo>−</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mn>2</mn></mrow></math></span> show how the two sides of the native state differ. The independent check applies both true signs directly to the full model. <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=99769ba9ce5f2c50aa743a235026400db4bd9ee8">Frozen input and checkpoint manifest</a></p>
+<h2>Prediction and interpretation</h2>
+<p>I predict that the native derivative and full deletion both amplify the direct edited-word pattern for tuned edits outside the question, and that the derivative approximates the loss case by case. For a response <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>X</mi></mrow></math></span>, I measure <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>k</mi><mi>X</mi></msub><mo>=</mo><mo>∑</mo><mi>D</mi><mi>X</mi><mo>/</mo><mo>∑</mo><msup><mi>D</mi><mn>2</mn></msup></mrow></math></span>. I call amplification when both pooled coefficients are at least 1.25, both exceed one on every registered half and both exceed one on at least 12 of the 16 paired block omissions. Agreement in magnitude also requires <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false">(</mo><mi>J</mi><mo>−</mo><mi>T</mi><mo stretchy="false">)</mo><mo>/</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi></mrow><mo stretchy="false">(</mo><mi>D</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>0.20</mn></mrow></math></span> pooled, at most 0.30 on every half and at most 0.25 on at least 12 omissions.</p>
+<p>A pooled finite coefficient of at least 1.25 together with a native coefficient at most 1.10 supports amplification confined to the finite deletion if the registered split checks also pass. I report small or undefined denominators and substantial sham tangents separately. Both physical word directions and the queried-edit arm are reported on the same base and instruction-tuned SmolLM2-135M checkpoints. These comparisons describe the response to a particular direction in two fixed networks. <a href="protocols/304-protocol.json">Registered alternatives, controls and decision rules</a> · <a href="https://arxiv.org/abs/2502.02737">SmolLM2 model report</a></p>
+<h2>Independent derivative check</h2>
+<p>I use the eight verification tuples selected by seed 302 before the deletion study. These give 16 rectangles covering all eight source blocks and all four vocabularies, with 224 distinct prompts outside the pilot. Starting from text, I recover the native source directions and inverse RMS by singleton forwards, then intervene at the attention output linear projection inside the complete model. Every changed row runs at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>b</mi><mo>=</mo><mi>±</mi><mn>1</mn><mo>,</mo><mi>±</mi><mn>1</mn><mo>/</mo><mn>8</mn><mo>,</mo><mi>±</mi><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span>, plus both sham signs at <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>/</mo><mn>16</mn></mrow></math></span>. The full vocabulary head gives the four word logits used to calculate centered differences at both small doses. Each checkpoint’s independent check uses 224 singleton sequences and 256 eight-lane calls, totaling 2,272 complete forward sequences. Per-word, per-arm errors and direct squared denominators accompany the results.</p>
+<h2>Full comparison</h2>
+<p>Each row uses the edited word on 256 matched cases. Coefficients give the component along the direct word-projection pattern. The last column measures disagreement between the native derivative and the full deletion across individual cases.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th>Edited records</th>
+<th style="text-align:right">Native derivative</th>
+<th style="text-align:right">Full deletion</th>
+<th style="text-align:right">Full addition</th>
+<th style="text-align:right">RMS error / direct RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td>Queried</td>
+<td style="text-align:right">1.5713</td>
+<td style="text-align:right">1.5698</td>
+<td style="text-align:right">1.5714</td>
+<td style="text-align:right">0.281%</td>
+</tr>
+<tr>
+<td>Instruction-tuned</td>
+<td>Other</td>
+<td style="text-align:right">1.5465</td>
+<td style="text-align:right">1.5462</td>
+<td style="text-align:right">1.5468</td>
+<td style="text-align:right">0.052%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Queried</td>
+<td style="text-align:right">1.4758</td>
+<td style="text-align:right">1.4746</td>
+<td style="text-align:right">1.4762</td>
+<td style="text-align:right">0.198%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td>Other</td>
+<td style="text-align:right">1.4822</td>
+<td style="text-align:right">1.4817</td>
+<td style="text-align:right">1.4826</td>
+<td style="text-align:right">0.066%</td>
+</tr>
+</tbody>
+</table></div>
+<p><figure><img alt="Casewise difference between native derivative and full deletion for each checkpoint" loading="lazy" src="figures/4faac91aab508ccb9d5bd2d5f6481fe701d95b94.webp"/><figcaption><a href="mean-field-results.html#study=304&amp;view=figures&amp;figure=0">Casewise difference between native derivative and full deletion for each checkpoint</a></figcaption></figure></p>
+<p>Each point is an edit outside the question. Zero on the vertical axis means the two predictions agree on that case. Both axes use the pooled direct RMS for that checkpoint. The vertical axis is in percent.</p>
+<p>On tuned, the native derivative and full deletion both amplified the direct pattern and met the casewise agreement rule. The tangent coefficient ranged from 1.517 to 1.591 across the eight registered halves. The largest half-panel RMS prediction error was 0.06% of direct RMS. Across the 16 paired omissions the errors ranged from 0.04% to 0.06%. The 95th percentile of the absolute casewise error was 0.111% of pooled direct RMS and the largest error was 0.346%. The native and direct sums of squares were 0.103749 and 0.0761203. <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=02ce8a291a67ab6cbcb4cb441a3207ec347ad6a3">Both word directions, controls, splits and denominators</a></p>
+<p>On base, the native derivative and full deletion both amplified the direct pattern and met the casewise agreement rule. The tangent coefficient ranged from 1.465 to 1.500 across the eight registered halves. The largest half-panel RMS prediction error was 0.07% of direct RMS. Across the 16 paired omissions the errors ranged from 0.05% to 0.07%. The 95th percentile of the absolute casewise error was 0.149% of pooled direct RMS and the largest error was 0.386%. The native and direct sums of squares were 0.0952152 and 0.0892806. <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=474043183e6bf2570ffb551098c4ba1a91dfe8c4">Both word directions, controls, splits and denominators</a></p>
+<h2>Equal-length sham and opposite doses</h2>
+<p>The even response is half the difference between the full addition gain and full deletion loss. Its RMS captures asymmetry that could cancel when averaged across cases. The sham has the same perturbation length on every row.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Central coefficient</th>
+<th style="text-align:right">Even coefficient</th>
+<th style="text-align:right">Even RMS / direct RMS</th>
+<th style="text-align:right">Sham tangent RMS / direct RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">1.5465</td>
+<td style="text-align:right">+0.0003</td>
+<td style="text-align:right">0.045%</td>
+<td style="text-align:right">2.33%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">1.4821</td>
+<td style="text-align:right">+0.0004</td>
+<td style="text-align:right">0.057%</td>
+<td style="text-align:right">2.25%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The native derivative accounts for the amplified loss on this panel. The small casewise errors and the opposite-dose controls leave little room for an explanation that requires a large deletion to reach a steeper part of the response. The measurement holds the source direction and output normalization fixed in two 135M-parameter networks. It leaves open whether any update with the same direct word projections would receive the same gain.</p>
+<h2>Numerical checks on the full panel</h2>
+<p>On tuned, 512 rectangles used 7,040 distinct prompts, 7,168 native forward sequences and 8,192 differentiated suffix sequences. These yielded 16,384 row-level word derivatives. In 2,272 independent full-vocabulary sequences, the largest tangent errors at steps 1/8 and 1/16 were 2.1e-05 and 4.3e-05 logits per unit dose. The largest smaller-step sham error was 4.3e-05. The largest smaller-step RMS error across true and sham tangents and both word roles was 0.182% of direct RMS, which met the numerical decision bounds together with the absolute check. The maximum reconstructed full-dose discrepancy was 4e-06 logits. <a href="mean-field-results.html#study=304&amp;view=runs&amp;prefix=data%2Flanguage%2Flocal-sensitivity-of-the-block-24-attention-write%2Fcaptures%2Finstruct%2F">Per-row derivatives</a> · <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=3d6efceb39b1398a8bfaa55e4c2bdcaa19ceee93">All numerical differences and squared denominators</a></p>
+<p>On base, 512 rectangles used 7,040 distinct prompts, 7,168 native forward sequences and 8,192 differentiated suffix sequences. These yielded 16,384 row-level word derivatives. In 2,272 independent full-vocabulary sequences, the largest tangent errors at steps 1/8 and 1/16 were 2.4e-05 and 6e-05 logits per unit dose. The largest smaller-step sham error was 6.5e-05. The largest smaller-step RMS error across true and sham tangents and both word roles was 0.465% of direct RMS, which met the numerical decision bounds together with the absolute check. The maximum reconstructed full-dose discrepancy was 5.2e-06 logits. <a href="mean-field-results.html#study=304&amp;view=runs&amp;prefix=data%2Flanguage%2Flocal-sensitivity-of-the-block-24-attention-write%2Fcaptures%2Fbase%2F">Per-row derivatives</a> · <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=8c23f95ac7baf1e0d4fdd4d159bf2d4e1f8bb651">All numerical differences and squared denominators</a></p>
+<p>For the edited word alone on the eight independently checked other-record cases per checkpoint, reducing the finite-difference step from 1/8 to 1/16 gave the following RMS discrepancies against the native gradient. They include the effects of finite step size and floating-point arithmetic.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Checkpoint</th>
+<th style="text-align:right">Error at step 1/8 / direct RMS</th>
+<th style="text-align:right">Error at step 1/16 / direct RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Instruction-tuned</td>
+<td style="text-align:right">0.034%</td>
+<td style="text-align:right">0.054%</td>
+</tr>
+<tr>
+<td>Base</td>
+<td style="text-align:right">0.028%</td>
+<td style="text-align:right">0.048%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full-panel errors above are computed differences under this readout. The independent calculation resolves the registered 20% agreement threshold. Its step-size sensitivity limits the precision of claims about curvature at hundredths of a percent.</p>
+<h2>First layout group</h2>
+<p>The tuned pilot has 16 edits per arm. The coefficients measure each response along the direct word-projection pattern across cases. The last two columns give RMS ratios against the direct loss.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Edited records</th>
+<th style="text-align:right">Native derivative</th>
+<th style="text-align:right">Full deletion</th>
+<th style="text-align:right">Full addition</th>
+<th style="text-align:right">Derivative minus deletion</th>
+<th style="text-align:right">Sham derivative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queried</td>
+<td style="text-align:right">1.5274</td>
+<td style="text-align:right">1.5253</td>
+<td style="text-align:right">1.5282</td>
+<td style="text-align:right">0.0025</td>
+<td style="text-align:right">0.0232</td>
+</tr>
+<tr>
+<td>Other</td>
+<td style="text-align:right">1.5496</td>
+<td style="text-align:right">1.5488</td>
+<td style="text-align:right">1.5500</td>
+<td style="text-align:right">0.0008</td>
+<td style="text-align:right">0.0205</td>
+</tr>
+</tbody>
+</table></div>
+<p>On 16 tuned pilot edits outside the question, the native derivative gave a coefficient of 1.550 against the direct word projection. The finite deletion gave 1.549 and the full addition gave 1.550. The central coefficient was 1.549 and the signed even component was +0.001. The derivative differed from the deletion by 0.08% of direct RMS. The pooled native and direct sums of squares were 0.00980905 and 0.0130102. The registered comparison uses all 16 layout groups. <a href="mean-field-results.html#study=304&amp;view=runs&amp;prefix=data%2Flanguage%2Flocal-sensitivity-of-the-block-24-attention-write%2Fcaptures%2Finstruct%2F">Raw gradients</a> · <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=ee7c6fdde60e9fec9e455218f8647e22374fa93d">Pilot coefficients and denominators</a></p>
+<p>The independent calculation passed the registered error bounds on two pilot rectangles and 284 full-vocabulary sequences. Maximum signed-gap derivative discrepancies at steps 1/8 and 1/16 were 7.9e-06 and 1.7e-05 logits per unit dose. The sham discrepancy at 1/16 was 3.7e-05. Across both word pairs and both edit arms, the largest smaller-step RMS error for either tangent was 0.478% of direct RMS. The two reconstructed full doses agreed with the independent forward within 2.5e-06 logits. <a href="mean-field-results.html#study=304&amp;view=runs&amp;file=120f2d2d58e4d2f8e8bde466ae4c42133bf0568c">Two-sided differences, per-row logits and denominators</a></p>
+<h2>Reproduction</h2>
+<p>Fetch the study commits and the checkpoint revisions listed in the manifest. Set WEIGHTS_ROOT to the directory containing the base and instruction-tuned weights. <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2">Base weights</a> · <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac">Instruction-tuned weights</a></p>
+<pre><code class="language-sh">python scripts/language/freeze_block24_tangent_test.py
+for model in instruct base; do
+    python scripts/language/differentiate_block24_word_responses.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+    python scripts/language/measure_block24_tangent_gain.py --model "$model"
+    python scripts/language/check_block24_tangents_by_differences.py --model "$model" --weights-root "$WEIGHTS_ROOT"
+done
+python scripts/language/plot_block24_tangent_errors.py
+</code></pre>
+<p>For the 32-rectangle tuned pilot, add <code>--pilot</code> to the three model-specific commands. Completed capture groups are reused on the full run.</p>
+</article><footer><p>Archived at <code>43a4b6e0a6b9151df7b210334f171812cb13bd43</code> · <code>reports/local-sensitivity-of-the-block-24-attention-write/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

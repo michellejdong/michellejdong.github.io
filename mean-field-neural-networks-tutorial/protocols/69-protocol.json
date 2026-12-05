@@ -1,0 +1,47 @@
+{
+  "study": 69,
+  "parent": "599cae9f7add2bf982f57c3ef7e8ca31040f604a",
+  "question": "Does the Qwen end-of-text token respond more strongly to edits along its own output direction than ordinary vocabulary tokens with similar opportunities to win?",
+  "motivation": "Study 68 found 4,872 versus 10 positive/negative end-of-text wins at 0.5B and 5,324 versus five at 1.5B on the reserved filler prompts. Each sign reversal changes the target token's score relative to the same mean by construction. The comparison with equally plausible ordinary tokens tests whether the observed sensitivity is distinctive to stopping. No ordinary control identities, matching rankings, or new-direction outcomes for this study were computed before registration.",
+  "models": {
+    "qwen2.5-0.5b-instruct": {
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "width": 896,
+      "seed": 202611290690,
+      "bootstrap_seed": 202611290692
+    },
+    "qwen2.5-1.5b-instruct": {
+      "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "width": 1536,
+      "seed": 202611290691,
+      "bootstrap_seed": 202611290693
+    }
+  },
+  "target_id": 151643,
+  "end_ids": [
+    151645,
+    151643
+  ],
+  "cell": "same_length_filler",
+  "relative_scale": 4,
+  "ordinary_controls": 2,
+  "selection_data": "For each checkpoint separately, use only study 67's descriptive ticket cards 0–31, fourfold same-length filler condition, and all 1,024 original isotropic base directions. These 32,768 outcomes per checkpoint define the matching sample. Do not consult the reserved tags to select or replace tokens.",
+  "selection": "An ordinary candidate must have an ID in the checkpoint tokenizer's BPE vocabulary, exclude all tokenizer-marked special IDs and both generation endings, and win at least 32 fitting edits across at least eight different directions. Let n be its win count and L the norm of its effective output row after subtracting the fixed mean of continuing rows from study 68. Compare with end-of-text values n_e,L_e. A balanced candidate has n/n_e between 0.5 and 2 inclusive and L/L_e between 0.75 and 4/3 inclusive. Rank balanced candidates first, then use squared distance log((n+0.5)/(n_e+0.5))² + log(L/L_e)², then lower token ID. Fix the first two ordinary IDs. If fewer than two are balanced, also report the nearest fallback but mark that model's specificity comparison unresolved. Archive all eligible candidates, scores, decoded text, and ranks. Freeze IDs, three unit axes, and balance diagnostics before the fresh directions.",
+  "competing_explanations": "The high-versus-low sign sensitivity may be a generic output-row effect shared with ordinary tokens, or end-of-text may exhibit a larger concentration of wins on the positive side even after matching baseline frequency and output-row length.",
+  "prediction": "At both model sizes ordinary tokens can show a large effect from their own centered direction. The end-of-text positive-side share is within 10 percentage points of the mean of the two fixed ordinary shares, conditional on adequate matches. Positively oriented edits raise the win frequency for each matched ordinary token by at least two percentage points versus negative orientation. Sign reversal changes each ordinary token’s win status at least twice as often as an equal-distance control rotation.",
+  "panel": "Use the same 64 messages, filler states and fourfold relative edit lengths as study 68. Report tickets descriptively; the 32 reserved tags are the test side and use independent new base directions. Test end-of-text and each of the two fixed ordinary controls in both checkpoints. For every target use a_j=(v_j-mean_continuing)/||v_j-mean_continuing|| with the exact same mean. Form positive, negative, and equal-distance tangent rotations as in study 68. The same unconditioned base and Gaussian control noise are used across all three target axes per checkpoint, and each triplet is reused across prompts. Count each target winning the full vocabulary, not just beating a single rival.",
+  "directions": 1024,
+  "batches": 16,
+  "directions_per_batch": 64,
+  "bootstrap_replicates": 2000,
+  "randomness": "For each model spawn 16 children of its seed in order. Each child spawns a base and an independent control child. Draw 64 x width standard-normal float64 entries via PCG64 from each, normalize bases, and reuse both arrays across target axes. Keep the intersection of valid matched-rotation directions for paired comparisons. Record exclusions. The original base winner at positive original projection equals the positive-arm winner; otherwise it equals the negative-arm winner. Verify the reconstructed original winner is the same for all three targets.",
+  "estimands": "For a target let H and L be its number of positive and negative wins, and q=H/(H+L). This discounts raw frequency differences. Use D=q_end-(q_control1+q_control2)/2; a positive D means that a greater share of the end token's wins occur on the positive side. Other estimates are the paired difference in win probability and the ratio of win-status disagreements under sign flip versus equal-distance rotation. Report all numerators, denominators, and direction-level uncertainties.",
+  "interpretation": "The predeclared comparability checks are that both ordinary tokens meet the fitting calipers, that both reconstructed original win rates on the reserved prompts are within a factor of two of end-of-text, and that each of the three tokens has at least 50 positive-plus-negative wins across at least eight distinct bases with a win on either sign. Never rematch on the reserved data. Bootstrap direction indices with replacement in 2,000 paired PCG64 resamples using each model’s bootstrap seed; retain all prompt/target/arm pairings. Use a 95% percentile interval for D. A whole interval inside [-0.10,0.10] in a comparable model supports practical equivalence there. An interval entirely above 0.10 supports a larger end-of-text preference. An interval below -0.10 favors ordinary tokens. Otherwise record unresolved. Comparisons without adequate matches are descriptive, including when the interval is narrow. Report failed preregistered thresholds and uncertainty across directions; the prompts remain fixed.",
+  "verification": "Check fitting win counts independently using a token-frequency tally and per-direction sets. Verify tokenizer status and the two selected row norms by direct calculation, reconstruct the unit axes and check end-of-text against the frozen axis from study 68. For the fresh sweep independently replay the native output head on card 49 for the first eight bases in all three directions for all three targets. Archive source hashes, chosen IDs, base vectors or verifiable seed reconstruction, eligibility, raw winning IDs, per-prompt counts, uncertainty, and held-out balance results.",
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/599cae9f7add2bf982f57c3ef7e8ca31040f604a/reports/qwen-end-token-axis/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/2876f21ce2c7e78f69a77674c698218aefb7a4b9/reports/qwen-stop-cap-union/README.md",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775",
+    "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
+  ]
+}

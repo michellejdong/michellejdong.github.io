@@ -1,0 +1,41 @@
+{
+  "study": 156,
+  "question": "Can a decoder fitted on four pilot word pairs identify both the grouping and its label orientation on unseen records without being told which cue matters?",
+  "timing": "Studies 152–155 established that supplying the true partition greatly helps several checkpoints and that large single-cue contrasts can obscure the diagonal. Their raw panels and aggregate accuracies were available when this study was designed. No calibrated decoder in this study has yet been fitted or scored. The evaluation groups are held out from fitting. This is a new analysis of existing model outputs.",
+  "source": {
+    "natural_commit": "9ca47c53a45ccd0da6cc01417756ff0aabe5c799",
+    "natural_protocol": "4669f594e8e0b3b263349c7d32f7c9b115b7eed72305378b0478874e523ec1b5",
+    "natural_panels": {
+      "pilot": {
+        "prompts": "906e812ba8add2d61018b5464ad627fd85cfec08eca282d9d07a2f1fe089c458",
+        "results": "489350343350d41354eae11f34199a8efee928cffc54bcdd9baab92415ee4724"
+      },
+      "reserved": {
+        "prompts": "42eed05ced387f51e0a9b8cd13e52b0e31d0bf59f6084330635aca002440880d",
+        "results": "bf8c6643186d518456545847d26c6bb0f0a3bfc960ddf1a5d3e2b54f8460804d"
+      }
+    },
+    "structured_commit": "016f1f10d306960317d86edac4e3325e903e40c7",
+    "structured_protocol": "450399570f83dac2e990b54084c8ef61bb0080f817b7e2284f2ff4479483c096",
+    "structured_reserved_results": "062d98d143131999839c1655f7b9e8ad887d9fee58a3d4c4f8aae9d86b7b09b0"
+  },
+  "competing_explanations": "Stable offsets, scale differences or mixing among the three measured cues may hide an otherwise transferable joint response. Alternatively the distortions may vary across words, contexts and formats, or increasing joint accuracy may simply make the decoder guess joint too often. All three rules have the same test frequency.",
+  "training": "Fit a separate decoder to each checkpoint's original natural-language pilot only. The 576 four-query lists use four word pairs, the red/blue bin/box context, 24 fact orders, three rules and both word assignments. Each list has equal weight. Use the main float64 projections for fitting once, then freeze every parameter for all evaluations. No checkpoint is trained or fine-tuned.",
+  "features": "Canonical cell order is first/second color within each of the first/second containers. For the four first-word-minus-second-word margins m compute c=Hm/4 using the rows (+,-,+,-), (+,+,-,-), (+,-,-,+) for color, container and joint. A pilot target y is +e_j when the anchor cell gets the first word and -e_j otherwise. At prediction time the decoder receives only c from one list and the known two-copy count. Its rule, words, context, polarity and companion list are withheld.",
+  "fit": "Let b be the pilot mean of c, X the rows c-b, Y the signed one-hot pilot targets and n the number of lists. S=X^T X/n, T=Y^T X/n and lambda=0.01*trace(S)/3. The full readout B=T(S+lambda I)^(-1). If trace(S)=0 use the zero matrix. Rescale B to Frobenius norm sqrt(3), leaving a zero matrix zero. Set u=B(c-b). Predict the highest of the six signed scores (+u_C,-u_C,+u_T,-u_T,+u_J,-u_J) only if it exceeds the runner-up by more than 0.001 logits. Each list is decoded independently. Both complementary lists must be correct to score an exact pair. Ties count in the denominator.",
+  "controls": "Use the same six choices and tolerance for every method. Raw uses u=c. Centering uses u=c-b. Diagonal calibration uses B_ii=T_ii/(S_ii+lambda) and no off-diagonal entries, with the same Frobenius normalization. In the class-permutation control cyclically relabel pilot targets color to container, container to joint, joint to color, preserving signs and fitting the same full decoder. The test class names stay fixed.",
+  "evaluation": "First evaluate on all five original checkpoints with 12 other natural-language word pairs, four new contexts and all 24 orders, for 1,152 pairs per rule per checkpoint. Report paired counts for each rule, balanced accuracy across the three equally frequent rules, single-list accuracy, predicted partition counts and unresolved lists. Separately apply the same natural-language Qwen2.5-0.5B base fit without refitting to all four structured held-out layouts in study 154, each with 288 pairs per rule. Their six word pairs and four contexts are held out from calibration and overlap with the natural-language evaluation. Model weights, words and orders repeat within these panels.",
+  "predictions": {
+    "H1": "On natural-language Qwen base, full calibration will improve joint paired accuracy by at least ten percentage points over raw while preserving or increasing the total paired accuracy averaged equally across the three rules. Evaluate the same criterion separately on each other checkpoint. Report whether either individual single-cue rule loses more than five percentage points.",
+    "H2": "On natural-language Qwen base, the full fit will exceed the strongest of raw, centered and diagonal decoders by at least five percentage points in balanced paired accuracy. Apply the same threshold to each other checkpoint. A strong diagonal fit with little added gain from mixing favors a scale explanation.",
+    "H3": "The frozen natural-language Qwen base fit will meet H1 on at least three of four held-out structured layouts. Report each layout separately, with both matching and crossed field orders."
+  },
+  "checks": "Reconstruct the six printed target assignments and features from the original model logits. Fit the full map independently by augmented least squares and the diagonal by separate one-dimensional fits. Verify decisions by enumerating the six cell assignments from reconstructed four-cell scores. Check the raw baseline against direct enumeration of the original candidate scores and the class-permutation control against cyclic relabeling. Evaluate all methods on native float32 and individual-forward archived outputs using the same frozen fits. Record revisions, input digests, fitted weights, predicted classes, gaps, denominators, context breakdowns and any changes across modes. All measurements and train/test splits are deterministic.",
+  "sources": [
+    "https://proceedings.mlr.press/v139/zhao21c.html",
+    "https://proceedings.iclr.cc/paper_files/paper/2024/hash/9d1b7fc578c0d2d6431fc26d736ecaf3-Abstract-Conference.html",
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M",
+    "https://huggingface.co/Qwen/Qwen2.5-0.5B"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "study": 48,
+  "question": "Does using the full score vector from the same request recover the exact token on fresh unrestricted Ministral draws?",
+  "motivation": "Study 47 recovered 254/512 validation tokens from earlier unrestricted Ministral scores and 511/512 stopping decisions. All 16 unrestricted uncached Ministral replays matched. That comparison changes prompt reuse, concurrency and the prompt subset together.",
+  "parent": "f074d2efa46709a032cd24130a9310159c8ac261",
+  "frozen_inputs": {
+    "panel_sha256": "b9cc5e40f68e91f99856e3cc67f597dbedcf823e07335250970d50d012342408",
+    "calibration_protocol_sha256": "5cccccba8b55828be471829d15598b3dea1f43d59a920bb626d60168c16236d3",
+    "study47_protocol_sha256": "da8cb547b3f7a6ea32718563c999f26c4ae9c2ea78be491bc3d93e1b57dc20f3",
+    "score_manifest_sha256": "755853bfefa1ca173077bb6426aebb7cbb7abfe18042a9a7f215febe96a0d088"
+  },
+  "model": "Ministral 3 8B Instruct 2512, Q4_K_M",
+  "model_revision": "d2ff65a33fc5f72d77a65a2bc366feefd44ca320",
+  "gguf_sha256": "3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+  "build": "b1-f5e6915c2",
+  "source_selection": "Select the lowest lexical source ID in each of the 16 original quartets from Study 46's native Ministral prompts, sorted by quartet ID. Include the entire prefix through the bare answer's period.",
+  "draws_per_source": 4,
+  "base_seed": 3461,
+  "seed_rule": "draw_seed(3461,'same-request/{i}',source_id), i=0,1,2,3. Require 64 unique seeds disjoint from the 1,024 Study 46 seeds. Publish all earlier-score forecasts before collecting new draws.",
+  "temperature": 1.4,
+  "vocabulary": 131072,
+  "stop_ids": [
+    2
+  ],
+  "design": "Two requests per trial, with identical prompt, seed and decoding settings. Sample once while requesting every pre-sampling log probability (n_probs=131072, post_sampling_probs=false), once with n_probs=0. Run scored first when (quartet index + seed index) is even, plain first otherwise. Use four worker slots, cached prompts, a fresh sampler per request, top_k=0, samplers [top_k,temperature], top_p=1, min_p=0 and penalties disabled. Queue one seed round across the 16 quartets before the next. Archive both returned IDs and stop types and each distinct complete score vector.",
+  "prediction_rule": "Use the frozen Study 47 seed-to-uniform map on the tokens ordered by increasing ID, with scores divided by 1.4. Predict the scored request's own ID twice, once with earlier scores and once with its own reported scores. The first forecast is prospective. The second is a reconstruction after the response. The separate plain request is a matched instrumentation control.",
+  "competing_explanation": "Even a simultaneous vector may fail if the reported probabilities omit relevant sampling state or the seed maps to the wrong number. Requesting probabilities may itself change the token, or numerical variation across two separate requests may remain. Comparing the two forecasts for the very same scored outcome isolates score choice. Comparing the returned IDs of the two matched requests measures observed reproducibility under the two reporting settings.",
+  "tests": {
+    "same_request_exact_minimum": 0.95,
+    "paired_gain_over_earlier_minimum": 0.2,
+    "scored_plain_token_agreement_minimum": 0.8
+  },
+  "denominator": "64 scored draws and 64 matched plain draws, four seeds on each of 16 source records. Report all denominators including stops, separate outcomes on continuations and by within-pair order. If a same-request vector is unavailable, retain the observation, count it as a miss for the first two registered tests and give the missing count. Never replace it with an earlier vector.",
+  "verification": "Check journal, seed, returned stop flag and vocabulary coverage. Recompute both forecasts for every available vector with C++17 mt19937 and discrete_distribution. Compare the saved earlier forecasts with the native results. Also count cases where moving the cumulative interval makes the observed token newly contain the fixed random number.",
+  "references": [
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/tools/server/README.md",
+    "https://github.com/ggml-org/llama.cpp/blob/f5e6915c28f10330885fcb9243a93ae98d3115ab/src/llama-sampler.cpp#L1157-L1222",
+    "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+  ]
+}

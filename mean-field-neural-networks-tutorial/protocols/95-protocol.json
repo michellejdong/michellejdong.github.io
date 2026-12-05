@@ -1,0 +1,37 @@
+{
+  "study": 95,
+  "question": "Does the loss of mean-square embedding length during a rule-word interpolation explain the even shift in the model’s answer score?",
+  "models": {
+    "smollm2-135m-instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "lfm2-350m": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  },
+  "population": "All 256 study-94 pairs per checkpoint and vocabulary, balanced across four wordings. Use original circle/square and cat/dog first; reserve star/heart and oak/pine. Preserve the native prompt, the two relevant table rows, the other tokens and positions, the eight single-token yes/no readout and the endpoint orientation. No fitting or sampling.",
+  "interpolation": "At one changed right-hand value position, u and v are its yes- and no-correct endpoint word embeddings and w=(1+s)/2. x=w*u+(1-w)*v is the existing straight-line input. Set T²=w*||u||²+(1-w)*||v||². The exact deficit T²−||x||²=w*(1−w)*||u−v||². The other row exchanges u and v. T² divided by embedding width is the interpolated per-coordinate second moment. Measure s=−1/4,−1/8,0,+1/8,+1/4 for each of two new paths; both paths have zero intervention at s=±1.",
+  "treatments": "Raw reuses the previous straight-line scores. In the value-restored path replace each of the two x by (T/||x||)*x, keeping its direction. The added length per row is delta=T−||x||. In the control path keep x and replace the unmodified left-hand key word k on that same row by k + delta*k/||k||. Use the same delta in Euclidean units at each position and signed s. This controls for edit size and direction being radial, with intervention locations necessarily distinct. Verify nonzero original lengths; record any undefined treatment. The key control need not add the same squared energy to a different word.",
+  "outcomes": "For path j, E_j(a)=[f_j(+a)+f_j(−a)]/2−f_j(0), A_j(a)=mean_i |E_j(a)| at full, quarter, and eighth distance. At full distance all paths share their endpoints. B_j counts f(−1)<f_j(0)<f(+1). At quarter and eighth distance report oriented straddling and ordering. Let X=E_j(1/4), Y=4E_j(1/8). The local quadratic mismatch M_j=mean |X−Y| decomposes exactly into mean ||X|−|Y|| and 2*mean[min(|X|,|Y|)*1(XY<0)]. Report both parts and opposite-sign counts. Compare M across arms using the common raw quarter amplitude as denominator. Also record the mean per-pair fraction of input energy retained, summing squared norms over both edited value positions before taking the ratio to the targets, and give the geometry by actual word pair.",
+  "predictions": {
+    "H1_energy_reduction": "On reserved words A_value(1) <= 0.75*A_raw(1).",
+    "H2_location_specific": "Compared with BOTH the raw path and the same-row key control, restoring the values reduces M by at least 0.10 times A_raw(1/4), i.e. min(M_raw−M_value,M_key−M_value)>=0.10*A_raw(1/4).",
+    "H3_rule_decisions": "At full distance B_value exceeds BOTH B_raw and B_key by at least 13 of the 256 pairs."
+  },
+  "resolution": "Use the registered study-94 raw resolution rule: the relevant raw amplitude must reach max(0.0001 nats,10 times the largest corresponding even-response difference on the 16 prespecified independent prefix replays). H1 needs the full raw amplitude resolved; H2 needs the raw quarter and eighth amplitudes resolved. Return unevaluable for affected relative predictions and preserve all absolute differences and counts. Report direct-versus-replay discrepancies in model scores and straddling for the two new paths.",
+  "checks": "Pin parent raw and summary hashes and checkpoint files. Parse the printed table and validate both value and key token positions, the two swapped values and the unchanged keys in both rule prompts. Verify the norm identity, restored target norm, unchanged directions, equal radial displacement on each row and zero edits at endpoints. Bound geometric relative discrepancies by 1e-5 using target length or its square as scale. For 4 prespecified pairs per wording, independently mix the table words from a single assignment, derive target length from the squared-distance identity, and score each new state using a cached prefix and native last token. Check fresh unmodified chord logits at the same five coordinates on those pairs against studies 93–94. Require every logit difference <0.0003. Independently recompute the log odds, geometry and decisions, plus a two-orthogonal-unit-vector analytic control.",
+  "interpretation": "A value-specific reduction would support a causal contribution of missing input energy on these finite paths. Failure with verified input restoration would constrain this explanation even if input energy drops substantially. The directional mixtures still differ from ordinary tokens, and a detour in the key word changes which position the model reads. Report both models separately and avoid interpreting a finite response as a phase transition.",
+  "sources": [
+    "https://arxiv.org/abs/1611.01232",
+    "https://proceedings.mlr.press/v70/sundararajan17a.html",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e"
+  ],
+  "coordinates": [
+    -0.25,
+    -0.125,
+    0,
+    0.125,
+    0.25
+  ],
+  "coordinate_order": "Always store the five new coordinates in increasing order, with the value-restored path first and its same-row key control second.",
+  "parent_commit": "8b6bddcea718127640e75bec8dab26ef130cb225",
+  "parent_summary_sha256": "fcf6bf0415e46069d46409b15be65b69f742c5c03d7663c80b34c86eae220a10",
+  "prior_information": "The two vocabularies' straight-line data have already been published. No length-restored or same-row key-control model scores were measured when this protocol was written. Confirmatory decisions use the reserved intervention measurements only."
+}

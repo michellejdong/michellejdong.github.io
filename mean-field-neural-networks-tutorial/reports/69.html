@@ -1,0 +1,173 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do ordinary tokens also favor edits pointing toward themselves?">
+<title>Study 69 · Is end-of-text unusually sensitive compared with ordinary tokens? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 69 · Hidden edits and decision boundaries · Completed</p><h1>Is end-of-text unusually sensitive compared with ordinary tokens?</h1>
+<p class="lede">Across 32,768 reserved edits per arm, all four ordinary tokens favored their own positive direction. Three had baseline win rates below half that of end-of-text after changing the wording. The end token’s excess positive-side share was +0.050 and −0.083 percentage points. Both checkpoint comparisons remain unresolved under the registered matching rules. The original heads reproduced all 144 checked winners.</p><p><a href="mean-field-results.html#study=69&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Qwen2.5’s end-of-text token was far more likely to win after we moved the final state along one sign of its output direction than after reversing that sign. The direction itself was defined from the end token’s output vector. Ordinary words or punctuation might show the same behavior if we target their own vectors. This study compares end-of-text with two ordinary tokens per checkpoint, chosen before testing fresh directions. <a href="reports/68.html">Previous intervention and controls</a> · <a href="protocols/69-protocol.json">Registered predictions and decision rules</a></p>
+<h2>How we chose the controls</h2>
+<p>We used only the 32 descriptive “ticket” prompts with a filler wrapper. For each checkpoint, we counted the winning token under 1,024 previously recorded random directions per prompt. That gave <strong>32,768</strong> fitting decisions. A candidate had to be an ordinary assigned token and had to win at least 32 times across at least eight independent directions.</p>
+<p>We matched two properties. The first was the token’s <strong>win count</strong> on those fitting edits. The second was its <strong>centered row length</strong>. Subtract the same average continuing-token output vector from each token’s output vector, then take its length. This length determines how much a unit movement along that target’s own direction can move its score relative to the average. We preferred candidates within a factor of two in win count and between 0.75 and 1.333 times the end token’s row length. Within those limits, we chose the two nearest candidates by squared distance in the two log ratios. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cab27ee96365404fa5e6b99af208738d4352627f/scripts/language/qwen_matched_ordinary_tokens.py">Matching code (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen checkpoint</th>
+<th>Token</th>
+<th style="text-align:right">Token ID</th>
+<th style="text-align:right">Fitting wins / 32,768</th>
+<th style="text-align:right">Independent directions with a win / 1,024</th>
+<th style="text-align:right">Row length relative to end-of-text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B</td>
+<td>End-of-text</td>
+<td style="text-align:right">151643</td>
+<td style="text-align:right">924</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Period followed by a newline</td>
+<td style="text-align:right">624</td>
+<td style="text-align:right">942</td>
+<td style="text-align:right">57</td>
+<td style="text-align:right">0.856</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Backslash followed by a newline</td>
+<td style="text-align:right">5661</td>
+<td style="text-align:right">951</td>
+<td style="text-align:right">66</td>
+<td style="text-align:right">0.756</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>End-of-text</td>
+<td style="text-align:right">151643</td>
+<td style="text-align:right">3,486</td>
+<td style="text-align:right">400</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Lowercase “no”</td>
+<td style="text-align:right">2152</td>
+<td style="text-align:right">3,245</td>
+<td style="text-align:right">361</td>
+<td style="text-align:right">0.856</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Lowercase “yes”</td>
+<td style="text-align:right">9693</td>
+<td style="text-align:right">2,048</td>
+<td style="text-align:right">225</td>
+<td style="text-align:right">0.805</td>
+</tr>
+</tbody>
+</table></div>
+<p>There were 36 eligible ordinary tokens for 0.5B and 28 for 1.5B. Three and two, respectively, met both matching limits. The four selected controls passed. The weakest frequency match was “yes” at 58.7% of the corresponding end-of-text count. The two punctuation controls each include a newline in a single token. A second tally using a set of tokens for each direction reproduced every frequency and every direction count. <a href="mean-field-results.html#study=69&amp;view=runs&amp;file=48709f33e7c8090a1b64df95c9accf6cc5208f83">All eligible candidates and matching distances</a> · <a href="mean-field-results.html#study=69&amp;view=runs&amp;file=49106869774e646d329ccfe0cc65664fa2e6c1f4">Chosen tokens, decoded strings, and independent row-length checks</a></p>
+<h2>What happened on the reserved prompts</h2>
+<p><strong>All four ordinary tokens favored their own positive direction. Three became too rare to give a fair comparison with end-of-text on the reserved wording.</strong> For example, lowercase “yes” initially won 2,048 times to end-of-text’s 3,486. On the reserved prompts, it won just 117 times to end-of-text’s 1,240. Both comparisons have 32,768 opportunities per token. A token that seldom wins in the first place has few wins that a negative edit can remove.</p>
+<p><figure><img alt="Fitting and held-out baseline win rates for six Qwen token and checkpoint combinations, alongside the fraction of signed wins on the positive side. The 1.5B ordinary words lose most of their baseline wins on the held-out wording." loading="lazy" src="figures/90b2db43747359353fca1a1ea2bafa57eec9f308.webp"/><figcaption><a href="mean-field-results.html#study=69&amp;view=figures&amp;figure=0">Fitting and held-out baseline win rates for six Qwen token and checkpoint combinations, alongside the fraction of signed wins on the positive side. The 1.5B ordinary words lose most of their baseline wins on the held-out wording.</a></figcaption></figure></p>
+<p>Read each row across. On the left, the diamond shows how often that token won when we chose the controls. The dot shows its frequency on fresh directions and reserved wording. The horizontal bars show one standard error across directions. On the right, the point shows what fraction of wins fell on the positive side of that token’s own axis. The bars there are 95% paired-direction bootstrap intervals. An empirical share of 100% means that we observed zero negative-side wins. Resampling those directions cannot reveal a negative-side win that the experiment never saw.</p>
+<h3>What each count means</h3>
+<p>A <strong>win</strong> means the token received the highest next-token score among all 151,936 output IDs. We used 32 reserved “tag” prompts with the same length-matched filler format. For each checkpoint we drew 1,024 independent base directions and shared each one across prompts and target tokens. An <strong>isotropic</strong> edit is equally likely to point in any direction. Reflecting it across the plane perpendicular to the target axis gives a pair of edits that differ only in the sign of that component. A <strong>same-distance rotation</strong> moves as far from the positive edit as its reflection does, while preserving the positive component. All edits use four times the reference length. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cab27ee96365404fa5e6b99af208738d4352627f/scripts/language/measure_qwen_matched_ordinary_tokens.py">Edit construction (private repository)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Qwen</th>
+<th>Token</th>
+<th style="text-align:right">Isotropic wins</th>
+<th style="text-align:right">Positive wins <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>H</mi></mrow></math></span></th>
+<th style="text-align:right">Negative wins <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>L</mi></mrow></math></span></th>
+<th style="text-align:right">Same-distance rotation wins</th>
+<th style="text-align:right">Independent directions with a win on either sign</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5B</td>
+<td>End-of-text</td>
+<td style="text-align:right">1,165</td>
+<td style="text-align:right">2,395</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2,395</td>
+<td style="text-align:right">199</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Period + newline</td>
+<td style="text-align:right">745</td>
+<td style="text-align:right">1,444</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1,465</td>
+<td style="text-align:right">163</td>
+</tr>
+<tr>
+<td>0.5B</td>
+<td>Backslash + newline</td>
+<td style="text-align:right">463</td>
+<td style="text-align:right">991</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">963</td>
+<td style="text-align:right">116</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>End-of-text</td>
+<td style="text-align:right">1,240</td>
+<td style="text-align:right">2,396</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2,403</td>
+<td style="text-align:right">208</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Lowercase “no”</td>
+<td style="text-align:right">178</td>
+<td style="text-align:right">321</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">322</td>
+<td style="text-align:right">35</td>
+</tr>
+<tr>
+<td>1.5B</td>
+<td>Lowercase “yes”</td>
+<td style="text-align:right">117</td>
+<td style="text-align:right">204</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">210</td>
+<td style="text-align:right">24</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each win column has <strong>32,768</strong> opportunities per row. The three targets share the same isotropic decisions within a checkpoint. Applying the three interventions to all three targets and all 64 prompts gave <strong>1,179,648</strong> full-vocabulary decisions across the two checkpoints. All 1,024 directions per checkpoint admitted a matched rotation.</p>
+<h3>Which predictions held?</h3>
+<ol>
+<li><strong>Is end-of-text unusually sensitive?</strong> We measured the positive-side share <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi><mo>=</mo><mi>H</mi><mo>/</mo><mo stretchy="false">(</mo><mi>H</mi><mo>+</mo><mi>L</mi><mo stretchy="false">)</mo></mrow></math></span> for each token. The end token’s share minus the average ordinary share was <strong>+0.050 percentage points</strong> at 0.5B (95% interval 0.000 to +0.175) and <strong>−0.083 points</strong> at 1.5B (−0.222 to 0.000). Both intervals fit within the registered ten-point equivalence margin. But the baseline rates of backslash + newline, “no,” and “yes” were only 39.7%, 14.4%, and 9.4% of their respective end token’s rate. The required minimum was 50% for each control. The registered comparison is <strong>unresolved at both sizes</strong>. All six targets cleared the separate minimum of 50 signed wins across eight directions.</li>
+<li><strong>Does the sign increase an ordinary token’s absolute win rate by at least two percentage points?</strong> Both punctuation tokens passed at 0.5B (+4.41 and +3.02 points). Both words fell short at 1.5B (+0.98 for “no” and +0.62 for “yes”). A token can put all its observed wins on one side and still win very rarely overall.</li>
+<li><strong>Does reversing the sign change a token’s win status at least twice as often as the control rotation?</strong> Yes for all four controls. Sign reversal versus rotation changed the win status on 1,444 versus 247 pairs for period + newline, 990 versus 198 for backslash + newline, 321 versus 51 for “no,” and 204 versus 42 for “yes.” Each count is out of 32,768 paired edits. <a href="mean-field-results.html#study=69&amp;view=runs&amp;file=01a8f82dab9c42d75c37d8ada62b63945e3fa380">Full results, uncertainty, and both prompt wordings</a></li>
+</ol>
+<p>On the original “ticket” wording with fresh directions, the two ordinary words still won on 3,158 and 2,044 isotropic edits, versus 4,160 for end-of-text. This contrasts with 178, 117, and 1,240 on the reserved “tag” wording using those same directions. For safety research, the distinction matters. Measuring a large response to an edit chosen from an ending token’s own output vector can reveal how to move its score. Deciding whether stopping is unusually fragile also requires ordinary comparison tokens that have similar opportunities to win on the evaluation prompts. These experiments measure the first greedy token after an internal edit on a fixed set of synthetic prompts.</p>
+<h2>Directory and reproduction</h2>
+<ul>
+<li><a href="protocols/69-protocol.json">Protocol</a> fixes the fitting split, weights, fresh seeds, support thresholds, and confidence interval.</li>
+<li><a href="mean-field-results.html#study=69&amp;view=runs&amp;file=8194cde3ca016959acfae8a4fafac2a5edd81fbc">0.5B frozen targets</a> and <a href="mean-field-results.html#study=69&amp;view=runs&amp;file=6bab615a6a81ccbdadf2cf36c399e14434cc3f83">1.5B frozen targets</a> contain the target IDs, axes, source hashes, and full fitting histograms.</li>
+<li>The <a href="mean-field-results.html#study=69&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-matched-ordinary-tokens%2Fqwen2.5-0.5b-instruct%2Fbatches%2F">0.5B batches</a> and <a href="mean-field-results.html#study=69&amp;view=runs&amp;prefix=data%2Flanguage%2Fqwen-matched-ordinary-tokens%2Fqwen2.5-1.5b-instruct%2Fbatches%2F">1.5B batches</a> hold all winning IDs, base directions, seeds, and replay IDs. <a href="mean-field-results.html#study=69&amp;view=runs&amp;file=4560d276642bb1e75ae8ffd5bdf31c7306cc625b">Per-prompt counts</a></li>
+<li>The checkpoint’s original normalization and output head reproduced all 144 checked winning IDs on one reserved prompt, across the three targets, three arms, eight directions, and two checkpoints. A second implementation recovered all 72 endpoint counts and all 8,000 bootstrap contrasts across the two wordings and two checkpoints. Each resample keeps an entire direction together across prompts and targets. The uncertainty describes new directions for this fixed prompt panel. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/cab27ee96365404fa5e6b99af208738d4352627f/scripts/language/verify_qwen_matched_ordinary_tokens.py">Independent calculation (private repository)</a> · <a href="mean-field-results.html#study=69&amp;view=runs&amp;file=dd524d4c563ff1a4258596eb639c2af51c52a7b8">Verification record</a></li>
+<li>Checkpoint sources are pinned to their measured weights. <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/tree/7ae557604adf67be50417f59c2c2f167def9a775">Qwen2.5-0.5B-Instruct</a> · <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/tree/989aa7980e4cf806f80c7fef2b1adb7bc71aa306">Qwen2.5-1.5B-Instruct</a></li>
+</ul>
+<p>Set <code>WEIGHTS</code> to the parent of the two pinned Qwen checkpoint directories.</p>
+<pre><code class="language-sh">python scripts/language/qwen_matched_ordinary_tokens.py --weights-root "$WEIGHTS"
+python scripts/language/measure_qwen_matched_ordinary_tokens.py --weights-root "$WEIGHTS"
+python scripts/language/analyze_qwen_matched_ordinary_tokens.py
+python scripts/language/verify_qwen_matched_ordinary_tokens.py
+</code></pre>
+</article><footer><p>Archived at <code>cab27ee96365404fa5e6b99af208738d4352627f</code> · <code>reports/qwen-matched-ordinary-tokens/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

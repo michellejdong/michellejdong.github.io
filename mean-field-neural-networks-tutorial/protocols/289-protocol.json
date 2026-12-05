@@ -1,0 +1,77 @@
+{
+  "study": 289,
+  "question": "When two facts exchange answers, does the header effect follow the named question or the word that now answers it?",
+  "parent": "a91cb1c737e1b29592bb347a4060507cf3ef2daa",
+  "source_panel": "data/language/matching-a-fact-or-its-position",
+  "data": {
+    "original_native": "0911aca604af752650705f025fd152f83b96dafc",
+    "checkpoint_specs": "data/language/the-same-readouts-after-instruction-tuning/protocol.json",
+    "design": "5bdf0f0a90689b085a1daf9e0db6bc697b800dcb"
+  },
+  "model_revisions": {
+    "instruct": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+    "base": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2"
+  },
+  "design": "Use the original factual order of all 32 affirmative groups from Study 288. The first two questions address the two edited facts. Independently exchange their complete address clauses and their label words. The original (A) and both exchanges (B) preserve the correct word at each address. The address-only (X) and word-only (W) exchanges assign the same new correct word to each address in opposite physical positions. Keep the literal question, header, four label words, number of facts, fillers and candidate token IDs fixed. The two questions about untouched facts provide matched controls under the same edits. Retain both physical header pairs and both factual assignments.",
+  "readout": "For each of the four questions use Study 288's signed marginal effect D of reversing the other header pair on the high-ID minus low-ID candidate logit gap. For the two edited questions let c=(D0−D1)/2. For the two untouched questions let c=(D2−D3)/2. Keep question order fixed across the four arms.",
+  "patterns": {
+    "fixed": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "address_position": [
+      1,
+      -1,
+      1,
+      -1
+    ],
+    "word_position": [
+      1,
+      1,
+      -1,
+      -1
+    ],
+    "answer_binding": [
+      1,
+      -1,
+      -1,
+      1
+    ]
+  },
+  "arm_order": [
+    "A",
+    "X",
+    "W",
+    "B"
+  ],
+  "statistics": "Compute m_h=mean(h*c) over the four conditions for each sign vector h within a table. The four squared coefficients sum to mean(c²). Average squared coefficients over tables before dividing by total energy E. The primary difference B=(E_fixed−E_answer_binding)/E uses the edited query pair. The control S is the edited minus untouched answer-binding share, with each share normalized by its own pair's signal energy. Report component energies, shares, and largest patterns, including position effects. For every pattern predict each omitted condition from the signed mean of the other three. Its mean squared error is (16/9)(E−E_h). Record that error and the zero-forecast error E. A pattern has lower held-out error than zero when E_h/E>7/16.",
+  "prediction": "On the new instruction-tuned panel I predict B≥+0.10. B≤−0.10 favors a contrast reversing with the correct answer. Each direction requires agreement in sign in both physical header pairs, both word families, and at least 12 of 16 paired block omissions. Attributing a reversing effect specifically to the changed binding additionally requires S≥+0.05 under the same checks. S≤−0.05 with agreement indicates a larger binding-pattern share on untouched questions. A missed threshold or sign check, or zero relevant energy, is unresolved. Apply the same rules descriptively on the base model. The fixed pattern includes stable cues in the question. Evaluate each pattern against the zero forecast separately.",
+  "archival_comparison": "On the archived negative-question tables compare the neutral contrast with an exchange of its own pair of factual addresses and the matched exchange of the other pair of addresses. Both interventions retain the original positions of the label words. Measure separately for original and completely reversed factual order in the rotated cohort on both checkpoints. Report signed agreement and matched, sign-flipped and zero MSE for each query pair. For the edited queries these archived moves change both the correct word and the addressed position.",
+  "measurement": "Use the 8,192 original affirmative native inputs per checkpoint from Study 288 as baseline, checking the native scores and checkpoint hashes against its independent replay. Check all three new arms for literal overlap with the earlier prompt archives. Freeze the literal assignments and native baseline D values before scoring new model inputs. No fitted parameters.",
+  "denominators": {
+    "groups": 32,
+    "original_factual_pairs": 16,
+    "assignments": 2,
+    "physical_header_pairs": 2,
+    "queries": 4,
+    "conditions": 4,
+    "factorial_tables_per_model": 128,
+    "query_pair_contrasts_per_condition": 256,
+    "edited_contrasts_across_conditions": 512,
+    "untouched_contrasts_across_conditions": 512,
+    "baseline_inputs_per_model": 8192,
+    "new_inputs_per_model": 24576,
+    "omissions": 16,
+    "groups_per_omission": 24
+  },
+  "synthetic_seed": 289,
+  "sources": [
+    "https://aclanthology.org/2021.emnlp-main.565/",
+    "https://aclanthology.org/2024.tacl-1.9/",
+    "https://arxiv.org/abs/2502.02737",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac"
+  ]
+}

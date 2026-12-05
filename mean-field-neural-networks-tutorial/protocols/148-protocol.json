@@ -1,0 +1,87 @@
+{
+  "study": 148,
+  "question": "Do hidden readout reversals on a frozen final Pythia body survive when each historical checkpoint supplies its own states?",
+  "parent": {
+    "revision": "a5fab176f2685ce4c15315966f96d7fd588608ee",
+    "readout_protocol_sha256": "b4423508c4a5d0c49debafa24d73fee3adeafbca229b549c520c891eee31f95e",
+    "retrieval_protocol_sha256": "db0521f8aba9bc3d686ebf59813830f0019fb97d132ece108774cde2b5f4754f"
+  },
+  "stage": "The two-word readout shifts on final states are published. Only source layouts, configurations and runner availability were inspected for the historical bodies before registration. No historical-body prompt outcomes informed the predictions.",
+  "models": {
+    "pythia70": {
+      "repo": "EleutherAI/pythia-70m",
+      "final_body_revision": "a39f36b100fe8a5377810d56c3f4789b9c53ac42",
+      "config_sha256": "002050231a9b1ec3ac77aa6b9b3bbdc4d923f4068a7dd33b8da72a9bd6ad9a43",
+      "width": 512
+    },
+    "pythia160": {
+      "repo": "EleutherAI/pythia-160m",
+      "final_body_revision": "50f5173d932e8e61f858120bcb800b97af589f46",
+      "config_sha256": "76eb275107220e450d31258f792a2efcbee109d8b62ae0088260057dec06362f",
+      "width": 768
+    }
+  },
+  "splits": {
+    "pilot": {
+      "windows": [
+        [
+          32000,
+          48000,
+          64000
+        ]
+      ],
+      "contexts": [
+        "red/blue bin"
+      ],
+      "configurations_per_size": 64
+    },
+    "reserved": {
+      "windows": [
+        [
+          4000,
+          8000,
+          12000
+        ],
+        [
+          64000,
+          80000,
+          96000
+        ],
+        [
+          96000,
+          112000,
+          128000
+        ]
+      ],
+      "contexts": [
+        "green/black box",
+        "white/pink bag",
+        "gold/gray folder",
+        "brown/orange jar"
+      ],
+      "configurations_per_size": 256
+    }
+  },
+  "case_selection": "Use every case and full token-ID sequence from study 120 in its original order, both complementary question targets, both assignments and both fact orders. Within each split use exactly the time windows and source commits of study 147. These are prospective historical-body measurements on known fixed-body panels.",
+  "threshold": 0.001,
+  "design": "For each window evaluate all nine combinations of the trained body and trained label readout at the left, middle and right steps. Include the published three-head path on the final body and compute each historical body's final post-LayerNorm last-token state. The native path takes the three diagonal entries. A label contrast is positive for a query shift above +0.001, negative below -0.001, and tied otherwise. Retrieval is a within-prompt two-candidate logit difference of differences.",
+  "controls": "Use the same input IDs and attention mask for each body's three heads. Also compare the correctly time-matched assignments of historical readouts to both three-cycle derangements. Each control uses each of the three bodies and readouts exactly once and mismatches all three steps. Fixed-body and fixed-head curvature, as well as the symmetric two-factor decomposition, will be reported for every case.",
+  "definition": "G_ij = (h_i(query_a)-h_i(query_b)) dot (row_j(a)-row_j(b)). For each endpoint s=L,R, split G_MM-G_ss into body B_s=((G_MM-G_sM)+(G_Ms-G_ss))/2 and head H_s=((G_MM-G_Ms)+(G_sM-G_ss))/2. Average each component across s. Their sum equals native midpoint minus average native endpoints. A hidden reversal requires equal decisive endpoint signs and the opposite decisive sign at the midpoint.",
+  "predictions": {
+    "H1": "Fewer than half of the primary frozen-final-body hidden reversals reproduce the identical signed triplet on the native historical diagonal in each size/window. Retain exact matches, opposite-direction reversals, ties, changed endpoints and every case ID. An empty frozen-reversal denominator is unresolved.",
+    "H2": "In each size/window the absolute symmetric body contribution to the native midpoint deviation strictly exceeds the absolute readout contribution on at least 75% of all configurations. Keep exact ties in the full denominator.",
+    "H3": "In each size/window the native chronological pairing produces a strictly larger mean signed query shift than both cyclically mismatched readout assignments for at least 12 of the 16 word pairs. For each word pair, average over its configurations and the three steps with equal weight. Report both control values and ties. There is no outcome-based case filtering."
+  },
+  "checks": [
+    "Validate the compact GPT-NeoX decoder against the archived standard full decoder on final-checkpoint states and candidate logits using identical input IDs. Check every trainable parameter by name and shape, record the exact source byte ranges and hashes, and apply the verified config, dtype conversion, attention mode and tokenizer identity. Unevaluated vocabulary rows are unnecessary for these two-candidate scores.",
+    "Recompute native and crossed shifts in float64 from four label logits, verify the symmetric identity and independently sum the two possible factor-order differences. Archive the per-prompt native float32 candidate logits. Report differences in native and double-precision decisions.",
+    "Rerun individual prompt sequences using the actual input embedding vectors instead of the compact-ID lookup, on the assignment=0/order=0 configuration of every word pair and context. Add every published batch or single-sequence middle tie or reversal among equal decisive endpoints in any window of the current split. Reuse this split-wide selection at every step. Archive all per-checkpoint sign and native-path discrepancies. The primary whole-panel results use batched hidden states.",
+    "Runs are deterministic in eval mode on CPU with float32 model arithmetic. NumPy scores saved states in float64. Set the decoder-construction seed to 148 and load all trained parameters. Preserve both negative and positive effects."
+  ],
+  "scope": "A hidden reversal is a change in the relative two-word query response at three observed steps. Separate effects are controlled checkpoint swaps. Native paths use three historical models, but the panel does not measure greedy accuracy or identify a critical point.",
+  "sources": [
+    "https://proceedings.mlr.press/v202/biderman23a.html",
+    "https://huggingface.co/docs/transformers/model_doc/gpt_neox",
+    "https://github.com/huggingface/safetensors#format"
+  ]
+}

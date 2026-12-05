@@ -1,0 +1,32 @@
+{
+  "study": 64,
+  "parent": "d352df4c3d38c1c9e29c1583380ee5cc6a8d3bdb",
+  "question": "Which part of the LFM2 chat wrapper stabilizes stopping: the opening context, the closing assistant cue, or their combination?",
+  "basis": "Study 63 compared both native segments together with both replaced by ordinary periods. At a fixed relative length, stop switches were 0/8,192 with both native and 606/8,192 with both filler on the 32 tag prompts. That design cannot identify which segment matters. No mixed-wrapper model outputs or fresh-direction outcomes have been measured.",
+  "model": "lfm2-350m",
+  "revision": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+  "input_manifest_sha256": "6a87dad138d91a8b951b8fce8129f1d52f05b536e2fe919ec3105d3672c31204",
+  "original_directions_sha256": "e8768b0a0ffd6dfaf2da59f530b59ba871b8460b978dd501e10aca90db5f0a63",
+  "directions_per_bank": 256,
+  "fresh_seed": 946403,
+  "width": 1024,
+  "conditions": [
+    "prefix_only",
+    "suffix_only"
+  ],
+  "factorial": "Take each of the 64 frozen native-chat token arrays and its matched period version. Tokens before the first content token constitute the opening segment. Tokens after the last content token constitute the closing segment. Treat each entire segment as either native or period filler. Keep every user token at its original index. In prefix_only use the native opening and the filler closing. In suffix_only use the filler opening and the native closing. Use both native and both filler from study 63 as existing controls.",
+  "measurement": "For all four cells, hold edit size fixed to sqrt(1024) times the parent plain-token radius for that card, relative to the current state's own length. Record the native and edited first token, stopping as official EOS ID 7, total token switches, and the edited IDs. Evaluate the same original 256 directions and a fresh 256-direction panel from PCG64(946403) normalized standard Gaussian vectors in 1024 dimensions. The original control outcomes are already known; re-evaluate both controls in the fresh bank.",
+  "predictions": {
+    "max_suffix_only_minus_full_chat_stop_switch_rate": 0.02,
+    "min_filler_minus_suffix_only_stop_switch_rate": 0.04,
+    "max_abs_prefix_only_minus_filler_stop_switch_rate": 0.03,
+    "min_prefix_only_minus_suffix_only_stop_switch_rate": 0.03
+  },
+  "rules": "Evaluate all four criteria separately on the 32 tag cards in each direction bank. Tickets are descriptive. Quote counts out of 8192 for each cell in each split/bank, and paired uncertainty from independent direction means. Report the interaction p(both native) - p(prefix only) - p(suffix only) + p(both filler) even if the simple closing-cue explanation fails. With a strong interaction neither segment alone may reproduce native chat.",
+  "checks": "Validate exact two-by-two segment composition, lengths and identity of every content position on all cards. Verify mixed clean states on card 49, then independently replay the first eight edits from each bank for every cell on that card with the native readout. The opening and closing segments may each contain several tokens; the result can attribute an effect to a segment as a whole.",
+  "sources": [
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://huggingface.co/docs/transformers/chat_templating",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/d352df4c3d38c1c9e29c1583380ee5cc6a8d3bdb/reports/chat-readout-geometry/README.md"
+  ]
+}

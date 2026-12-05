@@ -1,0 +1,146 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Does the model favor the label “Second” or the later line?">
+<title>Study 88 · When equal-length tag lines trade places, does a specific tag or the later tag better recover the card&#x27;s position effect? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 88 · Rules, tags and calibration · Completed</p><h1>When equal-length tag lines trade places, does a specific tag or the later tag better recover the card&#x27;s position effect?</h1>
+<p class="lede">Qwen 0.5B favored the Second tag in both printed orders in 16/16 matched cases on each vocabulary. Qwen 1.5B favored the later tag on the original vocabulary. With oval/diamond and sun/moon, Second led by 18.74 points when printed first, leaving this case unresolved at the registered 20-point margin. Keeping both tags met the recovery criterion in all four model-and-vocabulary combinations.</p><p><a href="mean-field-results.html#study=88&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>Imagine two cards with the same table, the same tags, and the same ink. The table says whether the first tag is paired with the second. One card prints the first tag above the ink and the second below. The other reverses just the tag lines. A model that uses the <strong>later tag</strong> should switch which line it reads. A model that uses the <strong>lookup key</strong> should keep reading the line labeled “First tag,” even when it moves. <a href="reports/87.html">Previous experiment with all three fact lines</a></p>
+<p><strong>Qwen 0.5B favored “Second tag” for all 16 matched cases in both printed orders, on both vocabularies. Qwen 1.5B's preference for the later tag on the original words did not replicate on the reserved words.</strong> All four panels met the predictions about the late ink control and keeping both tag lines together. <a href="mean-field-results.html#study=88&amp;view=runs&amp;file=baf91640e4ccaed1e1fcb346009e94e5a93ea757">Complete four-panel results</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mirror layout A</th>
+<th>Mirror layout B</th>
+<th>Control with ink last</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First tag: circle</td>
+<td>Second tag: cat</td>
+<td>First tag: circle</td>
+</tr>
+<tr>
+<td>Ink color: orange</td>
+<td>Ink color: orange</td>
+<td>Second tag: cat</td>
+</tr>
+<tr>
+<td>Second tag: cat</td>
+<td>First tag: circle</td>
+<td>Ink color: orange</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fourth layout puts the ink first, then the first and second tags. All four use the same eight combinations of tag words and ink color, in two printed key orders. This gives 16 matched comparisons per layout. The lookup table has one unused row. We print it above or below the two relevant rows. Moving that unused row gives us a small, measurable change in the model's preference for yes or no. <a href="protocols/88-protocol.json">Study design, exact thresholds, and checkpoints</a></p>
+<h2>What the experiment changes</h2>
+<p>For each printed card, two versions of the rule make opposite answers correct. We make the final prompt token's internal state identical across these two versions halfway through Qwen. We then choose which earlier positions can still supply different attention <strong>keys</strong> and <strong>values</strong> to the two answers. Keys help determine where the model attends, and values supply information from those positions. The reference keeps rule-specific memory at all three fact lines. Other conditions retain just one line, both tags together, or just the colon, value word, and newline of one line. The last comparison gives each field exactly three tokens. <a href="https://arxiv.org/abs/1706.03762">Attention mechanism</a> · <a href="https://arxiv.org/abs/2309.16042">Activation-patching methods</a></p>
+<p>For each card and table order, we measure how much moving the unused row changes the model's response to the rule. We then compare that change with the reference on the <strong>same example</strong>. Our <strong>recovery error</strong> adds up the absolute discrepancies across examples and divides by the total absolute reference effect. An error of 0% means exact recovery. A condition that produced zero effect on every example would score 100% error. Values above 100% are possible.</p>
+<h2>What would distinguish the explanations?</h2>
+<ol>
+<li>With ink between the two tags, we predict that the tag printed later will have at least 20 percentage points less recovery error in <strong>both</strong> printed orders.</li>
+<li>With ink last, we predict that the second tag still beats the ink line by at least 20 points, using both whole lines and equal-length three-token endings.</li>
+<li>Across all four layouts, we predict that keeping both tag lines gives at most 25% recovery error.</li>
+</ol>
+<p>The two mirrored layouts have the same words, ink, table order, total length, and available token positions. Each five-token tag moves into the slot the other tag vacates, exchanging its distance from the answer. This within-card comparison tests whether line identity or serial position better predicts the direct memory available to the answer token. It complements earlier work showing that information placement can affect retrieval in language models. <a href="https://aclanthology.org/2024.tacl-1.9/">Position and retrieval in language models</a></p>
+<h2>What happened on circle/square and cat/dog?</h2>
+<p><figure><img alt="Four panels show single-line recovery errors across two model sizes and two vocabularies. Qwen 0.5B consistently favors Second tag. In the reversed layout, Qwen 1.5B favors First on the original words and weakly favors Second on the reserved words." loading="lazy" src="figures/cc20a0bb9cd4b6ddc58f2e816c13ef8056c622dd.webp"/><figcaption><a href="mean-field-results.html#study=88&amp;view=figures&amp;figure=0">Four panels show single-line recovery errors across two model sizes and two vocabularies. Qwen 0.5B consistently favors Second tag. In the reversed layout, Qwen 1.5B favors First on the original words and weakly favors Second on the reserved words.</a></figcaption></figure></p>
+<p>In the figure, shading marks the two layouts with the ink line fixed in the middle. The dashed line shows <strong>100% recovery error</strong>, the error from predicting zero effect on every example. Each table entry uses the same 16 matched card-and-order comparisons within its layout.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model and order of the fact lines</th>
+<th style="text-align:right">Keep First tag</th>
+<th style="text-align:right">Keep Second tag</th>
+<th style="text-align:right">Keep both tags</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B · First → ink → Second</td>
+<td style="text-align:right">100.24%</td>
+<td style="text-align:right"><strong>13.54%</strong></td>
+<td style="text-align:right">1.59%</td>
+</tr>
+<tr>
+<td>Qwen 0.5B · Second → ink → First</td>
+<td style="text-align:right">114.01%</td>
+<td style="text-align:right"><strong>10.94%</strong></td>
+<td style="text-align:right">2.92%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B · First → ink → Second</td>
+<td style="text-align:right">99.97%</td>
+<td style="text-align:right"><strong>5.01%</strong></td>
+<td style="text-align:right">5.89%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B · Second → ink → First</td>
+<td style="text-align:right"><strong>170.43%</strong></td>
+<td style="text-align:right">225.28%</td>
+<td style="text-align:right"><strong>15.77%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The registered order prediction failed for 0.5B and held for 1.5B.</strong> In the smaller checkpoint, the Second tag line came closer on all 16 configurations in <em>both</em> mirrored layouts. In the larger checkpoint, all 16 favored Second when it was printed last. When First was printed last, 10 favored First and 6 still favored Second. Dropping any one of the eight matched combinations of tag words and ink preserved each checkpoint's aggregate classification. <a href="mean-field-results.html#study=88&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-fact-lines%2Fsource%2Fqwen2.5-0.5b-instruct%2F">0.5B conditions and per-example effects</a> · <a href="mean-field-results.html#study=88&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-fact-lines%2Fsource%2Fqwen2.5-1.5b-instruct%2F">1.5B conditions and per-example effects</a></p>
+<p><strong>How can the better single line have 170% error?</strong> In the reversed layout, the larger model's full-facts effect averaged 0.07439 natural-log units in magnitude. The mean absolute errors were 0.12678 for First alone, 0.16759 for Second alone, and 0.01173 for both. The 170% figure ranks the first of two poor single-line reconstructions. We also added the two single-line responses on each example and subtracted the fully averaged response to count that baseline once. This reconstruction differed from the measured two-line response by 5.69% of the reference magnitude. Much of the improvement from keeping both lines is consistent with their individual signed responses combining. This additivity check was descriptive. <a href="mean-field-results.html#study=88&amp;view=runs&amp;file=3361a3bddfb711e9f36b8d1d97d3a109962eccb6">Per-layout denominators, signed effects, and additivity check</a></p>
+<p>The other two predictions held on both checkpoints. When ink was printed last, the Second tag had 85.78 percentage points less error than ink in 0.5B and 94.90 points less in 1.5B. Comparing equally long three-token endings gave advantages of 86.33 and 95.05 points. Across all 64 card-and-order comparisons, keeping both tag lines produced <strong>2.01%</strong> recovery error in 0.5B and <strong>3.77%</strong> in 1.5B.</p>
+<p>For an audit of the larger model, selecting the best single line could hide a pair of signals that jointly reproduce the answer preference. The experiment lets unedited, shared information elsewhere in the prompt and the halfway cue participate in the readout. An early tag can therefore carry rule-sensitive information even when the other tag appears later. The printed label “Second tag” also travels with the proposed partner word. Separating the label from the partner role would require another experiment.</p>
+<h2>Did the order effect transfer to oval/diamond and sun/moon?</h2>
+<p>We published both original-word panels before running these comparisons. The 32 card designs, table placements, checkpoint weights, interventions, and decision thresholds stayed fixed.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Reserved vocabulary and printed line order</th>
+<th style="text-align:right">Keep First tag</th>
+<th style="text-align:right">Keep Second tag</th>
+<th style="text-align:right">Keep both tags</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen 0.5B · First → ink → Second</td>
+<td style="text-align:right">100.24%</td>
+<td style="text-align:right"><strong>8.66%</strong></td>
+<td style="text-align:right">1.90%</td>
+</tr>
+<tr>
+<td>Qwen 0.5B · Second → ink → First</td>
+<td style="text-align:right">122.78%</td>
+<td style="text-align:right"><strong>22.26%</strong></td>
+<td style="text-align:right">3.81%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B · First → ink → Second</td>
+<td style="text-align:right">100.72%</td>
+<td style="text-align:right"><strong>14.51%</strong></td>
+<td style="text-align:right">6.36%</td>
+</tr>
+<tr>
+<td>Qwen 1.5B · Second → ink → First</td>
+<td style="text-align:right">78.83%</td>
+<td style="text-align:right"><strong>60.09%</strong></td>
+<td style="text-align:right">20.51%</td>
+</tr>
+</tbody>
+</table></div>
+<p>In the larger model's reversed layout, Second had 18.74 percentage points less error than First. The registered later-tag prediction required <strong>First</strong> to lead by at least 20 points in this layout. That prediction failed. A classification as “fixed Second tag” also required a 20-point lead in both layouts, so the reserved-word result is <strong>unresolved</strong> under the frozen rule. Of the 16 matched configurations, 9 favored Second in both orders, 6 switched to First when it came last, and 1 switched the other way. Removing each of the eight matched word-and-ink combinations in turn yielded four unresolved classifications and four “fixed Second tag” classifications. <a href="mean-field-results.html#study=88&amp;view=runs&amp;file=009d9cf71c85f9862c2e56a7aa2d62cb242c767a">Reserved-word decisions, individual counts, and sensitivity checks</a></p>
+<p>For 0.5B, all 16 favored Second in both mirrored orders again. Across all four layouts, keeping both tags gave 2.88% error in 0.5B and 8.08% in 1.5B on the reserved words. The equal-token comparison still favored the Second tag over irrelevant ink printed last by 93.24 and 91.89 points. Thus the order-reversal prediction held in one of four model-and-vocabulary panels. Both other predictions held in all four. <a href="mean-field-results.html#study=88&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-fact-lines%2Ftransfer%2Fqwen2.5-0.5b-instruct%2F">0.5B measurements</a> · <a href="mean-field-results.html#study=88&amp;view=runs&amp;prefix=data%2Flanguage%2Frule-fact-lines%2Ftransfer%2Fqwen2.5-1.5b-instruct%2F">1.5B measurements</a></p>
+<h3>Verification and reproduction</h3>
+<p>These original-word results contain 512 native prompts and 6,144 answer-score vectors under 12 conditions. Five shared conditions reproduced the earlier study. Independent full-sequence runs checked 512 individual logits across the two checkpoints, four layouts, and both row placements. The largest discrepancy was below 0.000069 per logit. A separate calculation rebuilt the recovery errors from the archived per-example effects to within 0.000000000000001. Across both vocabularies the study includes 1,024 native prompts, 512 paired rules across placements, 12,288 answer-score vectors and 1,024 independently replayed logits. <a href="mean-field-results.html#study=88&amp;view=runs&amp;file=3361a3bddfb711e9f36b8d1d97d3a109962eccb6">Verification and matched-case counts</a></p>
+<p>From the repository root, supply the two pinned checkpoint directories to run the model. The capture command verifies each completed group of eight pairs before resuming. The remaining commands use the archived measurements.</p>
+<pre><code class="language-sh">for model in qwen2.5-0.5b-instruct qwen2.5-1.5b-instruct
+do
+  python scripts/language/rule_fact_lines.py --model "$model" --phase source --weights-root /path/to/checkpoints
+  python scripts/language/analyze_rule_fact_lines.py --model "$model" --phase source
+done
+python scripts/language/check_rule_fact_lines.py --phase source
+python scripts/language/plot_rule_fact_lines.py
+</code></pre>
+<p>Repeat with <code>--phase transfer</code> for the reserved words. Once both phases are available, rebuild the complete verification and figure.</p>
+<pre><code class="language-sh">python scripts/language/check_rule_fact_lines.py
+python scripts/language/plot_rule_fact_lines.py
+</code></pre>
+</article><footer><p>Archived at <code>5c9931bb1c257c25a49da8cc42cbc1034aadd902</code> · <code>reports/rule-fact-lines/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

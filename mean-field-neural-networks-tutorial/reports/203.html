@@ -1,0 +1,152 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Do the Set and Zone effects leave a large joint response?">
+<title>Study 203 · After subtracting separate Set and Zone effects, does the remaining joint response follow words moved to the opposite Zone? | Mean-field neural networks</title>
+<link rel="stylesheet" href="reports/report.css"></head><body><header><nav aria-label="Tutorial"><a href="index.html">Mean-field tutorial</a><a href="mean-field-results.html#browse=contents">All results</a></nav></header>
+<main><p class="meta">Study 203 · Lists, negation and record addresses · Completed</p><h1>After subtracting separate Set and Zone effects, does the remaining joint response follow words moved to the opposite Zone?</h1>
+<p class="lede">The joint contrast exceeded +0.10 log units across both word placements and both line arrangements on 47/288 Set-affirmative-first and 49/288 Zone-affirmative-first exchanges, below the required 173. Additive completion recovered 84.2–86.5% of held-out four-record winners and beat averaging the same three questions by 19.7–29.8 percentage points. All four wordings improved in all six groups. All 768 replays retained their winners and all 3,840 tested candidate ranks.</p><p><a href="mean-field-results.html#study=203&view=figures">Explore this study in the interactive atlas →</a></p>
+<article>
+<p>In the preceding experiment, LFM2 favored both printed coordinates at both line placements on 259/288 and 244/288 exchanges when the affirmative clue came first. Independent responses to Set and Zone can produce exactly this pattern. We test what is left when we subtract those two responses. <a href="reports/202.html">Single-coordinate results</a></p>
+<p>We keep all four questions about a table and exchange the words at Zone X and Zone Y within each Set. The four words each move to an adjacent address. For example, the old A,X word moves to A,Y while the old B,Y word moves to B,X. Exactly four record-label tokens change. The header, note, record order, question and token count match. We repeat the exchange under both of the earlier physical line arrangements. This Zone exchange gave distinct questions throughout the panel in a text-only comparison against the preceding studies. <a href="protocols/203-protocol.json">Protocol and checkpoint fingerprints</a> · <a href="https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e">Pinned LFM2-350M release</a></p>
+<h2>What the interaction measures</h2>
+<p>Let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mrow><mi>q</mi><mo>,</mo><mi>k</mi></mrow></msub></mrow></math></span> be the log probability of the word physically at address <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi></mrow></math></span> after the question prints <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>q</mi></mrow></math></span>. In the order A,X · A,Y · B,X · B,Y, let <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math></span>. The positive entries form one diagonal of the square, and the negative entries form the other. We compute</p>
+<div class="math block">
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>8</mn></mrow></mfrac><munder><mo>∑</mo><mrow><mi>q</mi><mo>,</mo><mi>k</mi></mrow></munder><msub><mi>h</mi><mi>q</mi></msub><mspace width="0.167em"></mspace><msub><mi>h</mi><mi>k</mi></msub><mspace width="0.167em"></mspace><msub><mi>L</mi><mrow><mi>q</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>.</mo></mrow></math>
+</div>
+<p>This is the mean log probability in the eight cells where the question and word share a diagonal minus the mean in the eight cells where they lie on opposite diagonals. It also equals the mean score of the four diagonal-preserving word assignments minus the mean score of the four diagonal-reversing assignments. Here each assignment score is the mean of four log probabilities.</p>
+<p>Suppose a word gets a fixed preference, a response specific to the printed Set and a response specific to the printed Zone. Each contribution cancels in <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span>, as does the question's normalization constant. If a model gives an extra <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>α</mi></mrow></math></span> logits to the exact printed record, its contribution is <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math></span>. Giving the same bonus to the meaning-correct record under one negation contributes <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>−</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math></span>. Giving the bonus to the diagonally opposite record also produces <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>+</mo><mi>α</mi><mo>/</mo><mn>2</mn></mrow></math></span>, so this measurement resolves only diagonal membership. Four-condition contrasts have also been used to test language models on grammatical dependencies. <a href="https://aclanthology.org/W18-5423/">Wilcox et al., 2018</a></p>
+<p>A particular word can prefer one combination of Set and Zone without regard to where the word is printed. Our matched exchange moves every word to the opposite diagonal. If its scores stay attached to its identity, the sign of <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></span> reverses. A positive contrast that follows the physical words through their move would survive in both tables. We use both line arrangements and keep one exchange as the unit.</p>
+<h2>Predictions recorded before scoring</h2>
+<ol>
+<li>When the affirmative clue comes first, we predict <span class="math inline"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi><mo>&gt;</mo><mn>0.10</mn></mrow></math></span> natural-log units in both word placements and both line arrangements on at least 60% of the 288 held-out exchanges. Each of the two affirmative-first conditions must also have a majority in at least five of six groups. The cutoff corresponds to a factor of about 1.105 between geometric means of word probabilities. We count a consistently negative contrast and both negation-first wordings separately.</li>
+<li>We hide each of the four questions in turn. Under additivity, its log-score vector is the sum of the two neighboring question vectors minus the diagonally opposite vector, up to a common offset. The matched control averages those same three vectors. We predict that the additive estimate recovers the model's measured four-record winner at least ten percentage points more often than the control for each wording, with a positive difference in at least five groups. A tied prediction or tied measured winner counts as a miss. All sixteen comparisons per exchange stay in the denominator.</li>
+</ol>
+<p>The pilot has 48 exchanges. Each of the six held-out groups has 48. The control matrices were recorded in study 202. The exchanged-word questions are new. Each split includes eight new panels spanning the two clause orders, two polarities and two line layouts. The new captures contain 1,536 pilot presentations and 9,216 held-out presentations. Four full questions per selected exchange are also replayed one at a time, giving 128 pilot and 768 held-out individual checks. <a href="mean-field-results.html#study=203&amp;view=runs&amp;file=b5ff2323f049dd28015dc30507869a2606540085">Tokenized pilot design</a> · <a href="mean-field-results.html#study=203&amp;view=runs&amp;file=d759487aeeeb98ef622fdfeb460d8563449c2984">Tokenized held-out design</a></p>
+<h2>Held-out outcome</h2>
+<p>The additive forecast recovered LFM2's measured four-record winner on <strong>84.2% to 86.5%</strong> of predictions across the four wordings. It beat the mean of the same three known questions by <strong>19.7 to 29.8 percentage points</strong>. All four comparisons cleared the registered ten-point cutoff and improved in every held-out group. The denominator is 4,608 predictions per wording, with sixteen related predictions on each of 288 exchanges. <a href="mean-field-results.html#study=203&amp;view=runs&amp;file=994972a40ac9816a5350976af0b3c857e30c2fed">Held-out scores, prediction disagreements and group counts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>First clue</th>
+<th>Second clue</th>
+<th style="text-align:right">Positive joint effect in all four tables</th>
+<th style="text-align:right">Negative joint effect in all four tables</th>
+<th style="text-align:right">Withheld winner recovered by addition</th>
+<th style="text-align:right">Withheld winner recovered by the mean</th>
+<th style="text-align:right">Gain in percentage points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set affirmative</td>
+<td>Zone negated</td>
+<td style="text-align:right">47/288</td>
+<td style="text-align:right">3/288</td>
+<td style="text-align:right">3,962/4,608</td>
+<td style="text-align:right">2,590/4,608</td>
+<td style="text-align:right">+29.8</td>
+</tr>
+<tr>
+<td>Zone affirmative</td>
+<td>Set negated</td>
+<td style="text-align:right">49/288</td>
+<td style="text-align:right">21/288</td>
+<td style="text-align:right">3,878/4,608</td>
+<td style="text-align:right">2,836/4,608</td>
+<td style="text-align:right">+22.6</td>
+</tr>
+<tr>
+<td>Set negated</td>
+<td>Zone affirmative</td>
+<td style="text-align:right">29/288</td>
+<td style="text-align:right">18/288</td>
+<td style="text-align:right">3,937/4,608</td>
+<td style="text-align:right">3,030/4,608</td>
+<td style="text-align:right">+19.7</td>
+</tr>
+<tr>
+<td>Zone negated</td>
+<td>Set affirmative</td>
+<td style="text-align:right">18/288</td>
+<td style="text-align:right">21/288</td>
+<td style="text-align:right">3,987/4,608</td>
+<td style="text-align:right">2,807/4,608</td>
+<td style="text-align:right">+25.6</td>
+</tr>
+</tbody>
+</table></div>
+<p>The joint contrast exceeded +0.10 log units under both word placements and both line arrangements on <strong>47/288</strong> Set-affirmative-first exchanges and <strong>49/288</strong> Zone-affirmative-first exchanges. The registered 60% cutoff requires 173. Neither wording reached a majority in any of the six groups. Effects in a single line arrangement occurred more often. With Set affirmative first, 76 exchanges exceeded +0.10 for both word placements at the original lines and 147 did after the lines traded places. Only 47 qualified in both arrangements. The opposite-signed cases are included in the table above.</p>
+<p><figure><img alt="Group and pooled rates for robust positive joint effects and additive winner recovery" loading="lazy" src="figures/a2315f8ada3734986d107818f4663a3e32b0c292.webp"/><figcaption><a href="mean-field-results.html#study=203&amp;view=figures&amp;figure=0">Group and pooled rates for robust positive joint effects and additive winner recovery</a></figcaption></figure></p>
+<p>The forecast predicts which word the model will choose. For example, with Zone negated first, it recovered 3,987 of 4,608 choices, while the model chose the meaning-correct word on 1,532 of those questions. The contrast isolates one component of the interaction, the difference between the two diagonals of the address square. A different word-specific interaction can be large even when this component is small. A follow-up can move the word, its address, and its line independently enough to give three different predictions for the missing question. <a href="mean-field-results.html#study=203&amp;view=runs&amp;file=5e02b2011583879c2d6232e349c648a52fc2f488">Per-question scores, ranks and choices</a></p>
+<p>The held-out run evaluated 9,216 new questions and reused the matched original-word scores. All 768 individual replays, spanning 192 complete four-question tables, preserved the unrestricted winner and all 3,840 tested candidate ranks. The greatest absolute change in the joint contrast was 0.00000543 log units. A separate calculation recovered every group result by parsing the literal tables, enumerating the two classes of word assignments, and fitting each missing score vector from the three observed rows. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/02239d48e6cb5f091662360d1f98dc55eb7516d2/scripts/language/verify_record_address_interaction.py">Independent verification (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/02239d48e6cb5f091662360d1f98dc55eb7516d2/scripts/language/plot_record_address_interaction.py">Figure code (private repository)</a></p>
+<h2>Pilot outcome</h2>
+<p>A positive joint response above 0.10 log units survived both word placements and both line arrangements on <strong>7/48</strong> exchanges when Set was affirmative first and <strong>2/48</strong> when Zone was affirmative first. In the original line arrangement alone, the counts across both word placements were 16/48 and 13/48. Moving to the second arrangement substantially narrowed the set of exchanges that qualified at every placement. The pilot also includes exchanges with a consistently negative contrast. <a href="mean-field-results.html#study=203&amp;view=runs&amp;file=6db2fe78f50f7bc3a1226978d6d6732bafd5e58c">Pilot contrasts and paired counts</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>First clue</th>
+<th>Second clue</th>
+<th style="text-align:right">Positive joint contrast in all four tables</th>
+<th style="text-align:right">Negative joint contrast in all four tables</th>
+<th style="text-align:right">Withheld winner recovered by addition</th>
+<th style="text-align:right">Withheld winner recovered by the mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set affirmative</td>
+<td>Zone negated</td>
+<td style="text-align:right">7/48</td>
+<td style="text-align:right">2/48</td>
+<td style="text-align:right">625/768</td>
+<td style="text-align:right">475/768</td>
+</tr>
+<tr>
+<td>Zone affirmative</td>
+<td>Set negated</td>
+<td style="text-align:right">2/48</td>
+<td style="text-align:right">4/48</td>
+<td style="text-align:right">669/768</td>
+<td style="text-align:right">496/768</td>
+</tr>
+<tr>
+<td>Set negated</td>
+<td>Zone affirmative</td>
+<td style="text-align:right">5/48</td>
+<td style="text-align:right">4/48</td>
+<td style="text-align:right">666/768</td>
+<td style="text-align:right">511/768</td>
+</tr>
+<tr>
+<td>Zone negated</td>
+<td>Set affirmative</td>
+<td style="text-align:right">0/48</td>
+<td style="text-align:right">4/48</td>
+<td style="text-align:right">645/768</td>
+<td style="text-align:right">452/768</td>
+</tr>
+</tbody>
+</table></div>
+<p>The additive forecast recovered the measured four-record winner 19.5 to 25.1 percentage points more often than the mean of the same three questions. The 768 comparisons in each row come from sixteen predictions on each of 48 exchanges. A recovered winner can still be the wrong answer to the question. Each of the 128 individual replays kept its unrestricted winner and all five tested candidate ranks. Across the 32 replayed four-question tables, the largest change in the joint contrast was 0.00000635 log units. An independent calculation fitted each missing row from its other three rows and recovered the contrast by enumerating whole-table assignments. The six held-out groups decide the registered tests. <a href="mean-field-results.html#study=203&amp;view=runs&amp;file=a2e9278d78eba3d97c3f33bd768c60180c534a62">Pilot measurements</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/02239d48e6cb5f091662360d1f98dc55eb7516d2/scripts/language/verify_record_address_interaction.py">Independent reconstruction (private repository)</a></p>
+<h2>Reproduce the experiment</h2>
+<p>Set WEIGHTS_ROOT to the directory containing the pinned lfm2-350m model.</p>
+<pre><code class="language-sh">for split in pilot reserved
+do
+  python scripts/language/record_address_interaction_panels.py --split "$split" --weights-root "$WEIGHTS_ROOT"
+  for order in set_first zone_first
+  do
+    for form in set zone
+    do
+      for layout in original lines
+      do
+        python scripts/language/record_address_interaction_panels.py --split "$split" --capture "${order}_${form}_${layout}" --weights-root "$WEIGHTS_ROOT"
+      done
+    done
+  done
+  python scripts/language/record_address_interaction_scores.py --split "$split"
+  python scripts/language/verify_record_address_interaction.py --split "$split"
+done
+python scripts/language/plot_record_address_interaction.py
+</code></pre>
+<p>Scoring, verification, and plotting run on the archived outputs without loading the model. <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/02239d48e6cb5f091662360d1f98dc55eb7516d2/scripts/language/record_address_interaction_scores.py">Scoring code (private repository)</a> · <a href="https://github.com/michellejdong/mean-field-neural-networks/blob/02239d48e6cb5f091662360d1f98dc55eb7516d2/scripts/language/verify_record_address_interaction.py">Independent calculation (private repository)</a></p>
+</article><footer><p>Archived at <code>02239d48e6cb5f091662360d1f98dc55eb7516d2</code> · <code>reports/record-address-interaction/README.md</code></p>
+<a href="mean-field-results.html#browse=contents">Return to the table of contents</a></footer></main></body></html>

@@ -1,0 +1,50 @@
+{
+  "study": 230,
+  "question": "Do the query-coordinate edit forecasts replicate in SmolLM2-135M, and does an LFM2 edit predict the same word-specific SmolLM2 response?",
+  "motivation_revision": "ad8bd5afba73ba139d396ddc61cc8354fa0c92cc",
+  "source_registration": "31134cbf4c988f7063bb2d2eef142fa502d801688551e95c02fe9b90758e0bf1",
+  "input_sha256": "47894fa432f08648f9303ed2d12c621bc12424af0c786e1947083f3e8cc4edb4",
+  "forecast_sha256": "06c0a6efea00af6544a4d1ea5512ad0b8cca51e6669bded915ba8eae86d898fc",
+  "result_sha256": "ee9ec4d26f95bace28b314aac78cd428280bcf0286ca11c0e1c6178532fa2374",
+  "sample_227_sha256": "50e31218bbfba7022d12e14e5f1a2ba3575ef273a0ac243c0830a7d6bf6064af",
+  "weights": {
+    "lfm2": "f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "smollm2": {
+      "repository": "HuggingFaceTB/SmolLM2-135M",
+      "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+      "files": {
+        "config.json": "1d556eab73b69c7f11f64c557a2f9c6f440bd4c6b89bb2584a6b498c92603843",
+        "generation_config.json": "2056c988e990b0d13670f63f2f3b87b3b6d07edaf7a3416998ba27dab2d8a059",
+        "model.safetensors": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1",
+        "special_tokens_map.json": "e786b595b9a23148bf1630df78d9037a048ea671e48bfd3549a1e3c233742bb3",
+        "tokenizer.json": "9ca9acddb6525a194ec8ac7a87f24fbba7232a9a15ffa1af0c1224fcd888e47c",
+        "tokenizer_config.json": "4bb9af56a342753d39374f4016a16574cab299fe088e896f425ce3c433f61424"
+      }
+    }
+  },
+  "design": "Reuse all 128 oriented quartets, 16 blocks and 16 dog/cat layouts in study 229. Keep all 8,192 literal prompt strings identical, presented as raw text without special tokens or a chat wrapper. Retokenize with pinned base SmolLM2-135M. Audit every edit by its common token prefix and suffix, and report any unequal token lengths or multi-token substitutions. Keep the text-matched cohort. Use the full checkpoint output on a common set of word strings; hidden dimensions and token IDs differ between checkpoints.",
+  "lexical_sample": "In the fixed order of study 227's B tokens, keep every leading-space string with an exact single-token encode/decode round trip in SmolLM2 and absent as a token ID in every SmolLM2 prompt. The original B exclusion already ensures absence from LFM prompts. Do not add replacement words. Freeze the complete intersection and decoded names before reading fresh scores. For both checkpoints re-center profiles over this same word list before evaluating pair margins. There must be at least two words to define a pair.",
+  "calibration": "Capture SmolLM2 base, Set-only and Zone-only corners before collecting any double-edit logits. Compute the signed 16-layout order contrast and subtract the eight-assignment block mean separately at each corner. For each route, native forecasts carry the model's own source edit. Cross-checkpoint forecasts use the corresponding LFM source edit on exactly the same words. In each held rotation multiply it by a single nonnegative factor equal to the square root of total Smol source-edit energy divided by total LFM source-edit energy on the other three rotations (12 blocks, 96 assignments), separately for Set and Zone. This matches scale without fitting word directions or using target edits. Archive all factors and three-corner forecasts first. An unavailable ratio makes the affected cross-checkpoint test undefined.",
+  "predictions": "I predict SmolLM2's unit native edit will reduce pooled moving-coordinate error by at least 5% on both routes and beat zero and wrong assignments on each table. Recompute this same native test on LFM in the common full output space. Separately, I predict that the amplitude-matched LFM source edit will fail to carry word-specific SmolLM2 responses on at least one route. For a positive cross-model claim require at least 5% pooled error reduction and improvement over zero, wrong assignments and wrong word names on both tables for each route. Score half strength on the same endpoints as secondary. Report negative gains, undefined ratios, and the full route-by-table results. Confirming within-model transfer on two checkpoints says nothing by itself about a shared edit direction.",
+  "controls": "The zero change copies each recipient's known neighboring corner. Average the losses of all seven nonzero cyclic rotations of the eight source assignments within its block. For the cross-model word-name control use every nonidentity circular shift of the named common vocabulary at fixed recipient, scale and assignment. Report its exact mean squared pair error from the centering identity, and explicitly verify it on prespecified held rows. Source and target profiles at unit strength on the native routes have the same absolute mixed-difference error.",
+  "replay": "Archive the score tensor, full-vocabulary top ID, seed-independent prompt choices, input hashes and lengths. Within every layout and corner replay the first question in each printed-table by fact-order stratum in a separate single-prompt call. This gives 256 replayed prompts. Check all selected logits and unrestricted winners, recording any ties or disagreements. Rebuild the common LFM reference independently and independently enumerate word-pair scores or verify them on held cases in SmolLM2.",
+  "denominators": {
+    "models": 2,
+    "quartets": 128,
+    "blocks": 16,
+    "assignments_per_block": 8,
+    "rotations": 4,
+    "layouts": 16,
+    "unique_smollm2_forwards_before_replays": 8192,
+    "smollm2_source_forwards": 6144,
+    "smollm2_target_forwards": 2048,
+    "unbatched_checks": 256
+  },
+  "sources": [
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/ad8bd5afba73ba139d396ddc61cc8354fa0c92cc/reports/query-address-square/README.md",
+    "https://github.com/michellejdong/mean-field-neural-networks/blob/7b1b284cbd28acd1b1b0000fadb350b526342ca0/reports/output-geometry-of-order-transfer/README.md",
+    "https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+    "https://huggingface.co/LiquidAI/LFM2-350M/tree/f37d3f5c8c5484bc01dad379a595cf4c68c4e70e",
+    "https://arxiv.org/abs/2511.23404"
+  ]
+}
