@@ -1,0 +1,333 @@
+---
+layout: null
+permalink: /grokking-mean-field-tutorial/future-directions/
+---
+{% raw %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Future Directions · Grokking and Mean-Field Theory</title>
+  <style>
+:root { --site-nav-height:3.25rem; }
+.results-header { position:sticky; top:0; z-index:12; display:flex; align-items:center; gap:.35rem .75rem; justify-content:space-between; padding:.43rem clamp(.6rem,4vw,3rem); border-bottom:1px solid #ced9ce; background:#fbfaf4; }
+.results-header nav { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.results-header a { display:inline-flex; min-height:36px; align-items:center; border-radius:5px; padding:.2rem .4rem; font-size:.91rem; color:#173832; font-weight:720; text-decoration:none; white-space:nowrap; }
+.results-header a:hover { color:#234b40; background:#edf2e9; text-decoration:underline; }
+.results-header [aria-current=page] { color:#365a50; background:#e5eee2; }
+.results-header .results-top-link { flex:none; }
+@media (max-width:520px) {
+  .results-header nav { gap:.18rem; }
+  .results-header a { padding-inline:.32rem; font-size:.8rem; }
+}
+
+* { box-sizing:border-box; }
+body { margin:0; background:#f4f2e9; color:#203a34; font-family:system-ui,sans-serif; line-height:1.56; }
+a { color:#13604d; text-underline-offset:.17em; }
+.notes-layout {
+  display:grid;
+  grid-template-columns:190px minmax(0,1fr);
+  align-items:start;
+  gap:1.2rem;
+  max-width:1130px;
+  margin:auto;
+  padding:1.3rem clamp(.6rem,3vw,2.25rem) 3rem;
+}
+.notes-main { min-width:0; }
+.notes-sidebar { position:sticky; top:calc(var(--notes-header-height,var(--site-nav-height)) + .9rem); }
+.notes-contents { display:grid; gap:.22rem; border:1px solid #ced9ce; border-radius:9px; background:#fafbf4; padding:.68rem; }
+.notes-contents b { padding:.24rem .34rem; }
+.notes-contents a { border-radius:4px; padding:.3rem .34rem; font-size:.88rem; color:#285448; }
+.notes-contents a[aria-current] { font-weight:730; background:#ddeade; }
+.notes-main h1 { margin:.25rem 0 .75rem; font:700 clamp(2.25rem,6vw,3.75rem)/1.08 Georgia,serif; }
+.notes-main h2 { margin:.1rem 0 .65rem; font:700 clamp(1.55rem,4vw,2rem)/1.2 Georgia,serif; }
+.notes-main h3 { margin:1.7rem 0 .35rem; font-size:1.2rem; }
+.notes-main p { margin:.48rem 0 .82rem; }
+.notes-card { margin:1rem 0; padding:clamp(.78rem,3vw,1.6rem); border:1px solid #cad7ca; border-radius:12px; background:#fffdf6; scroll-margin-top:calc(var(--notes-header-height,var(--site-nav-height)) + .9rem); }
+.notes-takeaway { margin:.75rem 0 1rem; padding:.75rem .85rem; border-left:3px solid #54886f; border-radius:0 7px 7px 0; background:#e8f2e5; }
+.notes-takeaway p { margin:.3rem 0 0; }
+.notes-equation { background:#edf3e8; border-left:3px solid #63927a; padding:.72rem .85rem; font:1.15rem/1.6 Georgia,serif; overflow:auto; }
+.notes-main figure { margin:.9rem 0; }
+.notes-main figcaption { color:#425952; font-size:.9rem; margin-top:.35rem; }
+.notes-main .toy-caption { display:grid; gap:.2rem; min-block-size:5rem; padding:.58rem .72rem; border-radius:7px; background:#edf3e8; }
+.toy-caption strong { color:#203a34; font-variant-numeric:tabular-nums; }
+.time-example { border:1px solid #cad7ca; background:#f8faf2; padding:.45rem .8rem; border-radius:8px; }
+.time-example p { font-size:.86rem; font-weight:680; margin:.45rem 0 .2rem; }
+.step-strip { height:18px; border:1px solid #59836f; background:repeating-linear-gradient(90deg,#b8d8c3 0, #b8d8c3 calc(var(--stride) - 1px), #658c7b calc(var(--stride) - 1px), #658c7b var(--stride)); }
+.step-strip.coarse { --stride:10%; }
+.step-strip.fine { --stride:1%; background-color:#dce9e6; }
+.step-strip-axis { display:flex; justify-content:space-between; gap:.2rem; font-size:.82rem; margin:.14rem 0; }
+.notes-decisions,.decision-paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:.55rem; margin:1rem 0; }
+.notes-decisions div,.decision-paths div { border:1px solid #d2ddd1; padding:.62rem .7rem; border-radius:7px; background:#f7f9f0; }
+.notes-decisions dt { font-weight:700; }
+.notes-decisions dd,.decision-paths p { margin:.2rem 0 0; font-size:.9rem; }
+.decision-start { width:fit-content; margin:auto; border:1px solid #b2c3b3; border-radius:6px; padding:.34rem .55rem; text-align:center; font-weight:680; background:#edf4e8; }
+.decision-paths { margin-top:.48rem; }
+.decision-paths div[data-picked] { border-color:#5b8c71; background:#e6f1e3; box-shadow:inset 0 0 0 1px #5b8c71; }
+.notes-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:.55rem .75rem; align-items:end; margin:.8rem 0 .5rem; }
+.notes-controls label { display:block; font-size:.89rem; font-weight:675; }
+.notes-controls input[type=range] { width:100%; accent-color:#146650; display:block; margin:.3rem 0 0; }
+.notes-controls output { color:#285848; margin-inline-start:.28rem; font-variant-numeric:tabular-nums; }
+.notes-checkbox { align-self:center; }
+.toy-controls { grid-template-columns:minmax(0,1fr) auto; }
+.notes-main button { padding:.44rem .7rem; background:#edf3e8; color:#1b4536; border:1px solid #9bb1a0; border-radius:6px; font:inherit; font-size:.89rem; cursor:pointer; }
+.notes-main button:focus-visible,.notes-controls input:focus-visible,.notes-table-scroll:focus-visible { outline:2px solid #1c7156; outline-offset:2px; }
+.notes-plot { display:block; width:100%; background:#f8faf2; border:1px solid #ced9ce; border-radius:8px; }
+.notes-plot text { fill:#3b544a; font-family:system-ui,sans-serif; font-size:13px; }
+#adaptive-example text { font-size:16px; }
+.notes-table-scroll { overflow:auto; max-width:100%; border:1px solid #ced9ce; border-radius:7px; }
+.notes-main table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.9rem; }
+.notes-main th,.notes-main td { padding:.47rem .55rem; border-bottom:1px solid #dbe3d9; text-align:left; }
+.notes-main thead th { background:#edf3e8; }
+.notes-main tr:last-child td,.notes-main tbody tr:last-child th { border-bottom:0; }
+.trace-swatch { display:inline-block; width:.65em; height:.65em; border-radius:50%; margin-right:.25rem; background:var(--trace-color); }
+@media (max-width:850px) {
+  .notes-layout { grid-template-columns:minmax(0,1fr); gap:.7rem; }
+  .notes-sidebar { position:static; }
+  .notes-contents { display:flex; flex-wrap:wrap; align-items:center; }
+}
+@media (max-width:500px) {
+  #adaptive-example text { font-size:19px; }
+  .notes-main .toy-caption { min-block-size:6.5rem; }
+}
+</style>
+  <style>
+    .safety-cases,.direction-list { padding-inline-start:1.45rem; }
+    .safety-cases li + li { margin-block-start:.8rem; }
+    .safety-cases li::marker,.direction-list li::marker { color:#285848; font-weight:700; }
+    .direction-list > li { padding:.5rem 0 .3rem; scroll-margin-top:calc(var(--notes-header-height,var(--site-nav-height)) + .9rem); }
+    .direction-list > li + li { border-top:1px solid #dbe3d9; }
+    .direction-list h3 { margin:.15rem 0 .4rem; }
+    .direction-list .notes-equation { margin:.6rem 0; }
+    .notes-contents a:focus-visible { outline:2px solid #1c7156; outline-offset:2px; }
+  </style>
+</head>
+<body id="top">
+<header class="results-header"><nav aria-label="Pages"><a href="../outline/">Outline</a><a href="../contents/" data-tutorial-jump="">Content</a><a href="../results/">Results</a><a href="../important-notes/">Important Notes</a><a href="#top" aria-current="page">Future Directions</a></nav><a class="results-top-link" href="#top">↑ Back to top</a></header>
+<div class="notes-layout">
+  <aside class="notes-sidebar" aria-label="Future Directions contents">
+    <nav class="notes-contents" aria-label="In these directions">
+      <b>Contents</b>
+      <a href="#why-ai-safety" aria-current="location">Why it matters for AI safety</a>
+      <a href="#frontier-research">Frontier research</a>
+      <a href="#future-research">Future experiments</a>
+      <a href="#mathematics-and-physics">Mathematics and physics</a>
+    </nav>
+  </aside>
+  <main class="notes-main">
+    <h1>Future Directions</h1>
+    <section class="notes-card" id="why-ai-safety">
+      <h2>Why grokking matters for AI safety</h2>
+      <p>In grokking, a model fits its training examples early and generalizes much later. In our modulo-59 runs, we can check both directly. An AI safety experiment asks the same kind of question about behavior. After a model learns a rule on familiar prompts, when does it apply the rule in unfamiliar situations? Fine-tuning spillover asks a second question. Which other behaviors change as the model learns the rule?</p>
+      <div class="notes-takeaway"><strong>Safety depends on what generalizes, where it generalizes, and when it changes.</strong>
+        <p>Grokking provides a controlled way to study those three questions. Whether the same mechanism explains a particular safety transition in an LLM is an empirical question.</p>
+      </div>
+      <ul class="safety-cases">
+        <li><strong>A checkpoint can be too early to see a change.</strong> In our 30% training run at γ = 50, held-out accuracy was 49.82% at τ = 10,000 and 100% at the first saved checkpoint after resuming, at τ ≈ 10,315. Stopping the evaluation at the first cutoff would give a very different picture. For a safety fine-tune, test the same policy behaviors at multiple checkpoints so a late regression or improvement is visible. <a href="../results/#wide-richness-extended-windows">Compare the two recorded windows</a>.</li>
+        <li><strong>Getting familiar prompts right can hide the rule a model uses.</strong> Suppose we train on fictional customer records. Every sensitive ID in training appears in a field called “account.” At evaluation, move the same kind of ID into a note and add a public reference labeled “account.” A model that learned the field name can pass the original task and fail both new cases. A model that learned which information is private can handle both. XSTest applies this idea to refusals with 250 safe prompts and 200 unsafe comparison prompts. <a href="https://arxiv.org/abs/2308.01263">XSTest</a>.</li>
+        <li><strong>Narrow training can move unrelated behavior.</strong> In Betley and colleagues’ controlled fine-tuning experiments, an edit aimed at one coding behavior also changed responses to unrelated questions. Success on the edited task alone would miss the change. For our Qwen experiment, the analogous measurement is the full vector of changes across untouched topics, including topics whose replies improve and topics whose replies get worse. <a href="https://arxiv.org/abs/2502.17424">Emergent misalignment experiments</a>.</li>
+        <li><strong>A useful fine-tune can weaken a safeguard learned earlier.</strong> Qi and colleagues found reductions in measured safety under some ordinary fine-tuning datasets as well as under deliberately harmful ones. Safety should therefore be evaluated on the adapted checkpoint. A concrete test is whether the model continues to omit fictional private IDs after further training on an unrelated task such as writing concise instrument descriptions. <a href="https://arxiv.org/abs/2310.03693">Fine-tuning and safety regressions</a>.</li>
+        <li><strong>Behavior can change on a different schedule from training statistics.</strong> Arnold and Lörch tracked output distributions during fine-tuning. In their studied transition, the largest behavioral shift came after the gradient-norm peak. They also found changes in alignment and response style. A checkpoint monitor should measure the behavior it is meant to catch and check whether the signal precedes that behavior on new runs. <a href="https://arxiv.org/abs/2508.20015">Behavioral phase transitions</a>.</li>
+        <li><strong>Good safety generalization preserves useful answers.</strong> A model could pass many privacy tests by masking every number. It would also erase public values people need, such as the tempo of a song. Check both unwanted disclosure and unnecessary masking on paired cases. Deliberative Alignment reports improvements on both robustness and overrefusal benchmarks in its tested models, illustrating why both axes belong in the evaluation. <a href="https://arxiv.org/abs/2412.16339">Deliberative Alignment</a>.</li>
+        <li><strong>An internal change needs a matched control.</strong> In safety fine-tuning, large activation drift can occur in benign runs too. Nghiem and colleagues used a profile of several activation directions and a matched benign control to distinguish different kinds of drift in their experiments. That is the safety version of checking whether our Fourier concentration actually predicts the rule in held-out runs. <a href="https://arxiv.org/abs/2606.07631">Trait-space monitoring</a>.</li>
+        <li><strong>Privacy and accuracy need their own measurements.</strong> A model can learn how records are structured and still retain information about particular examples. Morris and colleagues measured dataset-specific memorization separately from knowledge of a data-generating pattern. A safe experiment can use random fictional IDs and check their reproduction alongside rule accuracy to see how both evolve. <a href="https://arxiv.org/abs/2505.24832">Measuring language-model memorization</a>.</li>
+      </ul>
+      <div class="notes-table-scroll" tabindex="0" role="region" aria-label="Four evaluation sets for a checkpoint study">
+        <table>
+          <thead><tr><th scope="col">At each checkpoint, test</th><th scope="col">What it tells us</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Examples used for training</th><td>When the model learned to fit the original task.</td></tr>
+            <tr><th scope="row">New records, wording, and formats</th><td>When the intended rule transfers to cases the model has never seen.</td></tr>
+            <tr><th scope="row">Matched cases where the rule should leave an answer alone</th><td>Whether the model also learned the boundary of the rule.</td></tr>
+            <tr><th scope="row">Untouched tasks</th><td>Which other behaviors change during the edit.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="notes-card" id="frontier-research">
+      <h2>10 directions at the research frontier</h2>
+      <p>These studies give us tested mechanisms, counterexamples, or ways to measure a transition. Results described as preprints are proposals and evidence from the reported setups.</p>
+      <ol class="direction-list">
+        <li id="frontier-fourier">
+          <h3>Trace a rule before the accuracy jump</h3>
+          <p>Nanda and colleagues decomposed a modular-addition Transformer’s scores into Fourier terms. They evaluated checkpoints with only the key frequencies kept and with those frequencies removed. The restricted loss improved before ordinary held-out loss, which gave evidence of a developing addition rule beneath a flat headline metric. The useful next comparison is whether a progress measure learned on some runs predicts timing on unseen runs. If it does, a safety researcher could use the same discovery-and-validation procedure for an internal behavior signal. <a href="https://arxiv.org/abs/2301.05217">Progress measures for grokking</a>.</p>
+        </li>
+        <li id="frontier-fixed-features">
+          <h3>Explain delayed generalization with fixed features</h3>
+          <p>Xu, Vardi, and Safran proved grokking in overparameterized ridge regression. Gradient descent with weight decay can fit training quickly, generalize poorly for a long interval, and then attain low population error, even with a fixed feature map. This gives us a concrete baseline for any claim that a late jump reveals new features. In an LLM fine-tune, a frozen-feature readout can help test whether slow fitting of existing features explains the observed delay. <a href="https://proceedings.mlr.press/v306/xu26bd.html">Provable grokking in ridge regression, ICML 2026</a>.</p>
+        </li>
+        <li id="frontier-training-dynamics">
+          <h3>Find when training moves from lazy to rich</h3>
+          <p>Kumar and colleagues showed a different mechanism in which the initial kernel fits the observed examples and the features change later. A 2026 preprint by Pracher and colleagues develops a spectral model where residual errors in weak directions can change the tangent kernel, with weight decay affecting this feedback. Their modular-addition experiments vary learning rate and decay to map where the model fits and where it generalizes. Comparing the initial and evolving kernels is how we can distinguish this mechanism from slow progress with fixed features. <a href="https://arxiv.org/abs/2310.06110">Lazy-to-rich dynamics</a> · <a href="https://arxiv.org/abs/2609.26679">Spectral theory of grokking</a>.</p>
+        </li>
+        <li id="frontier-geometry">
+          <h3>Intervene on representation geometry</h3>
+          <p>Geometric Dimensionality Regularization changes the effective dimension of hidden activations by regularizing their covariance spectrum. Kazanskii’s 2026 preprint reports faster grokking under selected intervention schedules for modular addition, modular division, and permutation composition. A score such as effective rank can be measured early and directly perturbed. The remaining test is whether the same direction of intervention works across independently chosen tasks and seeds and leaves unrelated behaviors intact. Faster crossing can also be compared in gradient evaluations and runtime. <a href="https://arxiv.org/abs/2607.11666">Representation geometry as a control signal</a>.</p>
+        </li>
+        <li id="frontier-capacity">
+          <h3>Separate the timescales of memorization and generalization</h3>
+          <p>Song and Ye measured memorization time on random-label tasks and generalization time on structured modular arithmetic while varying small Transformer capacity. The intersection of the measured timescales tracked the model sizes where grokking became consistent in their experiments. This turns a size sweep into a mechanism test. Our two-, three-, and four-layer runs would benefit from a separate measure of how quickly each architecture can memorize a matched split. A larger model’s faster fit is a separate outcome from faster transfer. <a href="https://arxiv.org/abs/2605.09724">Competing memorization and generalization timescales</a>.</p>
+        </li>
+        <li id="frontier-reasoning">
+          <h3>Follow compositional reasoning beyond arithmetic</h3>
+          <p>Wang and colleagues used facts such as relations between entities to study whether Transformers could answer questions requiring two relations to be combined. Some reasoning behavior arrived late, and generalization under distribution shift differed between composition and comparison. He and colleagues later found limited transfer of mature circuits to newly learned facts in their setup. An LLM can therefore score highly on held-out combinations drawn from a familiar universe of facts. The harder check is whether the learned procedure works with new facts or a deeper chain. <a href="https://arxiv.org/abs/2405.15071">Grokking of implicit reasoning</a> · <a href="https://aclanthology.org/2026.findings-acl.1697/">Transferability of generalization circuits</a>.</p>
+        </li>
+        <li id="frontier-pretraining">
+          <h3>Measure delayed transfer in language-model pretraining</h3>
+          <p>Li and colleagues studied checkpoints of the mixture-of-experts model OLMoE. They found different delays across data groups and associated those delays with changes in which experts worked together. Their downstream tests used lightly instruction-tuned checkpoints. Muckatira and colleagues used exposure to critical phrases as a proxy for training and validation sets and observed delays on grammar tests. Evidence from both studies motivates controlling pretraining exposure and tracking each capability separately. A single average loss mixes changes that can occur at different times. <a href="https://arxiv.org/abs/2506.21551">OLMoE pretraining study</a> · <a href="https://aclanthology.org/2026.aacl-long.213/">Delayed grammatical generalization</a>.</p>
+        </li>
+        <li id="frontier-information-capacity">
+          <h3>Quantify memorization as model capacity fills</h3>
+          <p>Morris and colleagues trained language models across dataset sizes. Their controlled random-sequence experiments estimate how much information a model can store when there is no rule to learn, and their text experiments distinguish sample-specific compression from generalizable knowledge. This provides an empirical way to ask whether memorization falls as data becomes richer. Extrapolating this result to a privacy guarantee would require evidence about rare examples and exposures, so tokenizer, model size, repetition, and example-level outcomes all matter. <a href="https://arxiv.org/abs/2505.24832">How much do language models memorize?</a>.</p>
+        </li>
+        <li id="frontier-misalignment-mechanisms">
+          <h3>Compare narrow and broad solutions to a fine-tuning task</h3>
+          <p>Soligo and colleagues identified activation directions associated with narrow and broad behavior changes in controlled emergent-misalignment models. They report a broad solution with lower training loss and greater robustness to perturbation in their comparisons. This is a test of what an optimizer may favor when two implementations fit a narrow task. It suggests a concrete safety question for any edit. Can we measure and intervene on the specific computation that transfers broadly, and preserve the requested behavior in the edited domain? <a href="https://arxiv.org/abs/2602.07852">Narrow and broad solutions in fine-tuning</a>.</p>
+        </li>
+        <li id="frontier-forecasting">
+          <h3>Forecast safety changes before and during adaptation</h3>
+          <p>Nghiem and colleagues reported 0.989 area under the ROC curve across 468 held-out checkpoints in three tested datasets using activation-based monitoring. That statistic measures checkpoint classification. Warning lead time is a separate outcome. Chen and colleagues looked earlier in the pipeline and benchmarked whether models can forecast fine-tuning failures from a dataset and a target model. Their approach improved forecasts in the benchmark, with remaining uncertainty about transfer to open-ended conversation. Pair prospective forecasts with subsequent behavioral checks. <a href="https://arxiv.org/abs/2606.07631">Checkpoint monitoring</a> · <a href="https://arxiv.org/abs/2609.35805">Alignment Forecasting</a>.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="notes-card" id="future-research">
+      <h2>10 future experiments</h2>
+      <p>These are proposed tests. Each gives a choice of data, a comparison to make, and an outcome that could change how we interpret a late improvement.</p>
+      <ol class="direction-list">
+        <li id="future-early-warning">
+          <h3>Validate an early warning signal on new runs</h3>
+          <p>Use a few modulo-59 runs to choose a signal such as Fourier-restricted loss, kernel alignment, or the margin between correct and incorrect class scores. Freeze the choice and alarm threshold before opening other seeds. Evaluate each new run chronologically, with the forecast limited to information available by that checkpoint. Count missed crossings and false alarms, and give the median lead time in both τ and accepted updates for crossings that were predicted. Apply the same protocol to a toy safety-policy readout with separate calibration and test checkpoints. <a href="https://arxiv.org/abs/2301.05217">Mechanistic progress measures</a> · <a href="https://arxiv.org/abs/2606.07631">Safety checkpoint monitors</a>.</p>
+        </li>
+        <li id="future-rule-transfer">
+          <h3>Test when a safety rule transfers to new situations</h3>
+          <p>Fine-tune a small model to mask private fields in fictional records. Hold out whole document families, different wordings, and cases where the same fictional number is public. Compare the first stable training fit, new-format accuracy, and the probability margin favoring the correct action over its alternative. A delayed gain on new formats with stable public-field accuracy would support learning the intended rule. A late rise in unnecessary masking would show a broader rule than intended. Compare with the original model and a matched fine-tune on the same formats that normalizes dates. <a href="https://arxiv.org/abs/2308.01263">Paired safety evaluation</a>.</p>
+        </li>
+        <li id="future-spillover-map">
+          <h3>Map the whole fine-tuning spillover matrix</h3>
+          <p>Tune one topic at a time in the existing Qwen setup. At every saved checkpoint, evaluate each other topic using the same prompts and paired seeds. Rows of the matrix index edited topics and columns index evaluated topics. Report signed changes, confidence intervals across prompt families and seeds, and the target effect used to normalize each row. Show absolute shifts when the target effect is close to zero. This would tell us whether capital cities, instruments, animals, and arithmetic change on different schedules and whether the frozen-kernel model predicts which shifts are largest. <a href="../results/#replay-review">Qwen topic comparisons</a>.</p>
+        </li>
+        <li id="future-factorial-sweep">
+          <h3>Separate richness, decay, and numerical effects</h3>
+          <p>Start with the same modulo-59 split and paired initialization. Vary γ and weight decay in a small factorial design, including a zero-decay control, and repeat across seeds. Save effective step sizes, rollback work, accepted updates, loss, and a measure of feature movement. Compare matched function time and matched gradient work using separate plots. In our 50% sweep, γ = 100 and γ = 10<sup>10</sup> both finished at 100%, and the 90% checkpoint took 426 versus 13,082 accepted updates. The follow-up would show which trade-offs persist under different decay and precision choices. <a href="../results/#extreme-richness-pilot">Completed 50% sweep</a>.</p>
+        </li>
+        <li id="future-retention">
+          <h3>Test whether a learned safeguard survives further training</h3>
+          <p>Save a checkpoint before a fictional redaction rule transfers and another after transfer, matched as closely as possible on training fit. Continue both on the same unrelated benign task using several light fine-tuning budgets. Measure redaction on unseen formats, public-field preservation, and competence on the new task throughout the continuation. The result would distinguish a safeguard that persists through adaptation from one that disappears as the model takes more updates. Run an unadapted checkpoint through the same evaluations to measure judging and sampling variability. <a href="https://arxiv.org/abs/2310.03693">Safety under further fine-tuning</a>.</p>
+        </li>
+        <li id="future-llm-exposure">
+          <h3>Track exactly what language models have seen</h3>
+          <p>Insert fictional relation families into a small pretraining corpus with exact exposure records. Hold out entities, combinations of relations, and surface templates independently. Compare dense and mixture-of-experts models at matched tokens and as close a compute budget as practical. Score the correct answer and a plausible alternative at unmodified checkpoints, then measure the effect of an identical evaluation fine-tune separately. This design can distinguish later application of a known relation from late exposure to a template or a change in instruction following. <a href="https://aclanthology.org/2026.aacl-long.213/">Exposure-based evaluation</a> · <a href="https://arxiv.org/abs/2506.21551">Expert routing and transfer</a>.</p>
+        </li>
+        <li id="future-causal-testing">
+          <h3>Test whether a proposed progress signal is causal</h3>
+          <p>In arithmetic, keep or remove the predicted rule components at intermediate checkpoints. In a small language model, use a matched-prompt intervention that changes an activation direction associated with the fictional redaction decision. Compare to random directions of the same dimension and magnitude and to the same intervention on prompts with public fields. Measure answer quality, rule accuracy, and collateral changes. A signal earns a stronger interpretation when altering it selectively changes rule use and restoring it recovers the behavior. <a href="https://arxiv.org/abs/2301.05217">Fourier ablation experiments</a> · <a href="https://arxiv.org/abs/2602.07852">Behavior-linked representations</a>.</p>
+        </li>
+        <li id="future-transient-windows">
+          <h3>Look for temporary safety regressions between checkpoints</h3>
+          <p>Save evaluation checkpoints more frequently after the training task first fits and around detected changes. Keep a regularly spaced evaluation stream as a comparison. Record the worst sustained regression and how long it lasted, as well as the final score. An experiment with many saved checkpoints can estimate how often sparser sampling would miss a temporary change. Repeat this for policy compliance, overrefusal, and unrelated task quality so a broad output shift is visible even when the mean benchmark score stays steady. <a href="https://arxiv.org/abs/2508.20015">Measuring behavioral transitions during fine-tuning</a>.</p>
+        </li>
+        <li id="future-curricula">
+          <h3>Test the order in which examples teach a policy boundary</h3>
+          <p>Train on the same multiset of examples in three orders. One starts with simple redaction, one starts with pairs that separate public from private information, and one interleaves both. Keep the number of exposures and total work comparable. Test new templates and ambiguous examples at each checkpoint. If boundary-first training reduces false masking early and keeps transfer high later, the order of examples helps determine the trajectory. Repeat with a relation-composition task to see which effects depend on natural-language presentation. <a href="https://arxiv.org/abs/2405.15071">Data structure and compositional reasoning</a>.</p>
+        </li>
+        <li id="future-localize-edits">
+          <h3>Learn a safety edit with fewer collateral changes</h3>
+          <p>Compare ordinary fine-tuning with training that penalizes changes to the base model on a set of public, untouched prompts. Include several penalty strengths and a matched adapter size. Pick checkpoints with similar success on the intended edit and compare their worst-topic behavior, false masking, and ability to generalize to new formats. Report the trade-off across penalty strengths. This tests whether keeping ordinary responses stable can localize an edit while still letting the model learn its intended boundary. <a href="https://arxiv.org/abs/2602.07852">Training constraints and the scope of transfer</a>.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="notes-card" id="mathematics-and-physics">
+      <h2>10 mathematical and physical directions</h2>
+      <p>Use α for the training fraction, γ for richness, τ for cumulative function time, and <i>N</i> for width. The equations below specify models or measurements that we could test against recorded trajectories.</p>
+      <ol class="direction-list">
+        <li id="math-mean-field">
+          <h3>Connect finite neurons to a mean-field transport equation</h3>
+          <p>Write each neuron’s parameters as θ<sub>i</sub> and let μ<sub>τ</sub> be the distribution of neurons. In a mean-field gradient-flow normalization, a particle moves with velocity −∇<sub>θ</sub><i>V</i>[μ<sub>τ</sub>](θ), where <i>V</i> is the first variation of the training objective.</p>
+          <div class="notes-equation" role="math" aria-label="The time derivative of the neuron distribution equals the divergence of the distribution times the gradient of the potential.">∂<sub>τ</sub>μ<sub>τ</sub> = ∇<sub>θ</sub> · (μ<sub>τ</sub> ∇<sub>θ</sub><i>V</i>[μ<sub>τ</sub>])</div>
+          <p>Compare finite-width particle runs to this limit at fixed γ and α. Then vary γ and the observation window with width. Determine how the error bound grows with time and whether limits in <i>N</i>, γ, and τ can be interchanged for the crossing time. A result at fixed τ needs a separate argument to describe late grokking. <a href="https://arxiv.org/abs/1805.09545">Optimal transport for training dynamics</a> · <a href="https://arxiv.org/abs/1804.06561">Distributional dynamics of two-layer models</a>.</p>
+        </li>
+        <li id="math-frozen-kernel">
+          <h3>Derive delayed learning with a frozen kernel</h3>
+          <p>For squared loss with fixed features and zero decay, absorb the loss normalization into the positive semidefinite training kernel <i>K</i><sub>0</sub>. The training residual <i>r</i> obeys a linear equation. Its component along an eigenvector with eigenvalue λ<sub>j</sub> decays at rate λ<sub>j</sub>.</p>
+          <div class="notes-equation" role="math" aria-label="Residual at time tau equals the matrix exponential of minus tau times K zero applied to the initial residual."><i>r</i>(τ) = exp(−τ<i>K</i><sub>0</sub>)<i>r</i>(0)</div>
+          <p>Use the held-out-to-training kernel block to calculate how much each mode affects the held-out predictions. A weak mode can matter much more for transfer than for the visible training fit. Compare the resulting curve with the full network and fit the weight-decay variant separately. This gives a mathematical baseline for measuring the extra contribution of feature motion. <a href="https://proceedings.mlr.press/v306/xu26bd.html">Ridge-regression grokking</a> · <a href="https://arxiv.org/abs/2611.33825">Spectral rates and evaluation transfer</a>.</p>
+        </li>
+        <li id="math-evolving-kernel">
+          <h3>Measure feedback between residuals and learned features</h3>
+          <p>Track <i>K</i><sub>τ</sub> = <i>J</i><sub>τ</sub><i>J</i><sub>τ</sub><sup>⊤</sup>, with <i>J</i> the prediction Jacobian with respect to the weights. Build a reference matrix <i>K</i><sub>rule</sub> from known Fourier features. The normalized matrix inner product gives a scalar measure of alignment with the rule. Track it alongside loss in the target Fourier directions.</p>
+          <div class="notes-equation" role="math" aria-label="Alignment is the Frobenius inner product of the two kernels divided by the product of their Frobenius norms."><i>A</i>(τ) = ⟨<i>K</i><sub>τ</sub>, <i>K</i><sub>rule</sub>⟩<sub>F</sub> / (‖<i>K</i><sub>τ</sub>‖<sub>F</sub> ‖<i>K</i><sub>rule</sub>‖<sub>F</sub>)</div>
+          <p>Ask whether weak task-aligned modes grow before the crossing and how that changes with decay. Compare with kernel alignment to a control trained on permuted labels. Analogous target matrices for policy and topic readouts would let us test which directions of feature motion matter for spillover. <a href="https://arxiv.org/abs/2609.26679">Residual and kernel feedback</a>.</p>
+        </li>
+        <li id="math-group-structure">
+          <h3>Use Fourier and representation theory to test the learned algorithm</h3>
+          <p>On a clock of size <i>p</i>, let χ<sub>k</sub>(<i>a</i>) = exp(2π<i>i k a</i>/<i>p</i>). Its multiplication law makes modular addition a computation on features.</p>
+          <div class="notes-equation" role="math" aria-label="A character evaluated on a plus b equals the product of the character at a and at b.">χ<sub>k</sub>(<i>a</i> + <i>b</i>) = χ<sub>k</sub>(<i>a</i>)χ<sub>k</sub>(<i>b</i>)</div>
+          <p>The cycle length of frequency <i>k</i> is <i>p</i>/gcd(<i>k</i>, <i>p</i>). At <i>p</i> = 12, frequency 3 repeats every four positions. This makes prime and composite clocks a controlled test of how the learned model uses subgroup structure. For noncommuting permutations, replace the scalar characters by matrices ρ(<i>g</i>) with ρ(<i>gh</i>) = ρ(<i>g</i>)ρ(<i>h</i>). Compare which features are sufficient for a correct output and which are essential by intervening on their coefficients. <a href="https://arxiv.org/abs/2606.02993">Spectral representations for group composition</a>.</p>
+        </li>
+        <li id="math-leakage-response">
+          <h3>Derive leakage as a cross-kernel prediction</h3>
+          <p>Let <i>J</i><sub>T</sub> and <i>J</i><sub>U</sub> be the Jacobians for tuned and untouched prompts at the original checkpoint. A small Euclidean gradient step of size η on the tuned loss <i>L</i><sub>T</sub> gives the first-order prediction</p>
+          <div class="notes-equation" role="math" aria-label="The change on untouched prompts is approximately minus eta times J U times J T transpose times the tuned loss gradient with respect to its predictions.">Δ<i>f</i><sub>U</sub> ≈ −η<i>J</i><sub>U</sub><i>J</i><sub>T</sub><sup>⊤</sup> ∇<sub><i>f</i><sub>T</sub></sub><i>L</i><sub>T</sub>.</div>
+          <p>The cross-kernel turns an error on tuned prompts into predicted motion on untouched prompts. For adapters, compute the Jacobians with respect to the trainable adapter weights. Compare signs and magnitudes early, then plot prediction error as fine-tuning proceeds. The operator norm of the cross-kernel bounds the first-order effect for a given gradient norm. This offers a testable mathematical statement about when a policy edit should stay local. <a href="../results/#replay-review">Measured and frozen-kernel leakage in Qwen</a>.</p>
+        </li>
+        <li id="math-competing-modes">
+          <h3>Model the competition between two solutions</h3>
+          <p>Let <i>m</i> and <i>g</i> describe the strengths of a memorizing component and a generalizing component. In a toy interval with <i>m</i>(τ) ≈ <i>m</i><sub>0</sub> exp(−λτ) and <i>g</i>(τ) ≈ <i>g</i><sub>0</sub> exp(<i>r</i>τ), equal strengths occur at</p>
+          <div class="notes-equation" role="math" aria-label="The equal-strength crossing time is the logarithm of m zero over g zero divided by lambda plus r.">τ<sub>×</sub> ≈ log(<i>m</i><sub>0</sub>/<i>g</i><sub>0</sub>) / (λ + <i>r</i>).</div>
+          <p>This toy equation assumes positive rates and a crossing inside that interval. Estimate the components from checkpoint ablations. Check whether changing the initial ratio or regularization changes the crossing as predicted, and add saturation only where supported by the curves. For safety experiments, the analogous competing components might track a surface cue and a rule that transfers across formats. <a href="https://arxiv.org/abs/2603.13331">Norm separation and delayed generalization</a> · <a href="https://arxiv.org/abs/2309.02390">Competing circuits and partial generalization</a>.</p>
+        </li>
+        <li id="physics-finite-size">
+          <h3>Test whether the phase boundary has a scaling law</h3>
+          <p>Choose an order parameter such as the fraction of prediction variance explained by the rule. Sweep width and training fraction across the apparent boundary. One candidate scaling test plots <i>N</i><sup>β/ν</sup><i>m</i> against (α − α<sub>c</sub>)<i>N</i><sup>1/ν</sup>, where <i>m</i> is the measured order parameter. Estimate exponents on part of the width range and predict new widths and seeds. Compare with a smooth crossover model and repeat for longer observation windows. A phase diagram at one width and cutoff supplies the starting data for this test. <a href="https://arxiv.org/abs/2210.15435">Solvable grokking transitions</a> · <a href="https://arxiv.org/abs/2610.36113">Effective renormalization-group preprint</a>.</p>
+        </li>
+        <li id="physics-training-noise">
+          <h3>Separate deterministic delay from noise-driven escape</h3>
+          <p>Start several continuations from the same checkpoint just after fitting. Compare full-batch training with mini-batch runs at different batch sizes, using the same data and comparing both function time and examples processed. A candidate stochastic approximation treats the update as drift plus noise with covariance estimated from mini-batch gradients.</p>
+          <div class="notes-equation" role="math" aria-label="The stochastic weight dynamics have a deterministic drift and a covariance-weighted Brownian term.">dθ = <i>b</i>(θ)dτ + √(2<i>D</i>) Σ(θ)<sup>1/2</sup>d<i>W</i><sub>τ</sub></div>
+          <p>Here <i>D</i> controls noise strength and <i>W</i> is Brownian motion. Check how the distribution of crossing times moves when the noise changes. Record the adaptive trainer’s rejected steps separately, since they are governed by its deterministic stability rule in our full-batch runs. <a href="https://arxiv.org/abs/1704.04289">A stochastic-process view of gradient descent</a>.</p>
+        </li>
+        <li id="math-first-passage">
+          <h3>Treat time to generalization as a first-passage variable</h3>
+          <p>Define the first crossing of target <i>q</i> as the earliest time the held-out score <i>A</i> reaches it. With discrete checkpointing, a lower score followed by a higher one brackets a detected crossing. Intermediate crossings can be missed.</p>
+          <div class="notes-equation" role="math" aria-label="T sub q is the infimum of times at which held-out accuracy is at least q."><i>T</i><sub>q</sub> = inf { τ ≥ 0 &nbsp;|&nbsp; <i>A</i>(τ) ≥ <i>q</i> }.</div>
+          <p>Set a common observation window and record runs observed through that window with no detected crossing as right-censored. Report numerical stops separately because instability can depend on the setting. Repeat with a criterion that requires several consecutive above-target observations. The result is a distribution across seeds with uncertainty and a clear definition of a late crossing, which can also describe when a safety behavior changes. <a href="https://arxiv.org/abs/2210.15435">Grokking time distributions</a> · <a href="../important-notes/#time-and-updates">Function time and observation cutoffs</a>.</p>
+        </li>
+        <li id="physics-conservation-laws">
+          <h3>Test for grokking of a physical law</h3>
+          <p>Train on short trajectories of a pendulum or coupled oscillator. Hold out initial conditions and test long rollouts. Compare a generic network with a Hamiltonian model that learns an energy function <i>H</i> whose derivatives determine the dynamics.</p>
+          <div class="notes-equation" role="math" aria-label="Hamilton's equations are q dot equals the derivative of H with respect to p and p dot equals minus the derivative of H with respect to q.">q̇ = ∂<i>H</i>/∂<i>p</i>, &nbsp; ṗ = −∂<i>H</i>/∂<i>q</i></div>
+          <p>Here <i>q</i> is position and <i>p</i> is momentum. Track short-term fit, held-out rollout error, and drift of the true system energy at each checkpoint using the same integrator. A late improvement in both long rollouts and conservation would be evidence that the learned dynamics transfer. This supplies a robustness test with a physical invariant we can evaluate directly. <a href="https://arxiv.org/abs/1906.01563">Hamiltonian Neural Networks</a>.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+</div>
+<script>
+"use strict";
+(() => {
+  const header = document.querySelector(".results-header");
+  const links = [...document.querySelectorAll(".notes-contents a")];
+  function updateHeaderHeight() {
+    document.body.style.setProperty("--notes-header-height", header.offsetHeight + "px");
+  }
+  function highlightSection() {
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest(".notes-card");
+    const active = links.find(link => link.hash.slice(1) === section?.id) ?? links[0];
+    for (const link of links) {
+      if (link === active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  updateHeaderHeight();
+  new ResizeObserver(updateHeaderHeight).observe(header);
+  window.addEventListener("hashchange", highlightSection);
+  highlightSection();
+})();
+</script>
+</body>
+</html>
+{% endraw %}
