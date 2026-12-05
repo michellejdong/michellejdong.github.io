@@ -1,0 +1,315 @@
+---
+layout: null
+permalink: /grokking-mean-field-tutorial/important-notes/
+---
+{% raw %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Important Notes · Grokking and Mean-Field Theory</title>
+  <style>
+:root { --site-nav-height:3.25rem; }
+.results-header { position:sticky; top:0; z-index:12; display:flex; align-items:center; gap:.35rem .75rem; justify-content:space-between; padding:.43rem clamp(.6rem,4vw,3rem); border-bottom:1px solid #ced9ce; background:#fbfaf4; }
+.results-header nav { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; }
+.results-header a { display:inline-flex; min-height:36px; align-items:center; border-radius:5px; padding:.2rem .4rem; font-size:.91rem; color:#173832; font-weight:720; text-decoration:none; white-space:nowrap; }
+.results-header a:hover { color:#234b40; background:#edf2e9; text-decoration:underline; }
+.results-header [aria-current=page] { color:#365a50; background:#e5eee2; }
+.results-header .results-top-link { flex:none; }
+@media (max-width:520px) {
+  .results-header nav { gap:.18rem; }
+  .results-header a { padding-inline:.32rem; font-size:.8rem; }
+}
+
+* { box-sizing:border-box; }
+body { margin:0; background:#f4f2e9; color:#203a34; font-family:system-ui,sans-serif; line-height:1.56; }
+a { color:#13604d; text-underline-offset:.17em; }
+.notes-main { max-width:920px; margin:auto; padding:1.3rem clamp(.6rem,3vw,2.25rem) 3rem; }
+.notes-main h1 { margin:.25rem 0 .75rem; font:700 clamp(2.25rem,6vw,3.75rem)/1.08 Georgia,serif; }
+.notes-main h2 { margin:.1rem 0 .65rem; font:700 clamp(1.55rem,4vw,2rem)/1.2 Georgia,serif; }
+.notes-main h3 { margin:1.7rem 0 .35rem; font-size:1.2rem; }
+.notes-main p { margin:.48rem 0 .82rem; }
+.notes-contents { display:flex; flex-wrap:wrap; gap:.35rem 1rem; margin:0 0 1.2rem; font-size:.92rem; }
+.notes-card { margin:1rem 0; padding:clamp(.78rem,3vw,1.6rem); border:1px solid #cad7ca; border-radius:12px; background:#fffdf6; scroll-margin-top:4.5rem; }
+.notes-equation { background:#edf3e8; border-left:3px solid #63927a; padding:.72rem .85rem; font:1.15rem/1.6 Georgia,serif; overflow:auto; }
+.notes-main figure { margin:.9rem 0; }
+.notes-main figcaption { color:#425952; font-size:.9rem; margin-top:.35rem; }
+.time-example { border:1px solid #cad7ca; background:#f8faf2; padding:.45rem .8rem; border-radius:8px; }
+.time-example p { font-size:.86rem; font-weight:680; margin:.45rem 0 .2rem; }
+.step-strip { height:18px; border:1px solid #59836f; background:repeating-linear-gradient(90deg,#b8d8c3 0, #b8d8c3 calc(var(--stride) - 1px), #658c7b calc(var(--stride) - 1px), #658c7b var(--stride)); }
+.step-strip.coarse { --stride:10%; }
+.step-strip.fine { --stride:1%; background-color:#dce9e6; }
+.step-strip-axis { display:flex; justify-content:space-between; gap:.2rem; font-size:.82rem; margin:.14rem 0; }
+.notes-decisions,.decision-paths { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:.55rem; margin:1rem 0; }
+.notes-decisions div,.decision-paths div { border:1px solid #d2ddd1; padding:.62rem .7rem; border-radius:7px; background:#f7f9f0; }
+.notes-decisions dt { font-weight:700; }
+.notes-decisions dd,.decision-paths p { margin:.2rem 0 0; font-size:.9rem; }
+.decision-start { width:fit-content; margin:auto; border:1px solid #b2c3b3; border-radius:6px; padding:.34rem .55rem; text-align:center; font-weight:680; background:#edf4e8; }
+.decision-paths { margin-top:.48rem; }
+.decision-paths div[data-picked] { border-color:#5b8c71; background:#e6f1e3; box-shadow:inset 0 0 0 1px #5b8c71; }
+.notes-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:.55rem .75rem; align-items:end; margin:.8rem 0 .5rem; }
+.notes-controls label { display:block; font-size:.89rem; font-weight:675; }
+.notes-controls input[type=range] { width:100%; accent-color:#146650; display:block; margin:.3rem 0 0; }
+.notes-controls output { color:#285848; margin-inline-start:.28rem; font-variant-numeric:tabular-nums; }
+.notes-checkbox { align-self:center; }
+.toy-controls { grid-template-columns:minmax(0,1fr) auto; }
+.notes-main button { padding:.44rem .7rem; background:#edf3e8; color:#1b4536; border:1px solid #9bb1a0; border-radius:6px; font:inherit; font-size:.89rem; cursor:pointer; }
+.notes-main button:focus-visible,.notes-controls input:focus-visible,.notes-table-scroll:focus-visible { outline:2px solid #1c7156; outline-offset:2px; }
+.notes-plot { display:block; width:100%; background:#f8faf2; border:1px solid #ced9ce; border-radius:8px; }
+.notes-plot text { fill:#3b544a; font-family:system-ui,sans-serif; font-size:13px; }
+.notes-table-scroll { overflow:auto; max-width:100%; border:1px solid #ced9ce; border-radius:7px; }
+.notes-main table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:.9rem; }
+.notes-main th,.notes-main td { padding:.47rem .55rem; border-bottom:1px solid #dbe3d9; text-align:left; }
+.notes-main thead th { background:#edf3e8; }
+.notes-main tr:last-child td,.notes-main tbody tr:last-child th { border-bottom:0; }
+.trace-swatch { display:inline-block; width:.65em; height:.65em; border-radius:50%; margin-right:.25rem; background:var(--trace-color); }
+</style>
+</head>
+<body id="top">
+<header class="results-header"><nav aria-label="Pages"><a href="../outline/">Outline</a><a href="../contents/" data-tutorial-jump="">Content</a><a href="../results/">Results</a><a href="#top" aria-current="page">Important Notes</a></nav><a class="results-top-link" href="#top">↑ Back to top</a></header>
+<main class="notes-main">
+  <h1>Important Notes</h1>
+  <nav class="notes-contents" aria-label="In these notes">
+    <a href="#time-and-updates">Function time and updates</a>
+    <a href="#adaptive-step-size">Adaptive step size</a>
+    <a href="#clock-size-and-time">Clock size and time to target</a>
+  </nav>
+
+  <section class="notes-card" id="time-and-updates">
+    <h2>Function time and accepted updates</h2>
+    <p>Let <i>n</i> = 0, 1, 2, … count the accepted updates along the saved training path. Each update changes the weights once, using a positive time step Δτ<sub>j</sub>. The function time τ lies in [0, ∞) and accumulates those sizes.</p>
+    <div class="notes-equation" role="math" aria-label="Tau sub n is the sum from j equals 1 to n of delta tau sub j. Tau sub zero is zero.">
+      τ<sub>n</sub> = ∑<sub>j = 1</sub><sup>n</sup> Δτ<sub>j</sub>, &nbsp; τ<sub>0</sub> = 0
+    </div>
+    <figure>
+      <div class="time-example" role="img" aria-label="Ten equal steps of size 0.1 and one hundred equal steps of size 0.01 both span the same function time from zero to one.">
+        <p>10 updates of size 0.1</p><div class="step-strip coarse" aria-hidden="true"></div>
+        <p>100 updates of size 0.01</p><div class="step-strip fine" aria-hidden="true"></div>
+        <div class="step-strip-axis"><span>τ = 0</span><span>τ = 1</span></div>
+      </div>
+      <figcaption>Each segment is one update. The two rows cover the same τ.</figcaption>
+    </figure>
+    <p>With a fixed size η, the update count by a chosen τ is ⌊τ/η⌋ up to the end of the run. With adaptive sizes, use the cumulative sum. The table can report the count at the last checkpoint the trainer saved by the cutoff.</p>
+    <div class="notes-equation" role="math" aria-label="The saved update count at tau is the maximum n in the set of saved update counts with tau sub n less than or equal to tau.">
+      n<sub>saved</sub>(τ) = max { <i>n</i> ∈ <i>S</i> &nbsp;|&nbsp; τ<sub>n</sub> ≤ τ }
+    </div>
+    <p>Here <i>S</i> is the discrete set of accepted-update counts where the run saved a checkpoint. The Results tables give that checkpoint’s τ and <i>n</i> side by side.</p>
+    <dl class="notes-decisions">
+      <div><dt>Observation cutoff</dt><dd>A larger cutoff gives late gains more time to appear. Use the same cutoff across runs to compare what was visible by then.</dd></div>
+      <div><dt>Time to reach a target</dt><dd>A smaller τ means the target was reached earlier along the training trajectory.</dd></div>
+      <div><dt>Updates to reach a target</dt><dd>Under the same setup, fewer accepted updates mean fewer full-batch gradient steps. Rejected attempts can add work, so elapsed time is the direct runtime measure.</dd></div>
+    </dl>
+    <p><a href="../results/?richness-alpha=50&amp;richness-pilot=1&amp;richness-axis=updates&amp;richness-cutoff=1279#wide-richness-comparison">Compare the runs at 1,279 accepted updates</a></p>
+  </section>
+
+  <section class="notes-card" id="adaptive-step-size">
+    <h2>How the trainer adapts the step size</h2>
+    <p>In the two-layer trainer used for the 50% richness study, γ is a positive real number and stays fixed in a run. The starting proposal is η<sub>0</sub> = 0.4/max(1, γ), with cap η<sub>max</sub> = 0.4. A step of size Δτ multiplies the weight-update direction by γΔτ. The trainer can shorten a step to land on the scheduled time limit.</p>
+    <p>At its usual interval of 2,000 updates, the trainer compares the latest evaluated training loss <i>L</i> with the loss <i>L</i><sub>ref</sub> at the previous successful check. It also checks that the weights and loss are finite. A nonfinite loss triggers an immediate check. Slide the loss ratio below to see the rule with a current η of 0.04.</p>
+    <div class="notes-controls">
+      <label>Training loss ratio <i>L</i>/<i>L</i><sub>ref</sub> <output id="adapt-ratio-read" for="adapt-ratio"></output>
+        <input id="adapt-ratio" type="range" min="0" max="3" step="0.05" value="0.8"></label>
+      <label class="notes-checkbox"><input id="adapt-finite" type="checkbox" checked> Loss and weights are finite</label>
+    </div>
+    <figure>
+      <div class="decision-start">Check the loss and weights at the end of the block</div>
+      <div class="decision-paths">
+        <div id="decision-shrink"><strong>Roll back and halve</strong><p>If the loss exceeds 2<i>L</i><sub>ref</sub> or a value is nonfinite, restore the previous weights, τ, and update count. Set η to 0.5η.</p></div>
+        <div id="decision-keep"><strong>Keep the step size</strong><p>If the values are finite and <i>L</i><sub>ref</sub> &lt; <i>L</i> ≤ 2<i>L</i><sub>ref</sub>, keep the weights and η.</p></div>
+        <div id="decision-grow"><strong>Grow by 25% up to the cap</strong><p>If the values are finite and <i>L</i> ≤ <i>L</i><sub>ref</sub>, keep the weights and set η to min(1.25η, 0.4).</p></div>
+      </div>
+      <figcaption id="adapt-result" role="status"></figcaption>
+    </figure>
+    <p>The first successful check establishes the loss reference. A rollback can discard a whole block. Its weights, elapsed function time, and updates are removed from the saved path, and the work still took compute. The trainer records a stability limit if halving takes η below 10<sup>−14</sup> or if τ + η rounds back to τ.</p>
+
+    <h3>Watch a step overshoot and retry</h3>
+    <p>Here one weight <i>x</i> has loss <i>L</i>(<i>x</i>) = <i>x</i>²/2. It starts at <i>x</i> = 1. This single-step example isolates the same idea as the trainer’s block check.</p>
+    <div class="notes-controls toy-controls">
+      <label>Example step <output id="adapt-stage-read" for="adapt-stage"></output>
+        <input id="adapt-stage" type="range" min="0" max="3" step="1" value="0"></label>
+      <button id="adapt-play" type="button">Play example</button>
+    </div>
+    <figure>
+      <svg class="notes-plot" id="adaptive-example" viewBox="0 0 640 225" role="img" aria-label="Quadratic loss with a large trial step and a smaller retry"></svg>
+      <figcaption id="adapt-example-caption" role="status"></figcaption>
+    </figure>
+
+    <h3>Step sizes in the modulo-59 runs</h3>
+    <p>These runs use the same 50% training split. The curves connect saved step sizes. A run can already have reduced its proposed size when it saves its first checkpoint.</p>
+    <div class="notes-controls">
+      <label>Function-time cutoff <output id="step-trace-time-read" for="step-trace-time"></output>
+        <input type="range" id="step-trace-time" min="0" max="1000" value="1000"></label>
+      <label>Accepted-update cutoff <output id="step-trace-updates-read" for="step-trace-updates"></output>
+        <input type="range" id="step-trace-updates" min="0" max="1000" value="1000"></label>
+    </div>
+    <figure>
+      <svg class="notes-plot" id="step-trace-plot" viewBox="0 0 640 270" role="img" aria-label="Step size at saved checkpoints by richness"></svg>
+      <figcaption id="step-trace-caption"></figcaption>
+    </figure>
+    <div class="notes-table-scroll" tabindex="0" role="region" aria-label="Saved step sizes at the selected cutoff">
+      <table><thead><tr><th scope="col">Richness</th><th scope="col">Checkpoint τ</th><th scope="col">Accepted updates</th><th scope="col">Saved step size η</th></tr></thead>
+        <tbody id="step-trace-rows"></tbody></table>
+    </div>
+    <p><a href="https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/fa72967c8fbbb7a82ee14c274be80b7ffd994e99/scripts/run_grokking_long.py">Two-layer trainer</a> · <a href="../results/#extreme-richness-pilot">Compare times and updates to reach 90%</a></p>
+  </section>
+
+  <section class="notes-card" id="clock-size-and-time">
+    <h2>Clock size and time to target</h2>
+    <p>Addition modulo <i>p</i> has <i>p</i> possible answers and <i>p</i>² ordered input pairs, for integers <i>p</i> ≥ 2. For a first input <i>a</i> and an answer <i>c</i> in {0, 1, …, <i>p</i> − 1}, exactly one second input works, <i>b</i> = (<i>c</i> − <i>a</i>) mod <i>p</i>. So each answer occurs in exactly <i>p</i> pairs. At training fraction α ∈ [0, 1], a random split exposes about α<i>p</i> examples per answer on average.</p>
+    <p>More examples per answer can help the model find a rule that works for unseen pairs. A larger clock also changes the number of classes and the Fourier structure, and each full-batch update processes more examples. These experiments measure their combined effect. At the same γ, each clock starts with the same proposed step size. Later stability checks can give the clocks different step sizes and different times to target.</p>
+    <p>The rows below use the same 40% training fraction, γ = 10, seed 0, and a cutoff of τ = 10,000. The peak and first 90% crossing come from saved checkpoints after initialization.</p>
+    <div class="notes-table-scroll" tabindex="0" role="region" aria-label="Matched clock-size comparisons at richness 10">
+      <table><thead><tr><th scope="col">Clock size</th><th scope="col">Training pairs</th><th scope="col">Peak held-out</th><th scope="col">First 90% held-out τ</th></tr></thead>
+        <tbody><tr><th scope="row">p = 10</th><td>40</td><td>5.00%</td><td>—</td></tr><tr><th scope="row">p = 53</th><td>1,124</td><td>83.92%</td><td>—</td></tr><tr><th scope="row">p = 54</th><td>1,166</td><td>100.00%</td><td>244.75</td></tr><tr><th scope="row">p = 55</th><td>1,210</td><td>99.94%</td><td>194.25</td></tr><tr><th scope="row">p = 56</th><td>1,254</td><td>99.95%</td><td>205.81</td></tr><tr><th scope="row">p = 59</th><td>1,392</td><td>100.00%</td><td>102.95</td></tr><tr><th scope="row">p = 83</th><td>2,756</td><td>100.00%</td><td>54.52</td></tr><tr><th scope="row">p = 84</th><td>2,822</td><td>100.00%</td><td>48.56</td></tr></tbody></table>
+    </div>
+    <p>Modulo 53 peaked at 83.92% while modulo 54 crossed 90% at τ ≈ 244.75. Modulo 55 crossed at τ ≈ 194.25 and modulo 56 crossed at τ ≈ 205.81. In this comparison, moving from 55 to 56 took more function time to reach the same target. A first crossing at a smaller τ is earlier in function time. For compute, compare the accepted updates, batch size, and runtime as well.</p>
+    <p><a href="../results/?clock-gamma=10#clock-overlay">Explore all measured clock sizes</a> · <a href="../contents/#modulus-factor-explanation">See how factors affect Fourier cycles</a></p>
+  </section>
+</main>
+<script id="important-notes-step-data" type="application/json">[{"gamma":10000.0,"stage":"finished","cap":0.4,"history":[[0,0.0,1e-05],[1,1e-05,1e-05],[2,2e-05,1e-05],[3,3.0000000000000004e-05,1e-05],[4,4e-05,1e-05],[5,5e-05,1e-05],[6,6e-05,1e-05],[7,7.000000000000001e-05,1e-05],[8,8e-05,1e-05],[9,9e-05,1e-05],[10,0.0001,1e-05],[11,0.00011,1e-05],[12,0.00012,1e-05],[13,0.00013000000000000002,1e-05],[14,0.00014000000000000001,1e-05],[15,0.00015000000000000001,1e-05],[16,0.00016,1e-05],[17,0.00017,1e-05],[19,0.00019,1e-05],[21,0.00021,1e-05],[23,0.00023,1e-05],[25,0.00025,1e-05],[27,0.00027000000000000006,1e-05],[29,0.0002900000000000001,1e-05],[31,0.00031000000000000016,1e-05],[33,0.0003300000000000002,1e-05],[35,0.00035000000000000027,1e-05],[38,0.00038000000000000035,1e-05],[41,0.0004100000000000004,1e-05],[44,0.0004400000000000005,1e-05],[47,0.0004700000000000006,1e-05],[50,0.0005000000000000007,1e-05],[53,0.0005300000000000007,1e-05],[57,0.0005700000000000008,1e-05],[61,0.000610000000000001,1e-05],[65,0.0006500000000000011,1e-05],[69,0.0006900000000000012,1e-05],[74,0.0007400000000000013,1e-05],[79,0.0007900000000000014,1e-05],[84,0.0008400000000000016,1e-05],[89,0.0008900000000000017,1e-05],[95,0.0009500000000000018,1e-05],[101,0.001010000000000002,1e-05],[107,0.0010700000000000022,1e-05],[114,0.0011400000000000023,1e-05],[121,0.0012100000000000025,1e-05],[129,0.0012900000000000027,1e-05],[137,0.001370000000000003,1e-05],[146,0.0014600000000000032,1e-05],[155,0.0015500000000000034,1e-05],[165,0.0016500000000000037,1e-05],[175,0.001750000000000004,1e-05],[186,0.0018600000000000042,1e-05],[198,0.0019800000000000043,1e-05],[210,0.0021000000000000046,1e-05],[223,0.002230000000000005,1e-05],[237,0.0023700000000000053,1e-05],[252,0.0025200000000000057,1e-05],[267,0.002670000000000006,1e-05],[283,0.0028300000000000066,1e-05],[300,0.003000000000000007,1e-05],[318,0.0031800000000000075,1e-05],[337,0.003370000000000008,1e-05],[357,0.0035700000000000085,1e-05],[379,0.003790000000000009,1e-05],[402,0.0040200000000000045,1e-05],[426,0.004259999999999995,1e-05],[452,0.004519999999999984,1e-05],[479,0.004789999999999973,1e-05],[508,0.005079999999999961,1e-05],[539,0.005389999999999949,1e-05],[571,0.005709999999999936,1e-05],[605,0.006049999999999922,1e-05],[641,0.006409999999999907,1e-05],[679,0.006789999999999892,1e-05],[720,0.007199999999999875,1e-05],[763,0.007629999999999857,1e-05],[809,0.008089999999999839,1e-05],[857,0.008569999999999819,1e-05],[908,0.009079999999999798,1e-05],[962,0.009619999999999776,1e-05],[1020,0.010199999999999753,1e-05],[1081,0.010809999999999728,1e-05],[1146,0.011459999999999701,1e-05],[1214,0.012139999999999674,1e-05],[1286,0.012859999999999644,1e-05],[1363,0.013629999999999613,1e-05],[1444,0.01443999999999958,1e-05],[1530,0.015299999999999545,1e-05],[1621,0.01620999999999951,1e-05],[1718,0.01717999999999947,1e-05],[1820,0.01819999999999943,1e-05],[1928,0.019279999999999384,1e-05],[2030,0.020374999999999314,1.25e-05]],"rollbacks":2,"source":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/b3e6a8df75f8407a6f7db301500161dd7fcf90d5/results/mod59-extreme-richness/runs/grok_p59_f0.5_g10000.0_wd0.0_N512_s0_long.json"},{"gamma":1000000000.0,"stage":"finished","cap":0.4,"history":[[0,0.0,1.25e-11],[1,1.25e-11,1.25e-11],[2,2.5e-11,1.25e-11],[3,3.75e-11,1.25e-11],[4,5e-11,1.25e-11],[5,6.25e-11,1.25e-11],[6,7.5e-11,1.25e-11],[7,8.75e-11,1.25e-11],[8,9.999999999999999e-11,1.25e-11],[9,1.1249999999999999e-10,1.25e-11],[10,1.2499999999999998e-10,1.25e-11],[11,1.375e-10,1.25e-11],[12,1.5e-10,1.25e-11],[13,1.625e-10,1.25e-11],[14,1.7500000000000002e-10,1.25e-11],[15,1.8750000000000002e-10,1.25e-11],[16,2.0000000000000003e-10,1.25e-11],[17,2.1250000000000004e-10,1.25e-11],[19,2.3750000000000006e-10,1.25e-11],[21,2.625000000000001e-10,1.25e-11],[23,2.875000000000001e-10,1.25e-11],[25,3.125000000000001e-10,1.25e-11],[27,3.3750000000000013e-10,1.25e-11],[29,3.6250000000000014e-10,1.25e-11],[31,3.8750000000000016e-10,1.25e-11],[33,4.125000000000002e-10,1.25e-11],[35,4.375000000000002e-10,1.25e-11],[38,4.750000000000002e-10,1.25e-11],[41,5.125000000000002e-10,1.25e-11],[44,5.500000000000003e-10,1.25e-11],[47,5.875000000000003e-10,1.25e-11],[50,6.250000000000003e-10,1.25e-11],[53,6.625000000000003e-10,1.25e-11],[57,7.125000000000004e-10,1.25e-11],[61,7.625000000000004e-10,1.25e-11],[65,8.125000000000005e-10,1.25e-11],[69,8.625000000000005e-10,1.25e-11],[74,9.250000000000005e-10,1.25e-11],[79,9.875000000000002e-10,1.25e-11],[84,1.0499999999999997e-09,1.25e-11],[89,1.1124999999999992e-09,1.25e-11],[95,1.1874999999999986e-09,1.25e-11],[101,1.262499999999998e-09,1.25e-11],[107,1.3374999999999975e-09,1.25e-11],[114,1.4249999999999968e-09,1.25e-11],[121,1.5124999999999962e-09,1.25e-11],[129,1.6124999999999954e-09,1.25e-11],[137,1.7124999999999947e-09,1.25e-11],[146,1.8249999999999938e-09,1.25e-11],[155,1.937499999999994e-09,1.25e-11],[165,2.0624999999999953e-09,1.25e-11],[175,2.1874999999999964e-09,1.25e-11],[186,2.3249999999999977e-09,1.25e-11],[198,2.474999999999999e-09,1.25e-11],[210,2.6250000000000003e-09,1.25e-11],[223,2.787500000000002e-09,1.25e-11],[237,2.9625000000000034e-09,1.25e-11],[252,3.150000000000005e-09,1.25e-11],[267,3.3375000000000067e-09,1.25e-11],[283,3.5375000000000085e-09,1.25e-11],[300,3.7500000000000104e-09,1.25e-11],[318,3.9750000000000124e-09,1.25e-11],[337,4.2125000000000146e-09,1.25e-11],[357,4.462500000000017e-09,1.25e-11],[379,4.737500000000019e-09,1.25e-11],[402,5.025000000000022e-09,1.25e-11],[426,5.3250000000000245e-09,1.25e-11],[452,5.6500000000000274e-09,1.25e-11],[479,5.9875000000000305e-09,1.25e-11],[508,6.350000000000034e-09,1.25e-11],[539,6.737500000000037e-09,1.25e-11],[571,7.137500000000041e-09,1.25e-11],[605,7.562500000000037e-09,1.25e-11],[641,8.012500000000011e-09,1.25e-11],[679,8.487499999999984e-09,1.25e-11],[720,8.999999999999955e-09,1.25e-11],[763,9.537499999999924e-09,1.25e-11],[809,1.0112499999999891e-08,1.25e-11],[857,1.0712499999999857e-08,1.25e-11],[908,1.134999999999982e-08,1.25e-11],[962,1.2024999999999782e-08,1.25e-11],[1020,1.274999999999974e-08,1.25e-11],[1081,1.3512499999999697e-08,1.25e-11],[1146,1.432499999999965e-08,1.25e-11],[1214,1.5174999999999638e-08,1.25e-11],[1286,1.6074999999999706e-08,1.25e-11],[1363,1.7037499999999778e-08,1.25e-11],[1444,1.8049999999999854e-08,1.25e-11],[1530,1.9124999999999935e-08,1.25e-11],[1621,2.026250000000002e-08,1.25e-11],[1718,2.147500000000011e-08,1.25e-11],[1820,2.2750000000000207e-08,1.25e-11],[1928,2.410000000000031e-08,1.25e-11],[2068,2.5531250000000416e-08,7.8125e-12],[2262,2.704687500000053e-08,7.8125e-12],[2468,2.865625000000065e-08,7.8125e-12],[2686,3.035937500000054e-08,7.8125e-12],[2917,3.216406249999991e-08,7.8125e-12],[3161,3.407031249999925e-08,7.8125e-12],[3420,3.609374999999854e-08,7.8125e-12],[3694,3.82343749999978e-08,7.8125e-12],[3984,4.049999999999701e-08,7.8125e-12],[4000,4.0624999999996964e-08,9.765625e-12],[4466,4.2900390624995786e-08,4.8828125e-12],[4987,4.544433593749447e-08,4.8828125e-12],[5539,4.813964843749307e-08,4.8828125e-12],[6198,5.099487304686725e-08,3.0517578125e-12],[7189,5.401916503905646e-08,3.0517578125e-12],[8381,5.7220840454097654e-08,1.9073486328125e-12],[10127,6.061162948608347e-08,2.3841857910156248e-12],[11634,6.420459747314761e-08,2.3841857910156248e-12],[12000,6.50772094726602e-08,2.980232238769531e-12],[12984,6.80097579956156e-08,2.980232238769531e-12],[14538,7.203977704049576e-08,1.862645149230957e-12],[17328,7.630895972252536e-08,1.1641532182693482e-12],[18000,7.709127068520165e-08,1.4551915228366853e-12],[22410,8.083156764624811e-08,1.1368683772161603e-12],[26000,8.4060273837542e-08,8.881784197001252e-13],[27758,8.562169149937483e-08,8.881784197001252e-13],[35155,9.069548271293605e-08,5.421010862427522e-13],[36000,9.115355813081117e-08,6.776263578034403e-13],[43221,9.606965794733632e-08,6.617444900424221e-13],[46000,9.823951813018543e-08,1.0339757656912846e-12],[51481,1.0176230587563831e-07,8.077935669463161e-13],[54000,1.0319129269555973e-07,6.310887241768094e-13],[61258,1.077925704442894e-07,6.162975822039155e-13],[64000,1.0979060720578434e-07,9.62964972193618e-13],[70395,1.1418037330951203e-07,7.52316384526264e-13],[74000,1.1726863206799616e-07,1.1754943508222874e-12],[79125,1.209466436891432e-07,9.18354961579912e-13],[82000,1.228981479825266e-07,7.174648137343063e-13],[89236,1.2811378086671818e-07,7.006492321624085e-13],[92000,1.30400699960496e-07,1.0947644252537633e-12],[100000,1.3564359521583305e-07,6.681911775230488e-13],[100092,1.35705068804165e-07,6.681911775230488e-13],[110000,1.4263089124017696e-07,1.0195788231247693e-12],[112151,1.4374669281474153e-07,6.372367644529809e-13],[118000,1.4751371794780217e-07,6.223015277861142e-13],[125609,1.5226423654419276e-07,6.077163357286271e-13],[128000,1.5402114447075936e-07,9.495567745759799e-13],[138000,1.6042323428678064e-07,5.795634610449096e-13],[139490,1.612867838437346e-07,5.795634610449096e-13],[140656,1.6205760324691733e-07,7.24454326306137e-13]],"rollbacks":31,"source":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/b3e6a8df75f8407a6f7db301500161dd7fcf90d5/results/mod59-extreme-richness/runs/grok_p59_f0.5_g1000000000.0_wd0.0_N512_s0_long.json"},{"gamma":10000000000.0,"stage":"interim","cap":0.4,"history":[[0,0.0,1.2500000000000001e-12],[1,1.2500000000000001e-12,1.2500000000000001e-12],[2,2.5000000000000003e-12,1.2500000000000001e-12],[3,3.75e-12,1.2500000000000001e-12],[4,5.0000000000000005e-12,1.2500000000000001e-12],[5,6.250000000000001e-12,1.2500000000000001e-12],[6,7.500000000000002e-12,1.2500000000000001e-12],[7,8.750000000000002e-12,1.2500000000000001e-12],[8,1.0000000000000003e-11,1.2500000000000001e-12],[9,1.1250000000000003e-11,1.2500000000000001e-12],[10,1.2500000000000004e-11,1.2500000000000001e-12],[11,1.3750000000000004e-11,1.2500000000000001e-12],[12,1.5000000000000003e-11,1.2500000000000001e-12],[13,1.6250000000000002e-11,1.2500000000000001e-12],[14,1.75e-11,1.2500000000000001e-12],[15,1.875e-11,1.2500000000000001e-12],[16,2e-11,1.2500000000000001e-12],[17,2.1249999999999998e-11,1.2500000000000001e-12],[19,2.3749999999999996e-11,1.2500000000000001e-12],[21,2.6249999999999993e-11,1.2500000000000001e-12],[23,2.874999999999999e-11,1.2500000000000001e-12],[25,3.1249999999999995e-11,1.2500000000000001e-12],[27,3.375e-11,1.2500000000000001e-12],[29,3.6250000000000004e-11,1.2500000000000001e-12],[31,3.875000000000001e-11,1.2500000000000001e-12],[33,4.125000000000001e-11,1.2500000000000001e-12],[35,4.375000000000002e-11,1.2500000000000001e-12],[38,4.7500000000000023e-11,1.2500000000000001e-12],[41,5.125000000000003e-11,1.2500000000000001e-12],[44,5.5000000000000036e-11,1.2500000000000001e-12],[47,5.875000000000004e-11,1.2500000000000001e-12],[50,6.250000000000003e-11,1.2500000000000001e-12],[53,6.625000000000002e-11,1.2500000000000001e-12],[57,7.125e-11,1.2500000000000001e-12],[61,7.624999999999998e-11,1.2500000000000001e-12],[65,8.124999999999996e-11,1.2500000000000001e-12],[69,8.624999999999995e-11,1.2500000000000001e-12],[74,9.249999999999993e-11,1.2500000000000001e-12],[79,9.87499999999999e-11,1.2500000000000001e-12],[84,1.0499999999999988e-10,1.2500000000000001e-12],[89,1.1124999999999986e-10,1.2500000000000001e-12],[95,1.1874999999999985e-10,1.2500000000000001e-12],[101,1.2624999999999982e-10,1.2500000000000001e-12],[107,1.337499999999998e-10,1.2500000000000001e-12],[114,1.4249999999999977e-10,1.2500000000000001e-12],[121,1.5124999999999974e-10,1.2500000000000001e-12],[129,1.612499999999997e-10,1.2500000000000001e-12],[137,1.7124999999999967e-10,1.2500000000000001e-12],[146,1.8249999999999963e-10,1.2500000000000001e-12],[155,1.937499999999996e-10,1.2500000000000001e-12],[165,2.0624999999999955e-10,1.2500000000000001e-12],[175,2.187499999999995e-10,1.2500000000000001e-12],[186,2.3249999999999946e-10,1.2500000000000001e-12],[198,2.474999999999997e-10,1.2500000000000001e-12],[210,2.6249999999999997e-10,1.2500000000000001e-12],[223,2.7875000000000025e-10,1.2500000000000001e-12],[237,2.9625000000000055e-10,1.2500000000000001e-12],[252,3.150000000000009e-10,1.2500000000000001e-12],[267,3.337500000000012e-10,1.2500000000000001e-12],[283,3.5375000000000154e-10,1.2500000000000001e-12],[300,3.750000000000019e-10,1.2500000000000001e-12],[318,3.975000000000023e-10,1.2500000000000001e-12],[337,4.212500000000027e-10,1.2500000000000001e-12],[357,4.4625000000000314e-10,1.2500000000000001e-12],[379,4.737500000000032e-10,1.2500000000000001e-12],[402,5.025000000000026e-10,1.2500000000000001e-12],[426,5.325000000000018e-10,1.2500000000000001e-12],[452,5.65000000000001e-10,1.2500000000000001e-12],[479,5.987500000000002e-10,1.2500000000000001e-12],[508,6.349999999999994e-10,1.2500000000000001e-12],[539,6.737499999999984e-10,1.2500000000000001e-12],[571,7.137499999999975e-10,1.2500000000000001e-12],[605,7.562499999999964e-10,1.2500000000000001e-12],[641,8.012499999999953e-10,1.2500000000000001e-12],[679,8.487499999999942e-10,1.2500000000000001e-12],[720,8.99999999999993e-10,1.2500000000000001e-12],[763,9.537499999999917e-10,1.2500000000000001e-12],[809,1.0112499999999903e-09,1.2500000000000001e-12],[857,1.0712499999999888e-09,1.2500000000000001e-12],[908,1.1349999999999873e-09,1.2500000000000001e-12],[962,1.2024999999999857e-09,1.2500000000000001e-12],[1020,1.274999999999984e-09,1.2500000000000001e-12],[1081,1.351249999999982e-09,1.2500000000000001e-12],[1146,1.4324999999999801e-09,1.2500000000000001e-12],[1214,1.517499999999978e-09,1.2500000000000001e-12],[1286,1.6074999999999759e-09,1.2500000000000001e-12],[1363,1.7037499999999736e-09,1.2500000000000001e-12],[1444,1.8049999999999711e-09,1.2500000000000001e-12],[1530,1.9124999999999766e-09,1.2500000000000001e-12],[1621,2.0262499999999927e-09,1.2500000000000001e-12],[1718,2.14750000000001e-09,1.2500000000000001e-12],[1820,2.275000000000028e-09,1.2500000000000001e-12],[1928,2.410000000000047e-09,1.2500000000000001e-12],[2136,2.5531250000000636e-09,3.9062500000000006e-13],[2524,2.704687500000075e-09,3.9062500000000006e-13],[2935,2.865234375000087e-09,3.9062500000000006e-13],[3370,3.0351562500001e-09,3.9062500000000006e-13],[3831,3.2152343750001133e-09,3.9062500000000006e-13],[4000,3.2812500000001183e-09,4.882812500000001e-13],[4510,3.4057617187501804e-09,2.4414062500000007e-13],[5337,3.607666015625281e-09,2.4414062500000007e-13],[6171,3.8217163085940095e-09,3.051757812500001e-13],[6914,4.048461914062642e-09,3.051757812500001e-13],[7701,4.288635253906268e-09,3.051757812500001e-13],[8854,4.542770385741897e-09,1.9073486328125007e-13],[10000,4.761352539061859e-09,2.384185791015626e-13],[10213,4.812135696410543e-09,2.384185791015626e-13],[11409,5.097284317016297e-09,2.384185791015626e-13],[13082,5.399420261383054e-09,1.4901161193847663e-13],[15967,5.71940407156915e-09,9.31322574615479e-14],[18000,5.955308079718701e-09,1.455191522836686e-13],[18708,6.058335639535445e-09,1.455191522836686e-13],[22280,6.417331388219044e-09,9.094947017729288e-14],[26369,6.797613860399081e-09,1.136868377216161e-13],[30000,7.125145639875056e-09,8.881784197001259e-14],[31695,7.200418760944642e-09,4.4408920985006293e-14],[40000,7.616419328271688e-09,4.336808689942021e-14],[40492,7.627087877648946e-09,2.1684043449710104e-14],[48000,7.79023048904827e-09,2.6469779601696905e-14],[58000,8.001626834343854e-09,2.0194839173657918e-14],[61466,8.07902355547811e-09,2.5243548967072397e-14],[68000,8.212804898673212e-09,3.08148791101958e-14],[76000,8.360379280662068e-09,1.8807909613156617e-14],[86000,8.534095305192791e-09,1.434929627468614e-14],[87648,8.55774294545379e-09,1.434929627468614e-14],[96000,8.7065671201851e-09,2.1895288505075288e-14],[106000,8.881430078578517e-09,1.6704779438076238e-14],[116000,9.056112479187115e-09,2.5489470578119262e-14],[116684,9.064829878125342e-09,1.2744735289059631e-14],[124000,9.178183146877083e-09,1.555753819465287e-14],[136000,9.38834664868482e-09,2.3738919364399522e-14],[146000,9.531011990258036e-09,1.8111358157653448e-14]],"rollbacks":33,"source":"https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/b3e6a8df75f8407a6f7db301500161dd7fcf90d5/results/mod59-extreme-richness/interim/original/grok_p59_f0.5_g10000000000.0_wd0.0_N512_s0_long-146000/grok_p59_f0.5_g10000000000.0_wd0.0_N512_s0_long.json"}]
+</script>
+<script>
+"use strict";
+(() => {
+  const byId = id => document.getElementById(id);
+  const integer = new Intl.NumberFormat("en-US");
+  const show = (id, value) => { byId(id).textContent = value; };
+  const exponential = (value, digits = 2) => value === 0 ? "0" : value.toExponential(digits);
+  const asLine = (x1, y1, x2, y2, color, extras = "") =>
+    '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + color + '" ' + extras + '/>';
+  const asText = (x, y, label, anchor = "middle") =>
+    '<text x="' + x + '" y="' + y + '" text-anchor="' + anchor + '">' + label + '</text>';
+  const asPoint = (x, y, color) => '<circle cx="' + x + '" cy="' + y + '" r="5.4" fill="' + color + '" stroke="#fffdf6"/>';
+  const asPath = (points, color) => '<polyline points="' + points.map(point => point.join(",")).join(" ") +
+    '" stroke="' + color + '" stroke-width="2.5" fill="none" stroke-linejoin="round"/>';
+
+  const ratio = byId("adapt-ratio"), finite = byId("adapt-finite");
+  function showStabilityCheck() {
+    const lossRatio = Number(ratio.value);
+    const choice = !finite.checked || lossRatio > 2 ? "shrink" : lossRatio <= 1 ? "grow" : "keep";
+    const next = {shrink: "0.02 after a rollback", keep: "0.04", grow: "0.05"};
+    for (const path of Object.keys(next)) byId("decision-" + path).toggleAttribute("data-picked", path === choice);
+    show("adapt-ratio-read", lossRatio.toFixed(2));
+    show("adapt-result", "With η = 0.04, the next proposed step is " + next[choice] + ".");
+  }
+  ratio.addEventListener("input", showStabilityCheck);
+  finite.addEventListener("change", showStabilityCheck);
+  showStabilityCheck();
+
+  const stages = [
+    {name: "Saved checkpoint", location: 1, color: "#246454", text: "Start at x = 1. The loss is 0.5."},
+    {name: "Large trial", location: -2, color: "#a14c34", from: 1,
+      text: "A size-3 step sends x from 1 to −2. The loss rises to 2, which is more than twice the reference."},
+    {name: "Restore and halve", location: 1, color: "#246454", from: -2,
+      text: "Restore x = 1 and its saved time and update count. Halve the proposed size from 3 to 1.5."},
+    {name: "Smaller retry", location: -.5, color: "#246454", from: 1,
+      text: "The size-1.5 retry lands at x = −0.5. The loss falls to 0.125, and the trainer can keep this step."},
+  ];
+  const stage = byId("adapt-stage"), play = byId("adapt-play");
+  let playTimer = null;
+  function drawExample() {
+    const state = stages[Number(stage.value)];
+    const x = value => 315 + 115 * value;
+    const y = value => 181 - 49 * value ** 2 / 2;
+    const curve = Array.from({length: 51}, (_, i) => -.05 * 50 + i * .1).map(value => [x(value), y(value)]);
+    const ticks = [-2, -1, 0, 1, 2].map(value => asText(x(value), 204, String(value))).join("");
+    let view = asLine(35, 181, 604, 181, "#9bb0a2") + ticks + asText(613, 204, "x") +
+      asText(43, 22, "Loss", "start") + asPath(curve, "#668477");
+    view += asLine(x(1), y(1), x(1), 181, "#9bb0a2", 'stroke-dasharray="4 4"');
+    if (state.from !== undefined) {
+      const start = x(state.from), end = x(state.location), direction = Math.sign(end - start);
+      const tip = end - 8 * direction;
+      view += asLine(start, 105, tip, 105, state.color, 'stroke-width="3"');
+      view += '<polygon points="' + tip + ',105 ' + (tip - 10 * direction) + ',99 ' +
+        (tip - 10 * direction) + ',111" fill="' + state.color + '"/>';
+      view += asLine(end, 111, end, y(state.location), state.color, 'stroke-dasharray="3 4"');
+    }
+    view += asPoint(x(state.location), y(state.location), state.color);
+    byId("adaptive-example").innerHTML = view;
+    show("adapt-stage-read", state.name);
+    show("adapt-example-caption", state.text);
+    stage.setAttribute("aria-valuetext", state.name);
+  }
+  function stopExample() {
+    clearInterval(playTimer);
+    playTimer = null;
+    play.textContent = "Play example";
+  }
+  stage.addEventListener("input", () => { stopExample(); drawExample(); });
+  play.addEventListener("click", () => {
+    if (playTimer !== null) { stopExample(); return; }
+    stage.value = "0";
+    drawExample();
+    play.textContent = "Pause example";
+    playTimer = setInterval(() => {
+      stage.value = String(Number(stage.value) + 1);
+      drawExample();
+      if (stage.value === stage.max) stopExample();
+    }, 1250);
+  });
+  drawExample();
+
+  const traces = JSON.parse(byId("important-notes-step-data").textContent);
+  const inks = ["#17684e", "#3b5a9a", "#9e5239"];
+  const timeSlider = byId("step-trace-time"), updateSlider = byId("step-trace-updates");
+  const timeEnd = Math.max(...traces.map(run => run.history.at(-1)[1]));
+  const updateEnd = Math.max(...traces.map(run => run.history.at(-1)[0]));
+  const minTime = Math.min(...traces.map(run => run.history.find(row => row[1] > 0)[1]));
+  const timeScale = 10 ** Math.floor(Math.log10(minTime));
+  const allSizes = traces.flatMap(run => run.history.map(row => row[2]));
+  const lowPower = Math.floor(Math.log10(Math.min(...allSizes)));
+  const highPower = Math.ceil(Math.log10(Math.max(...allSizes)));
+  const sliderCutoff = (slider, end, scale) => Number(slider.value) === Number(slider.max) ? end :
+    scale * Math.expm1(Math.log1p(end / scale) * Number(slider.value) / Number(slider.max));
+  let showUpdates = true;
+
+  function drawTraces() {
+    const time = sliderCutoff(timeSlider, timeEnd, timeScale);
+    const accepted = Math.floor(sliderCutoff(updateSlider, updateEnd, 1));
+    const limit = showUpdates ? accepted : time;
+    const column = showUpdates ? 0 : 1;
+    const scale = showUpdates ? 1 : timeScale;
+    const end = showUpdates ? updateEnd : timeEnd;
+    const log = value => Math.log10(1 + value / scale);
+    const x = value => 70 + 524 * log(value) / log(end);
+    const y = size => 222 - 189 * (Math.log10(size) - lowPower) / Math.max(1, highPower - lowPower);
+    const yPowers = Array.from({length: highPower - lowPower + 1}, (_, i) => lowPower + i);
+    const xPowers = Array.from({length: Math.floor(Math.log10(end)) - Math.log10(scale) + 1},
+      (_, i) => 10 ** (Math.round(Math.log10(scale)) + i));
+    let plot = asText(70, 21, "Step size η · log scale", "start") + asLine(70, 222, 594, 222, "#8da59a");
+    for (const p of yPowers.filter((_, i) => i % Math.max(1, Math.ceil(yPowers.length / 7)) === 0)) {
+      const value = 10 ** p;
+      plot += asText(63, y(value) + 4, exponential(value, 0), "end") + asLine(70, y(value), 594, y(value), "#d6e0d7");
+    }
+    const ticks = [0, ...xPowers.filter((_, i) => (i + 1) % Math.max(1, Math.ceil(xPowers.length / 8)) === 0)];
+    plot += ticks.map(v => asText(x(v), 240, showUpdates ? integer.format(v) : exponential(v, 0))).join("");
+    plot += asText(332, 259, showUpdates ? "Accepted updates · log scale" : "Function time τ · log scale");
+    plot += asLine(x(limit), 33, x(limit), 222, "#718278", 'stroke-dasharray="4 4"');
+    byId("step-trace-rows").innerHTML = traces.map((run, i) => {
+      const saved = run.history.findLast(row => row[column] <= limit);
+      const color = inks[i];
+      plot += asPath(run.history.map(row => [x(row[column]), y(row[2])]), color);
+      if (saved) plot += asPoint(x(saved[column]), y(saved[2]), color);
+      const label = "γ = " + integer.format(run.gamma) + (run.stage === "interim" ? " · Interim" : "");
+      return '<tr><th scope="row"><span class="trace-swatch" aria-hidden="true" style="--trace-color:' + color +
+        '"></span><a href="' + run.source + '">' + label + '</a></th>' +
+        (saved ? '<td>' + exponential(saved[1]) + '</td><td>' + integer.format(saved[0]) + '</td><td>' + exponential(saved[2]) + '</td>' :
+          '<td>—</td><td>—</td><td>—</td>') + '</tr>';
+    }).join("");
+    byId("step-trace-plot").innerHTML = plot;
+    const timeLabel = "τ = " + exponential(time);
+    const updateLabel = integer.format(accepted) + " updates";
+    show("step-trace-time-read", timeLabel);
+    show("step-trace-updates-read", updateLabel);
+    timeSlider.setAttribute("aria-valuetext", timeLabel);
+    updateSlider.setAttribute("aria-valuetext", updateLabel);
+    show("step-trace-caption", "The dashed line marks " + (showUpdates ? updateLabel : timeLabel) + ". Colored dots mark the last saved checkpoint within it.");
+  }
+  timeSlider.addEventListener("input", () => { showUpdates = false; drawTraces(); });
+  updateSlider.addEventListener("input", () => { showUpdates = true; drawTraces(); });
+  drawTraces();
+})();
+</script>
+</body>
+</html>
+{% endraw %}
