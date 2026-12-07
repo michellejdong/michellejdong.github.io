@@ -75,7 +75,7 @@ body {margin:0; background:var(--back); color:var(--ink); font:16px/1.5 var(--ta
 
 #slide-notes .speaker-note-section {margin:.68rem 0 .8rem}
 #slide-notes .speaker-note-section h3 {font-size:1em; color:var(--ink); margin:0 0 .2rem}
-#slide-notes :is(.speaker-note-section,.speaker-note-cues) ul {margin:.22rem 0 .5rem; padding-inline-start:1.3em}
+#slide-notes .speaker-note-section ul {margin:.22rem 0 .5rem; padding-inline-start:1.3em}
 #slide-notes li + li {margin-top:.22rem}
 .talk-under details {min-width:0; flex:1}.talk-under summary {display:inline-flex; align-items:center; gap:.45rem; padding:.4rem .2rem; cursor:pointer; color:var(--muted); font-weight:650; border-radius:4px; list-style:none}
 .talk-under summary::-webkit-details-marker {display:none}.talk-under summary::after {content:''; width:5px; height:5px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); margin:0 0 3px 4px}.talk-under details[open] summary::after {transform:rotate(225deg); margin-bottom:-3px}
@@ -3588,11 +3588,7 @@ function createPresentationFace(find, make, renderIn, openTerm) {
       addSection('How this connects to grokking', sections.connection);
       addSection('Key definitions', sections.definitions);
       if (!selectedRun && slide.notes) {
-        const cues = make('details', undefined, 'speaker-note-cues');
-        const list = make('ul');
-        list.append(...slide.notes.trim().split(/\n\s*\n/).map(cue => make('li', cue)));
-        cues.append(make('summary', 'Speaking cues and detail'), list);
-        notes.append(cues);
+        addSection('Speaking cues and detail', slide.notes.trim().split(/\n\s*\n/));
       }
     }
     function make(tag, value, className) {
@@ -4120,11 +4116,6 @@ function createPresentationFace(find, make, renderIn, openTerm) {
       heading.textContent = title.innerText;
       doc.title = heading.textContent + ' · Speaker notes';
       doc.getElementById('notes-position').textContent = position.textContent;
-      const sameSlide = text.dataset.slide === id;
-      if (sameSlide && text.querySelector('.speaker-note-cues')?.open) {
-        const cues = readable.querySelector('.speaker-note-cues');
-        if (cues) cues.open = true;
-      }
       text.dataset.slide = id;
       text.replaceChildren(...readable.childNodes);
       doc.getElementById('notes-previous').disabled = previous.disabled;
@@ -4166,8 +4157,6 @@ function createPresentationFace(find, make, renderIn, openTerm) {
         .speaker-note-section h3 { margin:0 0 .35rem; font-size:1em; border-bottom:1px solid GrayText; padding-bottom:.2rem }
         #notes-text ul { margin:.25rem 0; padding-inline-start:1.35rem }
         #notes-text li + li { margin-top:.4rem }
-        .speaker-note-cues { margin-top:1.2rem; font-size:.95rem }
-        .speaker-note-cues summary { font-weight:600; cursor:pointer }
       `;
       doc.head.append(meta, style);
       doc.body.innerHTML = `<header><strong>Speaker notes</strong><nav aria-label="Presentation controls">
