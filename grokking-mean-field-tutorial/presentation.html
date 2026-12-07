@@ -2261,40 +2261,68 @@ window.classPresentationFigures = function ({text, timeChart, setting, fmt, perc
     const legend = group.querySelector('.tf-legend');
     const svg = group.querySelector('svg');
     let distance=6,index=gammas.indexOf(1);
+    const visible = new Set([distance]);
     legend.hidden=false;
     legend.classList.add('kernel-key');
     const style=document.createElement('style');
-    style.textContent='.kernel-key{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px!important}.kernel-key strong,.kernel-key small{font-size:.77rem}.kernel-key strong{margin-right:.18em}.kernel-key button{border:1px solid transparent;border-radius:5px;display:inline-flex;align-items:center;gap:.27em;min-height:25px;padding:.06em .36em;color:var(--ink);background:transparent;font-size:.82rem}.kernel-key button:hover,.kernel-key button[aria-pressed=true]{border-color:var(--accent);background:var(--table-wash)}.kernel-key i{width:.71em;height:.71em;border-radius:50%;display:inline-block;background:var(--r-light)}[data-theme=dark] .kernel-key i{background:var(--r-dark)}.kernel-key small{color:var(--muted);margin-left:.4em}.kernel-dot{cursor:pointer;fill:var(--r-light)}[data-theme=dark] .kernel-dot{fill:var(--r-dark)}';
-    const name=document.createElement('strong');name.textContent='Separation r';
+    style.textContent='.kernel-key{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px!important}.kernel-key strong,.kernel-key small{font-size:.77rem}.kernel-key strong{margin-right:.18em}.kernel-key button{border:1px solid transparent;border-radius:5px;display:inline-flex;align-items:center;gap:.27em;min-height:25px;padding:.06em .36em;color:var(--ink);background:transparent;font-size:.82rem}.kernel-key button:hover,.kernel-key button[aria-pressed=true]{border-color:var(--accent);background:var(--table-wash)}.kernel-key button[aria-pressed=false] i{opacity:.48}.kernel-key button:disabled{opacity:.55;cursor:default}.kernel-key i{width:.71em;height:.71em;border-radius:50%;display:inline-block;background:var(--r-light)}[data-theme=dark] .kernel-key i{background:var(--r-dark)}.kernel-key small{color:var(--muted);margin-left:.4em}.kernel-dot{cursor:pointer;fill:var(--r-light)}[data-theme=dark] .kernel-dot{fill:var(--r-dark)}';
+    const name=document.createElement('strong');name.textContent='Show separation r';
     legend.append(style,name);
     const keys=distances.map(r=>{
       const key=document.createElement('button');
       key.type='button';key.dataset.r=r;
       key.style.setProperty('--r-light',light[r]);key.style.setProperty('--r-dark',dark[r]);
-      key.setAttribute('aria-label','Select topic separation r = '+r);
+      key.setAttribute('aria-label','Topic separation r = '+r);
       key.append(document.createElement('i'),String(r));
-      key.onclick=()=>{distance=r;S.seek(index);};
+      key.onclick=()=>{
+        if (visible.has(r)) {
+          visible.delete(r);
+          if (distance === r) distance = Array.from(visible).pop() ?? null;
+        } else {
+          visible.add(r);
+          distance = r;
+        }
+        S.seek(index);
+      };
       legend.append(key);return key;
     });
-    const guide=document.createElement('small');guide.textContent='◎ selected setting';legend.append(guide);
+    const all=document.createElement('button');
+    all.type='button';
+    all.textContent='Show all';
+    all.setAttribute('aria-label','Show all topic separations');
+    all.onclick=()=>{
+      for (const r of distances) visible.add(r);
+      if (distance === null) distance=6;
+      S.seek(index);
+    };
+    const guide=document.createElement('small');guide.textContent='◎ selected setting';legend.append(all,guide);
     function describe(c) {
       return 'r = '+c.r+', γ = '+c.gamma+' · measured '+fmt(c.measured,3)+' · predicted '+fmt(c.predicted,3);
     }
     function draw(i) {
       index=i;
       const gamma=gammas[i],picked=cells.find(c=>c.r===distance && c.gamma===gamma);
-      keys.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===distance)));
+      keys.forEach(b=>b.setAttribute('aria-pressed',String(visible.has(+b.dataset.r))));
+      all.disabled=visible.size===distances.length;
+      guide.hidden=!picked;
       S.render((w,h)=>{
         const ticks=tickPairs([0,.25,.5,.75,1]);
         const a=axes(w,h,{x:[-.04,1.13],y:[-.04,1.13],xticks:ticks,yticks:ticks,xlabel:'Leakage predicted by the frozen NTK',ylabel:'Measured leakage',left:35});
         let out=a.html+line(a.X(0),a.Y(0),a.X(1.12),a.Y(1.12),'stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"');
-        const ordered=cells.filter(c=>c.r!==distance).concat(cells.filter(c=>c.r===distance && c!==picked),picked);
+        const ordered=cells.filter(c=>visible.has(c.r) && c.r!==distance)
+          .concat(cells.filter(c=>c.r===distance && c!==picked));
+        if (picked) ordered.push(picked);
         for (const c of ordered) {
           const active=c.r===distance;
           out+='<circle class="kernel-dot" data-r="'+c.r+'" data-gamma="'+c.gamma+'" cx="'+a.X(c.predicted)+'" cy="'+a.Y(c.measured)+'" r="'+(active?4.4:3.6)+'" style="--r-light:'+light[c.r]+';--r-dark:'+dark[c.r]+'" opacity="'+(active?1:.72)+'" stroke="var(--paper)" stroke-width=".7"><title>'+describe(c)+'</title></circle>';
         }
+        if (!picked) return out;
         return out+circle(a.X(picked.predicted),a.Y(picked.measured),7.3,'none','stroke="var(--ink)" stroke-width="2" pointer-events="none"');
-      },describe(picked));
+      },picked ? describe(picked) : 'Choose a separation above to show its points.');
+      if (!picked) {
+        S.interpret('');
+        return;
+      }
       const gap=picked.predicted-picked.measured;
       const precise=fmt(Math.abs(gap)*100,2);
       const comparison=Math.abs(gap)<.005 ? 'The prediction agreed within '+precise+' percentage points.' :
