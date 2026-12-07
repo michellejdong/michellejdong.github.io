@@ -1351,8 +1351,13 @@ window.classPresentationFigures = function ({text, timeChart, setting, fmt, perc
     axis(mode);S.phasePick(gammas.length,fractions.length);
   }
 
+  function depthSeries(depth, rows) {
+    // Use the same color and dash pattern for each depth across comparisons.
+    return {name: depth + ' layers', slot: depth - 2, rows};
+  }
+
   function depth(S,data) {
-    const series=data.depth.map(([d,rows],slot)=>({name:d+' layers',rows,slot}));
+    const series = data.depth.map(([depth, rows]) => depthSeries(depth, rows));
     const times=[...new Set(series.flatMap(s=>s.rows.map(r=>r[0])))].sort((a,b)=>a-b);
     let zoom=false,top=100,i=times.length-1;
     function draw(){
@@ -1538,8 +1543,8 @@ window.classPresentationFigures = function ({text, timeChart, setting, fmt, perc
       S.setup('Modulo 59 · 90% training · γ = '+fmt(gamma)+' · seed 0 · three or four layers');const runs=data.classRichDepth.filter(r=>r.gamma===gamma);
       const end=Math.min(...runs.map(r=>r[axis].at(-1)));
       const limit=progress===100?end:Math.expm1(Math.log1p(end)*progress/100);
-      const series=runs.map((r,slot)=>({slot,rows:r[axis].map((v,i)=>[v,r.acc_te[i]])}));
-      S.legend(runs.map(r=>r.depth+' layers'));
+      const series = runs.map(run => depthSeries(run.depth, run[axis].map((value, i) => [value, run.acc_te[i]])));
+      S.legend(series.map(run => run.name), series.map(run => run.slot));
       const xlabel=axis==='step'?'Accepted updates n · log(1 + n)':'Function time τ · log(1 + τ)';
       const ticks=axis==='tau'&&end<1
         ? [0,.25,.5,.75,1].map(part=>part*end)
