@@ -1,5 +1,7 @@
 # Grokking and Mean-Field Theory
 
+The [BlueDot project writeup](https://michellejdong.github.io/grokking-mean-field-tutorial/writeup/) summarizes the Fourier signal audit and the Qwen fine-tuning pilot with figures, research context, and links to the run data.
+
 <!-- clock-study-guide:start -->
 The [clock-size phase diagram](https://michellejdong.github.io/grokking-mean-field-tutorial/results/?clock-range=53-to-62#clock-size-phase-diagram) has **60/60 priority settings** and **100/100 settings across all ten richness levels** for p = 53–62. It has **315/410 settings** across all 41 clocks at seed 0. The common training fraction is 40%. A plain dash marks a missing run. A gray button means the available observations leave the selected target unresolved at that budget. Move the time or accepted-update slider to read the first crossing and the best held-out accuracy at that budget. The full table includes initialization, time and update count at the peak, and the native endpoint. In the two-clock comparison, choose any two of the 41 clocks and check the richness levels to overlay on their plots. [Experiment, figure, and downloadable data](https://github.com/michellejdong/from-mean-field-neural-networks-to-LLMs/blob/c6ff8ad738668d11105b223da8fe1217ac8e15be/results/modulus-comparison/phase-coverage/README.md)
 
