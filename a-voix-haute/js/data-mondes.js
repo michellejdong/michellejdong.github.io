@@ -19,7 +19,7 @@
       topics: ['La Bretagne', 'L’Alsace', 'La baguette', 'Les marchés', 'Le Festival de Cannes', 'Le Pays basque', 'La Belgique francophone', 'La Suisse romande', 'La haute couture', 'La bande dessinée', 'Le Tour de France', 'Noël en France'] },
     { id: 'societe', fr: 'Société et quotidien', en: 'School and university, daily life, dating, travel, debates', line: 'Vivre en français : demander, répondre, débattre',
       topics: ['Le système de santé', 'Les grandes écoles', 'Étudier en France', 'Les réseaux sociaux', 'Ouvrir un compte en banque', 'Le télétravail', 'Les trente-cinq heures', 'Le bénévolat', 'Voter en France', 'Le premier rendez-vous', 'La colocation', 'Les transports à Paris'] },
-    { id: 'corps', fr: 'Corps et santé', en: 'Yoga, strength training, nutrition, mental health, sexuality', line: 'Guider, conseiller, nuancer',
+    { id: 'corps', fr: 'Corps et santé', en: 'Yoga, strength training, nutrition, mental health', line: 'Guider, conseiller, nuancer',
       topics: ['Courir', 'Le Pilates', 'Être végétarienne en France', 'Le sucre', 'Vieillir', 'Les protéines', 'La respiration', 'Les étirements', 'La fin de vie', 'La douleur', 'Le dos', 'L’hydratation'] }
   ];
 
