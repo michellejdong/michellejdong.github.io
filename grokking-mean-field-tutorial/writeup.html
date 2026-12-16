@@ -198,6 +198,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #458b7c; outline-off
 .train-dot { --series: #3b6586; }
 .held-dot { --series: #0f7667; }
 .ipr-dot { --series: #ac6528; }
+.accuracy-gap-dot { --series: #dce9de; border: 1px solid #8eab98; border-radius: .1rem; }
 .kernel-dot { background: #fff; border: 2px solid #ac6528; border-radius: 1px; transform: rotate(45deg); }
 .dash { width: .95rem; height: 0; background: transparent; border-radius: 0; border-top: .16rem solid var(--series); }
 .dash.train-dot { border-top-style: dashed; }
@@ -456,6 +457,35 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #458b7c; outline-off
           <div><h3><button class="term-button" type="button" data-term="training-accuracy" aria-haspopup="dialog" aria-label="Define Training accuracy">Training accuracy</button></h3><p>How often the model gets examples right on the set it learns from. A model can fit those examples using a rule, memorization, or a mix of both.</p></div>
           <div><h3><button class="term-button" type="button" data-term="held-out-accuracy" aria-haspopup="dialog" aria-label="Define Held-out accuracy">Held-out accuracy</button></h3><p>How often the model gets fresh examples right. We keep these examples out of the training set, then retest them as learning proceeds.</p></div>
         </div>
+
+        <figure class="writeup-figure writeup-interactive" id="training-vs-held-out">
+          <header class="exhibit-heading">
+            <p>Modulo 59 · two layers · 512 hidden neurons · 50% training · γ = 2 · seed 0 · zero weight decay</p>
+            <h3>Same model, two sets of questions</h3>
+          </header>
+          <div data-fallback>
+            <p>At update 79, the model answered 1,726 of 1,740 training pairs and 0 of 1,741 held-out pairs correctly.</p>
+            <p>At update 2,459, it answered all 1,740 training pairs and 1,605 of 1,741 held-out pairs correctly.</p>
+          </div>
+          <div class="interactive-body" data-panel="accuracy-intro" hidden>
+            <div class="exhibit-legend">
+              <span><i class="dash train-dot" aria-hidden="true"></i>Training accuracy · pairs used to update the model</span>
+              <span><i class="dash held-dot" aria-hidden="true"></i>Held-out accuracy · pairs used only for evaluation</span>
+              <span><i class="dot accuracy-gap-dot" aria-hidden="true"></i>Delay between the two milestones</span>
+            </div>
+            <canvas class="writeup-canvas" role="img" aria-label="Training and held-out accuracy against accepted updates. The training curve climbs well before the held-out curve."></canvas>
+            <div class="exhibit-stat-strip">
+              <div><span>Training correct out of 1,740 pairs</span><output data-intro-train></output></div>
+              <div><span>Held-out correct out of 1,741 pairs</span><output data-intro-held></output></div>
+            </div>
+            <div class="exhibit-controls">
+              <button type="button" data-play>Play</button>
+              <label><span>Saved checkpoint <output data-intro-step></output></span><input type="range" min="0" step="1" value="0" data-frame aria-label="Saved accuracy checkpoint"></label>
+            </div>
+            <div class="exhibit-jumps" aria-label="Accuracy milestones"></div>
+          </div>
+          <figcaption><strong>The two sets stay fixed throughout the run.</strong> Jump from 99% training to 90% held-out. The gap shows how long the model kept learning from the same 1,740 pairs before it could solve most of the other 1,741.</figcaption>
+        </figure>
         <p>In the modular-division example of <a class="paper-citation" href="https://arxiv.org/abs/2201.02177">Power et al. (2022)</a>, validation accuracy stayed near <button class="term-button" type="button" data-term="chance" aria-haspopup="dialog" aria-label="Define Chance accuracy">chance</button> for roughly a thousand times the number of optimization steps needed to fit the training set. I follow the same timing pattern on clock addition and use the first saved crossing of 90% held-out accuracy as a consistent landmark across runs. <a href="../presentation/#what-is-grokking">Walk through the training and held-out curves</a>.</p>
         <h3>Why grokking matters</h3>
         <p>In the modulo-59 run below, training accuracy first reached 99% at <button class="term-button" type="button" data-term="function-time" aria-haspopup="dialog" aria-label="Define Function time">function time</button> τ = 15.8, with zero of 1,741 held-out pairs correct. The first saved <button class="term-button" type="button" data-term="checkpoint" aria-haspopup="dialog" aria-label="Define Checkpoint">checkpoint</button> at or above 90% held-out accuracy came at τ = 514.75. The training examples were the same throughout. If we had evaluated only at the first milestone, we would have seen a model that fit its training data and failed every unseen pair.</p>
@@ -780,6 +810,33 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #458b7c; outline-off
 
       <section id="forecast">
         <h2>Seeing the signal early helps, with a blind spot</h2>
+
+        <h3>What is a Fourier signal here?</h3>
+        <p>Imagine laying out a neuron’s input weights around the 59-position clock. There is a weight for each possible first number and a separate set for each possible second number. The <strong>discrete Fourier transform</strong> decomposes each set of weights into repeating waves. A <button class="term-button" type="button" data-term="frequency" aria-haspopup="dialog" aria-label="Define Frequency">frequency</button> tells you how many cycles a wave completes around the clock. One wave might rise and fall once per turn, while another does so twice. These patterns are useful for modular addition because adding clock positions corresponds to adding angles, which sine and cosine features can combine.</p>
+
+        <div class="writeup-equation-note">
+          <h4>Fourier concentration within one set of weights</h4>
+          <div class="writeup-equation"><math display="block" aria-label="The inverse participation ratio of operand block b equals the sum of squared power shares q sub k over nonzero frequencies.">
+            <mrow><msub><mi mathvariant="normal">IPR</mi><mi>b</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>≠</mo><mn>0</mn></mrow></munder><msubsup><mi>q</mi><mi>k</mi><mn>2</mn></msubsup></mrow>
+          </math></div>
+          <p>The <button class="term-button" type="button" data-term="ipr" aria-haspopup="dialog" aria-label="Define Fourier inverse participation ratio">inverse participation ratio (IPR)</button> gets larger when fewer frequencies account for more of the variation. For example, four bins with equal power give an IPR of 0.25. A pure cosine places equal power in two mirror bins and gives 0.50.</p>
+          <p class="equation-symbols"><var>b</var> is one neuron’s weight list for one operand. <var>k</var> labels a Fourier bin, and <var>q</var><sub><var>k</var></sub> is the fraction of nonconstant Fourier power in that bin. Power is the squared magnitude of a Fourier coefficient. I omit the constant bin at <var>k</var> = 0 so an overall offset in the weights does not count as a repeating pattern.</p>
+        </div>
+
+        <div class="writeup-equation-note">
+          <h4>When the signal is present</h4>
+          <div class="writeup-equation"><math display="block" aria-label="Concentration at function time tau is greater than or equal to one point two five times its initial value.">
+            <mrow><mi>C</mi><mo>(</mo><mi>τ</mi><mo>)</mo><mo>≥</mo><mn>1.25</mn><mi>C</mi><mo>(</mo><mn>0</mn><mo>)</mo></mrow>
+          </math></div>
+          <p>At each saved point I average the IPR across both operand lists and all neurons, giving more weight to lists with more nonconstant power. I call the first saved checkpoint at least <strong>25% above that run’s starting concentration</strong> the <button class="term-button" type="button" data-term="fourier-signal" aria-haspopup="dialog" aria-label="Define Fourier signal">Fourier signal</button>.</p>
+          <p class="equation-symbols"><var>C</var>(τ) is the combined concentration at <button class="term-button" type="button" data-term="function-time" aria-haspopup="dialog" aria-label="Define Function time">function time</button> τ, and <var>C</var>(0) is that run’s starting value. The factor 1.25 sets a relative threshold.</p>
+        </div>
+
+        <div class="writeup-example">
+          <strong>Example from the modulo-59 run</strong>
+          <p>Concentration started at 0.03309, putting the 25% threshold at 0.04136. It was still below that level at τ = 85.2 (0.04081). It first cleared the threshold at τ = 90.4 (0.04189), when the model got just 11 of 1,741 held-out sums right. The first saved checkpoint above 90% held-out accuracy came later, at τ = 514.75. <a href="#clock-run">Follow these checkpoints in the interactive timeline</a>.</p>
+        </div>
+        <p><strong>How to read the audit.</strong> “Signal present” means the run crossed the concentration threshold at a saved checkpoint by the selected early cutoff. “Signal absent” means the saved checkpoints stayed below the threshold through that cutoff. The signal tracks changes in the weights. Accuracy on held-out pairs tells us whether the model learned to solve new sums.</p>
         <p>The circuit losses in <a class="paper-citation" href="https://arxiv.org/abs/2301.05217">Nanda et al. (2023)</a> trace a known solution as it forms, and the concentration curve in <a class="paper-citation" href="https://arxiv.org/abs/2301.02679">Gromov (2023)</a> tracks how periodic a two-layer network’s weights become. I use the second kind of measurement to ask a forecasting question. At a common <button class="term-button" type="button" data-term="observation-cutoff" aria-haspopup="dialog" aria-label="Define Observation cutoff">early cutoff</button>, can one concentration threshold distinguish runs that will eventually reach the accuracy target from runs that will stay below it?</p>
         <p>Across the saved sweep, all 178 settings that crossed 90% by τ = 10,000 had a 25% rise in concentration while <button class="term-button" type="button" data-term="held-out-accuracy" aria-haspopup="dialog" aria-label="Define Held-out accuracy">held-out accuracy</button> was still below 10%. For the fixed-cutoff audit, I look only at checkpoints up to τ = 100 and keep the 164 runs still below 90%. This makes it possible to count <button class="term-button" type="button" data-term="false-alarm" aria-haspopup="dialog" aria-label="Define False alarm">false alarms</button> and <button class="term-button" type="button" data-term="missed-success" aria-haspopup="dialog" aria-label="Define Missed success">missed successes</button> alongside successful warnings.</p>
         <figure class="writeup-figure writeup-interactive">
@@ -1073,6 +1130,48 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #458b7c; outline-off
       text(panel, '[data-particle-loss]', now[2] < .001 ? loss.format(now[2]) : number.format(now[2]));
     }, [0, 25, 100, 2000].map(value => ['Update ' + number.format(value), rows.findIndex(row => row[0] === value)]),
     row => number.format(row[0]) + ' updates, loss ' + loss.format(row[2]));
+  }
+
+  function accuracyIntroPanel(panel) {
+    const rows = data.clock;
+    const fit = rows.findIndex(row => row[2] >= .99);
+    const general = rows.findIndex(row => row[3] >= .9);
+    const last = rows.length - 1;
+    const training = rows.map(row => [row[1], row[2]]);
+    const heldOut = rows.map(row => [row[1], row[3]]);
+    const draw = canvasPlot(panel, ({ctx, w, h, line, label, dot}, row) => {
+      const left = 47, right = w - 17, top = 27, bottom = h - 41;
+      const x = updates => left + Math.log1p(updates) / Math.log1p(rows[last][1]) * (right - left);
+      const y = accuracy => bottom - accuracy * (bottom - top);
+      ctx.fillStyle = 'rgba(206, 225, 210, .34)';
+      ctx.fillRect(x(rows[fit][1]), top, x(rows[general][1]) - x(rows[fit][1]), bottom - top);
+      label('Accuracy', left, 13);
+      for (const tick of [0, .25, .5, .75, 1]) {
+        line(left, y(tick), right, y(tick), colors.grid);
+        label(percent.format(tick), left - 6, y(tick) + 4, 'right');
+      }
+      for (const tick of [0, 10, 100, 1000, 5000]) {
+        label(number.format(tick), x(tick), bottom + 16, 'center');
+      }
+      label('Accepted updates · log(1 + n) scale', (left + right) / 2, h - 4, 'center');
+      line(x(row[1]), top, x(row[1]), bottom, colors.muted, [3, 3]);
+      plotLine(ctx, training, x, y, colors.train, 2.5, [6, 4]);
+      plotLine(ctx, heldOut, x, y, colors.held, 2.5);
+      dot(x(row[1]), y(row[2]), 3.8, colors.train);
+      dot(x(row[1]), y(row[3]), 3.8, colors.held);
+    });
+    const count = (accuracy, total) =>
+      percent.format(accuracy) + ' · ' + number.format(Math.round(accuracy * total)) + ' correct';
+    ready(panel);
+    frameControls(panel, rows, fit, index => {
+      const row = rows[index];
+      draw(row);
+      text(panel, '[data-intro-step]', '· ' + number.format(row[1]) + ' updates');
+      text(panel, '[data-intro-train]', count(row[2], 1740));
+      text(panel, '[data-intro-held]', count(row[3], 1741));
+    }, [['Start', 0], ['99% training', fit], ['90% held-out', general], ['Final checkpoint', last]],
+    row => number.format(row[1]) + ' updates, training ' + percent.format(row[2])
+      + ', held-out ' + percent.format(row[3]));
   }
 
   function timelinePanel(panel) {
@@ -1859,6 +1958,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #458b7c; outline-off
   }
 
   particlePanel(document.querySelector('[data-panel=particles]'));
+  accuracyIntroPanel(document.querySelector('[data-panel=accuracy-intro]'));
   timelinePanel(document.querySelector('[data-panel=timeline]'));
   phasePanel(document.querySelector('[data-panel=phase]'));
   extensionPanel(document.querySelector('[data-panel=extension]'));
